@@ -10,6 +10,17 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
+  <!--
+    Kalite kapısı K8 (NFR-02, R10): paket geri yüklenirken bilinen güvenlik açıkları denetlenir.
+    Doğrudan ve dolaylı tüm paketler taranır; yüksek (NU1903) veya kritik (NU1904) açık derlemeyi kırar.
+  -->
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>high</NuGetAuditLevel>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1903;NU1904</WarningsAsErrors>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- McCabe karmaşıklık eşiği (CA1502), NFR-06. -->
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />

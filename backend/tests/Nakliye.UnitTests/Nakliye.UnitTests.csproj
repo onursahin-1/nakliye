@@ -5,8 +5,26 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
+  <!--
+    Kalite kapısı K7 (NFR-06): Domain ve Application satır kapsamı en az %70.
+    Her `dotnet test` çalıştırmasında ölçülür; eşiğin altında kalırsa test adımı kırmızı olur.
+  -->
+  <PropertyGroup>
+    <CollectCoverage>true</CollectCoverage>
+    <Include>[Nakliye.Domain]*,[Nakliye.Application]*</Include>
+    <Threshold>70</Threshold>
+    <ThresholdType>line</ThresholdType>
+    <ThresholdStat>total</ThresholdStat>
+    <CoverletOutputFormat>cobertura</CoverletOutputFormat>
+    <CoverletOutput>$(MSBuildThisFileDirectory)TestResults/coverage/</CoverletOutput>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="coverlet.msbuild">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />

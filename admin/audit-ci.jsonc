@@ -1,0 +1,9 @@
+{
+  // Kalite kapısı K8 (NFR-02, R10): uygulamayla birlikte dağıtılan paketlerde
+  // yüksek veya kritik bilinen güvenlik açığı varsa CI kırmızı olur.
+  "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
+  "high": true,
+  "skip-dev": true,
+  "report-type": "summary",
+  "allowlist": []
+}

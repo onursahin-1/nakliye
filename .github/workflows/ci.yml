@@ -1,5 +1,5 @@
 # Kalite kapısı: her pull request'te ve main'e her push'ta çalışır.
-# Takım kuralı: herhangi bir adım kırmızıysa PR birleştirilmez.# Kalite kapısı: her pull request'te çalışır. Herhangi bir adım kırmızıysa PR birleştirilmez.
+# Takım kuralı: herhangi bir adım kırmızıysa PR birleştirilmez.
 name: CI
 
 on:
@@ -33,15 +33,17 @@ jobs:
         run: dotnet build --no-restore -c Release
 
       # Birim, mimari ve entegrasyon testleri. Entegrasyon testleri Docker ile PostGIS başlatır.
-      - name: Test
-        run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --results-directory ../TestResults/backend
+      # K7: birim testleri Domain + Application satır kapsamı %70'in altındaysa kırmızı olur.
+      # K8: paket geri yüklemede yüksek/kritik güvenlik açığı varsa derleme zaten kırılmıştır.
+      - name: Test ve kapsam (K5, K7)
+        run: dotnet test --no-build -c Release
 
       - name: Kapsam raporunu sakla
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: backend-coverage
-          path: TestResults/backend/**/coverage.cobertura.xml
+          path: backend/tests/Nakliye.UnitTests/TestResults/coverage/coverage.cobertura.xml
           if-no-files-found: ignore
 
       - name: API Docker imajı derleniyor mu
@@ -63,6 +65,8 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
 
       - run: npm ci
+      - name: Bağımlılık güvenliği (K8)
+        run: npm run audit
       - name: Tip kontrolü
         run: npm run typecheck
       - name: Lint (McCabe ≤ 10 dahil)
@@ -86,6 +90,8 @@ jobs:
           cache-dependency-path: admin/package-lock.json
 
       - run: npm ci
+      - name: Bağımlılık güvenliği (K8)
+        run: npm run audit
       - name: Lint (McCabe ≤ 10 dahil)
         run: npm run lint
       - name: Test
