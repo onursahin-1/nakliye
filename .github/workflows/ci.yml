@@ -1,0 +1,93 @@
+# Kalite kapısı: her pull request'te çalışır. Herhangi bir adım kırmızıysa PR birleştirilmez.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (.NET 10)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: backend/global.json
+
+      - name: Paketleri yükle
+        run: dotnet restore
+
+      # Uyarılar hata sayılır; McCabe eşiği (CA1502, 10) aşılırsa build kırılır.
+      - name: Derle
+        run: dotnet build --no-restore -c Release
+
+      # Birim, mimari ve entegrasyon testleri. Entegrasyon testleri Docker ile PostGIS başlatır.
+      - name: Test
+        run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --results-directory ../TestResults/backend
+
+      - name: Kapsam raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-coverage
+          path: TestResults/backend/**/coverage.cobertura.xml
+          if-no-files-found: ignore
+
+      - name: API Docker imajı derleniyor mu
+        run: docker build -t nakliye-api:ci .
+
+  mobile:
+    name: Mobil (Expo)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+      - name: Tip kontrolü
+        run: npm run typecheck
+      - name: Lint (McCabe ≤ 10 dahil)
+        run: npm run lint
+      - name: Test
+        run: npm run test:ci
+
+  admin:
+    name: Yönetici paneli (React + Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+
+      - run: npm ci
+      - name: Lint (McCabe ≤ 10 dahil)
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: Derle
+        run: npm run build

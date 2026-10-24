@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Nakliye (Docker)",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "nakliye",
+      "Username": "nakliye",
+      "SSLMode": "prefer"
+    }
+  }
+}
