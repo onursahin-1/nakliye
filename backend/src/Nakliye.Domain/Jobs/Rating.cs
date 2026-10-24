@@ -59,6 +59,7 @@ public sealed class Rating : Entity
         ArgumentNullException.ThrowIfNull(job);
         ArgumentNullException.ThrowIfNull(scores);
         Guard.Against(job.Status != JobStatus.Completed, "Yalnızca tamamlanmış iş puanlanabilir.");
+        Guard.Against(now > job.StatusChangedAt + Deadlines.RatingWindow, "Puanlama süresi (7 gün) doldu.");
         var rateeId = RateeOf(job, raterId);
         ValidateScores(scores);
         var text = string.IsNullOrWhiteSpace(comment) ? null : Guard.NotBlank(comment, "Yorum", 1000);

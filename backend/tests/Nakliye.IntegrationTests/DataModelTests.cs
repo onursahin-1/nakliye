@@ -110,10 +110,10 @@ public sealed class DataModelTests(ApiFactory factory) : IClassFixture<ApiFactor
             var driver = await Seed.UserAsync(db, UserRole.Driver);
             var listing = await Seed.ListingAsync(db, shipper.Id);
 
-            db.JobRequests.Add(JobRequest.Create(listing.Id, driver.Id, JobRequestDirection.DriverRequest, Seed.Now, TimeSpan.FromHours(2)));
+            db.JobRequests.Add(JobRequest.Create(listing.Id, driver.Id, JobRequestDirection.DriverRequest, Seed.Now));
             await db.SaveChangesAsync();
 
-            db.JobRequests.Add(JobRequest.Create(listing.Id, driver.Id, JobRequestDirection.ShipperOffer, Seed.Now, TimeSpan.FromHours(2)));
+            db.JobRequests.Add(JobRequest.Create(listing.Id, driver.Id, JobRequestDirection.ShipperOffer, Seed.Now));
             await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
         }
     }

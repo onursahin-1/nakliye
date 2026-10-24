@@ -69,10 +69,20 @@ public sealed class ListingTests
 
 public sealed class JobRequestTests
 {
+    [Theory]
+    [InlineData(JobRequestDirection.DriverRequest)]
+    [InlineData(JobRequestDirection.ShipperOffer)]
+    public void ResponseWindow_IsTwoHours(JobRequestDirection direction)
+    {
+        var request = JobRequest.Create(Guid.NewGuid(), Guid.NewGuid(), direction, TestData.Now);
+
+        Assert.Equal(TestData.Now.AddHours(2), request.ExpiresAt);
+    }
+
     [Fact]
     public void Accept_FailsAfterExpiry()
     {
-        var request = JobRequest.Create(Guid.NewGuid(), Guid.NewGuid(), JobRequestDirection.DriverRequest, TestData.Now, TimeSpan.FromHours(2));
+        var request = JobRequest.Create(Guid.NewGuid(), Guid.NewGuid(), JobRequestDirection.DriverRequest, TestData.Now);
 
         Assert.Throws<DomainException>(() => request.Accept(TestData.Now.AddHours(3)));
 
@@ -83,7 +93,7 @@ public sealed class JobRequestTests
     [Fact]
     public void Expire_IsNotAllowedBeforeDeadline()
     {
-        var request = JobRequest.Create(Guid.NewGuid(), Guid.NewGuid(), JobRequestDirection.ShipperOffer, TestData.Now, TimeSpan.FromHours(2));
+        var request = JobRequest.Create(Guid.NewGuid(), Guid.NewGuid(), JobRequestDirection.ShipperOffer, TestData.Now);
 
         Assert.Throws<DomainException>(() => request.Expire(TestData.Now.AddHours(1)));
     }
@@ -114,6 +124,16 @@ public sealed class RatingTests
     {
         Assert.Throws<DomainException>(() =>
             Rating.Give(TestData.DeliveredJob(Driver, Shipper), Driver, new RatingScores(5, 5, 5, 5), null, TestData.Now));
+    }
+
+    [Fact]
+    public void RatingWindow_ClosesAfterSevenDays()
+    {
+        var job = TestData.CompletedJob(Driver, Shipper);
+
+        Rating.Give(job, Driver, new RatingScores(5, 5, 5, 5), null, TestData.Now.AddDays(7));
+        Assert.Throws<DomainException>(() =>
+            Rating.Give(job, Shipper, new RatingScores(5, 5, 5, 5), null, TestData.Now.AddDays(7).AddMinutes(1)));
     }
 
     [Theory]
@@ -171,6 +191,15 @@ public sealed class MessageTests
         var job = TestData.DeliveredJob(Guid.NewGuid(), Guid.NewGuid());
 
         Assert.Throws<DomainException>(() => Message.Send(job, Guid.NewGuid(), "Merhaba", null, TestData.Now));
+    }
+
+    [Fact]
+    public void Messaging_BecomesReadOnlyThirtyDaysAfterCompletion()
+    {
+        var job = TestData.CompletedJob(Guid.NewGuid(), Guid.NewGuid());
+
+        Message.Send(job, job.DriverId, "Teşekkürler", null, TestData.Now.AddDays(30));
+        Assert.Throws<DomainException>(() => Message.Send(job, job.DriverId, "Merhaba", null, TestData.Now.AddDays(31)));
     }
 
     [Fact]

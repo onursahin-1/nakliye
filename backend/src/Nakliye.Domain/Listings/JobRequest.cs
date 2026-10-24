@@ -51,9 +51,10 @@ public sealed class JobRequest : Entity
     /// <summary>UC-04 4a, UC-10 6a: karşı taraf bu zamana kadar yanıt vermezse talep düşer.</summary>
     public DateTimeOffset ExpiresAt { get; private set; }
 
-    public static JobRequest Create(Guid listingId, Guid driverId, JobRequestDirection direction, DateTimeOffset now, TimeSpan validFor)
+    /// <summary>Yanıt süresi yöne göre <see cref="Deadlines"/>'tan gelir (talep ve teklif için 2 saat).</summary>
+    public static JobRequest Create(Guid listingId, Guid driverId, JobRequestDirection direction, DateTimeOffset now)
     {
-        Guard.Against(validFor <= TimeSpan.Zero, "Talep süresi pozitif olmalı.");
+        var validFor = direction == JobRequestDirection.DriverRequest ? Deadlines.DriverRequestResponse : Deadlines.ShipperOfferResponse;
         return new JobRequest(Guid.NewGuid(), Guard.NotEmpty(listingId, "İlan"), Guard.NotEmpty(driverId, "Şoför"), direction, now, now + validFor);
     }
 
