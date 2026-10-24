@@ -1,52 +1,66 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { HomeScreen } from '@/features/home/HomeScreen';
-import { useSessionStore } from '@/stores/sessionStore';
+import { useAuthStore } from '@/stores/authStore';
+import { mockApi, sampleSession, sampleUser } from '@/test/fetchMock';
+import { renderWithQuery } from '@/test/render';
 
-function renderWithQuery(ui: ReactNode) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
-  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
-}
+const initial = useAuthStore.getState();
 
-function mockFetch(ok: boolean, body: string) {
-  globalThis.fetch = jest.fn().mockResolvedValue({
-    ok,
-    status: ok ? 200 : 503,
-    statusText: ok ? 'OK' : 'Service Unavailable',
-    text: () => Promise.resolve(body),
-  }) as unknown as typeof fetch;
+async function signIn() {
+  await useAuthStore.getState().setSession(sampleSession());
 }
 
 describe('HomeScreen', () => {
-  afterEach(() => {
-    useSessionStore.getState().reset();
+  afterEach(async () => {
+    await cleanup();
+    useAuthStore.setState(initial, true);
     jest.restoreAllMocks();
   });
 
-  it('shows that the server is ready when the health check is healthy', async () => {
-    mockFetch(true, 'Healthy');
+  it('shows the account waiting for approval and server health', async () => {
+    mockApi({ 'GET /me': { status: 200, body: sampleUser }, 'GET /health/ready': { status: 200, body: 'Healthy' } });
+    await signIn();
 
     await renderWithQuery(<HomeScreen />);
 
+    expect(screen.getByText('Hesabın onay bekliyor')).toBeTruthy();
+    expect(screen.getByText('Şoför · +90 532 123 45 67')).toBeTruthy();
     expect(await screen.findByText('Sunucu ve veritabanı hazır')).toBeTruthy();
   });
 
+  it('picks up an approval made in the admin panel', async () => {
+    mockApi({
+      'GET /me': { status: 200, body: { ...sampleUser, status: 'active' } },
+      'GET /health/ready': { status: 200, body: 'Healthy' },
+    });
+    await signIn();
+
+    await renderWithQuery(<HomeScreen />);
+
+    expect(await screen.findByText('Hesabın aktif')).toBeTruthy();
+  });
+
   it('shows an error when the server is unreachable', async () => {
-    mockFetch(false, 'Unhealthy');
+    mockApi({ 'GET /me': { status: 200, body: sampleUser }, 'GET /health/ready': { status: 503, body: 'Unhealthy' } });
+    await signIn();
 
     await renderWithQuery(<HomeScreen />);
 
     expect(await screen.findByText('Sunucuya ulaşılamıyor')).toBeTruthy();
   });
 
-  it('stores the selected role', async () => {
-    mockFetch(true, 'Healthy');
+  it('signs out', async () => {
+    mockApi({
+      'GET /me': { status: 200, body: sampleUser },
+      'GET /health/ready': { status: 200, body: 'Healthy' },
+      'POST /auth/logout': { status: 204 },
+    });
+    await signIn();
     await renderWithQuery(<HomeScreen />);
 
-    await fireEvent.press(screen.getByText('Şoförüm'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Çıkış yap' }));
 
-    expect(useSessionStore.getState().role).toBe('driver');
+    await waitFor(() => expect(useAuthStore.getState().status).toBe('signedOut'));
   });
 });

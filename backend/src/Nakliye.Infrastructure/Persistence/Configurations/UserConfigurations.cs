@@ -93,6 +93,9 @@ internal sealed class OtpChallengeConfiguration : IEntityTypeConfiguration<OtpCh
         builder.Property(otp => otp.Phone).HasMaxLength(13);
         builder.Property(otp => otp.CodeHash).HasMaxLength(200);
         builder.HasIndex(otp => new { otp.Phone, otp.CreatedAt });
+
+        // Aynı koda eşzamanlı denemelerde deneme sayacı kaybolmasın diye iyimser kilit (PostgreSQL xmin).
+        builder.Property<uint>("Version").HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
     }
 }
 

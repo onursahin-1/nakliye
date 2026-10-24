@@ -1,14 +1,51 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using Nakliye.Api.Endpoints;
+using Nakliye.Api.Errors;
 using Nakliye.Infrastructure;
+using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddOpenApi();
+
+// Enum'lar JSON'da metin olarak gider: "driver", "pendingApproval".
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)));
+
+// Erişim token'ı doğrulaması (R6). Kayıt bileti farklı hedef kitleyle imzalandığı için burada geçmez.
+var authOptions = DependencyInjection.ReadAuthOptions(builder.Configuration);
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = JwtTokenIssuer.CreateValidationParameters(authOptions, authOptions.Audience);
+    });
+builder.Services.AddAuthorization();
+
+// Kod isteme/doğrulama için IP başına dakikalık sınır (R7: SMS bombardımanı ve kaba kuvvet denemesi).
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(AuthEndpoints.OtpRateLimitPolicy, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = authOptions.OtpRequestsPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+});
 
 // Tarayıcıdan gelen istekler (yönetici paneli, Expo web) için izinli adresler.
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
@@ -25,6 +62,9 @@ if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
 
 app.UseExceptionHandler();
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -41,6 +81,8 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains(DependencyInjection.ReadyTag),
 });
+
+app.MapAuthEndpoints();
 
 await app.RunAsync();
 

@@ -62,6 +62,16 @@ Terminalde çıkan QR kodu telefondaki **Expo Go** ile okutun. Telefon ve bilgis
 
 Telefonun API'ye ulaşabilmesi için `mobile/.env` içindeki `EXPO_PUBLIC_API_URL` değerine `localhost` yerine bilgisayarın yerel IP'sini yazın (Windows: `ipconfig` → *IPv4 Address*), ör. `http://192.168.1.20:8080`. Windows güvenlik duvarı izin sorarsa verin.
 
+#### Giriş yapmak (SMS olmadan)
+
+Ders projesinde gerçek SMS gönderilmez. Development ortamında 6 haneli kod iki yerde görünür:
+
+- Kod ekranında, giriş kutusunun altında **"Geliştirme kodu: 123456"** satırı
+- API'nin log'unda: `Sahte SMS → +90532***4567: doğrulama kodu 123456` (Docker'da: `docker compose logs -f api`)
+
+Herhangi bir `5XX XXX XX XX` numarası yazılabilir. İlk girişte rol seçilir ve hesap **onay bekliyor** durumunda açılır.
+Aynı numaraya 60 saniye içinde ikinci kod istenemez; 3 hatalı denemede numara 10 dakika kilitlenir.
+
 ### Yönetici paneli
 
 ```bash
@@ -80,6 +90,9 @@ dotnet run --project backend/src/Nakliye.Api   # http://localhost:8080
 ```
 
 Development ortamında migration'lar açılışta otomatik uygulanır.
+
+Kimlik doğrulama anahtarları (`Auth:SigningKey`, `Auth:HashKey`) geliştirme için `appsettings.Development.json`'da hazırdır.
+Sunucuya kurarken bunlar ortam değişkeniyle verilir (`Auth__SigningKey`, `Auth__HashKey`, en az 32 karakter); boş bırakılırsa API açılmaz.
 
 ## 3. Testler
 

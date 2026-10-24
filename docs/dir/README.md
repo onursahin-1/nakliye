@@ -7,3 +7,4 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | Tarih | İş / görev | YZ aracı | Kim | Dosya |
 | --- | --- | --- | --- | --- |
 | 2026-10-25 | Repo iskeleti, CI ve mimari | Claude (Anthropic) | Onur ŞAHİN | [2026-10-25-repo-iskeleti.md](2026-10-25-repo-iskeleti.md) |
+| 2026-10-25 | UC-07 giriş ve kayıt (backend + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-25-uc07-giris.md](2026-10-25-uc07-giris.md) |
