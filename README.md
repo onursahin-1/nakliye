@@ -1,0 +1,144 @@
+# Nakliye
+
+Tır şoförlerini ve yük verenleri komisyoncu olmadan buluşturan mobil uygulama. Şoför bulunduğu ve gideceği yere uygun yükleri görür, işveren A→B ilanını verir ve uygun şoförleri bulur. Taraflar birbirini puanlar, ödeme teslim onayına kadar emanette tutulur.
+
+*Yazılım Kalite Standartları dersi grup projesi.*
+
+| Bölüm | Teknoloji | Klasör |
+| --- | --- | --- |
+| Mobil uygulama (şoför + işveren) | React Native + Expo, Expo Router, TanStack Query, Zustand | [`mobile/`](mobile) |
+| Yönetici paneli | React + Vite, TanStack Query | [`admin/`](admin) |
+| Backend API | ASP.NET Core Web API, .NET 10, Clean Architecture | [`backend/`](backend) |
+| Veritabanı | PostgreSQL 17 + PostGIS 3.5 | Docker |
+| Dosya deposu (S3 uyumlu) | SeaweedFS | Docker |
+
+---
+
+## 1. Kurulması gerekenler
+
+| Araç | Neden | Kontrol komutu |
+| --- | --- | --- |
+| [Git](https://git-scm.com/downloads) | Kod deposu | `git --version` |
+| [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | Backend | `dotnet --list-sdks` → `10.0.x` satırı olmalı |
+| [Node.js 22 LTS veya üstü](https://nodejs.org) | Mobil uygulama ve yönetici paneli | `node --version` → `v22` veya üstü |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | PostgreSQL, dosya deposu, pgAdmin; entegrasyon testleri | `docker --version` |
+| Telefona **Expo Go** (App Store / Google Play) | Mobil uygulamayı telefonda açmak için | — |
+
+Editör olarak **Visual Studio 2026** veya **VS Code** kullanılabilir. VS Code açılınca önerilen eklentileri (C# Dev Kit, ESLint, Expo Tools, Docker) yüklemeyi teklif eder.
+
+İsteğe bağlı: telefonu olmayanlar için Android emülatörü için **Android Studio**, API'yi elle denemek için **Postman**. pgAdmin'i ayrıca kurmaya gerek yok, Docker ile geliyor.
+
+> Windows'ta Docker Desktop kurulurken WSL 2'yi etkinleştirir. Kurulumdan sonra bilgisayarı yeniden başlatıp Docker Desktop'ı açık bırakın.
+
+## 2. Hızlı başlangıç
+
+### Sunucu tarafı (API + veritabanı + dosya deposu + pgAdmin)
+
+```bash
+git clone <repo-adresi>
+cd nakliye
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+docker compose up -d --build
+```
+
+| Adres | Ne |
+| --- | --- |
+| http://localhost:8080/scalar | API arayüzü (OpenAPI) |
+| http://localhost:8080/health/ready | `Healthy` yazıyorsa API ve veritabanı hazır |
+| http://localhost:5050 | pgAdmin (veritabanı "Nakliye (Docker)" adıyla hazır gelir; parola: `.env` içindeki `POSTGRES_PASSWORD`) |
+
+Durdurmak için `docker compose down`, veritabanını da sıfırlamak için `docker compose down -v`.
+
+### Mobil uygulama
+
+```bash
+cd mobile
+npm install
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+npx expo start
+```
+
+Terminalde çıkan QR kodu telefondaki **Expo Go** ile okutun. Telefon ve bilgisayar **aynı Wi-Fi ağında** olmalı.
+
+Telefonun API'ye ulaşabilmesi için `mobile/.env` içindeki `EXPO_PUBLIC_API_URL` değerine `localhost` yerine bilgisayarın yerel IP'sini yazın (Windows: `ipconfig` → *IPv4 Address*), ör. `http://192.168.1.20:8080`. Windows güvenlik duvarı izin sorarsa verin.
+
+### Yönetici paneli
+
+```bash
+cd admin
+npm install
+npm run dev                   # http://localhost:5173
+```
+
+### API'yi Docker yerine Visual Studio / `dotnet run` ile çalıştırmak
+
+Hata ayıklarken API'yi doğrudan çalıştırmak daha rahattır. Veritabanı yine Docker'da kalır:
+
+```bash
+docker compose up -d db storage
+dotnet run --project backend/src/Nakliye.Api   # http://localhost:8080
+```
+
+Development ortamında migration'lar açılışta otomatik uygulanır.
+
+## 3. Testler
+
+| Bölüm | Komut | Not |
+| --- | --- | --- |
+| Backend (birim + mimari + entegrasyon) | `cd backend && dotnet test` | Entegrasyon testleri gerçek PostGIS ile çalışır; **Docker açık olmalı** |
+| Mobil | `cd mobile && npm test` | Jest + React Native Testing Library |
+| Yönetici paneli | `cd admin && npm test` | Vitest + Testing Library |
+| Lint ve tip kontrolü | `npm run lint`, `npm run typecheck` (mobile ve admin içinde) | |
+
+Kapsam (coverage) raporu: `dotnet test --collect:"XPlat Code Coverage"`, `npm run test:ci` (mobile).
+
+## 4. Kalite kapıları
+
+Her pull request'te [GitHub Actions](.github/workflows/ci.yml) çalışır; biri kırmızıysa PR birleştirilmez.
+
+| Kapı | Nasıl denetleniyor |
+| --- | --- |
+| Derleme uyarısız | .NET'te uyarılar hata sayılır (`TreatWarningsAsErrors`) |
+| McCabe karmaşıklığı ≤ 10 (NFR-06) | Backend: CA1502 kuralı · Mobil ve panel: ESLint `complexity` kuralı |
+| Katman kuralı | `Nakliye.ArchitectureTests` (NetArchTest): Domain hiçbir katmana, Application Infrastructure'a bağlanamaz |
+| Testler | Birim, entegrasyon (PostGIS konteyneri), bileşen testleri |
+| Docker imajı | API imajı her PR'da derlenir |
+
+## 5. Klasör yapısı
+
+```
+nakliye/
+├─ backend/
+│  ├─ src/
+│  │  ├─ Nakliye.Api/              Uç noktalar, sağlık kontrolleri, OpenAPI
+│  │  ├─ Nakliye.Application/      Use case işleyicileri, servis arayüzleri
+│  │  ├─ Nakliye.Domain/           Varlıklar ve iş kuralları (ör. Job durum makinesi)
+│  │  └─ Nakliye.Infrastructure/   EF Core + PostGIS, sahte ödeme, migration'lar
+│  └─ tests/
+│     ├─ Nakliye.UnitTests/
+│     ├─ Nakliye.IntegrationTests/
+│     └─ Nakliye.ArchitectureTests/
+├─ mobile/
+│  └─ src/
+│     ├─ app/        Ekranlar (Expo Router) — ince tutulur
+│     ├─ features/   Özellik modülleri: hook'lar ve bileşenler
+│     ├─ api/        HTTP istemcisi, TanStack Query ayarları
+│     └─ stores/     Zustand (oturum, rol, filtreler)
+├─ admin/            Yönetici paneli
+├─ docs/dir/         Yapay zekâ kullanım beyanları (DIR)
+├─ tools/            pgAdmin bağlantı ayarı
+└─ docker-compose.yml
+```
+
+Çalışma kuralları, dal ve commit biçimi: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 6. Ekip
+
+| Üye | Rol |
+| --- | --- |
+| [Ad Soyad] | Proje Yöneticisi ve Scrum Master |
+| [Ad Soyad] | Ürün Sahibi ve Gereksinim Analisti |
+| [Ad Soyad] | Mobil Geliştirici · Şoför uygulaması |
+| [Ad Soyad] | Mobil Geliştirici · İşveren uygulaması |
+| [Ad Soyad] | Backend ve Veritabanı Geliştirici |
+| [Ad Soyad] | Test, Kalite Güvence ve DevOps |

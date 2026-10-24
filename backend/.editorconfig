@@ -1,0 +1,22 @@
+root = false
+
+[*.cs]
+# Ekip için ortak stil: dosya kapsamlı namespace, var kullanımı serbest.
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_sort_system_directives_first = true
+
+# McCabe hedefi (NFR-06): metot başına karmaşıklık 10'u geçmesin.
+# Eşik değeri backend/CodeMetricsConfig.txt dosyasındadır; aşılırsa build kırılır.
+dotnet_diagnostic.CA1502.severity = warning
+
+[src/**/Migrations/*.cs]
+# EF Core'un ürettiği dosyalar: stil ve analiz kuralları uygulanmaz.
+generated_code = true
+
+[tests/**/*.cs]
+# Test adlarında Metot_Durum_Beklenen biçimi için alt çizgiye izin ver.
+dotnet_diagnostic.CA1707.severity = none
+# Test projelerinde ConfigureAwait gereksiz.
+dotnet_diagnostic.CA2007.severity = none

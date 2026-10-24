@@ -1,0 +1,6 @@
+# Windows ve macOS/Linux kullanan ekip üyeleri arasında satır sonu farklarını önler.
+* text=auto eol=lf
+*.{cmd,bat,ps1} text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary

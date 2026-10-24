@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nakliye.Api/Nakliye.Api.csproj" />
+    <Project Path="src/Nakliye.Application/Nakliye.Application.csproj" />
+    <Project Path="src/Nakliye.Domain/Nakliye.Domain.csproj" />
+    <Project Path="src/Nakliye.Infrastructure/Nakliye.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nakliye.ArchitectureTests/Nakliye.ArchitectureTests.csproj" />
+    <Project Path="tests/Nakliye.IntegrationTests/Nakliye.IntegrationTests.csproj" />
+    <Project Path="tests/Nakliye.UnitTests/Nakliye.UnitTests.csproj" />
+  </Folder>
+</Solution>

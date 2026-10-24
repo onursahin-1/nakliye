@@ -1,0 +1,62 @@
+# Geliştirme ortamı: tek komutla tüm sunucu tarafı ayağa kalkar.
+#   docker compose up -d --build
+# API:        http://localhost:8080/scalar  (API arayüzü)  · /health/ready
+# pgAdmin:    http://localhost:5050          (giriş: .env içindeki PGADMIN_EMAIL / PGADMIN_PASSWORD)
+# Dosya (S3): http://localhost:8333
+
+name: nakliye
+
+services:
+  db:
+    image: postgis/postgis:17-3.5-alpine
+    environment:
+      POSTGRES_DB: nakliye
+      POSTGRES_USER: ${POSTGRES_USER:-nakliye}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nakliye_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d nakliye"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  storage:
+    # S3 uyumlu dosya deposu (belgeler, teslim fotoğrafları). Geliştirmede kimlik doğrulamasız çalışır.
+    image: chrislusf/seaweedfs:4.48
+    command: server -dir=/data -s3 -s3.port=8333 -volume.max=5
+    ports:
+      - "8333:8333"
+    volumes:
+      - storage-data:/data
+
+  api:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Database: Host=db;Port=5432;Database=nakliye;Username=${POSTGRES_USER:-nakliye};Password=${POSTGRES_PASSWORD:-nakliye_dev}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@nakliye.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-nakliye_dev}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_LISTEN_ADDRESS: 0.0.0.0
+    ports:
+      - "5050:80"
+    volumes:
+      - ./tools/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      - db
+
+volumes:
+  db-data:
+  storage-data:

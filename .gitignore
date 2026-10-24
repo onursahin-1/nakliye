@@ -1,0 +1,23 @@
+# Ortam ve gizli bilgiler
+.env
+*.env.local
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# IDE ve işletim sistemi
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
