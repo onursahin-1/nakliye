@@ -1,5 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Domain hiçbir projeye ve dış pakete bağlı değildir. -->
+  <!--
+    Domain hiçbir projeye bağlı değildir. Tek dış paket NetTopologySuite:
+    veritabanından bağımsız bir geometri kütüphanesi (konum noktaları için).
+  -->
+  <ItemGroup>
+    <PackageReference Include="NetTopologySuite" />
+  </ItemGroup>
 
 </Project>

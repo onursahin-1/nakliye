@@ -1,0 +1,110 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Nakliye.Domain.Auth;
+using Nakliye.Domain.Users;
+
+namespace Nakliye.Infrastructure.Persistence.Configurations;
+
+internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
+{
+    public void Configure(EntityTypeBuilder<User> builder)
+    {
+        builder.ToTable("users");
+        builder.HasKey(user => user.Id);
+        builder.Property(user => user.Id).ValueGeneratedNever();
+        builder.Property(user => user.Phone).HasMaxLength(13);
+        builder.Property(user => user.Role).HasConversion<string>().HasMaxLength(20);
+        builder.Property(user => user.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(user => user.FullName).HasMaxLength(100);
+        builder.HasIndex(user => user.Phone).IsUnique();
+    }
+}
+
+internal sealed class DriverProfileConfiguration : IEntityTypeConfiguration<DriverProfile>
+{
+    public void Configure(EntityTypeBuilder<DriverProfile> builder)
+    {
+        builder.ToTable("driver_profiles", table =>
+            table.HasCheckConstraint("ck_driver_profiles_max_distance", "max_distance_km BETWEEN 1 AND 3000"));
+        builder.HasKey(profile => profile.UserId);
+        builder.HasOne<User>().WithOne().HasForeignKey<DriverProfile>(profile => profile.UserId).OnDelete(DeleteBehavior.Cascade);
+
+        // PostgreSQL integer[] dizileri; "kesişiyor mu" sorgusu && operatörüne çevrilir.
+        builder.PrimitiveCollection(profile => profile.AdrClasses);
+        builder.PrimitiveCollection(profile => profile.CargoTypes);
+        builder.PrimitiveCollection(profile => profile.Regions);
+    }
+}
+
+internal sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
+{
+    public void Configure(EntityTypeBuilder<Vehicle> builder)
+    {
+        builder.ToTable("vehicles", table =>
+            table.HasCheckConstraint("ck_vehicles_capacity", "capacity_tons > 0 AND capacity_tons <= 40"));
+        builder.HasKey(vehicle => vehicle.Id);
+        builder.Property(vehicle => vehicle.Id).ValueGeneratedNever();
+        builder.Property(vehicle => vehicle.Plate).HasMaxLength(10);
+        builder.Property(vehicle => vehicle.TrailerType).HasConversion<string>().HasMaxLength(20);
+        builder.Property(vehicle => vehicle.CapacityTons).HasPrecision(5, 2);
+        builder.HasIndex(vehicle => vehicle.Plate).IsUnique();
+        builder.HasOne<User>().WithMany().HasForeignKey(vehicle => vehicle.DriverId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
+{
+    public void Configure(EntityTypeBuilder<Company> builder)
+    {
+        builder.ToTable("companies");
+        builder.HasKey(company => company.UserId);
+        builder.Property(company => company.Name).HasMaxLength(200);
+        builder.Property(company => company.TaxNumber).HasMaxLength(10);
+        builder.HasIndex(company => company.TaxNumber).IsUnique();
+        builder.HasOne<User>().WithOne().HasForeignKey<Company>(company => company.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
+{
+    public void Configure(EntityTypeBuilder<Document> builder)
+    {
+        builder.ToTable("documents");
+        builder.HasKey(document => document.Id);
+        builder.Property(document => document.Id).ValueGeneratedNever();
+        builder.Property(document => document.Type).HasConversion<string>().HasMaxLength(20);
+        builder.Property(document => document.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(document => document.FileKey).HasMaxLength(300);
+        builder.Property(document => document.RejectionReason).HasMaxLength(500);
+        builder.HasIndex(document => new { document.UserId, document.Type });
+        builder.HasIndex(document => document.Status);
+        builder.HasOne<User>().WithMany().HasForeignKey(document => document.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<User>().WithMany().HasForeignKey(document => document.ReviewedBy).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class OtpChallengeConfiguration : IEntityTypeConfiguration<OtpChallenge>
+{
+    public void Configure(EntityTypeBuilder<OtpChallenge> builder)
+    {
+        builder.ToTable("otp_challenges");
+        builder.HasKey(otp => otp.Id);
+        builder.Property(otp => otp.Id).ValueGeneratedNever();
+        builder.Property(otp => otp.Phone).HasMaxLength(13);
+        builder.Property(otp => otp.CodeHash).HasMaxLength(200);
+        builder.HasIndex(otp => new { otp.Phone, otp.CreatedAt });
+    }
+}
+
+internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
+{
+    public void Configure(EntityTypeBuilder<RefreshToken> builder)
+    {
+        builder.ToTable("refresh_tokens");
+        builder.HasKey(token => token.Id);
+        builder.Property(token => token.Id).ValueGeneratedNever();
+        builder.Property(token => token.TokenHash).HasMaxLength(200);
+        builder.HasIndex(token => token.TokenHash).IsUnique();
+        builder.HasOne<User>().WithMany().HasForeignKey(token => token.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
