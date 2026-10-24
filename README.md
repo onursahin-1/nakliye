@@ -94,7 +94,7 @@ Kapsam (coverage) raporu: `dotnet test --collect:"XPlat Code Coverage"`, `npm ru
 
 ## 4. Kalite kapıları
 
-Her pull request'te [GitHub Actions](.github/workflows/ci.yml) çalışır; biri kırmızıysa PR birleştirilmez.
+Her pull request'te ve `main`'e her push'ta [GitHub Actions](.github/workflows/ci.yml) çalışır. Takım kuralı: biri kırmızıysa PR birleştirilmez.
 
 | Kapı | Nasıl denetleniyor |
 | --- | --- |

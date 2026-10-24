@@ -8,7 +8,7 @@ namespace Nakliye.ArchitectureTests;
 
 /// <summary>
 /// Clean Architecture bağımlılık kuralı: bağımlılıklar yalnızca içe doğru akar.
-/// Bu testlerden biri kırılırsa CI kırmızıya döner ve PR birleştirilemez.
+/// Bu testlerden biri kırılırsa CI kırmızıya döner; takım kuralı gereği PR birleştirilmez.
 /// </summary>
 public sealed class LayerDependencyTests
 {

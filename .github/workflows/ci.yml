@@ -1,4 +1,5 @@
-# Kalite kapısı: her pull request'te çalışır. Herhangi bir adım kırmızıysa PR birleştirilmez.
+# Kalite kapısı: her pull request'te ve main'e her push'ta çalışır.
+# Takım kuralı: herhangi bir adım kırmızıysa PR birleştirilmez.# Kalite kapısı: her pull request'te çalışır. Herhangi bir adım kırmızıysa PR birleştirilmez.
 name: CI
 
 on:

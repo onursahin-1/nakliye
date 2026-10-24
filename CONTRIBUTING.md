@@ -4,7 +4,7 @@ Ekip Scrum ile 2 haftalık sprintlerle çalışır. Backlog GitHub Projects'tedi
 
 ## Dal (branch) stratejisi: GitHub Flow
 
-- `main` korumalıdır; doğrudan push kapalıdır.
+- `main`'e doğrudan push yapılmaz (takım kuralı; GitHub'da teknik olarak zorlanmıyor).
 - Her iş kendi dalında yapılır ve pull request ile birleştirilir.
 - Dal adı: `<tür>/<ID>-<kısa-açıklama>`
   - `feature/FR-07-yaricap-arama`
