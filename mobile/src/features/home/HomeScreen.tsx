@@ -1,11 +1,30 @@
+import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { UserInfo, UserStatus } from '@/features/auth/api';
+import { authApi } from '@/features/auth/api';
+import { formatPhone } from '@/features/auth/phone';
 import { useApiHealth } from '@/features/system/useApiHealth';
-import { type UserRole, useSessionStore } from '@/stores/sessionStore';
+import { useAuthStore, withAccessToken } from '@/stores/authStore';
+import { Screen } from '@/ui/components';
+import { ClockIcon, TruckIcon } from '@/ui/icons';
+import { colors, radius } from '@/ui/theme';
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  driver: 'Şoförüm',
-  shipper: 'İşverenim',
+const ROLE_LABELS: Record<UserInfo['role'], string> = {
+  driver: 'Şoför',
+  shipper: 'İşveren',
+  admin: 'Yönetici',
+};
+
+const STATUS_TEXT: Record<UserStatus, { title: string; body: string }> = {
+  pendingApproval: {
+    title: 'Hesabın onay bekliyor',
+    body: 'Belge yükleme adımı bir sonraki sürümde geliyor. Onaylanana kadar ilanlara göz atabilirsin ama iş alamazsın.',
+  },
+  active: { title: 'Hesabın aktif', body: 'İlanlara göz atabilir ve iş alabilirsin.' },
+  rejected: { title: 'Belgelerin reddedildi', body: 'Belgelerini düzeltip yeniden gönderebilirsin.' },
+  suspended: { title: 'Hesabın askıya alındı', body: 'Destek ekibiyle iletişime geç.' },
 };
 
 function healthText(status: 'pending' | 'error' | 'success', data: string | undefined): string {
@@ -14,56 +33,93 @@ function healthText(status: 'pending' | 'error' | 'success', data: string | unde
   return data === 'healthy' ? 'Sunucu ve veritabanı hazır' : 'Sunucu hazır değil';
 }
 
-/** Geçici açılış ekranı: rol seçimi (UC-07 adım 4) ve sunucu durumu. */
+/** Giriş sonrası geçici ana ekran: hesap durumu ve çıkış. İlan ekranları Sprint 2'nin sonraki işleri. */
 export function HomeScreen() {
-  const role = useSessionStore((state) => state.role);
-  const setRole = useSessionStore((state) => state.setRole);
+  const user = useAuthStore((state) => state.user);
+  const setUser = useAuthStore((state) => state.setUser);
+  const signOut = useAuthStore((state) => state.signOut);
   const health = useApiHealth();
 
-  return (
-    <View style={styles.container}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Nakliye
-      </Text>
-      <Text style={styles.subtitle}>Komisyoncusuz yük ve şoför buluşması</Text>
+  // Onay durumu yönetici panelinden değişebilir; ekran her açıldığında güncel hâli sorulur.
+  const me = useQuery({ queryKey: ['me'], queryFn: () => withAccessToken(authApi.me) });
+  useEffect(() => {
+    if (me.data) setUser(me.data);
+  }, [me.data, setUser]);
 
-      <View style={styles.roles}>
-        {(Object.keys(ROLE_LABELS) as UserRole[]).map((key) => (
-          <Pressable
-            key={key}
-            accessibilityRole="button"
-            accessibilityState={{ selected: role === key }}
-            onPress={() => setRole(key)}
-            style={[styles.roleButton, role === key && styles.roleButtonSelected]}>
-            <Text style={[styles.roleText, role === key && styles.roleTextSelected]}>{ROLE_LABELS[key]}</Text>
-          </Pressable>
-        ))}
+  if (!user) return null;
+  const status = STATUS_TEXT[user.status];
+
+  return (
+    <Screen>
+      <View style={styles.brand}>
+        <View style={styles.logo}>
+          <TruckIcon size={22} strokeWidth={2.2} color={colors.accentText} />
+        </View>
+        <Text style={styles.brandName}>Nakliye</Text>
       </View>
 
+      <Text accessibilityRole="header" style={styles.title}>
+        Hoş geldin
+      </Text>
+      <Text style={styles.meta}>
+        {ROLE_LABELS[user.role]} · {formatPhone(user.phone)}
+      </Text>
+
+      <View testID="account-status" style={styles.statusCard}>
+        <ClockIcon size={22} color={colors.accent} />
+        <View style={styles.statusBody}>
+          <Text style={styles.statusTitle}>{status.title}</Text>
+          <Text style={styles.statusText}>{status.body}</Text>
+        </View>
+      </View>
+
+      <View style={styles.spacer} />
       <Text testID="api-health" style={styles.health}>
         {healthText(health.status, health.data)}
       </Text>
-    </View>
+      <Pressable accessibilityRole="button" onPress={() => void signOut()} style={styles.signOut}>
+        <Text style={styles.signOutText}>Çıkış yap</Text>
+      </Pressable>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 16, backgroundColor: '#121418' },
-  title: { fontSize: 34, fontWeight: '700', color: '#EEF0F2' },
-  subtitle: { fontSize: 16, color: '#A3A9B3' },
-  roles: { flexDirection: 'row', gap: 12 },
-  roleButton: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#2F343D',
-    backgroundColor: '#1C1F25',
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 },
+  logo: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  roleButtonSelected: { borderColor: '#F5A524', backgroundColor: 'rgba(245,165,36,0.14)' },
-  roleText: { fontSize: 16, fontWeight: '600', color: '#EEF0F2' },
-  roleTextSelected: { color: '#F7B955' },
-  health: { fontSize: 14, color: '#C4C9D1' },
+  brandName: { fontSize: 26, fontWeight: '700', color: colors.text },
+  title: { marginTop: 36, fontSize: 34, fontWeight: '700', color: colors.text },
+  meta: { marginTop: 6, fontSize: 16, color: colors.textMuted },
+  statusCard: {
+    marginTop: 24,
+    flexDirection: 'row',
+    gap: 12,
+    padding: 16,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  statusBody: { flex: 1, gap: 4 },
+  statusTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  statusText: { fontSize: 15, lineHeight: 21, color: colors.textMuted },
+  spacer: { flex: 1 },
+  health: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
+  signOut: {
+    marginTop: 12,
+    height: 52,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  signOutText: { fontSize: 16, fontWeight: '600', color: colors.text },
 });

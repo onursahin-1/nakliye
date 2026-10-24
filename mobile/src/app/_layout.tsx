@@ -1,17 +1,56 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { createQueryClient } from '@/api/queryClient';
+import { useAuthStore } from '@/stores/authStore';
+import { colors } from '@/ui/theme';
 
+/**
+ * Oturuma göre hangi ekranların açılabileceği burada belirlenir (Stack.Protected).
+ * Giriş yapılınca giriş ekranları geçmişten silinir ve ana ekrana geçilir; çıkışta tersi olur.
+ */
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
+  const status = useAuthStore((state) => state.status);
+  const restore = useAuthStore((state) => state.restore);
+
+  // Uygulama açılırken kayıtlı oturum varsa sessizce yenilenir.
+  useEffect(() => {
+    void restore();
+  }, [restore]);
+
+  const signedIn = status === 'signedIn';
 
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="index" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="giris" />
+          <Stack.Screen name="kod" />
+          <Stack.Screen name="rol" />
+        </Stack.Protected>
+      </Stack>
+      {status === 'loading' ? (
+        <View style={styles.splash}>
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      ) : null}
     </QueryClientProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  splash: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+});

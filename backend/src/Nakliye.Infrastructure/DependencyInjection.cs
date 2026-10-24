@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Nakliye.Application.Abstractions;
+using Nakliye.Application.Auth;
+using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Payments;
 using Nakliye.Infrastructure.Persistence;
 using Nakliye.Infrastructure.Time;
@@ -13,8 +16,10 @@ public static class DependencyInjection
     public const string ConnectionStringName = "Database";
     public const string ReadyTag = "ready";
 
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
+        ArgumentNullException.ThrowIfNull(environment);
+
         var connectionString = configuration.GetConnectionString(ConnectionStringName)
             ?? throw new InvalidOperationException($"'ConnectionStrings:{ConnectionStringName}' ayarı eksik.");
 
@@ -25,9 +30,40 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IPaymentService, FakePaymentService>();
 
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IOtpChallengeRepository, OtpChallengeRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        AddAuth(services, configuration, environment);
+
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("database", tags: [ReadyTag]);
 
         return services;
+    }
+
+    /// <summary>"Auth" ayarlarını okur, doğrular ve UC-07 servislerini kaydeder.</summary>
+    public static AuthOptions ReadAuthOptions(IConfiguration configuration)
+    {
+        var options = configuration.GetSection(AuthOptions.SectionName).Get<AuthOptions>() ?? new AuthOptions();
+        options.Validate();
+        return options;
+    }
+
+    private static void AddAuth(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        var options = ReadAuthOptions(configuration);
+        services.AddSingleton(options);
+        services.AddSingleton(new AuthSettings(
+            ResendCooldown: TimeSpan.FromSeconds(options.ResendCooldownSeconds),
+            RefreshTokenLifetime: TimeSpan.FromDays(options.RefreshTokenDays),
+            ExposeOtpCode: options.ExposeOtpInResponse && environment.IsDevelopment()));
+
+        services.AddSingleton<ISecretHasher, HmacSecretHasher>();
+        services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
+        services.AddSingleton<IOtpCodeGenerator, RandomOtpCodeGenerator>();
+        services.AddSingleton<ISmsSender, LoggingSmsSender>();
+        services.AddScoped<AuthService>();
     }
 }
