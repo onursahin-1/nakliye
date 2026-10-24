@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Nakliye.Domain.Jobs;
+using Nakliye.Domain.Listings;
+using Nakliye.Domain.Users;
 
 namespace Nakliye.Infrastructure.Persistence.Configurations;
 
@@ -8,7 +10,11 @@ internal sealed class JobConfiguration : IEntityTypeConfiguration<Job>
 {
     public void Configure(EntityTypeBuilder<Job> builder)
     {
-        builder.ToTable("jobs");
+        builder.ToTable("jobs", table =>
+        {
+            table.HasCheckConstraint("ck_jobs_freight", "freight > 0");
+            table.HasCheckConstraint("ck_jobs_platform_fee", "platform_fee >= 0 AND platform_fee <= freight");
+        });
         builder.HasKey(job => job.Id);
 
         builder.Property(job => job.Id).HasColumnName("id").ValueGeneratedNever();
@@ -25,5 +31,9 @@ internal sealed class JobConfiguration : IEntityTypeConfiguration<Job>
         builder.HasIndex(job => job.ListingId).IsUnique();
         builder.HasIndex(job => job.DriverId);
         builder.HasIndex(job => job.ShipperId);
+
+        builder.HasOne<Listing>().WithOne().HasForeignKey<Job>(job => job.ListingId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<User>().WithMany().HasForeignKey(job => job.DriverId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<User>().WithMany().HasForeignKey(job => job.ShipperId).OnDelete(DeleteBehavior.Restrict);
     }
 }
