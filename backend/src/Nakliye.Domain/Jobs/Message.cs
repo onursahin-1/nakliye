@@ -38,7 +38,15 @@ public sealed class Message : Entity
         ArgumentNullException.ThrowIfNull(job);
         Guard.Against(senderId != job.DriverId && senderId != job.ShipperId, "Yalnızca işin tarafları mesajlaşabilir.");
         Guard.Against(job.Status == JobStatus.Cancelled, "İptal edilmiş iş için mesaj gönderilemez.");
+        Guard.Against(IsReadOnly(job, now), "Bu iş tamamlanalı 30 günden fazla oldu; yazışma salt okunur.");
         return new Message(Guid.NewGuid(), job.Id, senderId, Guard.NotBlank(body, "Mesaj", MaxLength), photoKey, now);
+    }
+
+    /// <summary>UC-13 1a: iş tamamlandıktan 30 gün sonra yazışma salt okunur olur.</summary>
+    public static bool IsReadOnly(Job job, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        return job.Status == JobStatus.Completed && now > job.StatusChangedAt + Deadlines.MessagingReadOnlyAfter;
     }
 
     public void MarkRead(DateTimeOffset now) => ReadAt ??= now;
