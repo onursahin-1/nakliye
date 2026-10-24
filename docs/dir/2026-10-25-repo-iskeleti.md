@@ -3,7 +3,7 @@
 - **Tarih:** 25 Ekim 2026
 - **Faz / sprint:** Faz 2 · Sprint 1
 - **YZ aracı:** Claude (Anthropic), https://claude.ai
-- **Kullanan:** [Ad Soyad]
+- **Kullanan:** Onur ŞAHİN
 
 ## Ne için kullanıldı?
 

@@ -136,9 +136,9 @@ nakliye/
 
 | Üye | Rol |
 | --- | --- |
-| [Ad Soyad] | Proje Yöneticisi ve Scrum Master |
-| [Ad Soyad] | Ürün Sahibi ve Gereksinim Analisti |
-| [Ad Soyad] | Mobil Geliştirici · Şoför uygulaması |
-| [Ad Soyad] | Mobil Geliştirici · İşveren uygulaması |
-| [Ad Soyad] | Backend ve Veritabanı Geliştirici |
-| [Ad Soyad] | Test, Kalite Güvence ve DevOps |
+| Meryem CAN | Proje Yöneticisi ve Scrum Master |
+| Batuhan KÖKSAL | Ürün Sahibi ve Gereksinim Analisti |
+| Onur ŞAHİN | Mobil Geliştirici |
+| Ebubekir ÇAVDAR | Mobil Geliştirici |
+| Berat Kaan TUNALI | Backend ve Veritabanı Geliştirici |
+| Mert GÜVENDİK | Test, Kalite Güvence ve DevOps |
