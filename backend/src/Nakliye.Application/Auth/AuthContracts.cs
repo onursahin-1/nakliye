@@ -8,12 +8,12 @@ public sealed record AuthSettings(
     TimeSpan RefreshTokenLifetime,
     bool ExposeOtpCode);
 
-public sealed record UserInfo(Guid Id, string Phone, UserRole Role, UserStatus Status, string? FullName)
+public sealed record UserInfo(Guid Id, string Phone, UserRole Role, UserStatus Status, string? FullName, DateTimeOffset? SubmittedAt)
 {
     public static UserInfo From(User user)
     {
         ArgumentNullException.ThrowIfNull(user);
-        return new UserInfo(user.Id, user.Phone, user.Role, user.Status, user.FullName);
+        return new UserInfo(user.Id, user.Phone, user.Role, user.Status, user.FullName, user.SubmittedAt);
     }
 }
 

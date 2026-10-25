@@ -83,6 +83,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 });
 
 app.MapAuthEndpoints();
+app.MapOnboardingEndpoints();
 
 await app.RunAsync();
 

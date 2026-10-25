@@ -1,0 +1,11 @@
+{
+  "identities": [
+    {
+      "name": "nakliye-api",
+      "credentials": [
+        { "accessKey": "nakliye", "secretKey": "nakliye-dev-secret" }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

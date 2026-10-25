@@ -13,3 +13,8 @@ jest.mock('expo-secure-store', () => {
     }),
   };
 });
+
+// Telefondaki davranışla aynı olsun diye React Native'in kendi FormData'sı kullanılır
+// (dosyalar { uri, name, type } olarak eklenir; Node'un FormData'sı bunu metne çevirir).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+globalThis.FormData = require('react-native/Libraries/Network/FormData').default;

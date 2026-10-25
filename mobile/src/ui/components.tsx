@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
+  TextInput,
+  type TextInputProps,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -92,6 +94,52 @@ export function ErrorNote({ children, locked = false }: { children: ReactNode; l
   );
 }
 
+/** Etiketli tek satırlık metin kutusu (tasarımdaki 52 px yükseklik). */
+export function TextField({ label, error, hint, ...input }: TextInputProps & { label: string; error?: string | null; hint?: string }) {
+  return (
+    <View>
+      <Text style={textStyles.label}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        placeholderTextColor={colors.disabledStrong}
+        {...input}
+        style={[styles.field, error ? styles.fieldError : null, input.style]}
+      />
+      {error ? (
+        <Text accessibilityRole="alert" style={textStyles.error}>
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text style={textStyles.help}>{hint}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+type SecondaryButtonProps = { label: string; onPress: () => void; icon?: ReactNode; disabled?: boolean; loading?: boolean };
+
+/** Kart içi ikincil düğme (Fotoğraf çek, Dosya seç, Yükle). */
+export function SecondaryButton({ label, onPress, icon, disabled = false, loading = false }: SecondaryButtonProps) {
+  const inactive = disabled || loading;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      disabled={inactive}
+      onPress={onPress}
+      style={[styles.secondary, inactive && styles.secondaryDisabled]}>
+      {loading ? <ActivityIndicator color={colors.text} /> : icon}
+      <Text style={[styles.secondaryText, inactive && styles.primaryTextDisabled]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Küçük durum etiketi (Yüklendi, Zorunlu, İnceleniyor …). */
+export function Pill({ label, color, background }: { label: string; color: string; background: string }) {
+  return <Text style={[styles.pill, { color, backgroundColor: background }]}>{label}</Text>;
+}
+
 export const textStyles = StyleSheet.create({
   title: { marginTop: 28, fontSize: 34, fontWeight: '700', lineHeight: 38, color: colors.text },
   lead: { marginTop: 8, fontSize: 16, lineHeight: 23, color: colors.textMuted },
@@ -140,4 +188,31 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerSoft,
   },
   errorText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.dangerText },
+  field: {
+    marginTop: 8,
+    height: 52,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontSize: 17,
+    paddingHorizontal: 14,
+  },
+  fieldError: { borderColor: colors.danger },
+  secondary: {
+    flex: 1,
+    height: 44,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.surfaceRaised,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  secondaryDisabled: { opacity: 0.5 },
+  secondaryText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  pill: { fontSize: 12, fontWeight: '600', borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 4, overflow: 'hidden' },
 });

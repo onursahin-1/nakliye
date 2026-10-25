@@ -24,11 +24,27 @@ public sealed partial class Company
     /// <summary>10 haneli vergi kimlik numarası.</summary>
     public string TaxNumber { get; private set; } = string.Empty;
 
-    public static Company Create(Guid shipperId, string name, string taxNumber)
+    public static Company Create(Guid shipperId, string name, string taxNumber) =>
+        new(Guard.NotEmpty(shipperId, "İşveren"), CheckName(name), CheckTaxNumber(taxNumber));
+
+    public void Update(string name, string taxNumber)
+    {
+        Name = CheckName(name);
+        TaxNumber = CheckTaxNumber(taxNumber);
+    }
+
+    private static string CheckName(string name)
+    {
+        var trimmed = Guard.NotBlank(name, "Firma unvanı", 200);
+        Guard.Against(trimmed.Length < 3, "Firma unvanı en az 3 karakter olmalı.");
+        return trimmed;
+    }
+
+    private static string CheckTaxNumber(string taxNumber)
     {
         var tax = (taxNumber ?? string.Empty).Trim();
         Guard.Against(!TenDigits().IsMatch(tax), "Vergi numarası 10 haneli olmalı.");
-        return new Company(Guard.NotEmpty(shipperId, "İşveren"), Guard.NotBlank(name, "Firma unvanı", 200), tax);
+        return tax;
     }
 
     [GeneratedRegex(@"^\d{10}$")]

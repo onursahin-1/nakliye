@@ -19,13 +19,15 @@ function toText(body: unknown): string {
 export function mockApi(routes: Record<string, Queue>) {
   const queues = new Map(Object.entries(routes).map(([key, value]) => [key, Array.isArray(value) ? [...value] : value]));
 
-  const fetchMock = jest.fn((url: string, init?: { method?: string; body?: string }) => {
+  const fetchMock = jest.fn((url: string, init?: { method?: string; body?: unknown }) => {
     const key = `${init?.method ?? 'GET'} ${new URL(url).pathname}`;
     const route = queues.get(key);
     if (!route) return Promise.reject(new Error(`Beklenmeyen istek: ${key}`));
 
     const handler = nextHandler(route);
-    const response = typeof handler === 'function' ? handler(init?.body ? JSON.parse(init.body) : undefined) : handler;
+    // JSON gövde çözülür; form (dosya yükleme) olduğu gibi verilir.
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body;
+    const response = typeof handler === 'function' ? handler(body) : handler;
     return Promise.resolve({
       ok: response.status >= 200 && response.status < 300,
       status: response.status,
@@ -44,6 +46,7 @@ export const sampleUser = {
   role: 'driver' as const,
   status: 'pendingApproval' as const,
   fullName: null,
+  submittedAt: null,
 };
 
 export function sampleSession(suffix = '1') {
@@ -52,6 +55,36 @@ export function sampleSession(suffix = '1') {
     accessTokenExpiresAt: '2026-11-10T09:15:00Z',
     refreshToken: `refresh-${suffix}`,
     user: sampleUser,
+  };
+}
+
+/** Belge ekranı için örnek sunucu yanıtı. */
+export function sampleOnboarding(overrides: Record<string, unknown> = {}) {
+  return {
+    user: { ...sampleUser },
+    company: null,
+    documents: [
+      { type: 'driverLicense', required: true, minFiles: 2, maxFiles: 2, asksValidity: true, validityRequired: true, current: null },
+      { type: 'src', required: true, minFiles: 1, maxFiles: 2, asksValidity: true, validityRequired: false, current: null },
+      { type: 'adr', required: false, minFiles: 1, maxFiles: 2, asksValidity: true, validityRequired: true, current: null },
+    ],
+    canEdit: true,
+    canSubmit: false,
+    missing: ['fullName', 'driverLicense', 'src'],
+    ...overrides,
+  };
+}
+
+export function sampleDocument(type: string, overrides: Record<string, unknown> = {}) {
+  return {
+    id: `doc-${type}`,
+    type,
+    status: 'pending',
+    validUntil: '2031-08-12',
+    fileCount: type === 'driverLicense' ? 2 : 1,
+    uploadedAt: '2026-10-25T10:00:00Z',
+    rejectionReason: null,
+    ...overrides,
   };
 }
 

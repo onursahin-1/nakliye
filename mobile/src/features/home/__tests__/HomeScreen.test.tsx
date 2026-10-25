@@ -24,7 +24,7 @@ describe('HomeScreen', () => {
 
     await renderWithQuery(<HomeScreen />);
 
-    expect(screen.getByText('Hesabın onay bekliyor')).toBeTruthy();
+    expect(screen.getByText('Belgelerini tamamla')).toBeTruthy();
     expect(screen.getByText('Şoför · +90 532 123 45 67')).toBeTruthy();
     expect(await screen.findByText('Sunucu ve veritabanı hazır')).toBeTruthy();
   });

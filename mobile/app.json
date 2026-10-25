@@ -23,7 +23,15 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Belgelerinin fotoğrafını galeriden seçebilmen için fotoğraflarına erişmemiz gerekiyor.",
+          "cameraPermission": "Belgelerinin fotoğrafını çekebilmen için kameraya erişmemiz gerekiyor.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "nakliye",
     "experiments": {

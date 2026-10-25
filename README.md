@@ -54,13 +54,26 @@ Durdurmak için `docker compose down`, veritabanını da sıfırlamak için `doc
 ```bash
 cd mobile
 npm install
-cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
 npx expo start
 ```
 
 Terminalde çıkan QR kodu telefondaki **Expo Go** ile okutun. Telefon ve bilgisayar **aynı Wi-Fi ağında** olmalı.
 
-Telefonun API'ye ulaşabilmesi için `mobile/.env` içindeki `EXPO_PUBLIC_API_URL` değerine `localhost` yerine bilgisayarın yerel IP'sini yazın (Windows: `ipconfig` → *IPv4 Address*), ör. `http://192.168.1.20:8080`. Windows güvenlik duvarı izin sorarsa verin.
+Uygulama API'yi kendiliğinden bulur: Expo'yu çalıştıran bilgisayarın 8080 portuna gider. Bunun için API'nin açık olması (yukarıdaki `docker compose up`) yeterli; `.env` gerekmez. Başka bir sunucu kullanılacaksa `mobile/.env.example` dosyasına bakın.
+
+#### Telefonda "Sunucuya ulaşılamıyor" görürseniz
+
+Hata mesajının sonunda uygulamanın gittiği adres yazar, ör. `(http://192.168.1.20:8080)`.
+
+1. Bilgisayarın tarayıcısında http://localhost:8080/health/ready açın. `Healthy` yazmıyorsa API kapalıdır: Docker Desktop'ı açıp `docker compose up -d --build` çalıştırın.
+2. Telefonun Safari/Chrome'unda mesajdaki adresin sonuna `/health/ready` ekleyip açın. Bilgisayarda açılıp telefonda açılmıyorsa Windows güvenlik duvarı engelliyordur. PowerShell'i **yönetici olarak** açıp bir kez çalıştırın:
+
+   ```powershell
+   New-NetFirewallRule -DisplayName "Nakliye API (8080)" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private
+   ```
+
+   Wi-Fi ağınız Windows'ta "Ortak" görünüyorsa kural uygulanmaz: *Ayarlar → Ağ ve İnternet → Wi-Fi → (ağınız) → Özel ağ* seçin.
+3. Telefon ve bilgisayar aynı Wi-Fi'de olmalı. Okul/şirket ağları cihazların birbirini görmesini engelleyebilir; telefonun kişisel erişim noktası denenebilir.
 
 #### Giriş yapmak (SMS olmadan)
 
@@ -94,11 +107,15 @@ Development ortamında migration'lar açılışta otomatik uygulanır.
 Kimlik doğrulama anahtarları (`Auth:SigningKey`, `Auth:HashKey`) geliştirme için `appsettings.Development.json`'da hazırdır.
 Sunucuya kurarken bunlar ortam değişkeniyle verilir (`Auth__SigningKey`, `Auth__HashKey`, en az 32 karakter); boş bırakılırsa API açılmaz.
 
+Belgeler dosya deposuna (geliştirmede Docker'daki SeaweedFS, `localhost:8333`) **şifreli** yazılır. Şifreleme anahtarı da geliştirme için hazırdır;
+sunucuda `Storage__EncryptionKey` (32 baytlık base64) ortam değişkeniyle verilir. Anahtar kaybolursa depodaki belgeler okunamaz.
+Depo erişim bilgisi `tools/seaweedfs/s3.json` dosyasındadır (yalnızca geliştirme için).
+
 ## 3. Testler
 
 | Bölüm | Komut | Not |
 | --- | --- | --- |
-| Backend (birim + mimari + entegrasyon) | `cd backend && dotnet test` | Entegrasyon testleri gerçek PostGIS ile çalışır; **Docker açık olmalı** |
+| Backend (birim + mimari + entegrasyon) | `cd backend && dotnet test` | Entegrasyon testleri gerçek PostGIS ve dosya deposu (SeaweedFS) konteynerleriyle çalışır; **Docker açık olmalı** |
 | Mobil | `cd mobile && npm test` | Jest + React Native Testing Library |
 | Yönetici paneli | `cd admin && npm test` | Vitest + Testing Library |
 | Lint ve tip kontrolü | `npm run lint`, `npm run typecheck` (mobile ve admin içinde) | |

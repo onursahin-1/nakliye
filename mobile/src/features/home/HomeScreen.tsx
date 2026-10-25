@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { UserInfo, UserStatus } from '@/features/auth/api';
+import type { UserInfo } from '@/features/auth/api';
 import { authApi } from '@/features/auth/api';
 import { formatPhone } from '@/features/auth/phone';
 import { useApiHealth } from '@/features/system/useApiHealth';
 import { useAuthStore, withAccessToken } from '@/stores/authStore';
-import { Screen } from '@/ui/components';
+import { PrimaryButton, Screen } from '@/ui/components';
 import { ClockIcon, TruckIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
 
@@ -17,15 +18,34 @@ const ROLE_LABELS: Record<UserInfo['role'], string> = {
   admin: 'Yönetici',
 };
 
-const STATUS_TEXT: Record<UserStatus, { title: string; body: string }> = {
-  pendingApproval: {
-    title: 'Hesabın onay bekliyor',
-    body: 'Belge yükleme adımı bir sonraki sürümde geliyor. Onaylanana kadar ilanlara göz atabilirsin ama iş alamazsın.',
+type AccountStage = 'notSubmitted' | 'review' | 'rejected' | 'active' | 'suspended';
+
+type StageText = { title: string; body: string; action?: { label: string; href: '/belgeler' | '/basvuru' } };
+
+const STAGE_TEXT: Record<AccountStage, StageText> = {
+  notSubmitted: {
+    title: 'Belgelerini tamamla',
+    body: 'Belgelerin onaylanınca iş alabilirsin. Bu sırada ilanlara göz atabilirsin.',
+    action: { label: 'Belgelerini yükle', href: '/belgeler' },
+  },
+  review: {
+    title: 'Belgelerin inceleniyor',
+    body: 'Onaylanana kadar ilanlara göz atabilirsin ama iş alamazsın.',
+    action: { label: 'Başvuru durumunu gör', href: '/basvuru' },
+  },
+  rejected: {
+    title: 'Bir belgen düzeltilmeli',
+    body: 'Reddedilen belgeyi yeniden yükleyip başvurunu tekrar gönderebilirsin.',
+    action: { label: 'Başvuru durumunu gör', href: '/basvuru' },
   },
   active: { title: 'Hesabın aktif', body: 'İlanlara göz atabilir ve iş alabilirsin.' },
-  rejected: { title: 'Belgelerin reddedildi', body: 'Belgelerini düzeltip yeniden gönderebilirsin.' },
   suspended: { title: 'Hesabın askıya alındı', body: 'Destek ekibiyle iletişime geç.' },
 };
+
+export function stageOf(user: UserInfo): AccountStage {
+  if (user.status === 'pendingApproval') return user.submittedAt ? 'review' : 'notSubmitted';
+  return user.status;
+}
 
 function healthText(status: 'pending' | 'error' | 'success', data: string | undefined): string {
   if (status === 'pending') return 'Sunucu kontrol ediliyor…';
@@ -38,7 +58,17 @@ export function HomeScreen() {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
   const signOut = useAuthStore((state) => state.signOut);
+  const justRegistered = useAuthStore((state) => state.justRegistered);
+  const setJustRegistered = useAuthStore((state) => state.setJustRegistered);
+  const router = useRouter();
   const health = useApiHealth();
+
+  // Kayıt yeni bittiyse akış belge ekranıyla (Kayıt 4/4) devam eder.
+  useEffect(() => {
+    if (!justRegistered) return;
+    setJustRegistered(false);
+    router.push('/belgeler');
+  }, [justRegistered, setJustRegistered, router]);
 
   // Onay durumu yönetici panelinden değişebilir; ekran her açıldığında güncel hâli sorulur.
   const me = useQuery({ queryKey: ['me'], queryFn: () => withAccessToken(authApi.me) });
@@ -47,7 +77,7 @@ export function HomeScreen() {
   }, [me.data, setUser]);
 
   if (!user) return null;
-  const status = STATUS_TEXT[user.status];
+  const status = STAGE_TEXT[stageOf(user)];
 
   return (
     <Screen>
@@ -72,6 +102,11 @@ export function HomeScreen() {
           <Text style={styles.statusText}>{status.body}</Text>
         </View>
       </View>
+      {status.action ? (
+        <View style={styles.action}>
+          <PrimaryButton label={status.action.label} onPress={() => router.push(status.action!.href)} />
+        </View>
+      ) : null}
 
       <View style={styles.spacer} />
       <Text testID="api-health" style={styles.health}>
@@ -107,6 +142,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
+  action: { marginTop: 16 },
   statusBody: { flex: 1, gap: 4 },
   statusTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   statusText: { fontSize: 15, lineHeight: 21, color: colors.textMuted },
