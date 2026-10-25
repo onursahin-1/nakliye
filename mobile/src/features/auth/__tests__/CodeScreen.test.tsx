@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Keyboard } from 'react-native';
 
 import { CodeScreen } from '@/features/auth/CodeScreen';
 import { useAuthStore } from '@/stores/authStore';
@@ -28,6 +29,7 @@ describe('CodeScreen (UC-07 adım 3)', () => {
     await cleanup();
     useAuthStore.setState(initial, true);
     jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   it('sends the user back to the phone screen without a number', async () => {
@@ -43,6 +45,17 @@ describe('CodeScreen (UC-07 adım 3)', () => {
     expect(screen.getByText('+90 532 123 45 67')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Doğrulama kodu'), '12a45');
     expect(screen.getByRole('button', { name: 'Doğrula' })).toBeDisabled();
+  });
+
+  it('closes the keyboard after the sixth digit', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await startOnCodeScreen();
+
+    await fireEvent.changeText(screen.getByLabelText('Doğrulama kodu'), '12345');
+    expect(dismiss).not.toHaveBeenCalled();
+
+    await fireEvent.changeText(screen.getByLabelText('Doğrulama kodu'), '123456');
+    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 
   it('continues to role selection for a new number', async () => {

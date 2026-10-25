@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Keyboard } from 'react-native';
 
 import { PhoneScreen } from '@/features/auth/PhoneScreen';
 import { useAuthStore } from '@/stores/authStore';
@@ -15,6 +16,7 @@ describe('PhoneScreen (UC-07 adım 1)', () => {
     await cleanup();
     useAuthStore.setState(initial, true);
     jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   it('keeps the button disabled until the number is valid', async () => {
@@ -25,6 +27,24 @@ describe('PhoneScreen (UC-07 adım 1)', () => {
     await fireEvent.changeText(screen.getByLabelText('Cep telefonu'), '0532 123 45 67');
 
     expect(button).toBeEnabled();
+  });
+
+  it('closes the keyboard once the number is complete (iOS number pad has no return key)', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await renderWithQuery(<PhoneScreen />);
+
+    await fireEvent.changeText(screen.getByLabelText('Cep telefonu'), '532123456');
+    expect(dismiss).not.toHaveBeenCalled();
+
+    await fireEvent.changeText(screen.getByLabelText('Cep telefonu'), '5321234567');
+    expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the keyboard when tapping outside the input', async () => {
+    await renderWithQuery(<PhoneScreen />);
+
+    expect(screen.getByTestId('screen-scroll').props.keyboardShouldPersistTaps).toBe('handled');
+    expect(screen.getByTestId('screen-scroll').props.keyboardDismissMode).toBe('on-drag');
   });
 
   it('explains the expected format for a wrong number', async () => {

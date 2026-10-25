@@ -1,13 +1,42 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AlertIcon, ChevronLeftIcon, LockIcon } from './icons';
 import { colors, radius } from './theme';
 
-/** Kayıt akışı ekranlarının ortak iskeleti. */
+/**
+ * Kayıt akışı ekranlarının ortak iskeleti.
+ * - Klavye açılınca içerik yukarı kayar; alttaki ana düğme klavyenin arkasında kalmaz.
+ * - Boş bir yere dokunmak veya ekranı aşağı sürüklemek klavyeyi kapatır
+ *   (iOS'un sayı klavyesinde "Bitti" tuşu olmadığı için gerekli).
+ * - Küçük ekranlarda içerik kaydırılabilir.
+ */
 export function Screen({ children }: { children: ReactNode }) {
-  return <SafeAreaView style={styles.screen}>{children}</SafeAreaView>;
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView
+          testID="screen-scroll"
+          style={styles.flex}
+          contentContainerStyle={styles.screen}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}>
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
 }
 
 /** Kayıt adımı göstergesi (1/4 … 4/4). */
@@ -75,7 +104,9 @@ export const textStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 },
+  safeArea: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
+  screen: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 },
   progress: { flex: 1, flexDirection: 'row', gap: 4 },
   progressSegment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
   progressSegmentDone: { backgroundColor: colors.accent },
