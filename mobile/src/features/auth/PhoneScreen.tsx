@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import { authApi } from '@/features/auth/api';
@@ -65,7 +65,12 @@ export function PhoneScreen() {
           accessibilityLabel="Cep telefonu"
           accessibilityLabelledBy="phone-label"
           value={national}
-          onChangeText={(text) => setNational(cleanNationalNumber(text))}
+          onChangeText={(text) => {
+            const cleaned = cleanNationalNumber(text);
+            setNational(cleaned);
+            // Numara tamamlanınca klavye kapanır, "Kodu gönder" görünür.
+            if (isValidNationalNumber(cleaned)) Keyboard.dismiss();
+          }}
           keyboardType="phone-pad"
           autoComplete="tel"
           textContentType="telephoneNumber"

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import { authApi, type VerifyResult } from '@/features/auth/api';
@@ -55,7 +55,12 @@ function useCodeFlow(phone: string) {
     onError: (error) => setProblem(toProblem(error)),
   });
 
-  const onChangeCode = (text: string) => setCode(text.replace(/\D/g, '').slice(0, 6));
+  const onChangeCode = (text: string) => {
+    const digits = text.replace(/\D/g, '').slice(0, 6);
+    setCode(digits);
+    // 6 hane girilince klavye kapanır, "Doğrula" görünür.
+    if (digits.length === 6) Keyboard.dismiss();
+  };
   return { code, onChangeCode, problem, verify, resend };
 }
 
