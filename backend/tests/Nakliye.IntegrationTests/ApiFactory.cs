@@ -28,7 +28,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly IContainer _storage = new ContainerBuilder("chrislusf/seaweedfs:4.48")
         .WithResourceMapping(new FileInfo(Path.Combine(RepoRoot(), "tools", "seaweedfs", "s3.json")), "/etc/seaweedfs/")
-        .WithCommand("server", "-dir=/data", "-s3", $"-s3.port={S3Port}", "-s3.config=/etc/seaweedfs/s3.json", "-volume.max=5")
+        .WithCommand("server", "-dir=/data", "-s3", $"-s3.port={S3Port}", "-s3.config=/etc/seaweedfs/s3.json", "-volume.max=100", "-master.volumeSizeLimitMB=1024")
         .WithPortBinding(S3Port, assignRandomHostPort: true)
         .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
             .ForPort(S3Port)

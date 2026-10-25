@@ -65,7 +65,7 @@ Uygulama API'yi kendiliğinden bulur: Expo'yu çalıştıran bilgisayarın 8080 
 
 Hata mesajının sonunda uygulamanın gittiği adres yazar, ör. `(http://192.168.1.20:8080)`.
 
-1. Bilgisayarın tarayıcısında http://localhost:8080/health/ready açın. `Healthy` yazmıyorsa API kapalıdır: Docker Desktop'ı açıp `docker compose up -d --build` çalıştırın.
+1. Bilgisayarın tarayıcısında http://localhost:8080/health/ready açın. `Healthy` yazmıyorsa API, veritabanı veya dosya deposundan biri hazır değildir: Docker Desktop'ı açıp `docker compose up -d --build` çalıştırın, `docker compose ps` ile üçünün de `healthy`/`running` olduğuna bakın. Sebebi `docker compose logs --tail 50 api storage` gösterir. Dosya deposu açılışta 15–20 saniye sürebilir.
 2. Telefonun Safari/Chrome'unda mesajdaki adresin sonuna `/health/ready` ekleyip açın. Bilgisayarda açılıp telefonda açılmıyorsa Windows güvenlik duvarı engelliyordur. PowerShell'i **yönetici olarak** açıp bir kez çalıştırın:
 
    ```powershell

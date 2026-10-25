@@ -40,12 +40,13 @@ public static class DependencyInjection
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<OnboardingService>();
 
-        AddStorage(services, configuration);
+        AddStorage(services, configuration, environment);
 
         AddAuth(services, configuration, environment);
 
         services.AddHealthChecks()
-            .AddDbContextCheck<AppDbContext>("database", tags: [ReadyTag]);
+            .AddDbContextCheck<AppDbContext>("database", tags: [ReadyTag])
+            .AddCheck<StorageHealthCheck>("storage", tags: [ReadyTag]);
 
         return services;
     }
@@ -58,9 +59,10 @@ public static class DependencyInjection
         return options;
     }
 
-    private static void AddStorage(IServiceCollection services, IConfiguration configuration)
+    private static void AddStorage(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         var options = configuration.GetSection(StorageOptions.SectionName).Get<StorageOptions>() ?? new StorageOptions();
+        options.ShowErrorDetails = environment.IsDevelopment();
         var key = options.ReadEncryptionKey();
         services.AddSingleton(options);
         services.AddSingleton<S3FileStorage>();

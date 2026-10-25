@@ -92,9 +92,11 @@ async function send(path: string, { method = 'GET', body, form, token, signal }:
 
   try {
     return await fetch(`${API_URL}${path}`, { method, headers, body: buildBody(body, form), signal });
-  } catch {
-    // Geliştirirken hangi adrese gidildiği görünsün; yanlış IP veya kapalı API hemen anlaşılır.
-    const where = __DEV__ ? ` (${API_URL})` : '';
+  } catch (error) {
+    // Geliştirirken hangi adrese gidildiği ve asıl hata görünsün (ör. "Network request failed" = bağlantı
+    // kurulamadı veya dosya okunamadı; "timed out" = sunucu yanıt vermedi).
+    const detail = error instanceof Error ? `, ${error.message}` : '';
+    const where = __DEV__ ? ` (${API_URL}${detail})` : '';
     throw new ApiError(0, `Sunucuya ulaşılamıyor. İnternet bağlantını kontrol et.${where}`, 'network');
   }
 }

@@ -14,7 +14,35 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
-// Telefondaki davranışla aynı olsun diye React Native'in kendi FormData'sı kullanılır
-// (dosyalar { uri, name, type } olarak eklenir; Node'un FormData'sı bunu metne çevirir).
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-globalThis.FormData = require('react-native/Libraries/Network/FormData').default;
+// Telefondaki FormData ile aynısı: React Native'in FormData'sı + Expo'nun yaması (expo/src/winter/runtime.native.ts).
+// Dosya gönderim biçimi bununla ve Expo'nun form kodlayıcısıyla test edilir (uploadForm.test.ts).
+/* eslint-disable @typescript-eslint/no-require-imports */
+const { installFormDataPatch } = jest.requireActual('expo/src/winter/FormData');
+const RNFormData = require('react-native/Libraries/Network/FormData').default;
+installFormDataPatch(RNFormData);
+globalThis.FormData = RNFormData;
+/* eslint-enable @typescript-eslint/no-require-imports */
+
+// expo-file-system'in File nesnesi yerel modül ister; testte aynı arayüzü (name, type, bytes) taklit eder.
+jest.mock('expo-file-system', () => {
+  class MockFile {
+    uri: string;
+
+    constructor(uri: string) {
+      this.uri = uri;
+    }
+
+    get name() {
+      return this.uri.split('/').pop() ?? '';
+    }
+
+    get type() {
+      return this.uri.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg';
+    }
+
+    bytes() {
+      return Promise.resolve(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]));
+    }
+  }
+  return { File: MockFile };
+});

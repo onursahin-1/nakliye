@@ -1,4 +1,3 @@
-import { useMutation } from '@tanstack/react-query';
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -17,10 +16,12 @@ import {
 import { LockIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
 
-import { onboardingApi, type OnboardingView, type ProfileInput } from './api';
+import type { DocumentSlot, DocumentType, OnboardingView, ProfileInput } from './api';
 import { DocumentCard } from './DocumentCard';
-import { describeMissing } from './documentTexts';
+import { DOCUMENT_TEXTS, describeMissing } from './documentTexts';
+import { initialDraft, planSubmission, type Draft, type DraftUpdate, type SubmissionPlan } from './draftModel';
 import { useOnboarding, useOnboardingCache } from './useOnboarding';
+import { useSubmitApplication } from './useSubmitApplication';
 
 /** UC-07 adım 5: şoför belgeleri veya işveren firma bilgileri (tasarım: Kayıt 4/4). */
 export function DocumentsScreen() {
@@ -55,38 +56,58 @@ function initialFields(view: OnboardingView): ProfileFields {
   };
 }
 
-/** Henüz kaydedilmemiş form alanlarıyla birlikte göndermek için eksikler. */
-function localMissing(view: OnboardingView, fields: ProfileFields, isShipper: boolean): string[] {
+/** "Onaya gönder" kapalıysa nedenleri: eksik bilgiler ve belgeler, yarım kalmış belgeler. */
+function blockers(fields: ProfileFields, isShipper: boolean, plan: SubmissionPlan): string[] {
   const missing: string[] = [];
   if (fields.fullName.trim().length < 3) missing.push('fullName');
   if (isShipper && (fields.companyName.trim().length < 3 || !/^\d{10}$/.test(fields.taxNumber))) missing.push('company');
-  return [...missing, ...view.missing.filter((item) => item !== 'fullName' && item !== 'company')];
+  missing.push(...plan.missing);
+
+  const reasons: string[] = [];
+  if (missing.length > 0) reasons.push(`Göndermek için ${describeMissing(missing)} gerekli.`);
+  for (const type of plan.incomplete) {
+    reasons.push(`${DOCUMENT_TEXTS[type].title} isteğe bağlı: eksiklerini tamamla ya da "Temizle"ye bas.`);
+  }
+  return reasons;
 }
+
+function profileInput(fields: ProfileFields, isShipper: boolean): ProfileInput {
+  return isShipper
+    ? { fullName: fields.fullName, companyName: fields.companyName, taxNumber: fields.taxNumber }
+    : { fullName: fields.fullName };
+}
+
+type Drafts = Partial<Record<DocumentType, Draft>>;
 
 function DocumentsForm({ view }: { view: OnboardingView }) {
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
   const cache = useOnboardingCache();
   const [fields, setFields] = useState(() => initialFields(view));
+  const [drafts, setDrafts] = useState<Drafts>({});
   const isShipper = view.user.role === 'shipper';
-  const missing = localMissing(view, fields, isShipper);
+  const plan = planSubmission(view, drafts);
+  const reasons = blockers(fields, isShipper, plan);
 
-  const submit = useMutation({
-    mutationFn: async () => {
-      const input: ProfileInput = isShipper
-        ? { fullName: fields.fullName, companyName: fields.companyName, taxNumber: fields.taxNumber }
-        : { fullName: fields.fullName };
-      await onboardingApi.updateProfile(input);
-      return onboardingApi.submit();
-    },
+  const sender = useSubmitApplication({
     onSuccess: (result) => {
       cache.set(result);
       setUser(result.user);
       router.replace('/basvuru');
     },
+    onPartialUpload: (uploaded) => {
+      setDrafts((current) => {
+        const next = { ...current };
+        for (const type of uploaded) delete next[type];
+        return next;
+      });
+      void cache.refresh();
+    },
   });
 
   const update = (patch: Partial<ProfileFields>) => setFields((current) => ({ ...current, ...patch }));
+  const updateDraft = (slot: DocumentSlot, update: DraftUpdate) =>
+    setDrafts((current) => ({ ...current, [slot.type]: update(current[slot.type] ?? initialDraft(slot)) }));
 
   return (
     <Screen>
@@ -109,7 +130,14 @@ function DocumentsForm({ view }: { view: OnboardingView }) {
       <Text style={styles.section}>{isShipper ? 'BELGE' : 'BELGELER'}</Text>
       <View style={styles.cards}>
         {view.documents.map((slot) => (
-          <DocumentCard key={slot.type} slot={slot} canEdit={view.canEdit} onUploaded={() => void cache.refresh()} />
+          <DocumentCard
+            key={slot.type}
+            slot={slot}
+            draft={drafts[slot.type] ?? initialDraft(slot)}
+            onDraftChange={(update) => updateDraft(slot, update)}
+            canEdit={view.canEdit && !sender.isPending}
+            uploadError={sender.uploadErrors[slot.type]}
+          />
         ))}
       </View>
 
@@ -121,17 +149,35 @@ function DocumentsForm({ view }: { view: OnboardingView }) {
         </Text>
       </View>
 
-      {submit.error ? (
+      {sender.generalError ? (
         <View style={styles.error}>
-          <ErrorNote>{submit.error instanceof ApiError ? submit.error.message : 'Gönderilemedi. Tekrar dene.'}</ErrorNote>
+          <ErrorNote>{sender.generalError}</ErrorNote>
+        </View>
+      ) : null}
+      {sender.failed ? (
+        <View style={styles.error}>
+          <ErrorNote>Bir belge yüklenemedi; ayrıntı ilgili kartta. Düzeltip tekrar gönder.</ErrorNote>
         </View>
       ) : null}
 
       <View style={styles.spacer} />
-      <PrimaryButton label="Onaya gönder" disabled={missing.length > 0} loading={submit.isPending} onPress={() => submit.mutate()} />
-      {missing.length > 0 ? (
-        <Text style={styles.hint}>Göndermek için {describeMissing(missing)} gerekli.</Text>
-      ) : null}
+      <PrimaryButton
+        label="Onaya gönder"
+        disabled={reasons.length > 0}
+        loading={sender.isPending}
+        onPress={() => sender.submit({ profile: profileInput(fields, isShipper), plan })}
+      />
+      {sender.progress ? (
+        <Text style={styles.hint}>
+          Belgeler yükleniyor ({sender.progress.done + 1}/{sender.progress.total})…
+        </Text>
+      ) : (
+        reasons.map((reason) => (
+          <Text key={reason} style={styles.hint}>
+            {reason}
+          </Text>
+        ))
+      )}
     </Screen>
   );
 }
