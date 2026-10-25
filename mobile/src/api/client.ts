@@ -70,24 +70,28 @@ function toApiError(status: number, text: string): ApiError {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PUT';
+  /** JSON olarak gönderilir. */
   body?: unknown;
+  /** Dosya yüklemek için (multipart/form-data); verilirse body yok sayılır. */
+  form?: FormData;
   token?: string | null;
   signal?: AbortSignal;
 };
 
-async function send(path: string, { method = 'GET', body, token, signal }: RequestOptions): Promise<Response> {
+function buildBody(body: unknown, form: FormData | undefined): BodyInit | undefined {
+  if (form) return form;
+  return body === undefined ? undefined : JSON.stringify(body);
+}
+
+async function send(path: string, { method = 'GET', body, form, token, signal }: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // Form gönderiminde Content-Type'ı fetch kendisi (sınır/boundary ile) yazar.
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
-    return await fetch(`${API_URL}${path}`, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
-    });
+    return await fetch(`${API_URL}${path}`, { method, headers, body: buildBody(body, form), signal });
   } catch {
     // Geliştirirken hangi adrese gidildiği görünsün; yanlış IP veya kapalı API hemen anlaşılır.
     const where = __DEV__ ? ` (${API_URL})` : '';

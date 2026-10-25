@@ -46,6 +46,12 @@ public sealed partial class User : Entity
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>Belgelerin yönetici incelemesine gönderildiği an (UC-07 adım 6). null: henüz gönderilmedi.</summary>
+    public DateTimeOffset? SubmittedAt { get; private set; }
+
+    /// <summary>Başvuru gönderildi ve yönetici kararı bekleniyor; bu sırada belgeler değiştirilemez.</summary>
+    public bool IsUnderReview => Status == UserStatus.PendingApproval && SubmittedAt is not null;
+
     /// <summary>UC-07: şoför veya işveren olarak kayıt. Hesap belge onayına kadar beklemede kalır.</summary>
     public static User Register(string phone, UserRole role, DateTimeOffset now)
     {
@@ -85,6 +91,23 @@ public sealed partial class User : Entity
     {
         Guard.InState(Status, UserStatus.Rejected, "yeniden başvuru");
         Status = UserStatus.PendingApproval;
+    }
+
+    /// <summary>
+    /// UC-07 adım 6 ve 7a: belgeler incelemeye gönderilir. Reddedilmiş başvuru düzeltilip yeniden gönderilebilir.
+    /// Belgelerin tamam olup olmadığını Application katmanı denetler.
+    /// </summary>
+    public void SubmitForReview(DateTimeOffset now)
+    {
+        Guard.Against(Role == UserRole.Admin, "Yönetici hesabı başvuru göndermez.");
+        Guard.Against(IsUnderReview, "Başvurun zaten inceleniyor.");
+        if (Status == UserStatus.Rejected)
+        {
+            Resubmit();
+        }
+
+        Guard.InState(Status, UserStatus.PendingApproval, "başvuru gönderme");
+        SubmittedAt = now;
     }
 
     public void Suspend()

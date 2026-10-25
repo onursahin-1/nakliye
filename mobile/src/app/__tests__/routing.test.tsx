@@ -5,12 +5,22 @@ import RootLayout from '@/app/_layout';
 import GirisRoute from '@/app/giris';
 import IndexRoute from '@/app/index';
 import KodRoute from '@/app/kod';
+import BasvuruRoute from '@/app/basvuru';
+import BelgelerRoute from '@/app/belgeler';
 import RolRoute from '@/app/rol';
 import { tokenStorage } from '@/features/auth/tokenStorage';
 import { useAuthStore } from '@/stores/authStore';
-import { mockApi, sampleSession, sampleUser } from '@/test/fetchMock';
+import { mockApi, sampleOnboarding, sampleSession, sampleUser } from '@/test/fetchMock';
 
-const routes = { _layout: RootLayout, index: IndexRoute, giris: GirisRoute, kod: KodRoute, rol: RolRoute };
+const routes = {
+  _layout: RootLayout,
+  index: IndexRoute,
+  giris: GirisRoute,
+  kod: KodRoute,
+  rol: RolRoute,
+  belgeler: BelgelerRoute,
+  basvuru: BasvuruRoute,
+};
 const initial = useAuthStore.getState();
 
 describe('oturuma göre yönlendirme', () => {
@@ -38,7 +48,7 @@ describe('oturuma göre yönlendirme', () => {
 
     await renderRouter(routes, { initialUrl: '/' });
 
-    expect(await screen.findByText('Hesabın onay bekliyor')).toBeTruthy();
+    expect(await screen.findByText('Belgelerini tamamla')).toBeTruthy();
     expect(screen).toHavePathname('/');
   });
 
@@ -51,5 +61,24 @@ describe('oturuma göre yönlendirme', () => {
 
     expect(await screen.findByText('Hoş geldin')).toBeTruthy();
     expect(screen).toHavePathname('/');
+  });
+
+  it('continues to the documents screen right after registration', async () => {
+    mockApi({
+      'GET /me': { status: 200, body: sampleUser },
+      'GET /health/ready': { status: 200, body: 'Healthy' },
+      'GET /me/onboarding': { status: 200, body: sampleOnboarding() },
+    });
+    await renderRouter(routes, { initialUrl: '/giris' });
+    await screen.findByText('Telefon numaran');
+
+    await act(async () => {
+      useAuthStore.getState().setJustRegistered(true);
+      await useAuthStore.getState().setSession(sampleSession());
+    });
+
+    expect(await screen.findByText('Kimlik ve belgelerin')).toBeTruthy();
+    expect(screen).toHavePathname('/belgeler');
+    expect(useAuthStore.getState().justRegistered).toBe(false);
   });
 });

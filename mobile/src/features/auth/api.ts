@@ -11,6 +11,8 @@ export type UserInfo = {
   role: UserRole;
   status: UserStatus;
   fullName: string | null;
+  /** Belgelerin incelemeye gönderildiği an; null ise henüz gönderilmedi. */
+  submittedAt: string | null;
 };
 
 export type Session = {

@@ -4,7 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Auth;
+using Nakliye.Application.Onboarding;
 using Nakliye.Infrastructure.Auth;
+using Nakliye.Infrastructure.Storage;
 using Nakliye.Infrastructure.Payments;
 using Nakliye.Infrastructure.Persistence;
 using Nakliye.Infrastructure.Time;
@@ -34,6 +36,11 @@ public static class DependencyInjection
         services.AddScoped<IOtpChallengeRepository, OtpChallengeRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IDocumentRepository, DocumentRepository>();
+        services.AddScoped<ICompanyRepository, CompanyRepository>();
+        services.AddScoped<OnboardingService>();
+
+        AddStorage(services, configuration);
 
         AddAuth(services, configuration, environment);
 
@@ -49,6 +56,15 @@ public static class DependencyInjection
         var options = configuration.GetSection(AuthOptions.SectionName).Get<AuthOptions>() ?? new AuthOptions();
         options.Validate();
         return options;
+    }
+
+    private static void AddStorage(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = configuration.GetSection(StorageOptions.SectionName).Get<StorageOptions>() ?? new StorageOptions();
+        var key = options.ReadEncryptionKey();
+        services.AddSingleton(options);
+        services.AddSingleton<S3FileStorage>();
+        services.AddSingleton<IFileStorage>(provider => new EncryptedFileStorage(provider.GetRequiredService<S3FileStorage>(), key));
     }
 
     private static void AddAuth(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)

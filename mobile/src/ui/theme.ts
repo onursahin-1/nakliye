@@ -16,9 +16,13 @@ export const colors = {
   info: '#8CC6F3',
   shipper: '#6CB6F0',
   shipperSoft: 'rgba(108,182,240,0.14)',
+  surfaceRaised: '#252931',
+  success: '#7DDBA3',
+  successSoft: 'rgba(92,201,138,0.14)',
+  successBorder: 'rgba(92,201,138,0.45)',
   danger: '#D93A3A',
   dangerText: '#F2A3A6',
   dangerSoft: 'rgba(217,58,58,0.14)',
 } as const;
 
-export const radius = { md: 12, lg: 14, xl: 18 } as const;
+export const radius = { sm: 8, md: 12, lg: 14, card: 16, xl: 18 } as const;

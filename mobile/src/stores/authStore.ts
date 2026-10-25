@@ -24,6 +24,9 @@ type AuthState = {
   accessToken: string | null;
   user: UserInfo | null;
   signup: SignupState;
+  /** Kayıt yeni tamamlandı: ana ekran açılınca belge ekranına geçilir (UC-07 adım 5). */
+  justRegistered: boolean;
+  setJustRegistered: (value: boolean) => void;
   updateSignup: (patch: Partial<SignupState>) => void;
   setSession: (session: Session) => Promise<void>;
   setUser: (user: UserInfo) => void;
@@ -42,6 +45,9 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   accessToken: null,
   user: null,
   signup: EMPTY_SIGNUP,
+  justRegistered: false,
+
+  setJustRegistered: (value) => set({ justRegistered: value }),
 
   updateSignup: (patch) => set((state) => ({ signup: { ...state.signup, ...patch } })),
 
@@ -67,7 +73,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   signOut: async () => {
     const stored = await tokenStorage.getRefreshToken();
     await tokenStorage.clear();
-    set({ status: 'signedOut', accessToken: null, user: null, signup: EMPTY_SIGNUP });
+    set({ status: 'signedOut', accessToken: null, user: null, signup: EMPTY_SIGNUP, justRegistered: false });
     if (stored) await authApi.logout(stored).catch(() => undefined);
   },
 }));

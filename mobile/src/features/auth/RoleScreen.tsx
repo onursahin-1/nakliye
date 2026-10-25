@@ -45,11 +45,15 @@ export function RoleScreen() {
   const router = useRouter();
   const registrationToken = useAuthStore((state) => state.signup.registrationToken);
   const setSession = useAuthStore((state) => state.setSession);
+  const setJustRegistered = useAuthStore((state) => state.setJustRegistered);
 
   const register = useMutation({
     mutationFn: (role: SelectableRole) => authApi.register(registrationToken ?? '', role),
-    // Oturum açılınca _layout.tsx giriş ekranlarını kapatıp ana ekrana geçer.
-    onSuccess: (session) => setSession(session),
+    // Oturum açılınca _layout.tsx giriş ekranlarını kapatıp ana ekrana geçer; ana ekran da belge ekranını açar.
+    onSuccess: (session) => {
+      setJustRegistered(true);
+      return setSession(session);
+    },
   });
 
   if (!registrationToken) return <Redirect href="/giris" />;

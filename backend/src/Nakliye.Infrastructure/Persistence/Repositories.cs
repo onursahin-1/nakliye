@@ -65,3 +65,27 @@ internal sealed class UnitOfWork(AppDbContext db) : IUnitOfWork
         }
     }
 }
+
+internal sealed class DocumentRepository(AppDbContext db) : IDocumentRepository
+{
+    public async Task<IReadOnlyList<Document>> ListForUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.Documents.Where(document => document.UserId == userId).ToListAsync(cancellationToken);
+
+    public Task<Document?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Documents.SingleOrDefaultAsync(document => document.Id == id, cancellationToken);
+
+    public void Add(Document document) => db.Documents.Add(document);
+
+    public void Remove(Document document) => db.Documents.Remove(document);
+}
+
+internal sealed class CompanyRepository(AppDbContext db) : ICompanyRepository
+{
+    public Task<Company?> FindAsync(Guid userId, CancellationToken cancellationToken) =>
+        db.Companies.SingleOrDefaultAsync(company => company.UserId == userId, cancellationToken);
+
+    public Task<bool> IsTaxNumberTakenAsync(string taxNumber, Guid exceptUserId, CancellationToken cancellationToken) =>
+        db.Companies.AnyAsync(company => company.TaxNumber == taxNumber && company.UserId != exceptUserId, cancellationToken);
+
+    public void Add(Company company) => db.Companies.Add(company);
+}

@@ -19,6 +19,7 @@ internal sealed class AppExceptionHandler(IProblemDetailsService problemDetails)
             AppException app => Create(StatusFor(app.Code), app.Message, ToCode(app.Code), app.RetryAt),
             DomainException domain => Create(StatusCodes.Status400BadRequest, domain.Message, "validation", null),
             BadHttpRequestException bad => Create(bad.StatusCode, "İstek okunamadı.", "bad_request", null),
+            FileNotFoundException => Create(StatusCodes.Status404NotFound, "Dosya bulunamadı.", "not_found", null),
             _ => null,
         };
 

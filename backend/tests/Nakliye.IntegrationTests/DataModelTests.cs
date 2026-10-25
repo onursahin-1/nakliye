@@ -15,7 +15,7 @@ public sealed class DataModelTests(ApiFactory factory) : IClassFixture<ApiFactor
 {
     private static readonly string[] ExpectedTables =
     [
-        "companies", "disputes", "documents", "driver_profiles", "job_requests", "job_status_events", "jobs",
+        "companies", "disputes", "document_files", "documents", "driver_profiles", "job_requests", "job_status_events", "jobs",
         "listings", "messages", "otp_challenges", "payments", "ratings", "refresh_tokens", "users", "vehicles",
     ];
 
@@ -26,7 +26,7 @@ public sealed class DataModelTests(ApiFactory factory) : IClassFixture<ApiFactor
     }
 
     [Fact]
-    public async Task Migrations_CreateAllFifteenTables()
+    public async Task Migrations_CreateAllTables()
     {
         var db = NewDb(out var scope);
         using (scope)

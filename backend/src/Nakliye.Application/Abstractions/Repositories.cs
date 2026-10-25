@@ -37,3 +37,24 @@ public interface IUnitOfWork
     /// <summary>Tekil kısıt ihlalinde <see cref="Common.AppException"/> (Conflict) fırlatır.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }
+
+public interface IDocumentRepository
+{
+    Task<IReadOnlyList<Document>> ListForUserAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<Document?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    void Add(Document document);
+
+    void Remove(Document document);
+}
+
+public interface ICompanyRepository
+{
+    Task<Company?> FindAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Vergi numarası başka bir işverende kayıtlı mı?</summary>
+    Task<bool> IsTaxNumberTakenAsync(string taxNumber, Guid exceptUserId, CancellationToken cancellationToken);
+
+    void Add(Company company);
+}

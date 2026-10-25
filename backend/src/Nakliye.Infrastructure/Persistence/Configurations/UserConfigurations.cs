@@ -74,9 +74,12 @@ internal sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
         builder.Property(document => document.Id).ValueGeneratedNever();
         builder.Property(document => document.Type).HasConversion<string>().HasMaxLength(20);
         builder.Property(document => document.Status).HasConversion<string>().HasMaxLength(20);
-        builder.Property(document => document.FileKey).HasMaxLength(300);
         builder.Property(document => document.RejectionReason).HasMaxLength(500);
-        builder.HasIndex(document => new { document.UserId, document.Type });
+
+        // Her türden tek güncel belge: yeniden yüklenen belge eskisinin yerini alır.
+        builder.HasIndex(document => new { document.UserId, document.Type }).IsUnique();
+        builder.HasMany(document => document.Files).WithOne().HasForeignKey(file => file.DocumentId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(document => document.Files).AutoInclude();
         builder.HasIndex(document => document.Status);
         builder.HasOne<User>().WithMany().HasForeignKey(document => document.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<User>().WithMany().HasForeignKey(document => document.ReviewedBy).OnDelete(DeleteBehavior.Restrict);
@@ -109,5 +112,18 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
         builder.Property(token => token.TokenHash).HasMaxLength(200);
         builder.HasIndex(token => token.TokenHash).IsUnique();
         builder.HasOne<User>().WithMany().HasForeignKey(token => token.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class DocumentFileConfiguration : IEntityTypeConfiguration<DocumentFile>
+{
+    public void Configure(EntityTypeBuilder<DocumentFile> builder)
+    {
+        builder.ToTable("document_files", table => table.HasCheckConstraint("ck_document_files_page_index", "page_index BETWEEN 0 AND 1"));
+        builder.HasKey(file => new { file.DocumentId, file.Index });
+        builder.Property(file => file.Index).HasColumnName("page_index");
+        builder.Property(file => file.FileKey).HasMaxLength(300);
+        builder.HasIndex(file => file.FileKey).IsUnique();
+        builder.Property(file => file.ContentType).HasMaxLength(50);
     }
 }
