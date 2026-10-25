@@ -1,5 +1,20 @@
-import { ApiError, apiRequest } from '@/api/client';
+import { API_URL, ApiError, apiRequest, resolveApiUrl } from '@/api/client';
 import { mockApi, problem } from '@/test/fetchMock';
+
+describe('resolveApiUrl', () => {
+  it('prefers the address from .env', () => {
+    expect(resolveApiUrl('https://api.nakliye.dev/', '192.168.1.20:8081')).toBe('https://api.nakliye.dev');
+  });
+
+  it('uses the computer running Expo when .env is empty', () => {
+    expect(resolveApiUrl(undefined, '192.168.1.20:8081')).toBe('http://192.168.1.20:8080');
+    expect(resolveApiUrl('', '192.168.1.20:8081')).toBe('http://192.168.1.20:8080');
+  });
+
+  it('falls back to localhost without a dev server', () => {
+    expect(resolveApiUrl(undefined, undefined)).toBe('http://localhost:8080');
+  });
+});
 
 describe('apiRequest', () => {
   afterEach(() => jest.restoreAllMocks());
@@ -39,6 +54,7 @@ describe('apiRequest', () => {
     const error = await apiRequest('/me').catch((e: unknown) => e);
 
     expect(error).toMatchObject({ status: 0, code: 'network' });
+    expect((error as ApiError).message).toContain(API_URL);
   });
 
   it('returns undefined for empty successful responses', async () => {

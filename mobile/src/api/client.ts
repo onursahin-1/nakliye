@@ -1,12 +1,27 @@
+import Constants from 'expo-constants';
+
 /**
  * Backend'e giden tüm istekler buradan geçer. Ekranlar bu dosyayı doğrudan çağırmaz;
  * features/ içindeki hook'lar ve api dosyaları kullanır.
- *
- * API adresi .env dosyasındaki EXPO_PUBLIC_API_URL değişkeninden okunur.
- * Telefonda Expo Go ile çalışırken localhost yerine bilgisayarın yerel IP'si yazılmalı
- * (ör. http://192.168.1.20:8080).
  */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
+
+/** Geliştirme ortamında API'nin çalıştığı port (docker-compose ve launchSettings ile aynı). */
+const DEV_API_PORT = 8080;
+
+/**
+ * API adresini belirler:
+ * 1. .env'de EXPO_PUBLIC_API_URL varsa o kullanılır (sunucu, tünel veya farklı port için).
+ * 2. Yoksa Expo'nun geliştirme sunucusunun adresi alınır (ör. 192.168.1.20:8081) ve
+ *    aynı bilgisayarın 8080 portuna gidilir. Telefon ve bilgisayar aynı Wi-Fi'deyse ayar gerekmez.
+ * 3. İkisi de yoksa (ör. testler) localhost.
+ */
+export function resolveApiUrl(envUrl: string | undefined, devServerHostUri: string | undefined): string {
+  if (envUrl) return envUrl.replace(/\/+$/, '');
+  const host = devServerHostUri?.split(':')[0];
+  return host ? `http://${host}:${DEV_API_PORT}` : `http://localhost:${DEV_API_PORT}`;
+}
+
+export const API_URL = resolveApiUrl(process.env.EXPO_PUBLIC_API_URL, Constants.expoConfig?.hostUri);
 
 /** Backend'in ProblemDetails yanıtındaki "code" alanı. */
 export type ApiErrorCode =
@@ -74,7 +89,9 @@ async function send(path: string, { method = 'GET', body, token, signal }: Reque
       signal,
     });
   } catch {
-    throw new ApiError(0, 'Sunucuya ulaşılamıyor. İnternet bağlantını kontrol et.', 'network');
+    // Geliştirirken hangi adrese gidildiği görünsün; yanlış IP veya kapalı API hemen anlaşılır.
+    const where = __DEV__ ? ` (${API_URL})` : '';
+    throw new ApiError(0, `Sunucuya ulaşılamıyor. İnternet bağlantını kontrol et.${where}`, 'network');
   }
 }
 
