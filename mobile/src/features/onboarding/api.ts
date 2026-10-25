@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+
 import { apiRequest } from '@/api/client';
 import type { UserInfo } from '@/features/auth/api';
 import { withAccessToken } from '@/stores/authStore';
@@ -43,12 +45,15 @@ export type ProfileInput = { fullName: string; companyName?: string; taxNumber?:
 /** Telefonda seçilmiş, yüklenmeye hazır dosya. */
 export type PickedFile = { uri: string; name: string; mimeType: string };
 
-function buildUploadForm(validUntil: string | null, files: PickedFile[]): FormData {
+/**
+ * Yükleme formu. Dosya, expo-file-system'in File nesnesi olarak eklenir: Expo'nun fetch'i
+ * React Native'in eski { uri, name, type } biçimini desteklemiyor ("Unsupported FormDataPart implementation").
+ */
+export function buildUploadForm(validUntil: string | null, files: PickedFile[]): FormData {
   const form = new FormData();
   if (validUntil) form.append('validUntil', validUntil);
   for (const file of files) {
-    // React Native'de dosya, yolu (uri) verilerek eklenir; içeriği fetch kendisi okur.
-    form.append('files', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
+    form.append('files', new File(file.uri) as unknown as Blob, file.name);
   }
   return form;
 }

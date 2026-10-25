@@ -27,12 +27,20 @@ services:
     # S3 uyumlu dosya deposu (belgeler, teslim fotoğrafları). Yalnızca API'nin geliştirme kimliği erişebilir
     # (tools/seaweedfs/s3.json); dosyalar API tarafından şifrelenmiş olarak yazılır.
     image: chrislusf/seaweedfs:4.48
-    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -volume.max=5
+    # volume.max: depo her kova (bucket) için 7 birim açar; 5 sınırı yazmaları engelleyebiliyordu.
+    # Birimler diskte yer ayırmaz, yalnızca yazıldıkça büyür.
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -volume.max=100 -master.volumeSizeLimitMB=1024
     ports:
       - "8333:8333"
     volumes:
       - storage-data:/data
       - ./tools/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      # S3 bağlantı noktası açılmadan API başlamasın (SeaweedFS birkaç saniyede hazır olur).
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   api:
     build: ./backend
@@ -46,7 +54,7 @@ services:
       db:
         condition: service_healthy
       storage:
-        condition: service_started
+        condition: service_healthy
 
   pgadmin:
     image: dpage/pgadmin4:9

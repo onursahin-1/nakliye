@@ -23,6 +23,9 @@ public enum AppErrorCode
 
     /// <summary>403: işlem bu hesap için yasak (ör. askıya alınmış hesap).</summary>
     Forbidden = 6,
+
+    /// <summary>503: bağımlı bir servis (ör. dosya deposu) şu an yanıt vermiyor.</summary>
+    ServiceUnavailable = 7,
 }
 
 public sealed class AppException : Exception

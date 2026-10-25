@@ -22,6 +22,9 @@ public sealed class StorageOptions
     /// </summary>
     public string EncryptionKey { get; set; } = string.Empty;
 
+    /// <summary>Depo hatasının asıl sebebi kullanıcıya dönen mesaja eklensin mi? Yalnızca geliştirmede açılır.</summary>
+    public bool ShowErrorDetails { get; set; }
+
     public byte[] ReadEncryptionKey()
     {
         try

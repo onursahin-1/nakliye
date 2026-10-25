@@ -52,6 +52,7 @@ internal sealed class AppExceptionHandler(IProblemDetailsService problemDetails)
         AppErrorCode.Conflict => StatusCodes.Status409Conflict,
         AppErrorCode.Locked => StatusCodes.Status423Locked,
         AppErrorCode.TooManyRequests => StatusCodes.Status429TooManyRequests,
+        AppErrorCode.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
         _ => StatusCodes.Status500InternalServerError,
     };
 

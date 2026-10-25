@@ -31,3 +31,9 @@ export function isNotPast(iso: string, today: Date = new Date()): boolean {
   const local = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   return iso >= local;
 }
+
+/** Yıl iki haneli yazıldıysa (12.08.31) dört haneye tamamlar: 12.08.2031. Belge tarihleri hep 2000'li yıllardadır. */
+export function completeYear(display: string): string {
+  const match = /^(\d{2})\.(\d{2})\.(\d{2})$/.exec(display);
+  return match ? `${match[1]}.${match[2]}.20${match[3]}` : display;
+}

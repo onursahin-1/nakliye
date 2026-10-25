@@ -1,4 +1,4 @@
-import { fromIsoDate, isNotPast, maskDate, toIsoDate } from '@/features/onboarding/dates';
+import { completeYear, fromIsoDate, isNotPast, maskDate, toIsoDate } from '@/features/onboarding/dates';
 import { describeMissing } from '@/features/onboarding/documentTexts';
 
 describe('date helpers', () => {
@@ -18,6 +18,12 @@ describe('date helpers', () => {
     expect(toIsoDate('31.02.2030')).toBeNull();
     expect(toIsoDate('12.13.2030')).toBeNull();
     expect(toIsoDate('12.08.20')).toBeNull();
+  });
+
+  it('completes a two-digit year', () => {
+    expect(completeYear('11.12.32')).toBe('11.12.2032');
+    expect(completeYear('11.12.2032')).toBe('11.12.2032');
+    expect(completeYear('11.12')).toBe('11.12');
   });
 
   it('knows whether a date has passed', () => {

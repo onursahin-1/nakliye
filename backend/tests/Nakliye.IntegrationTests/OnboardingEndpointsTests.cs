@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Nakliye.Infrastructure.Storage;
 using static Nakliye.IntegrationTests.TestUsers;
@@ -121,6 +122,31 @@ public sealed class OnboardingEndpointsTests(ApiFactory factory) : IClassFixture
         Assert.Equal("Uludağ Gıda A.Ş.", saved.GetProperty("company").GetProperty("name").GetString());
         Assert.Equal(["taxCertificate"], Strings(saved.GetProperty("missing")));
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+    }
+
+    [Fact]
+    public async Task StorageOutage_ReturnsClear503Quickly_AndMarksApiNotReady()
+    {
+        using var broken = factory.WithWebHostBuilder(builder => builder.UseSetting("Storage:ServiceUrl", "http://127.0.0.1:1"));
+        using var client = broken.CreateClient();
+        var phone = Seed.RandomPhone();
+        await client.PostAsJsonAsync(Url("/auth/otp"), new { phone });
+        var verify = await ReadAsync(await client.PostAsJsonAsync(Url("/auth/otp/verify"), new { phone, code = factory.Sms.LastCodeFor(phone) }));
+        var session = await ReadAsync(await client.PostAsJsonAsync(Url("/auth/register"), new
+        {
+            registrationToken = verify.GetProperty("registrationToken").GetString(),
+            role = "driver",
+        }));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.GetProperty("accessToken").GetString());
+
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        var upload = await UploadAsync(client, "src", null, ("src.pdf", Pdf));
+        started.Stop();
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, upload.StatusCode);
+        Assert.Contains("Dosya deposuna", await upload.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.True(started.Elapsed < TimeSpan.FromSeconds(30), $"Yanıt {started.Elapsed} sürdü");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync(Url("/health/ready"))).StatusCode);
     }
 
     [Fact]
