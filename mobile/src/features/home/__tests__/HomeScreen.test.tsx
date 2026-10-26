@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import { HomeScreen } from '@/features/home/HomeScreen';
+import { HomeScreen, accountLinks } from '@/features/home/HomeScreen';
 import { useAuthStore } from '@/stores/authStore';
 import { mockApi, sampleSession, sampleUser } from '@/test/fetchMock';
 import { renderWithQuery } from '@/test/render';
@@ -62,5 +62,15 @@ describe('HomeScreen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Çıkış yap' }));
 
     await waitFor(() => expect(useAuthStore.getState().status).toBe('signedOut'));
+  });
+
+  it('offers preferences to drivers and the documents page to active accounts', () => {
+    const labels = (user: typeof sampleUser | Record<string, unknown>) =>
+      accountLinks({ ...sampleUser, ...user } as typeof sampleUser).map((link) => link.label);
+
+    expect(labels({})).toEqual(['Yük tercihlerim']);
+    expect(labels({ status: 'active' })).toEqual(['Yük tercihlerim', 'Belgelerim']);
+    expect(labels({ role: 'shipper', status: 'active' })).toEqual(['Belgelerim']);
+    expect(labels({ status: 'suspended' })).toEqual([]);
   });
 });

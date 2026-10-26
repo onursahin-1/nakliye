@@ -2,6 +2,15 @@ using Nakliye.Domain.Users;
 
 namespace Nakliye.Application.Admin;
 
+/// <summary>Kuyruktaki işin türü: ilk başvuru (veya yeniden gönderim) ya da aktif hesabın belge güncellemesi.</summary>
+public enum ReviewKind
+{
+    Application = 0,
+
+    /// <summary>UC-01 4a: aktif hesap eksik, reddedilmiş ya da süresi dolmuş belgesini yükledi; hesap açık kalır.</summary>
+    DocumentUpdate = 1,
+}
+
 /// <summary>Onay kuyruğundaki bir başvuru (UC-08 adım 1).</summary>
 /// <param name="PendingDocuments">Karar bekleyen belgeler; yeniden gönderimde yalnızca yenilenenler.</param>
 /// <param name="Resubmitted">Daha önce reddedilip düzeltilerek yeniden gönderildi.</param>
@@ -14,7 +23,8 @@ public sealed record ApplicationSummary(
     string? TaxNumber,
     DateTimeOffset SubmittedAt,
     IReadOnlyList<DocumentType> PendingDocuments,
-    bool Resubmitted);
+    bool Resubmitted,
+    ReviewKind Kind);
 
 public sealed record ReviewFile(int Index, string ContentType, long SizeBytes);
 
@@ -43,6 +53,7 @@ public sealed record ApplicationDetail(
     string? FullName,
     DateTimeOffset? SubmittedAt,
     bool UnderReview,
+    ReviewKind Kind,
     ReviewCompany? Company,
     IReadOnlyList<ReviewDocument> Documents,
     IReadOnlyList<ReviewHistoryItem> History);

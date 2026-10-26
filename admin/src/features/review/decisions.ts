@@ -65,7 +65,7 @@ export function expiryOf(doc: ReviewDocument, now: number): Expiry {
 /** Bu gönderimden önce verilmiş karar varsa başvuru düzeltilip yeniden gönderilmiştir. */
 export function isResubmission(detail: ApplicationDetail): boolean {
   const submittedAt = detail.submittedAt
-  if (submittedAt === null) return false
+  if (submittedAt === null || detail.kind === 'documentUpdate') return false
   const sent = new Date(submittedAt).getTime()
   return detail.history.some((h) => new Date(h.reviewedAt).getTime() < sent)
 }

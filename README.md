@@ -85,6 +85,11 @@ Ders projesinde gerçek SMS gönderilmez. Development ortamında 6 haneli kod ik
 Herhangi bir `5XX XXX XX XX` numarası yazılabilir. İlk girişte rol seçilir ve hesap **onay bekliyor** durumunda açılır.
 Aynı numaraya 60 saniye içinde ikinci kod istenemez; 3 hatalı denemede numara 10 dakika kilitlenir.
 
+Ana ekrandan:
+
+- **Yük tercihlerim** (şoför; onay beklerken de): araç (plaka, dorse, kapasite), taşınan yük türleri, ADR sınıfları, tek seferde en fazla mesafe ve bölgeler. Dorse değişince o dorseyle taşınamayan yükler çıkarılır; ADR sınıfları ancak onaylı ve süresi geçmemiş ADR belgesiyle açılır.
+- **Belgelerim** (aktif hesap): eksik, reddedilmiş ya da süresi dolmuş belge tek tek yüklenir; hesap açık kalır, belge yönetici onayına gider.
+
 ### Yönetici paneli
 
 ```bash
@@ -101,6 +106,14 @@ Panelde başvurular incelenir ve belgeler onaylanır/reddedilir (UC-08). Yöneti
 
 Girişte numarayı yazıp kodu iste; Development ortamında kod ekranda da görünür. Yönetici oturumu 12 saat sonra kapanır, yenilemeyle uzamaz.
 Yönetici numarası mobil uygulamaya giremez; şoför veya işveren olarak kayıtlı bir numara da yönetici yapılmaz (log'a uyarı düşer).
+
+**Kullanıcılar** sekmesinde hesaplar aranır ve yönetilir:
+
+- **Askıya al / yeniden aç:** gerekçe zorunlu. Askıya alınan kişinin açık oturumu hemen kapanır, girişte gerekçeyi görür; yeniden açılınca önceki durumuna döner.
+- **Hesabı kapat:** gerekçe ve telefonun son 4 hanesi istenir. Ad, numara, belgeler ve dosyalar silinir; iş ve ödeme kayıtları kalır. Aynı numara yeniden kayıt olabilir. Açık işi olan hesap kapatılamaz.
+- **Yönetici ekle:** yeni yönetici yalnızca panelden eklenir. Kişi kendini, son aktif yönetici de kendini askıya alamaz/kapatamaz.
+
+Aktif bir hesabın sonradan yüklediği belge (ör. yeni ADR belgesi) kuyruğa **"Belge güncelleme"** olarak düşer; karar hesabın durumunu değiştirmez.
 
 ### API'yi Docker yerine Visual Studio / `dotnet run` ile çalıştırmak
 

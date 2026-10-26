@@ -23,6 +23,8 @@ public sealed partial class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<DocumentReview> DocumentReviews => Set<DocumentReview>();
 
+    public DbSet<AccountEvent> AccountEvents => Set<AccountEvent>();
+
     public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();

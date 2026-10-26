@@ -28,6 +28,8 @@ export type DocumentSlot = {
   asksValidity: boolean;
   validityRequired: boolean;
   current: DocumentInfo | null;
+  /** Şimdi bu türde belge yüklenebilir mi (aktif hesapta: eksik, reddedilmiş ya da süresi dolmuş). */
+  canUpload: boolean;
 };
 
 export type OnboardingView = {

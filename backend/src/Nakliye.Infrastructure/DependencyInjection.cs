@@ -3,9 +3,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Nakliye.Application.Abstractions;
+using Nakliye.Application.Accounts;
 using Nakliye.Application.Admin;
 using Nakliye.Application.Auth;
 using Nakliye.Application.Onboarding;
+using Nakliye.Application.Preferences;
 using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Storage;
 using Nakliye.Infrastructure.Payments;
@@ -40,7 +42,12 @@ public static class DependencyInjection
         services.AddScoped<IDocumentRepository, DocumentRepository>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<IDocumentReviewRepository, DocumentReviewRepository>();
+        services.AddScoped<IAccountRepository, AccountRepository>();
+        services.AddScoped<IVehicleRepository, VehicleRepository>();
+        services.AddScoped<AccountAdminService>();
+        services.AddScoped<AccountStatusCheck>();
         services.AddScoped<OnboardingService>();
+        services.AddScoped<PreferencesService>();
         services.AddScoped<AdminReviewService>();
         services.AddScoped<AdminProvisioning>();
 

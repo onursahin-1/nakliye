@@ -15,7 +15,7 @@ public sealed class DataModelTests(ApiFactory factory) : IClassFixture<ApiFactor
 {
     private static readonly string[] ExpectedTables =
     [
-        "companies", "disputes", "document_files", "document_reviews", "documents", "driver_profiles", "job_requests", "job_status_events", "jobs",
+        "account_events", "companies", "disputes", "document_files", "document_reviews", "documents", "driver_profiles", "job_requests", "job_status_events", "jobs",
         "listings", "messages", "otp_challenges", "payments", "ratings", "refresh_tokens", "users", "vehicles",
     ];
 
@@ -73,7 +73,7 @@ public sealed class DataModelTests(ApiFactory factory) : IClassFixture<ApiFactor
         {
             var driver = await Seed.UserAsync(db, UserRole.Driver);
             var profile = DriverProfile.CreateFor(driver.Id);
-            profile.UpdatePreferences([AdrClass.FlammableLiquids, AdrClass.Corrosives], [CargoType.DryFood, CargoType.Fragile], [Region.Marmara, Region.Aegean], 1200);
+            profile.UpdatePreferences(TrailerType.Curtainsider, [AdrClass.FlammableLiquids, AdrClass.Corrosives], [CargoType.DryFood, CargoType.Fragile], [Region.Marmara, Region.Aegean], 1200);
             db.DriverProfiles.Add(profile);
             await db.SaveChangesAsync();
 
