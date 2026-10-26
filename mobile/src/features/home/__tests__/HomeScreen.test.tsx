@@ -41,13 +41,35 @@ describe('HomeScreen', () => {
     expect(await screen.findByText('Hesabın aktif')).toBeTruthy();
   });
 
-  it('shows an error when the server is unreachable', async () => {
+  it('tells a not-ready server apart from an unreachable one', async () => {
     mockApi({ 'GET /me': { status: 200, body: sampleUser }, 'GET /health/ready': { status: 503, body: 'Unhealthy' } });
     await signIn();
 
     await renderWithQuery(<HomeScreen />);
 
+    expect(await screen.findByText('Sunucu açık, veritabanı veya dosya deposu hazır değil')).toBeTruthy();
+  });
+
+  it('shows an error when the server is unreachable', async () => {
+    mockApi({ 'GET /me': { status: 200, body: sampleUser } });
+    await signIn();
+
+    await renderWithQuery(<HomeScreen />);
+
     expect(await screen.findByText('Sunucuya ulaşılamıyor')).toBeTruthy();
+  });
+
+  it('shows an active account as a small label instead of a card', async () => {
+    mockApi({
+      'GET /me': { status: 200, body: { ...sampleUser, status: 'active' } },
+      'GET /health/ready': { status: 200, body: 'Healthy' },
+    });
+    await signIn();
+
+    await renderWithQuery(<HomeScreen />);
+
+    expect(await screen.findByText('Hesabın aktif')).toBeTruthy();
+    expect(screen.queryByText('İlanlara göz atabilir ve iş alabilirsin.')).toBeNull();
   });
 
   it('signs out', async () => {

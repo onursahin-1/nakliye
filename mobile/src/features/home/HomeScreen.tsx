@@ -50,7 +50,7 @@ export function stageOf(user: UserInfo): AccountStage {
 function healthText(status: 'pending' | 'error' | 'success', data: string | undefined): string {
   if (status === 'pending') return 'Sunucu kontrol ediliyor…';
   if (status === 'error') return 'Sunucuya ulaşılamıyor';
-  return data === 'healthy' ? 'Sunucu ve veritabanı hazır' : 'Sunucu hazır değil';
+  return data === 'healthy' ? 'Sunucu ve veritabanı hazır' : 'Sunucu açık, veritabanı veya dosya deposu hazır değil';
 }
 
 type LinkHref = '/tercihler' | '/belgelerim';
@@ -86,6 +86,38 @@ function AccountLinks({ user, onOpen }: { user: UserInfo; onOpen: (href: LinkHre
   );
 }
 
+/**
+ * Hesap durumu. Aktif hesapta yapılacak bir şey olmadığı için yalnızca küçük bir etiket gösterilir;
+ * diğer durumlarda açıklama ve ilgili düğme kartta kalır.
+ */
+function AccountStatus({ stage, onAction }: { stage: AccountStage; onAction: (href: '/belgeler' | '/basvuru') => void }) {
+  const status = STAGE_TEXT[stage];
+  if (stage === 'active') {
+    return (
+      <View testID="account-status" style={styles.activeRow}>
+        <View style={styles.activeDot} />
+        <Text style={styles.activeText}>{status.title}</Text>
+      </View>
+    );
+  }
+  return (
+    <View>
+      <View testID="account-status" style={styles.statusCard}>
+        <ClockIcon size={22} color={colors.accent} />
+        <View style={styles.statusBody}>
+          <Text style={styles.statusTitle}>{status.title}</Text>
+          <Text style={styles.statusText}>{status.body}</Text>
+        </View>
+      </View>
+      {status.action ? (
+        <View style={styles.action}>
+          <PrimaryButton label={status.action.label} onPress={() => onAction(status.action!.href)} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 /** Giriş sonrası geçici ana ekran: hesap durumu ve çıkış. İlan ekranları Sprint 2'nin sonraki işleri. */
 export function HomeScreen() {
   const user = useAuthStore((state) => state.user);
@@ -110,7 +142,6 @@ export function HomeScreen() {
   }, [me.data, setUser]);
 
   if (!user) return null;
-  const status = STAGE_TEXT[stageOf(user)];
 
   return (
     <Screen refreshing={me.isRefetching} onRefresh={() => void me.refetch()}>
@@ -128,18 +159,7 @@ export function HomeScreen() {
         {ROLE_LABELS[user.role]} · {formatPhone(user.phone)}
       </Text>
 
-      <View testID="account-status" style={styles.statusCard}>
-        <ClockIcon size={22} color={colors.accent} />
-        <View style={styles.statusBody}>
-          <Text style={styles.statusTitle}>{status.title}</Text>
-          <Text style={styles.statusText}>{status.body}</Text>
-        </View>
-      </View>
-      {status.action ? (
-        <View style={styles.action}>
-          <PrimaryButton label={status.action.label} onPress={() => router.push(status.action!.href)} />
-        </View>
-      ) : null}
+      <AccountStatus stage={stageOf(user)} onAction={(href) => router.push(href)} />
 
       <AccountLinks user={user} onOpen={(href) => router.push(href)} />
 
@@ -178,7 +198,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   action: { marginTop: 16 },
-  links: { marginTop: 16, gap: 10 },
+  activeRow: { marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  activeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
+  activeText: { fontSize: 14, fontWeight: '600', color: colors.success },
+  links: { marginTop: 24, gap: 10 },
   linkRow: {
     flexDirection: 'row',
     alignItems: 'center',
