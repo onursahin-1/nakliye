@@ -15,6 +15,15 @@ internal sealed class UserRepository(AppDbContext db) : IUserRepository
     public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
         db.Users.SingleOrDefaultAsync(user => user.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<User>> ListUnderReviewAsync(CancellationToken cancellationToken) =>
+        await db.Users
+            .Where(user => user.Status == UserStatus.PendingApproval && user.SubmittedAt != null && user.Role != UserRole.Admin)
+            .OrderBy(user => user.SubmittedAt)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
+        await db.Users.Where(user => ids.Contains(user.Id)).ToListAsync(cancellationToken);
+
     public void Add(User user) => db.Users.Add(user);
 
     public void AddDriverProfile(DriverProfile profile) => db.DriverProfiles.Add(profile);
@@ -71,6 +80,9 @@ internal sealed class DocumentRepository(AppDbContext db) : IDocumentRepository
     public async Task<IReadOnlyList<Document>> ListForUserAsync(Guid userId, CancellationToken cancellationToken) =>
         await db.Documents.Where(document => document.UserId == userId).ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Document>> ListForUsersAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        await db.Documents.Where(document => userIds.Contains(document.UserId)).ToListAsync(cancellationToken);
+
     public Task<Document?> FindAsync(Guid id, CancellationToken cancellationToken) =>
         db.Documents.SingleOrDefaultAsync(document => document.Id == id, cancellationToken);
 
@@ -84,8 +96,30 @@ internal sealed class CompanyRepository(AppDbContext db) : ICompanyRepository
     public Task<Company?> FindAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Companies.SingleOrDefaultAsync(company => company.UserId == userId, cancellationToken);
 
+    public async Task<IReadOnlyList<Company>> ListAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        await db.Companies.Where(company => userIds.Contains(company.UserId)).ToListAsync(cancellationToken);
+
     public Task<bool> IsTaxNumberTakenAsync(string taxNumber, Guid exceptUserId, CancellationToken cancellationToken) =>
         db.Companies.AnyAsync(company => company.TaxNumber == taxNumber && company.UserId != exceptUserId, cancellationToken);
 
     public void Add(Company company) => db.Companies.Add(company);
+}
+
+internal sealed class DocumentReviewRepository(AppDbContext db) : IDocumentReviewRepository
+{
+    public async Task<IReadOnlyList<DocumentReview>> ListForUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.DocumentReviews
+            .Where(review => review.UserId == userId)
+            .OrderBy(review => review.ReviewedAt)
+            .ThenBy(review => review.DocumentType)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Guid>> ListReviewedUserIdsAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        await db.DocumentReviews
+            .Where(review => userIds.Contains(review.UserId))
+            .Select(review => review.UserId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+    public void Add(DocumentReview review) => db.DocumentReviews.Add(review);
 }

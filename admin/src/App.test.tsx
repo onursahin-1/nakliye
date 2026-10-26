@@ -1,52 +1,35 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 
 import App from './App'
-
-function renderApp() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
-    <QueryClientProvider client={client}>
-      <App />
-    </QueryClientProvider>,
-  )
-}
-
-function mockFetch(ok: boolean, body: string) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockResolvedValue({
-      ok,
-      status: ok ? 200 : 503,
-      statusText: ok ? 'OK' : 'Service Unavailable',
-      text: () => Promise.resolve(body),
-    }),
-  )
-}
+import { setSession } from './auth/session'
+import { mockApi, renderWithQuery, sampleSession, sampleSummary } from './test/helpers'
 
 describe('App', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  it('asks for sign-in when there is no session', () => {
+    renderWithQuery(<App />)
 
-  it('shows the admin sections for UC-08 and UC-14', () => {
-    mockFetch(true, 'Healthy')
-    renderApp()
-
-    expect(screen.getByRole('heading', { name: /Onay bekleyen hesaplar/ })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /Açık itirazlar/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Yönetici girişi' })).toBeInTheDocument()
   })
 
-  it('shows that the server is ready', async () => {
-    mockFetch(true, 'Healthy')
-    renderApp()
+  it('shows the queue with the pending count after sign-in', async () => {
+    setSession(sampleSession())
+    mockApi({ 'GET /admin/applications': { body: [sampleSummary()] } })
 
-    expect(await screen.findByText('Sunucu ve veritabanı hazır')).toBeInTheDocument()
+    renderWithQuery(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Onay bekleyen başvurular' })).toBeInTheDocument()
+    expect(await screen.findByText('Mehmet Demir')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Başvurular/ })).toHaveTextContent('1')
   })
 
-  it('shows an error when the server is unreachable', async () => {
-    mockFetch(false, 'Unhealthy')
-    renderApp()
+  it('returns to sign-in when signing out', async () => {
+    setSession(sampleSession())
+    mockApi({ 'GET /admin/applications': { body: [] }, 'POST /auth/logout': { status: 204 } })
+    renderWithQuery(<App />)
 
-    expect(await screen.findByText('Sunucuya ulaşılamıyor')).toBeInTheDocument()
+    screen.getByRole('button', { name: 'Çıkış' }).click()
+
+    expect(await screen.findByRole('heading', { name: 'Yönetici girişi' })).toBeInTheDocument()
   })
 })

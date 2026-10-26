@@ -114,7 +114,7 @@ public sealed class OnboardingEndpointsTests(ApiFactory factory) : IClassFixture
     {
         using var first = await SignUpAsync(factory, "shipper");
         using var second = await SignUpAsync(factory, "shipper");
-        var taxNumber = Random.Shared.NextInt64(1_000_000_000, 9_999_999_999).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var taxNumber = Seed.RandomTaxNumber();
 
         var saved = await ReadAsync(await first.PutAsJsonAsync(Url("/me/profile"), new { fullName = "Ayşe Demir", companyName = "Uludağ Gıda A.Ş.", taxNumber }));
         var duplicate = await second.PutAsJsonAsync(Url("/me/profile"), new { fullName = "Ali Veli", companyName = "Başka Firma", taxNumber });
@@ -157,24 +157,6 @@ public sealed class OnboardingEndpointsTests(ApiFactory factory) : IClassFixture
         var response = await client.GetAsync(Url("/me/onboarding"));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-    }
-
-    private static async Task<HttpResponseMessage> UploadAsync(HttpClient client, string type, string? validUntil, params (string Name, byte[] Bytes)[] files)
-    {
-        using var form = new MultipartFormDataContent();
-        if (validUntil is not null)
-        {
-            form.Add(new StringContent(validUntil), "validUntil");
-        }
-
-        foreach (var (name, bytes) in files)
-        {
-            var content = new ByteArrayContent(bytes);
-            content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-            form.Add(content, "files", name);
-        }
-
-        return await client.PostAsync(Url($"/me/documents/{type}"), form);
     }
 
     private async Task<byte[]> ReadRawFromStorageAsync(Guid documentId, int index)

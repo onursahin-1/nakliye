@@ -58,6 +58,9 @@ internal sealed class FakeCompanyRepository : ICompanyRepository
     public Task<Company?> FindAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(Items.SingleOrDefault(c => c.UserId == userId));
 
+    public Task<IReadOnlyList<Company>> ListAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Company>>(Items.Where(c => userIds.Contains(c.UserId)).ToList());
+
     public Task<bool> IsTaxNumberTakenAsync(string taxNumber, Guid exceptUserId, CancellationToken cancellationToken) =>
         Task.FromResult(Items.Any(c => c.TaxNumber == taxNumber && c.UserId != exceptUserId));
 
@@ -70,6 +73,9 @@ internal sealed class FakeDocumentRepository : IDocumentRepository
 
     public Task<IReadOnlyList<Document>> ListForUserAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Document>>(Items.Where(d => d.UserId == userId).ToList());
+
+    public Task<IReadOnlyList<Document>> ListForUsersAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Document>>(Items.Where(d => userIds.Contains(d.UserId)).ToList());
 
     public Task<Document?> FindAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Items.SingleOrDefault(d => d.Id == id));

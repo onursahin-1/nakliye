@@ -44,6 +44,7 @@ public sealed partial class Company
     {
         var tax = (taxNumber ?? string.Empty).Trim();
         Guard.Against(!TenDigits().IsMatch(tax), "Vergi numarası 10 haneli olmalı.");
+        Guard.Against(!Vkn.IsValid(tax), "Vergi numarası geçersiz; rakamları kontrol et.");
         return tax;
     }
 

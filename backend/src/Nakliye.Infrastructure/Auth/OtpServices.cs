@@ -25,7 +25,7 @@ public sealed partial class LoggingSmsSender(ILogger<LoggingSmsSender> logger) :
     }
 
     /// <summary>+905321234567 → +90532***4567</summary>
-    private static string Mask(string phone) =>
+    internal static string Mask(string phone) =>
         phone.Length > 9 ? string.Concat(phone.AsSpan(0, 6), "***", phone.AsSpan(phone.Length - 4)) : "***";
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Sahte SMS → {Phone}: doğrulama kodu {Code}")]

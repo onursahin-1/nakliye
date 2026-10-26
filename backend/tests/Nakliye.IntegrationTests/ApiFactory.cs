@@ -18,6 +18,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string TestEncryptionKey = "dGVzdC1maWxlLWtleS0wMTIzNDU2Nzg5YWJjZGVmZ2g=";
 
+    /// <summary>Açılışta yönetici olarak oluşturulan numara (Admin:Phones).</summary>
+    public const string AdminPhone = "+905550000099";
+
     private const int S3Port = 8333;
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgis/postgis:17-3.5-alpine")
@@ -72,6 +75,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Auth:OtpRequestsPerMinute", "1000");
         builder.UseSetting("Storage:ServiceUrl", StorageUrl);
         builder.UseSetting("Storage:EncryptionKey", TestEncryptionKey);
+        builder.UseSetting("Admin:Phones:0", AdminPhone);
         builder.ConfigureTestServices(services => services.AddSingleton<ISmsSender>(Sms));
     }
 }

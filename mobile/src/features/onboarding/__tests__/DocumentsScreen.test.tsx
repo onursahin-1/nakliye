@@ -172,6 +172,10 @@ describe('DocumentsScreen (UC-07 adım 5–6)', () => {
     await fireEvent.changeText(screen.getByLabelText('Vergi kimlik numarası'), '12345678');
     expect(screen.getByText('Vergi numarası 10 haneli olmalı (8/10).')).toBeTruthy();
 
+    // 10 hane ama son hane (kontrol hanesi) tutmuyor.
+    await fireEvent.changeText(screen.getByLabelText('Vergi kimlik numarası'), '1234567891');
+    expect(screen.getByText('Vergi numarası geçersiz; rakamları kontrol et.')).toBeTruthy();
+
     await fireEvent.changeText(screen.getByLabelText('Vergi kimlik numarası'), '1234567890');
     await fireEvent.changeText(screen.getByLabelText('Yetkili kişi'), 'Ayşe Demir');
     await fireEvent.press(screen.getByRole('button', { name: 'Onaya gönder' }));

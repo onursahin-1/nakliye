@@ -30,7 +30,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.MapInboundClaims = false;
         options.TokenValidationParameters = JwtTokenIssuer.CreateValidationParameters(authOptions, authOptions.Audience);
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy(AdminEndpoints.AdminPolicy, policy => policy.RequireAuthenticatedUser().RequireRole("admin")));
 
 // Kod isteme/doğrulama için IP başına dakikalık sınır (R7: SMS bombardımanı ve kaba kuvvet denemesi).
 builder.Services.AddRateLimiter(options =>
@@ -60,6 +61,9 @@ if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
+// Ayardaki numaraları yönetici hesabı olarak oluşturur (UC-08).
+await AdminSeeding.RunAsync(app.Services, app.Configuration, CancellationToken.None);
+
 app.UseExceptionHandler();
 app.UseCors();
 app.UseAuthentication();
@@ -84,6 +88,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 
 app.MapAuthEndpoints();
 app.MapOnboardingEndpoints();
+app.MapAdminEndpoints();
 
 await app.RunAsync();
 

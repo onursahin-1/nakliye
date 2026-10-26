@@ -48,6 +48,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Database: Host=db;Port=5432;Database=nakliye;Username=${POSTGRES_USER:-nakliye};Password=${POSTGRES_PASSWORD:-nakliye_dev}
       Storage__ServiceUrl: http://storage:8333
+      Admin__Phones__0: ${ADMIN_PHONE:-+905550000000}
     ports:
       - "8080:8080"
     depends_on:

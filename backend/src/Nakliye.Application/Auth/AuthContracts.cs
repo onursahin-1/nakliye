@@ -3,9 +3,11 @@ using Nakliye.Domain.Users;
 namespace Nakliye.Application.Auth;
 
 /// <summary>Kimlik doğrulama ayarları. Değerler yapılandırmadan (appsettings) gelir.</summary>
+/// <param name="AdminSessionLifetime">Yönetici oturumunun toplam süresi; yenileme bu süreyi uzatmaz.</param>
 public sealed record AuthSettings(
     TimeSpan ResendCooldown,
     TimeSpan RefreshTokenLifetime,
+    TimeSpan AdminSessionLifetime,
     bool ExposeOtpCode);
 
 public sealed record UserInfo(Guid Id, string Phone, UserRole Role, UserStatus Status, string? FullName, DateTimeOffset? SubmittedAt)

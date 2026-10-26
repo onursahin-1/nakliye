@@ -1,45 +1,24 @@
-import { useApiHealth } from './features/system/useApiHealth'
+import { Layout } from './app/Layout'
+import { useRoute } from './app/router'
+import { LoginPage } from './auth/LoginPage'
+import { useSession } from './auth/session'
+import { useQueue } from './features/review/api'
+import { QueuePage } from './features/review/QueuePage'
+import { ReviewPage } from './features/review/ReviewPage'
 
-function HealthBadge() {
-  const health = useApiHealth()
-
-  if (health.isPending) return <span className="badge">Sunucu kontrol ediliyor…</span>
-  if (health.isError || !health.data) {
-    return <span className="badge badge-bad">Sunucuya ulaşılamıyor</span>
-  }
-  return <span className="badge badge-good">Sunucu ve veritabanı hazır</span>
+/** Yönetici paneli: oturum yoksa giriş, varsa onay kuyruğu (UC-08). İtirazlar (UC-14) sonraki sprintte. */
+export default function App() {
+  const session = useSession()
+  if (!session) return <LoginPage />
+  return <SignedIn phone={session.user.phone} />
 }
 
-const SECTIONS = [
-  {
-    title: 'Onay bekleyen hesaplar',
-    useCase: 'UC-08',
-    empty: 'Onay bekleyen hesap yok.',
-  },
-  {
-    title: 'Açık itirazlar',
-    useCase: 'UC-14',
-    empty: 'Açık itiraz yok.',
-  },
-] as const
-
-export default function App() {
+function SignedIn({ phone }: { phone: string }) {
+  const route = useRoute()
+  const queue = useQueue()
   return (
-    <div className="page">
-      <header className="header">
-        <h1>Nakliye · Yönetici Paneli</h1>
-        <HealthBadge />
-      </header>
-      <main className="sections">
-        {SECTIONS.map((section) => (
-          <section key={section.useCase} className="card" aria-labelledby={section.useCase}>
-            <h2 id={section.useCase}>
-              {section.title} <small>{section.useCase}</small>
-            </h2>
-            <p className="empty">{section.empty}</p>
-          </section>
-        ))}
-      </main>
-    </div>
+    <Layout phone={phone} pendingCount={queue.data?.length ?? null}>
+      {route.name === 'review' ? <ReviewPage userId={route.userId} /> : <QueuePage />}
+    </Layout>
   )
 }

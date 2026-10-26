@@ -17,6 +17,9 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(user => user.FullName).HasMaxLength(100);
         builder.HasIndex(user => user.Phone).IsUnique();
+
+        // UC-08: aynı başvuruya iki yönetici aynı anda karar verirse ikincisi kaydedilmesin diye iyimser kilit.
+        builder.Property<uint>("Version").HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
     }
 }
 
@@ -125,5 +128,22 @@ internal sealed class DocumentFileConfiguration : IEntityTypeConfiguration<Docum
         builder.Property(file => file.FileKey).HasMaxLength(300);
         builder.HasIndex(file => file.FileKey).IsUnique();
         builder.Property(file => file.ContentType).HasMaxLength(50);
+    }
+}
+
+internal sealed class DocumentReviewConfiguration : IEntityTypeConfiguration<DocumentReview>
+{
+    public void Configure(EntityTypeBuilder<DocumentReview> builder)
+    {
+        builder.ToTable("document_reviews");
+        builder.HasKey(review => review.Id);
+        builder.Property(review => review.Id).ValueGeneratedNever();
+        builder.Property(review => review.DocumentType).HasConversion<string>().HasMaxLength(20);
+        builder.Property(review => review.Reason).HasMaxLength(Document.MaxReasonLength);
+        builder.HasIndex(review => new { review.UserId, review.ReviewedAt });
+
+        // Belge silinse de kayıt kalır: documents tablosuna yabancı anahtar yok (R8 denetim kaydı).
+        builder.HasOne<User>().WithMany().HasForeignKey(review => review.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<User>().WithMany().HasForeignKey(review => review.AdminId).OnDelete(DeleteBehavior.Restrict);
     }
 }

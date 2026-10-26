@@ -15,7 +15,7 @@ public sealed class DataModelTests(ApiFactory factory) : IClassFixture<ApiFactor
 {
     private static readonly string[] ExpectedTables =
     [
-        "companies", "disputes", "document_files", "documents", "driver_profiles", "job_requests", "job_status_events", "jobs",
+        "companies", "disputes", "document_files", "document_reviews", "documents", "driver_profiles", "job_requests", "job_status_events", "jobs",
         "listings", "messages", "otp_challenges", "payments", "ratings", "refresh_tokens", "users", "vehicles",
     ];
 
