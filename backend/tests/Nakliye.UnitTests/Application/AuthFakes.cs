@@ -15,7 +15,7 @@ internal sealed class AuthTestContext
     {
         Service = new AuthService(
             Users, Otps, RefreshTokens, UnitOfWork, Codes, new PrefixHasher(), Tokens, Sms, Clock,
-            new AuthSettings(TimeSpan.FromSeconds(60), TimeSpan.FromDays(30), exposeCode));
+            new AuthSettings(TimeSpan.FromSeconds(60), TimeSpan.FromDays(30), TimeSpan.FromHours(12), exposeCode));
     }
 
     public const string Phone = "+905321234567";
@@ -78,6 +78,12 @@ internal sealed class FakeUserRepository : IUserRepository
 
     public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Items.SingleOrDefault(user => user.Id == id));
+
+    public Task<IReadOnlyList<User>> ListUnderReviewAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<User>>(Items.Where(user => user.IsUnderReview).OrderBy(user => user.SubmittedAt).ToList());
+
+    public Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<User>>(Items.Where(user => ids.Contains(user.Id)).ToList());
 
     public void Add(User user) => Items.Add(user);
 

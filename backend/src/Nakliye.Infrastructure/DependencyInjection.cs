@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Nakliye.Application.Abstractions;
+using Nakliye.Application.Admin;
 using Nakliye.Application.Auth;
 using Nakliye.Application.Onboarding;
 using Nakliye.Infrastructure.Auth;
@@ -38,7 +39,10 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDocumentRepository, DocumentRepository>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
+        services.AddScoped<IDocumentReviewRepository, DocumentReviewRepository>();
         services.AddScoped<OnboardingService>();
+        services.AddScoped<AdminReviewService>();
+        services.AddScoped<AdminProvisioning>();
 
         AddStorage(services, configuration, environment);
 
@@ -76,6 +80,7 @@ public static class DependencyInjection
         services.AddSingleton(new AuthSettings(
             ResendCooldown: TimeSpan.FromSeconds(options.ResendCooldownSeconds),
             RefreshTokenLifetime: TimeSpan.FromDays(options.RefreshTokenDays),
+            AdminSessionLifetime: TimeSpan.FromHours(options.AdminSessionHours),
             ExposeOtpCode: options.ExposeOtpInResponse && environment.IsDevelopment()));
 
         services.AddSingleton<ISecretHasher, HmacSecretHasher>();

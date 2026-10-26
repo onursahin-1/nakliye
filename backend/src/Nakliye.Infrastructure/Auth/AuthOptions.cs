@@ -24,6 +24,9 @@ public sealed class AuthOptions
 
     public int RefreshTokenDays { get; set; } = 30;
 
+    /// <summary>Yönetici oturumunun toplam süresi (saat). Yenileme bu süreyi uzatmaz.</summary>
+    public int AdminSessionHours { get; set; } = 12;
+
     public int ResendCooldownSeconds { get; set; } = 60;
 
     /// <summary>Doğrulama kodunu yanıtta da döndürür. Yalnızca Development ortamında dikkate alınır.</summary>

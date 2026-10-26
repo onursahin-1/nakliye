@@ -240,10 +240,10 @@ public sealed class SubmissionTests
     {
         var company = Company.Create(Guid.NewGuid(), "Uludağ Gıda A.Ş.", "1234567890");
 
-        company.Update("Uludağ Gıda Ltd.", " 0987654321 ");
+        company.Update("Uludağ Gıda Ltd.", " 0987654322 ");
 
-        Assert.Equal("0987654321", company.TaxNumber);
-        Assert.Throws<DomainException>(() => company.Update("AB", "0987654321"));
+        Assert.Equal("0987654322", company.TaxNumber);
+        Assert.Throws<DomainException>(() => company.Update("AB", "0987654322"));
         Assert.Throws<DomainException>(() => company.Update("Uludağ Gıda", "123"));
     }
 }

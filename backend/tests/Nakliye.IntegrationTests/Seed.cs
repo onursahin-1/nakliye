@@ -19,6 +19,13 @@ internal static class Seed
     public static string RandomPhone() =>
         "+905" + Random.Shared.NextInt64(100_000_000, 999_999_999).ToString(CultureInfo.InvariantCulture);
 
+    /// <summary>Kontrol hanesi tutan rastgele VKN.</summary>
+    public static string RandomTaxNumber()
+    {
+        var first9 = Random.Shared.NextInt64(100_000_000, 999_999_999).ToString(CultureInfo.InvariantCulture);
+        return first9 + Vkn.CheckDigit(first9).ToString(CultureInfo.InvariantCulture);
+    }
+
     public static async Task<User> UserAsync(AppDbContext db, UserRole role)
     {
         var user = User.Register(RandomPhone(), role, Now);

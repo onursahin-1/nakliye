@@ -93,6 +93,15 @@ npm install
 npm run dev                   # http://localhost:5173
 ```
 
+Panelde başvurular incelenir ve belgeler onaylanır/reddedilir (UC-08). Yönetici hesabı uygulamadan açılamaz; sunucu açılırken ayardaki numaralar yönetici olarak oluşturulur:
+
+- Docker ile: `.env` içindeki `ADMIN_PHONE` (varsayılan `+905550000000`). Kendi numaranı yazıp `docker compose up -d` ile API'yi yeniden başlat.
+- `dotnet run` ile: `appsettings.Development.json` → `Admin:Phones`.
+- Sunucuda: `Admin__Phones__0=+905XXXXXXXXX` ortam değişkeni (birden çok numara için `__1`, `__2` …).
+
+Girişte numarayı yazıp kodu iste; Development ortamında kod ekranda da görünür. Yönetici oturumu 12 saat sonra kapanır, yenilemeyle uzamaz.
+Yönetici numarası mobil uygulamaya giremez; şoför veya işveren olarak kayıtlı bir numara da yönetici yapılmaz (log'a uyarı düşer).
+
 ### API'yi Docker yerine Visual Studio / `dotnet run` ile çalıştırmak
 
 Hata ayıklarken API'yi doğrudan çalıştırmak daha rahattır. Veritabanı yine Docker'da kalır:

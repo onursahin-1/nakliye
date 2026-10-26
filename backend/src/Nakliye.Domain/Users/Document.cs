@@ -84,6 +84,9 @@ public sealed record StoredFile(string FileKey, string ContentType, long SizeByt
 /// <summary>Kullanıcının yüklediği belge (UC-07) ve yönetici kararı (UC-08).</summary>
 public sealed class Document : Entity
 {
+    public const int MinReasonLength = 5;
+    public const int MaxReasonLength = 500;
+
     private readonly List<DocumentFile> _files = [];
 
     private Document(Guid id, Guid userId, DocumentType type, DateOnly? validUntil, DateTimeOffset now)
@@ -151,17 +154,22 @@ public sealed class Document : Entity
     /// <summary>Onaylı ve (varsa) süresi geçmemiş belge.</summary>
     public bool IsValidOn(DateOnly day) => Status == DocumentStatus.Approved && (ValidUntil is null || ValidUntil >= day);
 
+    /// <summary>UC-08: belge onaylanır. İnceleme beklerken süresi dolmuş belge onaylanamaz.</summary>
     public void Approve(Guid adminId, DateTimeOffset now)
     {
         Guard.InState(Status, DocumentStatus.Pending, "onay");
+        Guard.Against(ValidUntil < DateOnly.FromDateTime(now.UtcDateTime), "Süresi geçmiş belge onaylanamaz; gerekçeyle reddet.");
         Status = DocumentStatus.Approved;
         Review(adminId, now);
     }
 
+    /// <summary>UC-08: belge reddedilir. Gerekçe kullanıcıya gösterilir; neyi düzelteceğini anlatmalı.</summary>
     public void Reject(Guid adminId, string reason, DateTimeOffset now)
     {
         Guard.InState(Status, DocumentStatus.Pending, "ret");
-        RejectionReason = Guard.NotBlank(reason, "Ret gerekçesi", 500);
+        var text = Guard.NotBlank(reason, "Ret gerekçesi", MaxReasonLength);
+        Guard.Against(text.Length < MinReasonLength, $"Ret gerekçesi en az {MinReasonLength} karakter olmalı.");
+        RejectionReason = text;
         Status = DocumentStatus.Rejected;
         Review(adminId, now);
     }

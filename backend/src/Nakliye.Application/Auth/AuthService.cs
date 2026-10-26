@@ -43,12 +43,7 @@ public sealed class AuthService(
     {
         var normalized = User.NormalizePhone(phone);
         var now = clock.UtcNow;
-        var challenge = await otps.FindLatestAsync(normalized, cancellationToken)
-            ?? throw new AppException(AppErrorCode.Validation, "Önce doğrulama kodu iste.");
-
-        var result = challenge.Verify(hasher.Verify(code ?? string.Empty, challenge.CodeHash), now);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-        ThrowIfNotSuccessful(result, challenge);
+        await VerifyCodeAsync(normalized, code, now, cancellationToken);
 
         var user = await users.FindByPhoneAsync(normalized, cancellationToken);
         if (user is null)
@@ -57,7 +52,31 @@ public sealed class AuthService(
         }
 
         EnsureNotSuspended(user);
-        return new VerifyResult(VerifyOutcome.Authenticated, await CreateSessionAsync(user, now, cancellationToken), null);
+        if (user.Role == UserRole.Admin)
+        {
+            throw new AppException(AppErrorCode.Forbidden, "Yönetici hesabı mobil uygulamada kullanılamaz; yönetim panelinden giriş yap.");
+        }
+
+        return new VerifyResult(VerifyOutcome.Authenticated, await CreateSessionAsync(user, now, settings.RefreshTokenLifetime, cancellationToken), null);
+    }
+
+    /// <summary>
+    /// UC-08 ön koşulu: yönetim paneline giriş. Kod doğrulaması aynıdır; numara yönetici değilse oturum açılmaz
+    /// ve kayıt bileti de verilmez. Yönetici oturumu kısa tutulur ve yenilemeyle uzamaz.
+    /// </summary>
+    public async Task<Session> VerifyAdminOtpAsync(string phone, string code, CancellationToken cancellationToken)
+    {
+        var normalized = User.NormalizePhone(phone);
+        var now = clock.UtcNow;
+        await VerifyCodeAsync(normalized, code, now, cancellationToken);
+
+        var user = await users.FindByPhoneAsync(normalized, cancellationToken);
+        if (user is not { Role: UserRole.Admin, Status: UserStatus.Active })
+        {
+            throw new AppException(AppErrorCode.Forbidden, "Bu numaranın yönetim paneline erişimi yok.");
+        }
+
+        return await CreateSessionAsync(user, now, settings.AdminSessionLifetime, cancellationToken);
     }
 
     /// <summary>UC-07 adım 4: rol seçilir, hesap "onay bekliyor" durumunda açılır.</summary>
@@ -79,7 +98,7 @@ public sealed class AuthService(
             users.AddDriverProfile(DriverProfile.CreateFor(user.Id));
         }
 
-        return await CreateSessionAsync(user, now, cancellationToken);
+        return await CreateSessionAsync(user, now, settings.RefreshTokenLifetime, cancellationToken);
     }
 
     /// <summary>
@@ -111,7 +130,9 @@ public sealed class AuthService(
             throw SessionExpired();
         }
 
-        return await CreateSessionAsync(user, now, cancellationToken);
+        // Yönetici oturumu ilk girişten itibaren sabit sürelidir; yenileme süreyi uzatmaz.
+        var lifetime = user.Role == UserRole.Admin ? stored.ExpiresAt - now : settings.RefreshTokenLifetime;
+        return await CreateSessionAsync(user, now, lifetime, cancellationToken);
     }
 
     public async Task LogoutAsync(string refreshToken, CancellationToken cancellationToken)
@@ -158,6 +179,16 @@ public sealed class AuthService(
         }
     }
 
+    private async Task VerifyCodeAsync(string normalized, string code, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var challenge = await otps.FindLatestAsync(normalized, cancellationToken)
+            ?? throw new AppException(AppErrorCode.Validation, "Önce doğrulama kodu iste.");
+
+        var result = challenge.Verify(hasher.Verify(code ?? string.Empty, challenge.CodeHash), now);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        ThrowIfNotSuccessful(result, challenge);
+    }
+
     private static void ThrowIfNotSuccessful(OtpVerificationResult result, OtpChallenge challenge)
     {
         switch (result)
@@ -174,11 +205,11 @@ public sealed class AuthService(
         }
     }
 
-    private async Task<Session> CreateSessionAsync(User user, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task<Session> CreateSessionAsync(User user, DateTimeOffset now, TimeSpan lifetime, CancellationToken cancellationToken)
     {
         var access = tokens.IssueAccessToken(user, now);
         var refreshValue = tokens.CreateRefreshTokenValue();
-        refreshTokens.Add(RefreshToken.Issue(user.Id, hasher.Hash(refreshValue), now, settings.RefreshTokenLifetime));
+        refreshTokens.Add(RefreshToken.Issue(user.Id, hasher.Hash(refreshValue), now, lifetime));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return new Session(access.Value, access.ExpiresAt, refreshValue, UserInfo.From(user));
     }

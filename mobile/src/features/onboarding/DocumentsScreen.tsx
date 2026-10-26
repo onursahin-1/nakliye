@@ -22,6 +22,7 @@ import { DOCUMENT_TEXTS, describeMissing } from './documentTexts';
 import { initialDraft, planSubmission, type Draft, type DraftUpdate, type SubmissionPlan } from './draftModel';
 import { useOnboarding, useOnboardingCache } from './useOnboarding';
 import { useSubmitApplication } from './useSubmitApplication';
+import { isValidVkn } from './vkn';
 
 /** UC-07 adım 5: şoför belgeleri veya işveren firma bilgileri (tasarım: Kayıt 4/4). */
 export function DocumentsScreen() {
@@ -60,7 +61,7 @@ function initialFields(view: OnboardingView): ProfileFields {
 function blockers(fields: ProfileFields, isShipper: boolean, plan: SubmissionPlan): string[] {
   const missing: string[] = [];
   if (fields.fullName.trim().length < 3) missing.push('fullName');
-  if (isShipper && (fields.companyName.trim().length < 3 || !/^\d{10}$/.test(fields.taxNumber))) missing.push('company');
+  if (isShipper && (fields.companyName.trim().length < 3 || !isValidVkn(fields.taxNumber))) missing.push('company');
   missing.push(...plan.missing);
 
   const reasons: string[] = [];
@@ -197,9 +198,14 @@ function DriverFields({ fields, onChange }: FieldsProps) {
   );
 }
 
+function taxNumberError(taxNumber: string): string | null {
+  if (taxNumber.length === 0) return null;
+  if (taxNumber.length < 10) return `Vergi numarası 10 haneli olmalı (${taxNumber.length}/10).`;
+  return isValidVkn(taxNumber) ? null : 'Vergi numarası geçersiz; rakamları kontrol et.';
+}
+
 function ShipperFields({ fields, onChange }: FieldsProps) {
-  const taxError =
-    fields.taxNumber.length > 0 && fields.taxNumber.length < 10 ? `Vergi numarası 10 haneli olmalı (${fields.taxNumber.length}/10).` : null;
+  const taxError = taxNumberError(fields.taxNumber);
   return (
     <View>
       <TextField
