@@ -80,7 +80,7 @@ export function HomeScreen() {
   const status = STAGE_TEXT[stageOf(user)];
 
   return (
-    <Screen>
+    <Screen refreshing={me.isRefetching} onRefresh={() => void me.refetch()}>
       <View style={styles.brand}>
         <View style={styles.logo}>
           <TruckIcon size={22} strokeWidth={2.2} color={colors.accentText} />

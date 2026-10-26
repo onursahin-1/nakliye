@@ -1,4 +1,14 @@
-import { QueryClient } from '@tanstack/react-query';
+import { focusManager, QueryClient } from '@tanstack/react-query';
+import { AppState } from 'react-native';
+
+/**
+ * Uygulama arka plandan öne gelince eskimiş sorgular yeniden sorulur
+ * (ör. yönetici başvuruyu onayladıysa durum ekranı kendiliğinden güncellenir).
+ */
+focusManager.setEventListener((handleFocus) => {
+  const subscription = AppState.addEventListener('change', (state) => handleFocus(state === 'active'));
+  return () => subscription.remove();
+});
 
 /** Sunucu verisinin önbelleği. Uygulama genelinde tek örnek kullanılır. */
 export function createQueryClient(): QueryClient {

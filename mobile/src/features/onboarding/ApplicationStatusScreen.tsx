@@ -15,7 +15,7 @@ type Stage = 'review' | 'rejected' | 'approved';
 const STAGES: Record<Stage, { title: string; body: string; tone: string; soft: string }> = {
   review: {
     title: 'Belgelerin inceleniyor',
-    body: 'Yönetici belgelerini kontrol edince sonuç burada görünecek. Bu sırada ilanlara göz atabilirsin, ama iş alamazsın.',
+    body: 'Yönetici belgelerini kontrol edince sonuç burada görünür; ekranı aşağı çekerek yenileyebilirsin. Bu sırada ilanlara göz atabilirsin, ama iş alamazsın.',
     tone: colors.accent,
     soft: colors.accentSoft,
   },
@@ -67,17 +67,26 @@ export function ApplicationStatusScreen() {
   const stage = stageOf(onboarding.data);
   // Henüz gönderilmemiş başvurunun durumu yok: belge ekranına dönülür.
   if (!stage) return <Redirect href="/belgeler" />;
-  return <StatusView view={onboarding.data} stage={stage} />;
+  return (
+    <StatusView
+      view={onboarding.data}
+      stage={stage}
+      refreshing={onboarding.isRefetching}
+      onRefresh={() => void onboarding.refetch()}
+    />
+  );
 }
 
-function StatusView({ view, stage }: { view: OnboardingView; stage: Stage }) {
+type StatusProps = { view: OnboardingView; stage: Stage; refreshing: boolean; onRefresh: () => void };
+
+function StatusView({ view, stage, refreshing, onRefresh }: StatusProps) {
   const router = useRouter();
   const texts = STAGES[stage];
   const Icon = stage === 'approved' ? CheckIcon : stage === 'rejected' ? AlertIcon : ClockIcon;
   const uploaded = view.documents.filter((slot) => slot.current !== null);
 
   return (
-    <Screen>
+    <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <View style={[styles.icon, { backgroundColor: texts.soft }]}>
         <Icon size={32} color={texts.tone} />
       </View>
