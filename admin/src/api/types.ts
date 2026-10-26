@@ -1,8 +1,9 @@
 /** API yanıtlarının tipleri (camelCase JSON; enum'lar metin). */
 
 export type UserRole = 'driver' | 'shipper' | 'admin'
-export type UserStatus = 'pendingApproval' | 'active' | 'rejected' | 'suspended'
+export type UserStatus = 'pendingApproval' | 'active' | 'rejected' | 'suspended' | 'deleted'
 export type DocumentType = 'driverLicense' | 'src' | 'adr' | 'taxCertificate'
+export type TrailerType = 'curtainsider' | 'boxTrailer' | 'reefer' | 'tanker' | 'flatbed' | 'lowbed'
 export type DocumentStatus = 'pending' | 'approved' | 'rejected'
 
 export type UserInfo = {
@@ -38,7 +39,11 @@ export type ApplicationSummary = {
   submittedAt: string
   pendingDocuments: DocumentType[]
   resubmitted: boolean
+  /** documentUpdate: aktif hesabın sonradan yüklediği belge (UC-01 4a); hesap açık kalır. */
+  kind: ReviewKind
 }
+
+export type ReviewKind = 'application' | 'documentUpdate'
 
 export type ReviewFile = { index: number; contentType: string; sizeBytes: number }
 
@@ -68,6 +73,7 @@ export type ApplicationDetail = {
   fullName: string | null
   submittedAt: string | null
   underReview: boolean
+  kind: ReviewKind
   company: { name: string; taxNumber: string; taxNumberValid: boolean } | null
   documents: ReviewDocument[]
   history: ReviewHistoryItem[]
@@ -76,3 +82,54 @@ export type ApplicationDetail = {
 export type DecisionItem = { type: DocumentType; approve: boolean; reason: string | null }
 
 export type DecisionResult = { userId: string; status: UserStatus }
+
+/** Hesap yönetimi (yönetici paneli). */
+export type UserListItem = {
+  id: string
+  role: UserRole
+  status: UserStatus
+  phone: string
+  fullName: string | null
+  companyName: string | null
+  taxNumber: string | null
+  createdAt: string
+  /** Durumu açıklayan kısa not (ör. askıya alma gerekçesi). */
+  note: string | null
+}
+
+export type UserListResult = { items: UserListItem[]; total: number; page: number; pageSize: number }
+
+export type HistoryKind =
+  | 'registered'
+  | 'submitted'
+  | 'documentApproved'
+  | 'documentRejected'
+  | 'adminAdded'
+  | 'suspended'
+  | 'reactivated'
+
+export type AccountHistoryItem = {
+  at: string
+  kind: HistoryKind
+  documentType: DocumentType | null
+  reason: string | null
+  actorPhone: string | null
+}
+
+export type UserDetail = {
+  id: string
+  role: UserRole
+  status: UserStatus
+  phone: string
+  fullName: string | null
+  createdAt: string
+  suspensionReason: string | null
+  companyName: string | null
+  taxNumber: string | null
+  vehicles: { plate: string; trailerType: TrailerType; capacityTons: number }[]
+  documents: { type: DocumentType; status: DocumentStatus; validUntil: string | null }[]
+  history: AccountHistoryItem[]
+  canSuspend: boolean
+  canDelete: boolean
+  blockReason: string | null
+}

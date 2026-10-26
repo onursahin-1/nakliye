@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Domain.Auth;
+using Nakliye.Domain.Jobs;
+using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
 using Npgsql;
 
@@ -21,12 +23,22 @@ internal sealed class UserRepository(AppDbContext db) : IUserRepository
             .OrderBy(user => user.SubmittedAt)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<User>> ListActiveWithPendingDocumentsAsync(CancellationToken cancellationToken) =>
+        await db.Users
+            .Where(user => user.Status == UserStatus.Active
+                && user.Role != UserRole.Admin
+                && db.Documents.Any(document => document.UserId == user.Id && document.Status == DocumentStatus.Pending))
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
         await db.Users.Where(user => ids.Contains(user.Id)).ToListAsync(cancellationToken);
 
     public void Add(User user) => db.Users.Add(user);
 
     public void AddDriverProfile(DriverProfile profile) => db.DriverProfiles.Add(profile);
+
+    public Task<DriverProfile?> FindDriverProfileAsync(Guid driverId, CancellationToken cancellationToken) =>
+        db.DriverProfiles.SingleOrDefaultAsync(profile => profile.UserId == driverId, cancellationToken);
 }
 
 internal sealed class OtpChallengeRepository(AppDbContext db) : IOtpChallengeRepository
@@ -122,4 +134,126 @@ internal sealed class DocumentReviewRepository(AppDbContext db) : IDocumentRevie
             .ToListAsync(cancellationToken);
 
     public void Add(DocumentReview review) => db.DocumentReviews.Add(review);
+}
+
+internal sealed class VehicleRepository(AppDbContext db) : IVehicleRepository
+{
+    public Task<Vehicle?> FindForDriverAsync(Guid driverId, CancellationToken cancellationToken) =>
+        db.Vehicles.SingleOrDefaultAsync(vehicle => vehicle.DriverId == driverId, cancellationToken);
+
+    public Task<bool> IsPlateTakenAsync(string plate, Guid exceptDriverId, CancellationToken cancellationToken) =>
+        db.Vehicles.AnyAsync(vehicle => vehicle.Plate == plate && vehicle.DriverId != exceptDriverId, cancellationToken);
+
+    public void Add(Vehicle vehicle) => db.Vehicles.Add(vehicle);
+
+    public void Remove(Vehicle vehicle) => db.Vehicles.Remove(vehicle);
+}
+
+internal sealed class AccountRepository(AppDbContext db) : IAccountRepository
+{
+    private static readonly JobStatus[] ClosedJobs = [JobStatus.Completed, JobStatus.Cancelled];
+
+    public async Task<UserPage> SearchAsync(UserSearch search, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(search);
+        var query = Filter(
+            from user in db.Users
+            join company in db.Companies on user.Id equals company.UserId into companies
+            from company in companies.DefaultIfEmpty()
+            where user.Status != UserStatus.Deleted
+            select new UserWithCompany { User = user, Company = company },
+            search);
+
+        var total = await query.CountAsync(cancellationToken);
+        var rows = await query
+            .OrderByDescending(row => row.User.CreatedAt)
+            .Skip((search.Page - 1) * search.PageSize)
+            .Take(search.PageSize)
+            .ToListAsync(cancellationToken);
+        return new UserPage(rows.Select(row => new UserRow(row.User, row.Company?.Name, row.Company?.TaxNumber)).ToList(), total);
+    }
+
+    private static IQueryable<UserWithCompany> Filter(IQueryable<UserWithCompany> query, UserSearch search)
+    {
+        if (search.Role is { } role)
+        {
+            query = query.Where(row => row.User.Role == role);
+        }
+
+        if (search.Status is { } status)
+        {
+            query = query.Where(row => row.User.Status == status);
+        }
+
+        return search.Query is { } text ? Search(query, text) : query;
+    }
+
+    /// <summary>Ad ve firma unvanında harf duyarsız; telefon ve VKN'de yalnızca rakamlarla arar.</summary>
+    private static IQueryable<UserWithCompany> Search(IQueryable<UserWithCompany> query, string text)
+    {
+        var pattern = "%" + EscapeLike(text) + "%";
+        var digitsOnly = string.Concat(text.Where(char.IsAsciiDigit));
+        var digits = "%" + digitsOnly + "%";
+        var hasDigits = digitsOnly.Length > 0;
+        return query.Where(row =>
+            EF.Functions.ILike(row.User.FullName ?? string.Empty, pattern, "\\")
+            || (row.Company != null && EF.Functions.ILike(row.Company.Name, pattern, "\\"))
+            || (hasDigits && (EF.Functions.Like(row.User.Phone, digits) || (row.Company != null && EF.Functions.Like(row.Company.TaxNumber, digits)))));
+    }
+
+    private sealed class UserWithCompany
+    {
+        public required User User { get; init; }
+
+        public Company? Company { get; init; }
+    }
+
+    public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken) =>
+        db.Users.CountAsync(user => user.Role == UserRole.Admin && user.Status == UserStatus.Active, cancellationToken);
+
+    public Task<bool> HasOpenJobsAsync(Guid userId, CancellationToken cancellationToken) =>
+        db.Jobs.AnyAsync(job => (job.DriverId == userId || job.ShipperId == userId) && !ClosedJobs.Contains(job.Status), cancellationToken);
+
+    public async Task<IReadOnlyList<string>> RemovePersonalDataAsync(User user, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        var documents = await db.Documents.Where(d => d.UserId == user.Id).ToListAsync(cancellationToken);
+        var fileKeys = documents.SelectMany(d => d.Files.Select(f => f.FileKey)).ToList();
+        db.Documents.RemoveRange(documents);
+        db.Vehicles.RemoveRange(await db.Vehicles.Where(v => v.DriverId == user.Id).ToListAsync(cancellationToken));
+        db.Companies.RemoveRange(await db.Companies.Where(c => c.UserId == user.Id).ToListAsync(cancellationToken));
+        db.DriverProfiles.RemoveRange(await db.DriverProfiles.Where(p => p.UserId == user.Id).ToListAsync(cancellationToken));
+        db.RefreshTokens.RemoveRange(await db.RefreshTokens.Where(t => t.UserId == user.Id).ToListAsync(cancellationToken));
+        db.OtpChallenges.RemoveRange(await db.OtpChallenges.Where(o => o.Phone == user.Phone).ToListAsync(cancellationToken));
+        db.JobRequests.RemoveRange(await db.JobRequests
+            .Where(r => r.DriverId == user.Id && r.Status == JobRequestStatus.Pending)
+            .ToListAsync(cancellationToken));
+
+        foreach (var listing in await db.Listings.Where(l => l.ShipperId == user.Id && l.Status == ListingStatus.Published).ToListAsync(cancellationToken))
+        {
+            listing.Cancel();
+        }
+
+        return fileKeys;
+    }
+
+    public async Task RevokeSessionsAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var active = await db.RefreshTokens
+            .Where(token => token.UserId == userId && token.RevokedAt == null && token.ExpiresAt > now)
+            .ToListAsync(cancellationToken);
+        foreach (var token in active)
+        {
+            token.Revoke(now);
+        }
+    }
+
+    public async Task<IReadOnlyList<AccountEvent>> ListEventsAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.AccountEvents.Where(e => e.UserId == userId).OrderBy(e => e.OccurredAt).ToListAsync(cancellationToken);
+
+    public void AddEvent(AccountEvent accountEvent) => db.AccountEvents.Add(accountEvent);
+
+    /// <summary>Arama metnindeki % ve _ karakterleri joker sayılmasın.</summary>
+    private static string EscapeLike(string text) =>
+        text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal);
 }

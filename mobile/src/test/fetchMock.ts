@@ -64,9 +64,9 @@ export function sampleOnboarding(overrides: Record<string, unknown> = {}) {
     user: { ...sampleUser },
     company: null,
     documents: [
-      { type: 'driverLicense', required: true, minFiles: 2, maxFiles: 2, asksValidity: true, validityRequired: true, current: null },
-      { type: 'src', required: true, minFiles: 1, maxFiles: 2, asksValidity: true, validityRequired: false, current: null },
-      { type: 'adr', required: false, minFiles: 1, maxFiles: 2, asksValidity: true, validityRequired: true, current: null },
+      { type: 'driverLicense', required: true, minFiles: 2, maxFiles: 2, asksValidity: true, validityRequired: true, current: null, canUpload: true },
+      { type: 'src', required: true, minFiles: 1, maxFiles: 2, asksValidity: true, validityRequired: false, current: null, canUpload: true },
+      { type: 'adr', required: false, minFiles: 1, maxFiles: 2, asksValidity: true, validityRequired: true, current: null, canUpload: true },
     ],
     canEdit: true,
     canSubmit: false,
@@ -90,4 +90,27 @@ export function sampleDocument(type: string, overrides: Record<string, unknown> 
 
 export function problem(status: number, code: string, detail: string, retryAt?: string): FakeResponse {
   return { status, body: { status, code, detail, retryAt } };
+}
+
+const BOX = ['generalPallet', 'dryFood', 'fragile', 'highValue'];
+
+/** Yük tercihleri ekranı için örnek sunucu yanıtı (UC-01). */
+export function samplePreferences(overrides: Record<string, unknown> = {}) {
+  return {
+    vehicle: { plate: '16MK482', trailerType: 'curtainsider', capacityTons: 26 },
+    adrClasses: [],
+    cargoTypes: ['generalPallet', 'dryFood', 'fragile'],
+    regions: ['marmara', 'centralAnatolia'],
+    maxDistanceKm: 1000,
+    adrDocument: { state: 'none', validUntil: null },
+    compatibility: [
+      { trailerType: 'curtainsider', cargoTypes: BOX },
+      { trailerType: 'boxTrailer', cargoTypes: BOX },
+      { trailerType: 'reefer', cargoTypes: [...BOX, 'coldChain'] },
+      { trailerType: 'tanker', cargoTypes: ['liquidBulk'] },
+      { trailerType: 'flatbed', cargoTypes: ['generalPallet', 'oversize'] },
+      { trailerType: 'lowbed', cargoTypes: ['oversize'] },
+    ],
+    ...overrides,
+  };
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ErrorNote, Pill, SecondaryButton } from '@/ui/components';
@@ -6,7 +6,7 @@ import { CameraIcon, CheckIcon, CloseIcon, FileIcon, FolderIcon } from '@/ui/ico
 import { colors, radius } from '@/ui/theme';
 
 import type { DocumentSlot, PickedFile } from './api';
-import { fromIsoDate, maskDate } from './dates';
+import { fromIsoDate, isNotPast, maskDate } from './dates';
 import { DOCUMENT_TEXTS } from './documentTexts';
 import { draftActions, evaluateDraft, type Draft, type DraftState, type DraftUpdate } from './draftModel';
 import { PickError, pickFile, pickPhoto, takePhoto } from './filePicker';
@@ -22,22 +22,25 @@ type Props = {
   canEdit: boolean;
   /** Gönderim sırasında bu belgenin yüklenmesi başarısız olduysa sunucunun mesajı. */
   uploadError?: string | null;
+  /** Kartın altına eklenecek düğme (Belgelerim ekranında belge tek tek gönderilir). */
+  action?: ReactNode;
 };
 
 /**
  * Tasarımdaki belge kartı. Yüklenmiş belge özetle görünür; yüklenmemiş belge için tarih ve dosyalar seçilir.
  * Seçilenler "Onaya gönder"e basınca yüklenir; kart bunu "Hazır" etiketiyle gösterir.
  */
-export function DocumentCard({ slot, draft, onDraftChange, canEdit, uploadError }: Props) {
+export function DocumentCard({ slot, draft, onDraftChange, canEdit, uploadError, action }: Props) {
   const state = evaluateDraft(slot, draft);
   const { uploaded, editing } = cardMode(slot, draft, canEdit);
 
   return (
-    <View testID={`document-${slot.type}`} style={[styles.card, borderFor(uploaded && !editing, state.ready && editing)]}>
+    <View testID={`document-${slot.type}`} style={[styles.card, borderFor(uploaded && !editing && !isExpired(slot), state.ready && editing)]}>
       <CardHeader slot={slot} draftReady={editing && state.ready} />
       <RejectionReason slot={slot} />
       <CardBody slot={slot} draft={draft} state={state} editing={editing} canEdit={canEdit} onChange={onDraftChange} />
       {uploadError ? <ErrorNote>{uploadError}</ErrorNote> : null}
+      {action}
     </View>
   );
 }
@@ -63,7 +66,8 @@ function CardBody({ slot, draft, state, editing, canEdit, onChange }: BodyProps)
   return (
     <UploadedSummary
       slot={slot}
-      canChange={canEdit && slot.current.status !== 'approved'}
+      // Onaylı belge yalnızca sunucu izin veriyorsa (süresi dolmuşsa) değiştirilebilir.
+      canChange={canEdit && (slot.current.status !== 'approved' || slot.canUpload)}
       onChange={() => onChange(() => draftActions.startChange(slot))}
     />
   );
@@ -78,7 +82,9 @@ function tagFor(slot: DocumentSlot, draftReady: boolean) {
   if (draftReady) return { label: 'Hazır', color: colors.info, background: colors.shipperSoft };
   switch (slot.current?.status) {
     case 'approved':
-      return { label: 'Onaylandı', color: colors.success, background: colors.successSoft };
+      return isExpired(slot)
+        ? { label: 'Süresi doldu', color: colors.dangerText, background: colors.dangerSoft }
+        : { label: 'Onaylandı', color: colors.success, background: colors.successSoft };
     case 'rejected':
       return { label: 'Reddedildi', color: colors.dangerText, background: colors.dangerSoft };
     case 'pending':
@@ -90,9 +96,14 @@ function tagFor(slot: DocumentSlot, draftReady: boolean) {
   }
 }
 
+function isExpired(slot: DocumentSlot): boolean {
+  const validUntil = slot.current?.validUntil;
+  return validUntil != null && !isNotPast(validUntil);
+}
+
 function CardHeader({ slot, draftReady }: { slot: DocumentSlot; draftReady: boolean }) {
   const texts = DOCUMENT_TEXTS[slot.type];
-  const done = slot.current !== null && slot.current.status !== 'rejected';
+  const done = slot.current !== null && slot.current.status !== 'rejected' && !isExpired(slot);
   return (
     <View style={styles.header}>
       <View style={[styles.iconBox, done && styles.iconBoxDone]}>

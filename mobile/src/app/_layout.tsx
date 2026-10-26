@@ -32,6 +32,8 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="belgeler" />
           <Stack.Screen name="basvuru" />
+          <Stack.Screen name="tercihler" />
+          <Stack.Screen name="belgelerim" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="giris" />

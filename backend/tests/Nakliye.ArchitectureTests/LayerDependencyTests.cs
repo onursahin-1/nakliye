@@ -57,7 +57,13 @@ public sealed class LayerDependencyTests
     [Fact]
     public void DomainExceptionsAndEntities_AreInDomainNamespace()
     {
+        // Derleyicinin ürettiği yardımcı tipler (<PrivateImplementationDetails>, koleksiyon ifadesi dizileri)
+        // ad alanı taşımaz; bunlar bizim yazdığımız tipler olmadığı için kural dışında tutulur.
         var result = Types.InAssembly(DomainAssembly)
+            .That()
+            .DoNotHaveNameStartingWith("<")
+            .And()
+            .DoNotHaveNameStartingWith("__StaticArrayInitTypeSize")
             .Should()
             .ResideInNamespaceStartingWith(DomainNs)
             .GetResult();
