@@ -186,11 +186,11 @@ nakliye/
 
 ## 6. Ekip
 
-| Üye | Rol |
-| --- | --- |
-| Meryem CAN | Proje Yöneticisi ve Scrum Master |
-| Batuhan KÖKSAL | Ürün Sahibi ve Gereksinim Analisti |
-| Onur ŞAHİN | Mobil Geliştirici |
-| Ebubekir ÇAVDAR | Mobil Geliştirici |
-| Berat Kaan TUNALI | Backend ve Veritabanı Geliştirici |
-| Mert GÜVENDİK | Test, Kalite Güvence ve DevOps |
+| Üye | Öğrenci no | Rol |
+| --- | --- | --- |
+| Meryem CAN | 230609010 | Proje Yöneticisi ve Scrum Master |
+| Batuhan KÖKSAL | 230609036 | Ürün Sahibi ve Gereksinim Analisti |
+| Onur ŞAHİN | 230609029 | Mobil Geliştirici |
+| Ebubekir ÇAVDAR | 230609032 | Mobil Geliştirici |
+| Berat Kaan TUNALI | 230609031 | Backend ve Veritabanı Geliştirici |
+| Mert GÜVENDİK | 230609046 | Test, Kalite Güvence ve DevOps |
