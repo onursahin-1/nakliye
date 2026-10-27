@@ -14,8 +14,11 @@
   // Yalnızca aşağıdaki tam yollar kabul edilir; aynı açık başka bir paketten gelirse CI yine kırmızı olur.
   "allowlist": [
     // node-forge <= 1.4.0, RSA imza doğrulama zayıflığı. Yayınlanmış düzeltme yok (son sürüm 1.4.0).
-    "GHSA-86w9-cpqp-85rv|expo>@expo/cli>node-forge",
-    "GHSA-86w9-cpqp-85rv|@expo/code-signing-certificates>node-forge",
+    // Paket yalnızca @expo/cli ve @expo/code-signing-certificates üzerinden gelir (npm ls node-forge).
+    // Ekim 2026'da npm audit bu açığı tam yol yerine paketin adıyla raporlamaya başladı; eski
+    // "expo>@expo/cli>node-forge" ve "@expo/code-signing-certificates>node-forge" yolları artık eşleşmiyordu.
+    // Paket başka bir bağımlılıkla gelirse npm ls node-forge ile kontrol edilip bu satır gözden geçirilmeli.
+    "GHSA-86w9-cpqp-85rv|node-forge",
     // zod < 4.6.6, büyük girdide bellek tüketimi. @expo/cli zod 3 kullanıyor; düzeltme Expo güncellemesi bekliyor.
     "GHSA-mrhx-c7xc-m3w5|expo>@expo/cli>zod"
   ]
