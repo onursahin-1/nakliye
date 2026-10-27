@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { UserInfo } from '@/features/auth/api';
 import { authApi } from '@/features/auth/api';
 import { formatPhone } from '@/features/auth/phone';
+import { ShipperListings } from '@/features/listings/ShipperListings';
 import { useApiHealth } from '@/features/system/useApiHealth';
 import { useAuthStore, withAccessToken } from '@/stores/authStore';
 import { PrimaryButton, Screen } from '@/ui/components';
@@ -118,7 +119,7 @@ function AccountStatus({ stage, onAction }: { stage: AccountStage; onAction: (hr
   );
 }
 
-/** Giriş sonrası geçici ana ekran: hesap durumu ve çıkış. İlan ekranları Sprint 2'nin sonraki işleri. */
+/** Giriş sonrası ana ekran: hesap durumu, işverende ilanlar (UC-02), şoförde tercihler ve belgeler. */
 export function HomeScreen() {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
@@ -160,6 +161,8 @@ export function HomeScreen() {
       </Text>
 
       <AccountStatus stage={stageOf(user)} onAction={(href) => router.push(href)} />
+
+      {user.role === 'shipper' ? <ShipperListings user={user} onNew={() => router.push('/yeni-ilan')} /> : null}
 
       <AccountLinks user={user} onOpen={(href) => router.push(href)} />
 

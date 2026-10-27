@@ -39,8 +39,8 @@ internal static class Seed
     {
         var (lat, lon) = pickup ?? Bursa;
         var draft = new ListingDraft(
-            "Nilüfer OSB, Bursa", Geo.At(lat, lon), Now.AddDays(1), Now.AddDays(1).AddHours(3),
-            "Sincan OSB, Ankara", Geo.At(39.9659, 32.5627), Now.AddDays(2), Now.AddDays(2).AddHours(4),
+            new ListingStop("Bursa", "Nilüfer", Region.Marmara, "Nilüfer OSB, Bursa", Geo.At(lat, lon), Now.AddDays(1), Now.AddDays(1).AddHours(3)),
+            new ListingStop("Ankara", "Sincan", Region.CentralAnatolia, "Sincan OSB, Ankara", Geo.At(39.9659, 32.5627), Now.AddDays(2), Now.AddDays(2).AddHours(4)),
             CargoType.DryFood, 18m, 33, TrailerType.Curtainsider, null, 18_500m, 385m);
         var listing = Listing.Publish(shipperId, draft, Now);
         db.Listings.Add(listing);

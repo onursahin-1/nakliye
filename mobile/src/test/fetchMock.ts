@@ -114,3 +114,65 @@ export function samplePreferences(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+/** İlan formu için küçük il/ilçe listesi (UC-02). */
+export function samplePlaces() {
+  const district = (id: number, name: string, provinceCode: number, provinceName: string, latitude: number, longitude: number, region: string) => ({
+    id,
+    name,
+    provinceCode,
+    provinceName,
+    latitude,
+    longitude,
+    region,
+  });
+  return [
+    { code: 6, name: 'Ankara', districts: [district(601, 'Akyurt', 6, 'Ankara', 40.13, 33.08, 'centralAnatolia'), district(622, 'Sincan', 6, 'Ankara', 39.9659, 32.5627, 'centralAnatolia')] },
+    { code: 16, name: 'Bursa', districts: [district(1612, 'Nilüfer', 16, 'Bursa', 40.2156, 28.9408, 'marmara')] },
+    { code: 34, name: 'İstanbul', districts: [district(3401, 'Adalar', 34, 'İstanbul', 40.87, 29.09, 'marmara')] },
+  ];
+}
+
+export function sampleQuote(overrides: Record<string, unknown> = {}) {
+  return {
+    straightKm: 306.4,
+    roadKm: 383,
+    distanceMethod: 'straightLine',
+    minTransitHours: 6,
+    price: { low: 14650, high: 19820, ratePerKm: 45 },
+    platformFeeRate: 0.03,
+    split: null,
+    belowSuggested: false,
+    ...overrides,
+  };
+}
+
+export function sampleListing(overrides: Record<string, unknown> = {}) {
+  const stop = (province: string, district: string, from: string, to: string) => ({
+    province,
+    district,
+    region: 'marmara',
+    address: 'OSB 1. Cadde 12',
+    latitude: 40.2,
+    longitude: 29,
+    from,
+    to,
+  });
+  return {
+    id: 'listing-1',
+    status: 'published',
+    pickup: stop('Bursa', 'Nilüfer', '2026-10-29T05:00:00Z', '2026-10-29T09:00:00Z'),
+    delivery: stop('Ankara', 'Sincan', '2026-10-30T05:00:00Z', '2026-10-30T14:00:00Z'),
+    cargoType: 'dryFood',
+    weightTons: 18,
+    palletCount: 33,
+    requiredTrailer: 'curtainsider',
+    adrClass: null,
+    distanceKm: 383,
+    freight: 18500,
+    platformFee: 555,
+    driverPayout: 17945,
+    createdAt: '2026-10-27T10:00:00Z',
+    ...overrides,
+  };
+}

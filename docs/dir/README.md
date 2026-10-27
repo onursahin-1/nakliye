@@ -10,3 +10,4 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-10-25 | UC-07 giriş ve kayıt (backend + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-25-uc07-giris.md](2026-10-25-uc07-giris.md) |
 | 2026-10-26 | UC-08 yönetici onayı (backend + panel) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-26-uc08-yonetici-onayi.md](2026-10-26-uc08-yonetici-onayi.md) |
 | 2026-10-26 | Hesap yönetimi ve UC-01 yük tercihleri (backend + panel + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-26-hesap-yonetimi-uc01.md](2026-10-26-hesap-yonetimi-uc01.md) |
+| 2026-10-27 | UC-02 yük ilanı oluşturma (backend + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-27-uc02-ilan-olusturma.md](2026-10-27-uc02-ilan-olusturma.md) |
