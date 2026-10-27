@@ -38,6 +38,9 @@ describe('İşveren ana ekranı (UC-02)', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Yeni ilan oluştur' }));
     expect(router.push).toHaveBeenCalledWith('/yeni-ilan');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Bursa → Ankara ilanını aç' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/ilan/[id]', params: { id: 'listing-1' } });
   });
 
   it('shows an empty state when there are no listings', async () => {

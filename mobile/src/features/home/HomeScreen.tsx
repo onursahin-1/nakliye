@@ -162,7 +162,7 @@ export function HomeScreen() {
 
       <AccountStatus stage={stageOf(user)} onAction={(href) => router.push(href)} />
 
-      {user.role === 'shipper' ? <ShipperListings user={user} onNew={() => router.push('/yeni-ilan')} /> : null}
+      {user.role === 'shipper' ? <ShipperListings user={user} onNew={() => router.push('/yeni-ilan')} onOpen={(id) => router.push({ pathname: '/ilan/[id]', params: { id } })} /> : null}
 
       <AccountLinks user={user} onOpen={(href) => router.push(href)} />
 
