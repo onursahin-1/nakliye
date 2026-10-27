@@ -91,6 +91,8 @@ Ana ekrandan:
 - **Belgelerim** (aktif hesap): eksik, reddedilmiş ya da süresi dolmuş belge tek tek yüklenir; hesap açık kalır, belge yönetici onayına gider.
 - **Yeni ilan oluştur** (onaylı işveren, UC-02): 5 adım. Güzergah (tek kutudan il/ilçe araması, açık adres, isteğe bağlı haritada iğne), zaman (kaydırmalı saat çarkı), yük, navlun ve kontrol. İlanlarım'daki karta dokununca ilan detayı açılır. Mesafe kuş uçuşu × 1,25 ile yaklaşık hesaplanır; önerilen fiyat aralığı ve %3 platform payı gösterilir. Km başı ücretler `backend/src/Nakliye.Api/appsettings.json` → `Pricing` bölümünden değiştirilir.
 
+- **Yük ara** (onaylı şoför, UC-03): başlangıç telefonun konumundan (izin yoksa il/ilçe seçilir), isteğe bağlı varış, yarıçap ve yükleme tarihiyle yayındaki ilanlar aranır; liste ya da harita. "Tercihlerime uygun" açıkken yalnızca aracına ve tercihlerine uyan ilanlar görünür; kapatılınca uymayanlar nedeniyle birlikte listelenir. İlan detayında şoföre geçecek tutar, uygunluk maddeleri ve dönüş yükleri var; açık adres eşleşmeden önce gösterilmez. "İşi al" UC-04 ile açılacak.
+
 Harita (react-native-maps) Expo Go'da ek ayar gerektirmez. Uygulama mağazaya derlenirken Android için Google Maps API anahtarı eklenmelidir.
 
 ### Yönetici paneli

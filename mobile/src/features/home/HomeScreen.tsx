@@ -10,7 +10,7 @@ import { ShipperListings } from '@/features/listings/ShipperListings';
 import { useApiHealth } from '@/features/system/useApiHealth';
 import { useAuthStore, withAccessToken } from '@/stores/authStore';
 import { PrimaryButton, Screen } from '@/ui/components';
-import { ChevronRightIcon, ClockIcon, FileIcon, TruckIcon } from '@/ui/icons';
+import { ChevronRightIcon, ClockIcon, FileIcon, SearchIcon, TruckIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
 
 const ROLE_LABELS: Record<UserInfo['role'], string> = {
@@ -84,6 +84,22 @@ function AccountLinks({ user, onOpen }: { user: UserInfo; onOpen: (href: LinkHre
         </Pressable>
       ))}
     </View>
+  );
+}
+
+/** UC-03: onaylı şoförün yük pazarına girişi (tasarım: pano 30). */
+function MarketEntry({ onOpen }: { onOpen: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Yük ara" onPress={onOpen} style={styles.market}>
+      <View style={styles.marketIcon}>
+        <SearchIcon size={24} strokeWidth={2.2} color={colors.accentText} />
+      </View>
+      <View style={styles.statusBody}>
+        <Text style={styles.marketTitle}>Yük ara</Text>
+        <Text style={styles.marketText}>Güzergahına ve aracına uygun ilanlar</Text>
+      </View>
+      <ChevronRightIcon size={20} color={colors.accentText} />
+    </Pressable>
   );
 }
 
@@ -162,6 +178,8 @@ export function HomeScreen() {
 
       <AccountStatus stage={stageOf(user)} onAction={(href) => router.push(href)} />
 
+      {user.role === 'driver' && user.status === 'active' ? <MarketEntry onOpen={() => router.push('/pazar')} /> : null}
+
       {user.role === 'shipper' ? <ShipperListings user={user} onNew={() => router.push('/yeni-ilan')} onOpen={(id) => router.push({ pathname: '/ilan/[id]', params: { id } })} /> : null}
 
       <AccountLinks user={user} onOpen={(href) => router.push(href)} />
@@ -187,6 +205,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  market: { marginTop: 22, padding: 16, borderRadius: radius.xl, backgroundColor: colors.accent, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  marketIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(26,19,0,0.12)', alignItems: 'center', justifyContent: 'center' },
+  marketTitle: { fontSize: 19, fontWeight: '700', color: colors.accentText },
+  marketText: { fontSize: 14, color: colors.accentText },
   brandName: { fontSize: 26, fontWeight: '700', color: colors.text },
   title: { marginTop: 36, fontSize: 34, fontWeight: '700', color: colors.text },
   meta: { marginTop: 6, fontSize: 16, color: colors.textMuted },
