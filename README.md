@@ -89,6 +89,9 @@ Ana ekrandan:
 
 - **Yük tercihlerim** (şoför; onay beklerken de): araç (plaka, dorse, kapasite), taşınan yük türleri, ADR sınıfları, tek seferde en fazla mesafe ve bölgeler. Dorse değişince o dorseyle taşınamayan yükler çıkarılır; ADR sınıfları ancak onaylı ve süresi geçmemiş ADR belgesiyle açılır.
 - **Belgelerim** (aktif hesap): eksik, reddedilmiş ya da süresi dolmuş belge tek tek yüklenir; hesap açık kalır, belge yönetici onayına gider.
+- **Yeni ilan oluştur** (onaylı işveren, UC-02): güzergah (il/ilçe, açık adres, isteğe bağlı haritada iğne), yük, navlun ve kontrol adımları. Mesafe kuş uçuşu × 1,25 ile yaklaşık hesaplanır; önerilen fiyat aralığı ve %3 platform payı gösterilir. Km başı ücretler `backend/src/Nakliye.Api/appsettings.json` → `Pricing` bölümünden değiştirilir.
+
+Harita (react-native-maps) Expo Go'da ek ayar gerektirmez. Uygulama mağazaya derlenirken Android için Google Maps API anahtarı eklenmelidir.
 
 ### Yönetici paneli
 

@@ -34,6 +34,7 @@ export default function RootLayout() {
           <Stack.Screen name="basvuru" />
           <Stack.Screen name="tercihler" />
           <Stack.Screen name="belgelerim" />
+          <Stack.Screen name="yeni-ilan" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="giris" />

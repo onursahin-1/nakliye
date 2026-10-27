@@ -149,6 +149,17 @@ internal sealed class VehicleRepository(AppDbContext db) : IVehicleRepository
     public void Remove(Vehicle vehicle) => db.Vehicles.Remove(vehicle);
 }
 
+internal sealed class ListingRepository(AppDbContext db) : IListingRepository
+{
+    public void Add(Listing listing) => db.Listings.Add(listing);
+
+    public async Task<IReadOnlyList<Listing>> ListByShipperAsync(Guid shipperId, CancellationToken cancellationToken) =>
+        await db.Listings
+            .Where(listing => listing.ShipperId == shipperId)
+            .OrderByDescending(listing => listing.CreatedAt)
+            .ToListAsync(cancellationToken);
+}
+
 internal sealed class AccountRepository(AppDbContext db) : IAccountRepository
 {
     private static readonly JobStatus[] ClosedJobs = [JobStatus.Completed, JobStatus.Cancelled];

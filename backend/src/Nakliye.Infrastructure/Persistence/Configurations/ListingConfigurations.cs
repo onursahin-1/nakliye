@@ -21,6 +21,12 @@ internal sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
         builder.HasKey(listing => listing.Id);
         builder.Property(listing => listing.Id).ValueGeneratedNever();
 
+        builder.Property(listing => listing.PickupProvince).HasMaxLength(40);
+        builder.Property(listing => listing.PickupDistrict).HasMaxLength(60);
+        builder.Property(listing => listing.PickupRegion).HasConversion<string>().HasMaxLength(30);
+        builder.Property(listing => listing.DeliveryProvince).HasMaxLength(40);
+        builder.Property(listing => listing.DeliveryDistrict).HasMaxLength(60);
+        builder.Property(listing => listing.DeliveryRegion).HasConversion<string>().HasMaxLength(30);
         builder.Property(listing => listing.PickupAddress).HasMaxLength(300);
         builder.Property(listing => listing.DeliveryAddress).HasMaxLength(300);
         builder.Property(listing => listing.PickupPoint).HasColumnType(GeographyPoint);
@@ -38,6 +44,7 @@ internal sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
         builder.HasIndex(listing => listing.PickupPoint).HasMethod("gist");
         builder.HasIndex(listing => listing.DeliveryPoint).HasMethod("gist");
         builder.HasIndex(listing => new { listing.Status, listing.PickupFrom });
+        builder.HasIndex(listing => new { listing.ShipperId, listing.CreatedAt });
 
         builder.HasOne<User>().WithMany().HasForeignKey(listing => listing.ShipperId).OnDelete(DeleteBehavior.Restrict);
     }

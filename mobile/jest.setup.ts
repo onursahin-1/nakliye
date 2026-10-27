@@ -46,3 +46,15 @@ jest.mock('expo-file-system', () => {
   }
   return { File: MockFile };
 });
+
+// Harita yerel modül ister; testte haritayı basit bir görünüm, animateToRegion'ı boş bir işlev olarak taklit eder.
+jest.mock('react-native-maps', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const MapView = React.forwardRef((props: Record<string, unknown>, ref) => {
+    React.useImperativeHandle(ref, () => ({ animateToRegion: jest.fn() }));
+    return React.createElement(View, { testID: 'map', ...props });
+  });
+  MapView.displayName = 'MapView';
+  return { __esModule: true, default: MapView };
+});
