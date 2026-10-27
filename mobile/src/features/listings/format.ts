@@ -2,6 +2,8 @@
 
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const DAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+const MONTHS_LONG = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const DAYS_LONG = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
 /** Türkiye saati UTC+3 (yaz saati yok). */
 export const TURKEY_OFFSET_MINUTES = 180;
@@ -45,6 +47,18 @@ export function dateTime(iso: string): string {
 export function dayLabel(date: Date): { dow: string; day: string; month: string } {
   const t = inTurkey(date);
   return { dow: DAYS[t.getUTCDay()], day: String(t.getUTCDate()), month: MONTHS[t.getUTCMonth()] };
+}
+
+/** "Çarşamba", "28", "Ekim" */
+export function longDayLabel(date: Date): { dow: string; day: string; month: string } {
+  const t = inTurkey(date);
+  return { dow: DAYS_LONG[t.getUTCDay()], day: String(t.getUTCDate()), month: MONTHS_LONG[t.getUTCMonth()] };
+}
+
+/** "14:00" (Türkiye saatiyle) */
+export function clock(date: Date): string {
+  const t = inTurkey(date);
+  return `${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`;
 }
 
 /** "Çar 29 Eki 08:00–12:00" */

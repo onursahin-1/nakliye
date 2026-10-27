@@ -22,6 +22,23 @@
   (react-native-maps), gün ve saat seçimi, önerilen aralık çubuğu, platform payı ve şoföre geçecek tutar.
 - Birim, entegrasyon ve bileşen testleri (TC-16); akış web'de gerçek API ile uçtan uca denendi.
 
+## Revizyon: ilan formu v2 ve ilan detayı (27 Ekim, akşam)
+
+Onur'un elle testinden gelen geri bildirim: form çok uzundu, saat seçimi açılır listeydi, ilan kartına dokunulamıyordu.
+
+- Yeni taslaklar (tasarım tuvali, pano 23–29) ekipçe onaylandıktan sonra uygulandı.
+- Form 5 adıma ayrıldı: Güzergah, Zaman, Yük, Navlun, Kontrol. Adım adları ilerleme çubuğunun altında yazar; ana düğme ekranın altında sabittir.
+- İl ve ilçe tek arama kutusundan seçilir ("nil" → Nilüfer · Bursa); kutu boşken il listesinden ilçelere inilir.
+- Yükleme ve teslim aralıkları iPhone alarmındaki gibi kaydırmalı çarkla seçilir (saat + 15 dakikalık adımlarla dakika);
+  bitiş başlangıçtan önceyse "Tamam" pasif olur. Zaman adımında en erken varış ve iki günlük çizelge gösterilir.
+- Yük adımında yalnızca yüke uygun dorseler listelenir; navlun adımında "Önerilen fiyatı kullan" düğmesi var
+  (önerilen aralığın ortası, 10 TL'ye yuvarlanır).
+- İlanlarım kartına dokununca ilan detayı açılır (`/ilan/[id]`): durum, güzergah ve zaman, yük, ücret dağılımı, talepler (şimdilik boş).
+  Düzenleme ve iptal UC-09 ile gelecek.
+- Hata düzeltmeleri: hesap değişince sorgu önbelleği temizlenir (şoför hesabından çıkıp işverene girince şoför menüsü
+  görünüyordu); gövdesiz 404'te "sunucu güncel olmayabilir" mesajı çıkar.
+- Sunucu tarafında değişiklik yok.
+
 ## Güvenlik ve doğruluk kararları
 
 | Risk / konu | Uygulanan önlem | Test |
@@ -36,7 +53,7 @@
 - Kararlar ve taslaklar ekip tarafından onaylandı.
 - Km başı ücretler örnek değerlerdir; ürün sahibi (Batuhan KÖKSAL) güncel piyasa fiyatlarıyla `appsettings.json` → `Pricing` bölümünü güncellemeli.
 - [Ebubekir'in incelemesi ve değiştirdiği noktalar buraya yazılacak.]
-- Testler: backend 306 (kapsam %89), mobil 154, yönetici paneli 58.
+- Testler: backend 306 (kapsam %89), mobil 171 (kapsam %95,6), yönetici paneli 58.
 
 ## DIR alanları
 

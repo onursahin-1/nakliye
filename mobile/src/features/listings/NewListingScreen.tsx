@@ -3,27 +3,44 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
-import { BackButton, ErrorNote, PrimaryButton, ProgressSteps, Screen, textStyles } from '@/ui/components';
+import { trailerLabel } from '@/features/preferences/texts';
+import { ErrorNote, PrimaryButton, Screen, textStyles } from '@/ui/components';
 import { CheckIcon } from '@/ui/icons';
 import { colors } from '@/ui/theme';
 
-import type { District, Province, PublishResult } from './api';
+import type { District, Province, PublishResult, QuoteView } from './api';
 import { CargoStep } from './CargoStep';
+import { km } from './format';
 import { FreightStep } from './FreightStep';
-import { listingStyles } from './ListingUi';
-import { buildInput, cargoProblems, emptyDraft, freightProblems, routeProblems, transitProblem, type ListingDraft, type StopDraft } from './listingModel';
+import { FormLayout, listingStyles, StepHeader } from './ListingUi';
+import {
+  buildInput,
+  cargoLabel,
+  cargoProblems,
+  emptyDraft,
+  freightProblems,
+  parseNumber,
+  placesProblems,
+  scheduleProblems,
+  transitProblem,
+  type ListingDraft,
+  type StopDraft,
+} from './listingModel';
 import { ReviewStep } from './ReviewStep';
-import { RouteSummary, StopCard } from './RouteStep';
+import { RouteStep } from './RouteStep';
+import { ScheduleStep } from './ScheduleStep';
 import { useCreateListing, usePlaces, useQuote } from './useListings';
 
 const STEPS = [
-  { name: 'Güzergah', title: 'Nereden nereye?', next: 'Devam: Yük bilgileri' },
-  { name: 'Yük', title: 'Ne taşınacak?', next: 'Devam: Navlun' },
-  { name: 'Navlun', title: 'Ne kadar ödeyeceksin?', next: 'Devam: Kontrol et' },
-  { name: 'Kontrol et', title: 'İlanın hazır', next: 'İlanı yayınla' },
+  { title: 'Nereden nereye?', next: 'Devam: Zaman', hint: 'Gün ve saatleri bir sonraki adımda seçeceksin.' },
+  { title: 'Ne zaman?', next: 'Devam: Yük bilgileri', hint: 'Saatler Türkiye saatiyle.' },
+  { title: 'Ne taşınacak?', next: 'Devam: Navlun', hint: '' },
+  { title: 'Ne kadar ödeyeceksin?', next: 'Devam: Kontrol et', hint: '' },
+  { title: 'Her şey doğru mu?', next: 'İlanı yayınla', hint: 'Dorsesi, belgesi ve tercihleri uyan şoförler ilanı yük pazarında görür.' },
 ];
+const LAST = STEPS.length - 1;
 
-/** UC-02: işverenin yeni yük ilanı (4 adım; tasarım: pano 18–22). */
+/** UC-02: işverenin yeni yük ilanı (5 adım; tasarım: pano 23–28). */
 export function NewListingScreen() {
   const places = usePlaces();
 
@@ -61,12 +78,13 @@ function ListingForm({ provinces, findDistrict }: FormProps) {
       ? { pickupDistrictId: pickup.id, pickupPin: draft.pickup.pin, deliveryDistrictId: delivery.id, deliveryPin: draft.delivery.pin, trailer: draft.trailer, adr: draft.adr }
       : null,
   );
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (published) {
     return (
       <Published
         result={published}
-        onHome={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        onHome={leave}
         onAnother={() => {
           setPublished(null);
           setDraft(emptyDraft());
@@ -76,50 +94,53 @@ function ListingForm({ provinces, findDistrict }: FormProps) {
     );
   }
 
-  const problems = problemsFor(step, draft, now, quote.data ?? null, !!(pickup && delivery));
-  const back = () => {
-    if (step > 0) setStep(step - 1);
-    else if (router.canGoBack()) router.back();
-    else router.replace('/');
-  };
-  const next = () => {
-    if (step < 3) {
-      setStep(step + 1);
-      return;
-    }
-    create.mutate(buildInput(draft, now), { onSuccess: setPublished });
-  };
+  const problems = problemsFor(step, draft, now, quote.data ?? null);
+  const next = () => (step < LAST ? setStep(step + 1) : create.mutate(buildInput(draft, now), { onSuccess: setPublished }));
+
+  const footer = (
+    <View>
+      <PrimaryButton label={STEPS[step].next} disabled={problems.length > 0} loading={create.isPending} onPress={next} />
+      <FooterHint step={step} problem={problems[0]} late={transitProblem(draft, now, quote.data ?? null)} />
+    </View>
+  );
 
   return (
-    <Screen>
-      <View style={styles.header}>
-        <BackButton label={step > 0 ? 'Önceki adım' : 'Geri dön'} onPress={back} />
-        <ProgressSteps current={step + 1} />
-      </View>
-      <Text style={styles.stepName}>
-        Adım {step + 1} / 4 · {STEPS[step].name}
-      </Text>
-      <Text accessibilityRole="header" style={listingStyles.stepTitle}>
-        {STEPS[step].title}
-      </Text>
-
+    <FormLayout footer={footer}>
+      <StepHeader
+        step={step}
+        title={STEPS[step].title}
+        subtitle={subtitleFor(step, draft, pickup, delivery, quote.data)}
+        backLabel={step > 0 ? 'Önceki adım' : 'Geri dön'}
+        onBack={() => (step > 0 ? setStep(step - 1) : leave())}
+      />
       <StepBody step={step} draft={draft} setDraft={setDraft} setStep={setStep} provinces={provinces} pickup={pickup} delivery={delivery} now={now} quote={quote} />
-
       {create.error ? (
         <View style={styles.errorBox}>
           <ErrorNote>{create.error instanceof ApiError ? create.error.message : 'İlan yayınlanamadı. Tekrar dene.'}</ErrorNote>
         </View>
       ) : null}
-
-      <View style={styles.spacer} />
-      <PrimaryButton label={STEPS[step].next} disabled={problems.length > 0} loading={create.isPending} onPress={next} />
-      {problems.map((problem) => (
-        <Text key={problem} style={styles.hint}>
-          {problem}
-        </Text>
-      ))}
-    </Screen>
+    </FormLayout>
   );
+}
+
+function FooterHint({ step, problem, late }: { step: number; problem: string | undefined; late: string | null }) {
+  // Yetişmeyen teslimin uzun açıklaması zaten kartın altında; burada kısa hâli yeter.
+  const text = problem ? (problem === late ? 'Teslim zamanını düzeltince devam edebilirsin.' : problem) : STEPS[step].hint;
+  return text ? <Text style={listingStyles.hint}>{text}</Text> : null;
+}
+
+function routeText(pickup: District | null, delivery: District | null, quote: QuoteView | undefined): string {
+  const distance = quote ? ` · ≈ ${km(quote.roadKm)}` : '';
+  return `${pickup?.provinceName}, ${pickup?.name} → ${delivery?.provinceName}, ${delivery?.name}${distance}`;
+}
+
+function subtitleFor(step: number, draft: ListingDraft, pickup: District | null, delivery: District | null, quote: QuoteView | undefined): string | undefined {
+  if (step === 1) return routeText(pickup, delivery, quote);
+  if (step !== 3) return undefined;
+  const cargo = draft.cargo ? cargoLabel(draft.cargo) : '';
+  const trailer = draft.trailer ? trailerLabel(draft.trailer).toLocaleLowerCase('tr-TR') : '';
+  const weight = String(parseNumber(draft.weight) ?? '').replace('.', ',');
+  return `${pickup?.provinceName} → ${delivery?.provinceName}${quote ? ` · ≈ ${km(quote.roadKm)}` : ''} · ${cargo}, ${weight} t, ${trailer}`;
 }
 
 type BodyProps = {
@@ -136,47 +157,28 @@ type BodyProps = {
 
 /** Seçili adımın içeriği. */
 function StepBody({ step, draft, setDraft, setStep, provinces, pickup, delivery, now, quote }: BodyProps) {
-  const updateStop = (key: 'pickup' | 'delivery') => (update: (stop: StopDraft) => StopDraft) =>
-    setDraft((d) => ({ ...d, [key]: update(d[key]) }));
+  const updateStop = (key: 'pickup' | 'delivery', update: (stop: StopDraft) => StopDraft) => setDraft((d) => ({ ...d, [key]: update(d[key]) }));
   switch (step) {
     case 0:
-      return (
-        <View style={styles.stops}>
-          <StopCard mark="A" title="Yükleme yeri" timeLabel="Yükleme zamanı" stop={draft.pickup} provinces={provinces} district={pickup} now={now} error={null} onChange={updateStop('pickup')} />
-          <StopCard
-            mark="B"
-            title="Teslim yeri"
-            timeLabel="Teslim zamanı"
-            stop={draft.delivery}
-            provinces={provinces}
-            district={delivery}
-            now={now}
-            error={transitProblem(draft, now, quote.data ?? null)}
-            onChange={updateStop('delivery')}
-          />
-          <RouteSummary quote={quote.data} loading={quote.isFetching} />
-        </View>
-      );
+      return <RouteStep draft={draft} provinces={provinces} pickup={pickup} delivery={delivery} quote={quote.data} quoteLoading={quote.isFetching} onChange={updateStop} />;
     case 1:
-      return <CargoStep draft={draft} onChange={setDraft} />;
+      return <ScheduleStep draft={draft} now={now} quote={quote.data} onChange={updateStop} />;
     case 2:
-      return <FreightStep draft={draft} quote={quote.data} pickup={pickup} delivery={delivery} onChange={setDraft} />;
+      return <CargoStep draft={draft} onChange={setDraft} />;
+    case 3:
+      return <FreightStep draft={draft} quote={quote.data} onChange={setDraft} />;
     default:
-      return (
-        <View>
-          <ReviewStep draft={draft} quote={quote.data} pickup={pickup} delivery={delivery} now={now} onEdit={setStep} />
-          <Text style={styles.note}>Yayınladıktan sonra, bir şoförle eşleşene kadar ilanı düzenleyebilir veya iptal edebilirsin (UC-09).</Text>
-        </View>
-      );
+      return <ReviewStep draft={draft} quote={quote.data} pickup={pickup} delivery={delivery} now={now} onEdit={setStep} />;
   }
 }
 
-function problemsFor(step: number, draft: ListingDraft, now: Date, quote: Parameters<typeof routeProblems>[2], placesChosen: boolean): string[] {
-  const waiting = placesChosen && !quote ? ['Mesafe hesaplanıyor…'] : [];
-  if (step === 0) return [...routeProblems(draft, now, quote), ...waiting];
-  if (step === 1) return cargoProblems(draft);
-  if (step === 2) return freightProblems(draft);
-  return [...routeProblems(draft, now, quote), ...cargoProblems(draft), ...freightProblems(draft)];
+function problemsFor(step: number, draft: ListingDraft, now: Date, quote: QuoteView | null): string[] {
+  const schedule = () => [...scheduleProblems(draft, now, quote), ...(quote ? [] : ['Mesafe hesaplanıyor…'])];
+  if (step === 0) return placesProblems(draft);
+  if (step === 1) return schedule();
+  if (step === 2) return cargoProblems(draft);
+  if (step === 3) return freightProblems(draft);
+  return [...placesProblems(draft), ...schedule(), ...cargoProblems(draft), ...freightProblems(draft)];
 }
 
 function Published({ result, onHome, onAnother }: { result: PublishResult; onHome: () => void; onAnother: () => void }) {
@@ -206,13 +208,8 @@ function Published({ result, onHome, onAnother }: { result: PublishResult; onHom
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  stepName: { marginTop: 18, fontSize: 13, color: colors.textMuted },
-  stops: { marginTop: 20, gap: 16 },
-  note: { marginTop: 14, fontSize: 13, lineHeight: 19, color: colors.textMuted },
   errorBox: { marginTop: 16 },
   spacer: { flex: 1, minHeight: 24 },
-  hint: { marginTop: 8, fontSize: 13, color: colors.textMuted, textAlign: 'center' },
   doneIcon: {
     marginTop: 40,
     width: 56,

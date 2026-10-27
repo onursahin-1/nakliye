@@ -48,6 +48,14 @@ describe('apiRequest', () => {
     expect(error).toMatchObject({ status: 429, code: 'too_many_requests' });
   });
 
+  it('says the server may be outdated when an endpoint is missing', async () => {
+    mockApi({ 'GET /me/listings': { status: 404, body: '' } });
+
+    const error = await apiRequest('/me/listings').catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ status: 404, message: 'Sunucu bu isteği tanımıyor; sunucu güncel olmayabilir.' });
+  });
+
   it('reports network failures', async () => {
     globalThis.fetch = jest.fn().mockRejectedValue(new TypeError('Network request failed')) as unknown as typeof fetch;
 

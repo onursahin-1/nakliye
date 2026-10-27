@@ -1,143 +1,250 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { ADR, CARGO, TRAILERS } from '@/features/preferences/texts';
+import type { TrailerType } from '@/features/preferences/api';
+import { ADR, CARGO, trailerLabel } from '@/features/preferences/texts';
 import { colors, radius } from '@/ui/theme';
 
-import { Card, Chip, SectionLabel } from './ListingUi';
-import { cleanNumber, pickCargo, trailersFor, weightProblem, type ListingDraft } from './listingModel';
+import { SectionTitle } from './ListingUi';
+import { cargoLabel, cleanNumber, MAX_WEIGHT, pickCargo, trailersFor, weightProblem, type ListingDraft } from './listingModel';
 
 type Props = { draft: ListingDraft; onChange: (update: (draft: ListingDraft) => ListingDraft) => void };
 
-/** Adım 2: yük türü, ağırlık, palet, gereken dorse, ADR (pano 20). */
+const TRAILER_HINT: Record<TrailerType, string> = {
+  curtainsider: 'Yandan ve üstten yüklenir',
+  boxTrailer: 'Arkadan yüklenir, kilitlenir',
+  reefer: 'Isı kontrollü kasa',
+  tanker: 'Sıvı dökme yük',
+  flatbed: 'Üstü açık, vinçle yüklenebilir',
+  lowbed: 'Ağır ve yüksek yükler için alçak dorse',
+};
+
+/** Adım 3: yük türü, ağırlık, palet, uygun dorse, ADR (tasarım: pano 26). */
 export function CargoStep({ draft, onChange }: Props) {
-  const allowed = trailersFor(draft.cargo);
-  const weightError = weightProblem(draft.weight);
-
   return (
-    <View>
-      <SectionLabel>YÜK TÜRÜ</SectionLabel>
-      <View style={styles.chips}>
-        {CARGO.map((c) => (
-          <Chip key={c.type} label={c.label} on={draft.cargo === c.type} onPress={() => onChange((d) => pickCargo(d, c.type))} />
-        ))}
+    <View style={styles.root}>
+      <View style={styles.section}>
+        <SectionTitle>YÜK TÜRÜ</SectionTitle>
+        <View style={styles.grid}>
+          {CARGO.map((c) => {
+            const on = draft.cargo === c.type;
+            return (
+              <Pressable
+                key={c.type}
+                accessibilityRole="radio"
+                accessibilityLabel={c.label}
+                accessibilityState={{ checked: on }}
+                onPress={() => onChange((d) => pickCargo(d, c.type))}
+                style={[styles.tile, on && styles.tileOn]}>
+                <Text style={[styles.tileTitle, on && styles.textOn]}>{c.label}</Text>
+                <Text style={styles.tileHint}>{c.hint}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
 
-      <View style={styles.row}>
-        <NumberField label="Ağırlık (ton)" value={draft.weight} error={!!weightError} onChange={(weight) => onChange((d) => ({ ...d, weight }))} />
-        <NumberField label="Palet sayısı (isteğe bağlı)" value={draft.pallets} onChange={(pallets) => onChange((d) => ({ ...d, pallets: pallets.replace(/\D/g, '') }))} />
-      </View>
-      {weightError ? (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {weightError}
-        </Text>
-      ) : null}
-
-      <SectionLabel>GEREKEN DORSE</SectionLabel>
-      <Text style={styles.hint}>{draft.cargo ? 'Yalnızca bu yükü taşıyabilen dorseler seçilebilir.' : 'Önce yük türünü seç.'}</Text>
-      <View style={styles.chips}>
-        {TRAILERS.map((t) => (
-          <Chip
-            key={t.type}
-            label={t.label}
-            on={draft.trailer === t.type && allowed.includes(t.type)}
-            disabled={!allowed.includes(t.type)}
-            onPress={() => onChange((d) => ({ ...d, trailer: t.type }))}
-          />
-        ))}
-      </View>
-
-      <View style={styles.adr}>
-        <Card>
-          <AdrSwitch on={draft.adr} onPress={() => onChange((d) => ({ ...d, adr: !d.adr, adrClass: d.adr ? null : d.adrClass }))} />
-          {draft.adr ? (
-            <View style={styles.grid}>
-              {ADR.map((a) => (
-                <Pressable
-                  key={a.type}
-                  accessibilityRole="radio"
-                  accessibilityLabel={`ADR sınıf ${a.number} ${a.label}`}
-                  accessibilityState={{ checked: draft.adrClass === a.type }}
-                  onPress={() => onChange((d) => ({ ...d, adrClass: a.type }))}
-                  style={[styles.adrCell, draft.adrClass === a.type && styles.adrOn]}>
-                  <Text style={styles.adrNum}>Sınıf {a.number}</Text>
-                  <Text style={styles.adrLabel}>{a.label}</Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
-        </Card>
-      </View>
+      <Amounts draft={draft} onChange={onChange} />
+      <TrailerList draft={draft} onChange={onChange} />
+      <Adr draft={draft} onChange={onChange} />
     </View>
   );
 }
 
-function NumberField({ label, value, onChange, error = false }: { label: string; value: string; onChange: (text: string) => void; error?: boolean }) {
+function Amounts({ draft, onChange }: Props) {
+  const weightError = weightProblem(draft.weight);
   return (
-    <View style={styles.flex}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={(text) => onChange(cleanNumber(text))}
-        keyboardType="decimal-pad"
-        maxLength={6}
-        style={[styles.input, error && styles.inputError]}
+    <View style={styles.amounts}>
+      <UnitField
+        label="Ağırlık"
+        a11y="Ağırlık (ton)"
+        unit="ton"
+        value={draft.weight}
+        hint={weightError ?? `En fazla ${MAX_WEIGHT} ton`}
+        error={!!weightError}
+        onChange={(weight) => onChange((d) => ({ ...d, weight: cleanNumber(weight) }))}
+      />
+      <UnitField
+        label="Palet sayısı"
+        a11y="Palet sayısı"
+        unit="palet"
+        value={draft.pallets}
+        hint="İsteğe bağlı"
+        onChange={(pallets) => onChange((d) => ({ ...d, pallets: pallets.replace(/\D/g, '') }))}
       />
     </View>
   );
 }
 
-function AdrSwitch({ on, onPress }: { on: boolean; onPress: () => void }) {
+type UnitProps = { label: string; a11y: string; unit: string; value: string; hint: string; error?: boolean; onChange: (text: string) => void };
+
+function UnitField({ label, a11y, unit, value, hint, error = false, onChange }: UnitProps) {
   return (
-    <Pressable accessibilityRole="switch" accessibilityLabel="Tehlikeli madde (ADR)" accessibilityState={{ checked: on }} onPress={onPress} style={styles.switchRow}>
-      <View style={styles.flex}>
-        <Text style={styles.switchTitle}>Tehlikeli madde (ADR)</Text>
-        <Text style={styles.hint}>Yalnızca geçerli ADR belgesi olan şoförler görür</Text>
+    <View style={styles.unitField}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={[styles.unitBox, error && styles.unitBoxError]}>
+        <TextInput
+          accessibilityLabel={a11y}
+          value={value}
+          onChangeText={onChange}
+          keyboardType="decimal-pad"
+          maxLength={6}
+          placeholder="—"
+          placeholderTextColor={colors.disabledStrong}
+          style={styles.unitInput}
+        />
+        <Text style={styles.unit}>{unit}</Text>
       </View>
-      <View style={[styles.track, on && styles.trackOn]}>
-        <View style={[styles.thumb, on && styles.thumbOn]} />
-      </View>
-    </Pressable>
+      <Text accessibilityRole={error ? 'alert' : undefined} style={[styles.unitHint, error && styles.errorText]}>
+        {hint}
+      </Text>
+    </View>
+  );
+}
+
+function TrailerList({ draft, onChange }: Props) {
+  const allowed = trailersFor(draft.cargo);
+  const name = draft.cargo ? cargoLabel(draft.cargo) : '';
+  const hint = !draft.cargo ? 'Önce yük türünü seç.' : allowed.length === 1 ? `${name} yalnızca bu dorseyle taşınır.` : `${name} için uygun dorseler`;
+  return (
+    <View style={styles.section}>
+      <SectionTitle>DORSE</SectionTitle>
+      <Text style={styles.muted}>{hint}</Text>
+      {allowed.length ? (
+        <View style={styles.list}>
+          {allowed.map((t, i) => {
+            const on = draft.trailer === t;
+            return (
+              <Pressable
+                key={t}
+                accessibilityRole="radio"
+                accessibilityLabel={trailerLabel(t)}
+                accessibilityState={{ checked: on }}
+                onPress={() => onChange((d) => ({ ...d, trailer: t }))}
+                style={[styles.option, i > 0 && styles.optionDivider, on && styles.optionOn]}>
+                <View style={[styles.radio, on && styles.radioOn]}>{on ? <View style={styles.radioDot} /> : null}</View>
+                <View style={styles.flex}>
+                  <Text style={styles.optionTitle}>{trailerLabel(t)}</Text>
+                  <Text style={styles.muted}>{TRAILER_HINT[t]}</Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Adr({ draft, onChange }: Props) {
+  return (
+    <View style={styles.adrCard}>
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityLabel="Tehlikeli madde (ADR)"
+        accessibilityState={{ checked: draft.adr }}
+        onPress={() => onChange((d) => ({ ...d, adr: !d.adr, adrClass: d.adr ? null : d.adrClass }))}
+        style={styles.switchRow}>
+        <View style={styles.flex}>
+          <Text style={styles.optionTitle}>Tehlikeli madde (ADR)</Text>
+          <Text style={styles.muted}>Yalnızca geçerli ADR belgesi olan şoförler görür</Text>
+        </View>
+        <View style={[styles.track, draft.adr && styles.trackOn]}>
+          <View style={[styles.thumb, draft.adr && styles.thumbOn]} />
+        </View>
+      </Pressable>
+      {draft.adr ? (
+        <View style={styles.adrGrid}>
+          {ADR.map((a) => {
+            const on = draft.adrClass === a.type;
+            return (
+              <Pressable
+                key={a.type}
+                accessibilityRole="radio"
+                accessibilityLabel={`ADR sınıf ${a.number} ${a.label}`}
+                accessibilityState={{ checked: on }}
+                onPress={() => onChange((d) => ({ ...d, adrClass: a.type }))}
+                style={[styles.adrCell, on && styles.tileOn]}>
+                <Text style={[styles.adrText, on && styles.textOn]} numberOfLines={1}>
+                  <Text style={styles.adrNum}>{a.number}</Text> {a.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  row: { marginTop: 18, flexDirection: 'row', gap: 10 },
-  fieldLabel: { marginBottom: 6, fontSize: 13, fontWeight: '600', color: colors.textSecondary },
-  input: {
-    height: 52,
+  root: { marginTop: 20, gap: 22 },
+  section: { gap: 8 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tile: {
+    width: '48%',
+    flexGrow: 1,
+    minHeight: 68,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    justifyContent: 'center',
+    gap: 2,
     borderRadius: radius.lg,
     borderWidth: 1.5,
-    borderColor: colors.inputBorder,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
-    color: colors.text,
-    fontSize: 17,
-    paddingHorizontal: 14,
   },
-  inputError: { borderColor: colors.danger },
-  error: { marginTop: 8, fontSize: 14, color: colors.dangerText },
-  hint: { marginBottom: 10, fontSize: 13, color: colors.textMuted },
-  adr: { marginTop: 24 },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  switchTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
-  track: { width: 46, height: 28, borderRadius: 14, backgroundColor: colors.border, padding: 3 },
+  tileOn: { borderColor: colors.accent, backgroundColor: 'rgba(245,165,36,0.12)' },
+  tileTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
+  textOn: { color: colors.link },
+  tileHint: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
+  amounts: { flexDirection: 'row', gap: 10 },
+  unitField: { flex: 1, gap: 6 },
+  label: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
+  unitBox: {
+    height: 52,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.surfaceRaised,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    gap: 6,
+  },
+  unitBoxError: { borderColor: colors.danger },
+  unitInput: { flex: 1, minWidth: 0, color: colors.text, fontSize: 18, fontWeight: '600' },
+  unit: { fontSize: 15, color: colors.textMuted },
+  unitHint: { fontSize: 12, color: colors.textMuted },
+  errorText: { color: colors.dangerText },
+  muted: { fontSize: 13, color: colors.textMuted },
+  list: { marginTop: 2, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, overflow: 'hidden' },
+  option: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  optionDivider: { borderTopWidth: 1, borderTopColor: '#2A2E36' },
+  optionOn: { backgroundColor: 'rgba(245,165,36,0.08)' },
+  optionTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#5A606A', alignItems: 'center', justifyContent: 'center' },
+  radioOn: { borderColor: colors.accent },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent },
+  adrCard: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  switchRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  track: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.inputBorder, padding: 3 },
   trackOn: { backgroundColor: colors.accent },
-  thumb: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.textSecondary },
-  thumbOn: { marginLeft: 18, backgroundColor: colors.accentText },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  thumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.text },
+  thumbOn: { marginLeft: 20 },
+  adrGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 12 },
   adrCell: {
     width: '31%',
     flexGrow: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: radius.md,
-    borderWidth: 1,
+    minHeight: 44,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md - 2,
+    borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,
   },
-  adrOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  adrNum: { fontSize: 12, fontWeight: '700', color: colors.textMuted },
-  adrLabel: { fontSize: 14, fontWeight: '600', color: colors.text },
+  adrText: { fontSize: 13, color: colors.text },
+  adrNum: { fontWeight: '700' },
 });

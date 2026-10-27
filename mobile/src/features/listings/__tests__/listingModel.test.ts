@@ -8,8 +8,11 @@ import {
   parseMoney,
   parseNumber,
   pickCargo,
-  routeProblems,
+  placesProblems,
+  scheduleProblems,
+  freightText,
   split,
+  suggestedFreight,
   toIso,
   trailersFor,
   verdict,
@@ -36,7 +39,7 @@ function filled(overrides: Partial<ListingDraft> = {}): ListingDraft {
   };
 }
 
-const QUOTE = { roadKm: 383, minTransitHours: 6 } as Parameters<typeof routeProblems>[2];
+const QUOTE = { roadKm: 383, minTransitHours: 6 };
 
 describe('listingModel (UC-02)', () => {
   it('writes form times in Turkey time', () => {
@@ -47,20 +50,21 @@ describe('listingModel (UC-02)', () => {
   });
 
   it('asks for places and addresses first', () => {
-    expect(routeProblems(emptyDraft(), NOW, null)).toEqual([
+    expect(placesProblems(emptyDraft())).toEqual([
       'Yükleme yeri ilini ve ilçesini seç.',
       'Yükleme yeri için açık adresi yaz (sokak, numara, OSB).',
       'Teslim yeri ilini ve ilçesini seç.',
       'Teslim yeri için açık adresi yaz (sokak, numara, OSB).',
     ]);
-    expect(routeProblems(filled(), NOW, QUOTE)).toEqual([]);
+    expect(placesProblems(filled())).toEqual([]);
+    expect(scheduleProblems(filled(), NOW, QUOTE)).toEqual([]);
   });
 
   it('rejects a delivery the truck cannot reach in time (3a)', () => {
     const draft = filled();
     const tooSoon = { ...draft, delivery: { ...draft.delivery, day: draft.pickup.day, from: '09:00', to: '11:00' } };
 
-    expect(routeProblems(tooSoon, NOW, QUOTE)).toEqual([
+    expect(scheduleProblems(tooSoon, NOW, QUOTE)).toEqual([
       '383 km yol yaklaşık 6 saat sürer: teslim en erken 28 Eki 14:00 olabilir. Teslim aralığını uzat ya da başka güne al.',
     ]);
   });
@@ -69,7 +73,7 @@ describe('listingModel (UC-02)', () => {
     const draft = filled();
     const reversed = { ...draft, pickup: { ...draft.pickup, from: '12:00', to: '08:00' } };
 
-    expect(routeProblems(reversed, NOW, QUOTE)).toContain('Yükleme saat aralığı geçersiz.');
+    expect(scheduleProblems(reversed, NOW, QUOTE)).toContain('Yükleme saat aralığı geçersiz.');
   });
 
   it('keeps only trailers that can carry the cargo', () => {
@@ -93,6 +97,9 @@ describe('listingModel (UC-02)', () => {
     expect(parseMoney('18.500')).toBe(18500);
     expect(parseMoney('18.500,50')).toBe(18500.5);
     expect(freightProblems(filled({ freight: '' }))).toEqual(['Navlun teklifini TL olarak yaz.']);
+    expect(freightText('18500')).toBe('18.500');
+    expect(freightText('₺ 0012.345.678')).toBe('1.234.567');
+    expect(suggestedFreight({ low: 14650, high: 19820 })).toBe(17240);
   });
 
   it('splits the freight like the server', () => {

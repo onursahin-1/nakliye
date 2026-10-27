@@ -81,9 +81,6 @@ export function pickCargo(draft: ListingDraft, cargo: CargoType): ListingDraft {
   return { ...draft, cargo, trailer };
 }
 
-/** 00:00, 00:30 … 23:30 */
-export const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
-
 /** Türkiye saatiyle "bugün + gün" tarihinin o saatini ISO (+03:00) olarak yazar. */
 export function toIso(now: Date, day: number, time: string): string {
   const today = inTurkey(now);
@@ -115,6 +112,17 @@ export function parseMoney(text: string): number | null {
 /** Rakam, virgül ve nokta dışındaki karakterleri atar. */
 export function cleanNumber(text: string): string {
   return text.replace(/[^\d,.]/g, '');
+}
+
+/** Navlun kutusu: yalnızca rakam, binlik noktalarla ("18500" → "18.500"); en fazla 7 hane. */
+export function freightText(text: string): string {
+  const digits = text.replace(/\D/g, '').replace(/^0+/, '').slice(0, 7);
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/** Önerilen aralığın ortası, 10 TL'ye yuvarlanmış. */
+export function suggestedFreight(price: { low: number; high: number }): number {
+  return Math.round((price.low + price.high) / 20) * 10;
 }
 
 export function distanceKm(a: Pin, b: Pin): number {
@@ -161,8 +169,13 @@ export function transitProblem(draft: ListingDraft, now: Date, quote: Pick<Quote
 }
 
 /** Adım 1 (güzergah) ilerlemeye engel olanlar. */
-export function routeProblems(draft: ListingDraft, now: Date, quote: QuoteView | null): string[] {
-  const problems = [...placeProblems(draft.pickup, 'Yükleme yeri'), ...placeProblems(draft.delivery, 'Teslim yeri')];
+export function placesProblems(draft: ListingDraft): string[] {
+  return [...placeProblems(draft.pickup, 'Yükleme yeri'), ...placeProblems(draft.delivery, 'Teslim yeri')];
+}
+
+/** Adım 2 (zaman) ilerlemeye engel olanlar. */
+export function scheduleProblems(draft: ListingDraft, now: Date, quote: Pick<QuoteView, 'roadKm' | 'minTransitHours'> | null): string[] {
+  const problems: string[] = [];
   const t = times(draft, now);
   if (t.pickupFrom >= t.pickupTo) problems.push('Yükleme saat aralığı geçersiz.');
   else if (t.pickupTo <= now.getTime()) problems.push('Yükleme zamanı geçmişte kalıyor.');

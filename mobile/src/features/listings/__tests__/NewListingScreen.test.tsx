@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { NewListingScreen } from '@/features/listings/NewListingScreen';
+import { WHEEL_ROW } from '@/features/listings/Wheel';
 import { useAuthStore } from '@/stores/authStore';
 import { mockApi, problem, sampleListing, samplePlaces, sampleQuote, sampleSession } from '@/test/fetchMock';
 import { renderWithQuery } from '@/test/render';
@@ -25,20 +26,33 @@ async function open(routes: Routes = {}) {
   return fetchMock;
 }
 
-async function choose(field: RegExp, option: string) {
-  await fireEvent.press(screen.getAllByRole('button', { name: field })[0]);
+const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+
+/** Tek kutudan ilçe arar ve seçer: "nil" → "Nilüfer, Bursa". */
+async function pickPlace(stop: 'Yükleme yeri' | 'Teslim yeri', text: string, option: string) {
+  await press(new RegExp(`^${stop}: `));
+  await fireEvent.changeText(screen.getByLabelText('İl ya da ilçe ara'), text);
   await fireEvent.press(await screen.findByRole('button', { name: option }));
 }
 
-/** İl ve ilçe seçimi; kartlar sırayla doldurulduğu için her seferinde ilk boş kutu seçilir. */
 async function fillRoute() {
-  await choose(/^İl: Seç$/, 'Bursa');
-  await choose(/^İlçe: Seç$/, 'Nilüfer');
+  await pickPlace('Yükleme yeri', 'nil', 'Nilüfer, Bursa');
   await fireEvent.changeText(screen.getByLabelText('Yükleme yeri açık adres'), 'Nilüfer OSB, Kayapa Cd. 12');
-  await choose(/^İl: Seç$/, 'Ankara');
-  await choose(/^İlçe: Seç$/, 'Sincan');
+  await pickPlace('Teslim yeri', 'sinc', 'Sincan, Ankara');
   await fireEvent.changeText(screen.getByLabelText('Teslim yeri açık adres'), 'Sincan 1. OSB, Ahi Evran Cd. 5');
-  await screen.findByText('Yaklaşık 383 km');
+  await screen.findByText('≈ 383 km · yaklaşık 6 saat yol');
+}
+
+async function fillCargo() {
+  await fireEvent.press(screen.getByRole('radio', { name: 'Gıda (kuru)' }));
+  await fireEvent.changeText(screen.getByLabelText('Ağırlık (ton)'), '18');
+}
+
+/** Güzergahı doldurur, varsayılan saatlerle yük adımına geçer. */
+async function toCargo() {
+  await fillRoute();
+  await press('Devam: Zaman');
+  await press('Devam: Yük bilgileri');
 }
 
 function body(fetchMock: jest.Mock, path: string) {
@@ -56,41 +70,65 @@ describe('NewListingScreen (UC-02)', () => {
   it('explains what is missing before the route is filled', async () => {
     await open();
 
-    expect(screen.getByRole('button', { name: 'Devam: Yük bilgileri' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Devam: Zaman' })).toBeDisabled();
     expect(screen.getByText('Yükleme yeri ilini ve ilçesini seç.')).toBeTruthy();
+    expect(screen.getByLabelText('Adım 1 / 5: Güzergah')).toBeTruthy();
   });
 
-  it('finds provinces by typing, ignoring Turkish case', async () => {
+  it('finds a district from one search box, ignoring Turkish case', async () => {
     await open();
+    await press(/^Yükleme yeri: /);
 
-    await fireEvent.press(screen.getAllByRole('button', { name: /^İl: Seç$/ })[0]);
-    await fireEvent.changeText(screen.getByLabelText('İl seç ara'), 'istanbul');
+    await fireEvent.changeText(screen.getByLabelText('İl ya da ilçe ara'), 'istanbul');
+    expect(screen.getByRole('button', { name: 'Adalar, İstanbul' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Nilüfer, Bursa' })).toBeNull();
 
-    expect(screen.getByRole('button', { name: 'İstanbul' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Bursa' })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('İl ya da ilçe ara'), 'zzz');
+    expect(screen.getByText('Bu adla bir il ya da ilçe bulunamadı.')).toBeTruthy();
   });
 
-  it('publishes a listing through the four steps', async () => {
+  it('lets the user browse a province when the search box is empty', async () => {
+    await open();
+    await press(/^Yükleme yeri: /);
+
+    await press('Bursa ilçeleri');
+    await press('Tüm iller');
+    await press('Bursa ilçeleri');
+    await press('Nilüfer, Bursa');
+
+    expect(screen.getByRole('button', { name: 'Yükleme yeri: Bursa › Nilüfer' })).toBeTruthy();
+  });
+
+  it('publishes a listing through the five steps', async () => {
     const fetchMock = await open();
 
     await fillRoute();
     expect(body(fetchMock, '/listings/quote')).toMatchObject({ pickupDistrictId: 1612, deliveryDistrictId: 622, freight: null });
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Yük bilgileri' }));
+    await press('Devam: Zaman');
 
-    await fireEvent.press(screen.getByRole('radio', { name: 'Gıda (kuru)' }));
-    await fireEvent.changeText(screen.getByLabelText('Ağırlık (ton)'), '18');
-    expect(screen.getByRole('radio', { name: 'Tanker' })).toBeDisabled();
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Navlun' }));
+    expect(screen.getByText('Ne zaman?')).toBeTruthy();
+    expect(screen.getByText('Bursa, Nilüfer → Ankara, Sincan · ≈ 383 km')).toBeTruthy();
+    expect(screen.getByText('Yarın · 28 Ekim Çarşamba')).toBeTruthy();
+    expect(screen.getByText('Yol ≈ 6 saat · en erken varış Çar 28 Eki 14:00')).toBeTruthy();
+    await press('Devam: Yük bilgileri');
+
+    await fillCargo();
+    expect(screen.queryByRole('radio', { name: 'Tanker' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Tenteli dorse' })).toBeChecked();
+    await press('Devam: Navlun');
 
     await fireEvent.changeText(screen.getByLabelText('Navlun (TL)'), '18500');
+    expect(screen.getByDisplayValue('18.500')).toBeTruthy();
     expect(screen.getByText('Aralıkta')).toBeTruthy();
     expect(screen.getByText('−₺555')).toBeTruthy();
     expect(screen.getByText('₺17.945')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Kontrol et' }));
+    await press('Devam: Kontrol et');
 
+    expect(screen.getByText('Her şey doğru mu?')).toBeTruthy();
     expect(screen.getByText('Bursa · Nilüfer')).toBeTruthy();
-    expect(screen.getByText('Yaklaşık 383 km')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'İlanı yayınla' }));
+    expect(screen.getByText('Yükleme: Yarın, 28 Eki · 08:00–12:00')).toBeTruthy();
+    expect(screen.getByText('18 ton')).toBeTruthy();
+    await press('İlanı yayınla');
 
     expect(await screen.findByText('İlanın yayında')).toBeTruthy();
     const sent = body(fetchMock, '/listings');
@@ -99,44 +137,100 @@ describe('NewListingScreen (UC-02)', () => {
     expect(sent.cargo).toEqual({ cargoType: 'dryFood', weightTons: 18, palletCount: null, requiredTrailer: 'curtainsider', adrClass: null });
     expect(sent.freight).toBe(18500);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'İlanlarıma dön' }));
+    await press('İlanlarıma dön');
     expect(router.replace).toHaveBeenCalledWith('/');
   });
 
-  it('warns when the freight is below the suggested range but still allows it', async () => {
+  it('changes a time window with the wheels', async () => {
+    const fetchMock = await open();
+    await fillRoute();
+    await press('Devam: Zaman');
+
+    await press('Yükleme zamanını değiştir');
+    await fireEvent.press(screen.getByRole('radio', { name: /^Per 29 / }));
+    await press('Başlangıç saati 12');
+    await press('Başlangıç dakikası 30');
+    // Bitiş çarkı kaydırılır; bırakılınca en yakın satıra (15:00) oturur.
+    await fireEvent.scroll(screen.getByTestId('wheel-Bitiş saati'), { nativeEvent: { contentOffset: { x: 0, y: 15 * WHEEL_ROW + 10 } } });
+    await waitFor(() => expect(screen.getByText('2 saat 30 dakikalık aralık')).toBeTruthy());
+    await press('Tamam');
+
+    expect(screen.getAllByText('Perşembe · 29 Ekim')).toHaveLength(2);
+    expect(screen.getByText('2 saat 30 dakikalık yükleme aralığı')).toBeTruthy();
+    // Teslim (29 Eki 08:00–17:00) artık yetişmiyor: yükleme 12:30'da başlıyor, yol 6 saat.
+    expect(screen.getAllByText(/teslim en erken 29 Eki 18:30/)).not.toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Devam: Yük bilgileri' })).toBeDisabled();
+    expect(screen.getByText('Teslim zamanını düzeltince devam edebilirsin.')).toBeTruthy();
+
+    await press('Teslim zamanını değiştir');
+    await fireEvent.press(screen.getByRole('radio', { name: /^Cum 30 / }));
+    await press('Tamam');
+    await press('Devam: Yük bilgileri');
+    await fillCargo();
+    await press('Devam: Navlun');
+    await fireEvent.changeText(screen.getByLabelText('Navlun (TL)'), '18500');
+    await press('Devam: Kontrol et');
+    await press('İlanı yayınla');
+
+    await screen.findByText('İlanın yayında');
+    const sent = body(fetchMock, '/listings');
+    expect(sent.pickup).toMatchObject({ from: '2026-10-29T12:30:00+03:00', to: '2026-10-29T15:00:00+03:00' });
+    expect(sent.delivery).toMatchObject({ from: '2026-10-30T08:00:00+03:00', to: '2026-10-30T17:00:00+03:00' });
+  });
+
+  it('does not accept a window that ends before it starts', async () => {
     await open();
     await fillRoute();
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Yük bilgileri' }));
-    await fireEvent.press(screen.getByRole('radio', { name: 'Gıda (kuru)' }));
-    await fireEvent.changeText(screen.getByLabelText('Ağırlık (ton)'), '18');
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Navlun' }));
+    await press('Devam: Zaman');
+    await press('Yükleme zamanını değiştir');
 
-    await fireEvent.changeText(screen.getByLabelText('Navlun (TL)'), '12000');
+    await press('Bitiş saati 07');
 
-    expect(screen.getByTestId('below-warning')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Devam: Kontrol et' })).toBeEnabled();
+    expect(screen.getByText('Bitiş, başlangıçtan sonra olmalı.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tamam' })).toBeDisabled();
+    await press('Vazgeç');
+    expect(screen.getByText('4 saatlik yükleme aralığı')).toBeTruthy();
   });
 
   it('blocks an impossible delivery time (3a)', async () => {
     await open();
     await fillRoute();
-    // Teslim, yüklemeyle aynı gün 08:00–09:00 olsun.
-    await fireEvent.press(screen.getAllByRole('radio', { name: /^Yarın / })[1]);
-    await choose(/^Bitiş: 17:00$/, '09:00');
+    await press('Devam: Zaman');
 
-    expect(await screen.findAllByText(/383 km yol yaklaşık 6 saat sürer: teslim en erken/)).not.toHaveLength(0);
+    await press('Teslim zamanını değiştir');
+    await fireEvent.press(screen.getByRole('radio', { name: /^Yarın / }));
+    await press('Bitiş saati 09');
+    await press('Tamam');
+
+    expect(screen.getAllByText(/383 km yol yaklaşık 6 saat sürer: teslim en erken 28 Eki 14:00/)).not.toHaveLength(0);
     expect(screen.getByRole('button', { name: 'Devam: Yük bilgileri' })).toBeDisabled();
   });
 
-  it('switches to a compatible trailer when the cargo changes', async () => {
+  it('warns when the freight is below the suggested range but still allows it', async () => {
     await open();
-    await fillRoute();
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Yük bilgileri' }));
+    await toCargo();
+    await fillCargo();
+    await press('Devam: Navlun');
+
+    await fireEvent.changeText(screen.getByLabelText('Navlun (TL)'), '12000');
+
+    expect(screen.getByTestId('below-warning')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Devam: Kontrol et' })).toBeEnabled();
+    await press('Önerilen fiyatı kullan');
+    expect(screen.getByDisplayValue('17.240')).toBeTruthy();
+    expect(screen.queryByTestId('below-warning')).toBeNull();
+  });
+
+  it('offers only trailers that can carry the cargo', async () => {
+    await open();
+    await toCargo();
 
     await fireEvent.press(screen.getByRole('radio', { name: 'Dökme sıvı' }));
 
     expect(screen.getByRole('radio', { name: 'Tanker' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Tenteli dorse' })).toBeDisabled();
+    expect(screen.getByText('Dökme sıvı yalnızca bu dorseyle taşınır.')).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Tenteli dorse' })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Ağırlık (ton)'), '24');
     await fireEvent.press(screen.getByRole('switch', { name: 'Tehlikeli madde (ADR)' }));
     expect(screen.getByText('ADR sınıfını seç.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'ADR sınıf 3 Yanıcı sıvı' }));
@@ -151,9 +245,9 @@ describe('NewListingScreen (UC-02)', () => {
     const map = screen.getByTestId('map');
     await fireEvent(map, 'regionChangeComplete', { latitude: 40.244, longitude: 28.94, latitudeDelta: 0.06, longitudeDelta: 0.06 });
     expect(screen.getByText('İlçe merkezine 3,2 km')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Konumu kaydet' }));
+    await press('Konumu kaydet');
 
-    expect(screen.getByText('Konum haritadan seçildi')).toBeTruthy();
+    expect(screen.getByText('Haritadan seçildi · merkeze 3,2 km')).toBeTruthy();
     await waitFor(() => expect(body(fetchMock, '/listings/quote').pickupPin).toEqual({ latitude: 40.244, longitude: 28.94 }));
   });
 
@@ -168,21 +262,35 @@ describe('NewListingScreen (UC-02)', () => {
     expect(screen.getByRole('button', { name: 'Konumu kaydet' })).toBeDisabled();
   });
 
+  it('goes back step by step and leaves from the first step', async () => {
+    await open();
+    await fillRoute();
+    await press('Devam: Zaman');
+
+    await press('Önceki adım');
+    expect(screen.getByText('Nereden nereye?')).toBeTruthy();
+    await press('Geri dön');
+    expect(router.replace).toHaveBeenCalledWith('/');
+  });
+
   it('shows the server error when publishing fails', async () => {
     await open({ 'POST /listings': problem(403, 'forbidden', 'Hesabın onaylanınca ilan yayınlayabilirsin.') });
-    await fillRoute();
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Yük bilgileri' }));
-    await fireEvent.press(screen.getByRole('radio', { name: 'Gıda (kuru)' }));
-    await fireEvent.changeText(screen.getByLabelText('Ağırlık (ton)'), '18');
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Navlun' }));
+    await toCargo();
+    await fillCargo();
+    await press('Devam: Navlun');
     await fireEvent.changeText(screen.getByLabelText('Navlun (TL)'), '18500');
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Kontrol et' }));
+    await press('Devam: Kontrol et');
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Yük düzenle' }));
+    await press('Yük düzenle');
     expect(screen.getByText('Ne taşınacak?')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Navlun' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Devam: Kontrol et' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'İlanı yayınla' }));
+    await press('Devam: Navlun');
+    await press('Devam: Kontrol et');
+    await press('Saatleri düzenle');
+    expect(screen.getByText('Ne zaman?')).toBeTruthy();
+    await press('Devam: Yük bilgileri');
+    await press('Devam: Navlun');
+    await press('Devam: Kontrol et');
+    await press('İlanı yayınla');
 
     expect(await screen.findByText('Hesabın onaylanınca ilan yayınlayabilirsin.')).toBeTruthy();
     expect(screen.queryByText('İlanın yayında')).toBeNull();

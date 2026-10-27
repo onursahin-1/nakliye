@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import type { UserInfo } from '@/features/auth/api';
@@ -11,7 +11,7 @@ import { km, money, windowText } from './format';
 import { cargoLabel } from './listingModel';
 import { useMyListings } from './useListings';
 
-const STATUS: Record<ListingStatus, { label: string; color: string; background: string }> = {
+export const LISTING_STATUS: Record<ListingStatus, { label: string; color: string; background: string }> = {
   published: { label: 'Yayında', color: colors.success, background: colors.successSoft },
   matched: { label: 'Eşleşti', color: colors.info, background: colors.shipperSoft },
   cancelled: { label: 'İptal edildi', color: colors.textSecondary, background: colors.surfaceRaised },
@@ -19,7 +19,7 @@ const STATUS: Record<ListingStatus, { label: string; color: string; background: 
 };
 
 /** İşveren ana ekranı: yeni ilan düğmesi ve ilanlarım (UC-02; tasarım: pano 17). */
-export function ShipperListings({ user, onNew }: { user: UserInfo; onNew: () => void }) {
+export function ShipperListings({ user, onNew, onOpen }: { user: UserInfo; onNew: () => void; onOpen: (id: string) => void }) {
   const active = user.status === 'active';
   const mine = useMyListings(active);
 
@@ -27,12 +27,12 @@ export function ShipperListings({ user, onNew }: { user: UserInfo; onNew: () => 
     <View style={styles.root}>
       <PrimaryButton label="Yeni ilan oluştur" disabled={!active} onPress={onNew} />
       {!active ? <Text style={styles.hint}>Hesabın onaylanınca ilan yayınlayabilirsin.</Text> : null}
-      {active ? <MyListings data={mine.data} loading={mine.isPending} error={mine.error} /> : null}
+      {active ? <MyListings data={mine.data} loading={mine.isPending} error={mine.error} onOpen={onOpen} /> : null}
     </View>
   );
 }
 
-function MyListings({ data, loading, error }: { data: ListingView[] | undefined; loading: boolean; error: Error | null }) {
+function MyListings({ data, loading, error, onOpen }: { data: ListingView[] | undefined; loading: boolean; error: Error | null; onOpen: (id: string) => void }) {
   return (
     <View>
       <View style={styles.sectionRow}>
@@ -46,21 +46,26 @@ function MyListings({ data, loading, error }: { data: ListingView[] | undefined;
       ) : null}
       <View style={styles.list}>
         {data?.map((listing) => (
-          <ListingCard key={listing.id} listing={listing} />
+          <ListingCard key={listing.id} listing={listing} onPress={() => onOpen(listing.id)} />
         ))}
       </View>
     </View>
   );
 }
 
-function ListingCard({ listing }: { listing: ListingView }) {
+function ListingCard({ listing, onPress }: { listing: ListingView; onPress: () => void }) {
   return (
-    <View testID={`listing-${listing.id}`} style={styles.card}>
+    <Pressable
+      testID={`listing-${listing.id}`}
+      accessibilityRole="button"
+      accessibilityLabel={`${listing.pickup.province} → ${listing.delivery.province} ilanını aç`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.cardHead}>
         <Text style={styles.route} numberOfLines={1}>
           {listing.pickup.province} → {listing.delivery.province}
         </Text>
-        <Pill {...STATUS[listing.status]} />
+        <Pill {...LISTING_STATUS[listing.status]} />
       </View>
       <Text style={styles.meta}>
         Yükleme {windowText(listing.pickup.from, listing.pickup.to)} · ~{km(listing.distanceKm)}
@@ -71,8 +76,8 @@ function ListingCard({ listing }: { listing: ListingView }) {
         </Text>
         <Text style={styles.freight}>{money(listing.freight)}</Text>
       </View>
-      <Text style={styles.requests}>Henüz talep yok · uygun şoförler yük pazarında görecek</Text>
-    </View>
+      {listing.status === 'published' ? <Text style={styles.requests}>Henüz talep yok · uygun şoförler yük pazarında görecek</Text> : null}
+    </Pressable>
   );
 }
 
@@ -101,4 +106,5 @@ const styles = StyleSheet.create({
   cargo: { flex: 1, fontSize: 14, color: colors.textSecondary },
   freight: { fontSize: 15, fontWeight: '700', color: colors.text },
   requests: { fontSize: 13, color: colors.info },
+  pressed: { opacity: 0.8 },
 });
