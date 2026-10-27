@@ -8,6 +8,7 @@ using Nakliye.Application.Admin;
 using Nakliye.Application.Auth;
 using Nakliye.Application.Onboarding;
 using Nakliye.Application.Listings;
+using Nakliye.Application.Market;
 using Nakliye.Application.Preferences;
 using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Storage;
@@ -57,6 +58,8 @@ public static class DependencyInjection
         services.AddSingleton<IRouteDistance, StraightLineRouteDistance>();
         services.AddSingleton((configuration.GetSection(PricingOptions.SectionName).Get<PricingOptions>() ?? new PricingOptions()).ToSettings());
         services.AddScoped<ListingService>();
+        services.AddScoped<IMarketQuery, MarketQuery>();
+        services.AddScoped<MarketService>();
         services.AddScoped<AdminReviewService>();
         services.AddScoped<AdminProvisioning>();
 

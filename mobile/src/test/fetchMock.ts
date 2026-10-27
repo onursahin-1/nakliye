@@ -176,3 +176,70 @@ export function sampleListing(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+/** Yük pazarında bir ilan (UC-03): Nilüfer → Sincan, şoföre 17.945 TL. */
+export function sampleMarketListing(overrides: Record<string, unknown> = {}) {
+  const stop = (province: string, district: string, region: string, latitude: number, longitude: number, from: string, to: string) => ({
+    province,
+    district,
+    region,
+    latitude,
+    longitude,
+    from,
+    to,
+  });
+  return {
+    id: 'market-1',
+    pickup: stop('Bursa', 'Nilüfer', 'marmara', 40.22, 28.94, '2026-10-28T05:00:00Z', '2026-10-28T09:00:00Z'),
+    delivery: stop('Ankara', 'Sincan', 'centralAnatolia', 39.97, 32.56, '2026-10-29T05:00:00Z', '2026-10-29T14:00:00Z'),
+    cargoType: 'dryFood',
+    weightTons: 18,
+    palletCount: 33,
+    requiredTrailer: 'curtainsider',
+    adrClass: null,
+    distanceKm: 383,
+    freight: 18500,
+    platformFee: 555,
+    driverPayout: 17945,
+    payoutPerKm: 46.85,
+    distanceToPickupKm: 6.2,
+    companyName: 'Kuzey Lojistik Ltd. Şti.',
+    fits: true,
+    unmet: [],
+    createdAt: '2026-10-27T10:00:00Z',
+    ...overrides,
+  };
+}
+
+export function sampleMarketDetail(overrides: Record<string, unknown> = {}) {
+  return {
+    listing: sampleMarketListing(),
+    minTransitHours: 6,
+    platformFeeRate: 0.03,
+    checks: [
+      { rule: 'trailer', ok: true },
+      { rule: 'capacity', ok: true },
+      { rule: 'cargoType', ok: true },
+      { rule: 'regions', ok: true },
+      { rule: 'distance', ok: true },
+    ],
+    driver: {
+      trailer: 'curtainsider',
+      capacityTons: 26,
+      cargoTypes: ['dryFood', 'generalPallet'],
+      adrClasses: [],
+      adrDocumentValid: false,
+      regions: ['marmara', 'centralAnatolia'],
+      maxDistanceKm: 1000,
+    },
+    returnLoads: [
+      sampleMarketListing({
+        id: 'market-2',
+        pickup: { province: 'Ankara', district: 'Etimesgut', region: 'centralAnatolia', latitude: 39.95, longitude: 32.67, from: '2026-10-30T06:00:00Z', to: '2026-10-30T11:00:00Z' },
+        delivery: { province: 'Bursa', district: 'Osmangazi', region: 'marmara', latitude: 40.19, longitude: 29.06, from: '2026-10-31T06:00:00Z', to: '2026-10-31T11:00:00Z' },
+        driverPayout: 14550,
+      }),
+    ],
+    ...overrides,
+  };
+}

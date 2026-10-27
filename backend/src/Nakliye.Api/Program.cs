@@ -106,6 +106,7 @@ app.MapAdminEndpoints();
 app.MapAdminAccountEndpoints();
 app.MapPreferencesEndpoints();
 app.MapListingEndpoints();
+app.MapMarketEndpoints();
 
 await app.RunAsync();
 
