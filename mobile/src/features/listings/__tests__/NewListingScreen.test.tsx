@@ -60,8 +60,17 @@ function body(fetchMock: jest.Mock, path: string) {
   return JSON.parse((call![1] as { body: string }).body);
 }
 
+/** Beklenen tarihler 27 Ekim 2026'ya göre yazıldı; testin sonucu bugünün tarihine bağlı kalmasın diye saat sabitlenir. */
+const FIXED_NOW = new Date('2026-10-27T06:00:00Z');
+const REAL_TIMERS = ['hrtime', 'nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] as const;
+
 describe('NewListingScreen (UC-02)', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: FIXED_NOW, doNotFake: [...REAL_TIMERS] });
+  });
+
   afterEach(async () => {
+    jest.useRealTimers();
     await cleanup();
     useAuthStore.setState(initial, true);
     jest.clearAllMocks();
