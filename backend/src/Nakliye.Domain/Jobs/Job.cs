@@ -100,6 +100,12 @@ public sealed class Job : Entity
 
     public bool CanTransitionTo(JobStatus next) => AllowedTransitions[Status].Contains(next);
 
+    /// <summary>UC-05 4b: teslim edildiyse işverenin onay süresinin bittiği an; değilse null.</summary>
+    public DateTimeOffset? AutoConfirmAt => Status == JobStatus.Delivered ? StatusChangedAt + Deadlines.DeliveryAutoConfirm : null;
+
+    /// <summary>UC-05 4b: işveren 48 saat içinde yanıt vermediyse teslim onaylanmış sayılır.</summary>
+    public bool IsAutoConfirmDue(DateTimeOffset now) => AutoConfirmAt is { } due && now >= due;
+
     private void TransitionTo(JobStatus next, DateTimeOffset now)
     {
         if (!CanTransitionTo(next))

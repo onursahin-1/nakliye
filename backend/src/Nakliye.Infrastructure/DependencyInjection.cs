@@ -6,9 +6,11 @@ using Nakliye.Application.Abstractions;
 using Nakliye.Application.Accounts;
 using Nakliye.Application.Admin;
 using Nakliye.Application.Auth;
+using Nakliye.Application.Delivery;
 using Nakliye.Application.Onboarding;
 using Nakliye.Application.Listings;
 using Nakliye.Application.Market;
+using Nakliye.Application.Matching;
 using Nakliye.Application.Preferences;
 using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Storage;
@@ -60,6 +62,12 @@ public static class DependencyInjection
         services.AddScoped<ListingService>();
         services.AddScoped<IMarketQuery, MarketQuery>();
         services.AddScoped<MarketService>();
+        services.AddScoped<IJobRequestRepository, JobRequestRepository>();
+        services.AddScoped<IJobRepository, JobRepository>();
+        services.AddScoped<JobRequestService>();
+        services.AddScoped<MatchService>();
+        services.AddScoped<JobService>();
+        services.AddScoped<DeliveryService>();
         services.AddScoped<AdminReviewService>();
         services.AddScoped<AdminProvisioning>();
 

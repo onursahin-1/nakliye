@@ -162,6 +162,76 @@ internal sealed class ListingRepository(AppDbContext db) : IListingRepository
 
     public Task<Listing?> FindAsync(Guid id, CancellationToken cancellationToken) =>
         db.Listings.SingleOrDefaultAsync(listing => listing.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<Listing>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
+        await db.Listings.Where(listing => ids.Contains(listing.Id)).ToListAsync(cancellationToken);
+}
+
+internal sealed class JobRequestRepository(AppDbContext db) : IJobRequestRepository
+{
+    public void Add(JobRequest request) => db.JobRequests.Add(request);
+
+    public Task<JobRequest?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        db.JobRequests.SingleOrDefaultAsync(request => request.Id == id, cancellationToken);
+
+    public Task<JobRequest?> FindAsync(Guid listingId, Guid driverId, CancellationToken cancellationToken) =>
+        db.JobRequests.SingleOrDefaultAsync(request => request.ListingId == listingId && request.DriverId == driverId, cancellationToken);
+
+    public async Task<IReadOnlyList<JobRequest>> ListForListingAsync(Guid listingId, CancellationToken cancellationToken) =>
+        await db.JobRequests
+            .Where(request => request.ListingId == listingId)
+            .OrderBy(request => request.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<JobRequest>> ListForDriverAsync(Guid driverId, CancellationToken cancellationToken) =>
+        await db.JobRequests
+            .Where(request => request.DriverId == driverId)
+            .OrderByDescending(request => request.CreatedAt)
+            .ToListAsync(cancellationToken);
+}
+
+internal sealed class JobRepository(AppDbContext db) : IJobRepository
+{
+    /// <summary>Şoförün aracını meşgul eden durumlar; teslim edilmiş işte araç artık boştur.</summary>
+    private static readonly JobStatus[] BusyStatuses = [JobStatus.Matched, JobStatus.Loaded, JobStatus.InTransit];
+
+    public void Add(Job job) => db.Jobs.Add(job);
+
+    public void AddEvent(JobStatusEvent statusEvent) => db.JobStatusEvents.Add(statusEvent);
+
+    public void AddPayment(Payment payment) => db.Payments.Add(payment);
+
+    public void AddDispute(Dispute dispute) => db.Disputes.Add(dispute);
+
+    public Task<Job?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Jobs.SingleOrDefaultAsync(job => job.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<JobStatusEvent>> ListEventsAsync(Guid jobId, CancellationToken cancellationToken) =>
+        await db.JobStatusEvents
+            .Where(item => item.JobId == jobId)
+            .OrderBy(item => item.OccurredAt)
+            .ToListAsync(cancellationToken);
+
+    public Task<Payment?> FindPaymentAsync(Guid jobId, PaymentType type, CancellationToken cancellationToken) =>
+        db.Payments
+            .Where(payment => payment.JobId == jobId && payment.Type == type)
+            .OrderBy(payment => payment.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Job>> ListForUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.Jobs
+            .Where(job => job.DriverId == userId || job.ShipperId == userId)
+            .OrderByDescending(job => job.StatusChangedAt)
+            .ToListAsync(cancellationToken);
+
+    public Task<bool> DriverIsBusyAsync(Guid driverId, DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken) =>
+        (from job in db.Jobs
+         join listing in db.Listings on job.ListingId equals listing.Id
+         where job.DriverId == driverId
+               && BusyStatuses.Contains(job.Status)
+               && listing.PickupFrom < windowEnd
+               && windowStart < listing.DeliveryTo
+         select job.Id).AnyAsync(cancellationToken);
 }
 
 /// <summary>UC-03: yarıçap sorguları geography üzerinde ST_DWithin ile, GiST indeksini kullanarak yapılır.</summary>

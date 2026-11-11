@@ -158,6 +158,13 @@ public sealed class Listing : Entity
         Status = ListingStatus.Expired;
     }
 
+    /// <summary>UC-04 2a: iki ilanın yüklemenin başından teslimin sonuna kadar olan zamanları çakışıyor mu?</summary>
+    public bool OverlapsWith(Listing other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return PickupFrom < other.DeliveryTo && other.PickupFrom < DeliveryTo;
+    }
+
     /// <summary>Bu mesafe için yüklemenin başlangıcından teslime kadar gereken en kısa süre (tam saat).</summary>
     public static int MinTransitHours(decimal distanceKm) =>
         (int)Math.Ceiling(Guard.Positive(distanceKm, "Mesafe") / AverageSpeedKmh);
