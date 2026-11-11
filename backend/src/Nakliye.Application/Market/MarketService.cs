@@ -138,26 +138,8 @@ public sealed class MarketService(
     }
 
     /// <summary>Aracı ve tercihleri kayıtlı değilse null (UC-01 tamamlanmamış).</summary>
-    private async Task<DriverFit?> DriverFitAsync(Guid driverId, CancellationToken cancellationToken)
-    {
-        var vehicle = await vehicles.FindForDriverAsync(driverId, cancellationToken);
-        var profile = await users.FindDriverProfileAsync(driverId, cancellationToken);
-        if (vehicle is null || profile is null || profile.CargoTypes.Count == 0)
-        {
-            return null;
-        }
-
-        var today = DateOnly.FromDateTime(clock.UtcNow.ToOffset(TurkeyTime.Offset).DateTime);
-        var adr = (await documents.ListForUserAsync(driverId, cancellationToken)).FirstOrDefault(d => d.Type == DocumentType.Adr);
-        return new DriverFit(
-            vehicle.TrailerType,
-            vehicle.CapacityTons,
-            profile.CargoTypes,
-            profile.AdrClasses,
-            adr?.IsValidOn(today) == true,
-            profile.Regions,
-            profile.MaxDistanceKm);
-    }
+    private Task<DriverFit?> DriverFitAsync(Guid driverId, CancellationToken cancellationToken) =>
+        DriverFitReader.ReadAsync(users, vehicles, documents, clock.UtcNow, driverId, cancellationToken);
 
     /// <summary>Teslim yerinin çevresinde, teslimden sonraki günlerde yüklenecek ve şoföre uyan ilanlar.</summary>
     private async Task<IReadOnlyList<MarketHit>> ReturnLoadsAsync(Listing listing, DriverFit? fit, CancellationToken cancellationToken)

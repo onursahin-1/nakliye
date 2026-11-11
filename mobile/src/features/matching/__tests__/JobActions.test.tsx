@@ -1,0 +1,85 @@
+import { cleanup, fireEvent, screen } from '@testing-library/react-native';
+
+import { JobDetailScreen } from '@/features/matching/JobDetailScreen';
+import { useAuthStore } from '@/stores/authStore';
+import { mockApi, sampleSession } from '@/test/fetchMock';
+import { sampleJob } from '@/test/matchingSamples';
+import { renderWithQuery } from '@/test/render';
+
+jest.mock('expo-router', () => jest.requireActual('@/test/routerMock').expoRouterMock());
+
+const ME = '6f1c2c1e-0000-4000-8000-000000000001';
+const initial = useAuthStore.getState();
+
+function asDriver(overrides: Parameters<typeof sampleJob>[0] = {}) {
+  return sampleJob({ driver: { id: ME, name: 'Mehmet Demir', contactName: null, phone: '+905321112233' }, ...overrides });
+}
+
+function posted(fetchMock: jest.Mock, path: string) {
+  return fetchMock.mock.calls.some(([url, init]) => String(url).endsWith(path) && (init as RequestInit | undefined)?.method === 'POST');
+}
+
+describe('UC-05 iş adımları', () => {
+  beforeEach(async () => {
+    await useAuthStore.getState().setSession(sampleSession());
+  });
+
+  afterEach(async () => {
+    await cleanup();
+    useAuthStore.setState(initial, true);
+    jest.clearAllMocks();
+  });
+
+  it('driver is asked for a loading photo first', async () => {
+    mockApi({ 'GET /jobs/job-1': { status: 200, body: asDriver() } });
+    await renderWithQuery(<JobDetailScreen id="job-1" />);
+
+    expect(await screen.findByText('Yükleme bitince yüklenmiş aracın fotoğrafını ekle.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Fotoğraf çek' })).toBeTruthy();
+    expect(screen.getByText('İŞİN GEÇMİŞİ')).toBeTruthy();
+  });
+
+  it('driver marks the departure once loaded', async () => {
+    const fetchMock = mockApi({
+      'GET /jobs/job-1': { status: 200, body: asDriver({ status: 'loaded' }) },
+      'POST /jobs/job-1/in-transit': { status: 200, body: asDriver({ status: 'inTransit' }) },
+    });
+    await renderWithQuery(<JobDetailScreen id="job-1" />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Yola çıktım' }));
+
+    expect(posted(fetchMock, '/jobs/job-1/in-transit')).toBe(true);
+    expect(await screen.findByText('Teslim edince teslim fotoğrafını ekle.')).toBeTruthy();
+  });
+
+  it('shipper confirms the delivery and the job completes', async () => {
+    const fetchMock = mockApi({
+      'GET /jobs/job-1': { status: 200, body: sampleJob({ status: 'delivered', autoConfirmAt: '2026-11-12T09:30:00Z' }) },
+      'POST /jobs/job-1/confirm': { status: 200, body: sampleJob({ status: 'completed' }) },
+    });
+    await renderWithQuery(<JobDetailScreen id="job-1" />);
+
+    expect(await screen.findByText(/otomatik onaylanır/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Teslimi onayla' }));
+
+    expect(posted(fetchMock, '/jobs/job-1/confirm')).toBe(true);
+    expect(await screen.findByText('İş tamamlandı; ödeme şoföre aktarıldı.')).toBeTruthy();
+  });
+
+  it('shipper can dispute only with a short explanation', async () => {
+    const fetchMock = mockApi({
+      'GET /jobs/job-1': { status: 200, body: sampleJob({ status: 'delivered' }) },
+      'POST /jobs/job-1/dispute': { status: 200, body: sampleJob({ status: 'disputed' }) },
+    });
+    await renderWithQuery(<JobDetailScreen id="job-1" />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sorun var, itiraz et' }));
+    expect(screen.getByRole('button', { name: 'İtirazı gönder' })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Gecikme' }));
+    await fireEvent.changeText(screen.getByLabelText('Ne oldu?'), 'Teslim bir gün geç yapıldı.');
+    await fireEvent.press(screen.getByRole('button', { name: 'İtirazı gönder' }));
+
+    expect(posted(fetchMock, '/jobs/job-1/dispute')).toBe(true);
+    expect(await screen.findByText('İtiraz incelemede; ödeme yönetici kararına kadar emanette.')).toBeTruthy();
+  });
+});

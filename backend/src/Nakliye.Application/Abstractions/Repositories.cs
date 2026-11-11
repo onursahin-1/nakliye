@@ -1,5 +1,6 @@
 using Nakliye.Application.Market;
 using Nakliye.Domain.Auth;
+using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
 
@@ -142,6 +143,54 @@ public interface IListingRepository
     Task<IReadOnlyList<Listing>> ListByShipperAsync(Guid shipperId, CancellationToken cancellationToken);
 
     Task<Listing?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Listing>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+}
+
+/// <summary>UC-04 şoför talepleri (ileride UC-10 işveren teklifleri).</summary>
+public interface IJobRequestRepository
+{
+    void Add(JobRequest request);
+
+    Task<JobRequest?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Şoförün bu ilan için talebi (her şoför bir ilana tek kayıt alır).</summary>
+    Task<JobRequest?> FindAsync(Guid listingId, Guid driverId, CancellationToken cancellationToken);
+
+    /// <summary>İlana gelen talepler, en eskisi önce.</summary>
+    Task<IReadOnlyList<JobRequest>> ListForListingAsync(Guid listingId, CancellationToken cancellationToken);
+
+    /// <summary>Şoförün talepleri, en yenisi önce.</summary>
+    Task<IReadOnlyList<JobRequest>> ListForDriverAsync(Guid driverId, CancellationToken cancellationToken);
+}
+
+/// <summary>Eşleşmiş işler, durum geçmişi ve emanet hareketleri (UC-04, UC-05).</summary>
+public interface IJobRepository
+{
+    void Add(Job job);
+
+    void AddEvent(JobStatusEvent statusEvent);
+
+    void AddPayment(Payment payment);
+
+    void AddDispute(Dispute dispute);
+
+    Task<Job?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>İşin durum geçmişi, en eskisi önce (UC-12).</summary>
+    Task<IReadOnlyList<JobStatusEvent>> ListEventsAsync(Guid jobId, CancellationToken cancellationToken);
+
+    /// <summary>İşin bu türdeki ilk para hareketi (ör. emanete alma kaydı).</summary>
+    Task<Payment?> FindPaymentAsync(Guid jobId, PaymentType type, CancellationToken cancellationToken);
+
+    /// <summary>Kullanıcının şoför ya da işveren olduğu işler, en yenisi önce.</summary>
+    Task<IReadOnlyList<Job>> ListForUserAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// UC-04 2a: şoförün yüklenmemiş, yüklenmiş ya da yoldaki bir işinin yüklemeden teslime kadar olan zamanı
+    /// [<paramref name="windowStart"/>, <paramref name="windowEnd"/>) aralığıyla çakışıyor mu?
+    /// </summary>
+    Task<bool> DriverIsBusyAsync(Guid driverId, DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken);
 }
 
 /// <summary>UC-03 yük pazarı sorgusu (PostGIS ST_DWithin).</summary>

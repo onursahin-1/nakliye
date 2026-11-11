@@ -1,0 +1,221 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Json;
+using Nakliye.Domain.Common;
+using static Nakliye.IntegrationTests.TestUsers;
+
+namespace Nakliye.IntegrationTests;
+
+/// <summary>UC-04 gerçek veritabanıyla: talep, onay, eşzamanlı onay (TC-03) ve yetki (R2).</summary>
+public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    private static readonly byte[] Pdf = "%PDF-1.7 vergi levhası"u8.ToArray();
+    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, .. "belge"u8.ToArray()];
+    private static readonly string NextYear = DateTime.UtcNow.AddYears(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private static readonly string[] Cargo = ["dryFood", "generalPallet"];
+    private static readonly string[] Regions = ["marmara", "centralAnatolia"];
+
+    private static string At(DateTimeOffset value) => value.ToOffset(TurkeyTime.Offset).ToString("O", CultureInfo.InvariantCulture);
+
+    private static async Task<string> IdOfAsync(HttpClient client) =>
+        (await ReadAsync(await client.GetAsync(Url("/me")))).GetProperty("id").GetString()!;
+
+    private async Task<HttpClient> ActiveShipperAsync()
+    {
+        var shipper = await SignUpAsync(factory, "shipper");
+        var id = await IdOfAsync(shipper);
+        await ReadAsync(await shipper.PutAsJsonAsync(Url("/me/profile"), new { fullName = "Elif Arslan", companyName = "Kuzey Lojistik Ltd. Şti.", taxNumber = Seed.RandomTaxNumber() }));
+        await UploadAsync(shipper, "taxCertificate", null, ("levha.pdf", Pdf));
+        await ReadAsync(await shipper.PostAsync(Url("/me/submit"), null));
+        using var admin = await SignInAdminAsync(factory);
+        await ReadAsync(await admin.PostAsJsonAsync(Url($"/admin/applications/{id}/decision"), new { decisions = new[] { new { type = "taxCertificate", approve = true } } }));
+        return shipper;
+    }
+
+    private static async Task<(int Nilufer, int Sincan)> DistrictIdsAsync(HttpClient client)
+    {
+        var provinces = await ReadAsync(await client.GetAsync(Url("/places")));
+        int Find(string province, string district) => provinces.EnumerateArray()
+            .Single(p => p.GetProperty("name").GetString() == province)
+            .GetProperty("districts").EnumerateArray()
+            .Single(d => d.GetProperty("name").GetString() == district)
+            .GetProperty("id").GetInt32();
+        return (Find("Bursa", "Nilüfer"), Find("Ankara", "Sincan"));
+    }
+
+    private static async Task<string> PublishAsync(HttpClient shipper)
+    {
+        var (nilufer, sincan) = await DistrictIdsAsync(shipper);
+        var today = DateTimeOffset.UtcNow.ToOffset(TurkeyTime.Offset);
+        var pickup = new DateTimeOffset(today.Year, today.Month, today.Day, 8, 0, 0, TurkeyTime.Offset).AddDays(1);
+        var created = await ReadAsync(await shipper.PostAsJsonAsync(Url("/listings"), new
+        {
+            pickup = new { districtId = nilufer, address = "Nilüfer OSB, Kayapa Cd. 12", pin = (object?)null, from = At(pickup), to = At(pickup.AddHours(4)) },
+            delivery = new { districtId = sincan, address = "Sincan 1. OSB, Ahi Evran Cd. 5", pin = (object?)null, from = At(pickup.AddHours(21)), to = At(pickup.AddHours(30)) },
+            cargo = new { cargoType = "dryFood", weightTons = 18, palletCount = 33, requiredTrailer = "curtainsider", adrClass = (string?)null },
+            freight = 18_500,
+        }));
+        return created.GetProperty("listing").GetProperty("id").GetString()!;
+    }
+
+    /// <summary>Onaylı şoför: tenteli dorse, kuru gıda ve paletli yük, Marmara ve İç Anadolu.</summary>
+    private async Task<HttpClient> ActiveDriverAsync(string name)
+    {
+        var driver = await SignUpAsync(factory, "driver");
+        var id = await IdOfAsync(driver);
+        await ReadAsync(await driver.PutAsJsonAsync(Url("/me/profile"), new { fullName = name }));
+        await UploadAsync(driver, "driverLicense", NextYear, ("on.jpg", Jpeg), ("arka.jpg", Jpeg));
+        await UploadAsync(driver, "src", null, ("src.jpg", Jpeg));
+        await ReadAsync(await driver.PostAsync(Url("/me/submit"), null));
+        using (var admin = await SignInAdminAsync(factory))
+        {
+            await ReadAsync(await admin.PostAsJsonAsync(Url($"/admin/applications/{id}/decision"), new
+            {
+                decisions = new[] { new { type = "driverLicense", approve = true }, new { type = "src", approve = true } },
+            }));
+        }
+
+        await ReadAsync(await driver.PutAsJsonAsync(Url("/me/preferences"), new
+        {
+            vehicle = new { plate = $"16 MK {Random.Shared.Next(1000, 9999)}", trailerType = "curtainsider", capacityTons = 26 },
+            adrClasses = Array.Empty<string>(),
+            cargoTypes = Cargo,
+            regions = Regions,
+            maxDistanceKm = 1000,
+        }));
+        return driver;
+    }
+
+    private static async Task<string> RequestAsync(HttpClient driver, string listingId)
+    {
+        var response = await driver.PostAsync(Url($"/market/listings/{listingId}/requests"), null);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await ReadAsync(response)).GetProperty("id").GetString()!;
+    }
+
+    [Fact]
+    public async Task Driver_Requests_Shipper_Approves_AndBothSeeEachOthersContact()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var requestId = await RequestAsync(driver, listingId);
+
+        var requestsResponse = await shipper.GetAsync(Url($"/listings/{listingId}/requests"));
+        var requests = await ReadAsync(requestsResponse);
+        var job = await ReadAsync(await shipper.PostAsync(Url($"/listings/{listingId}/requests/{requestId}/approve"), null));
+        var jobId = job.GetProperty("id").GetString()!;
+        var seenByDriver = await ReadAsync(await driver.GetAsync(Url($"/jobs/{jobId}")));
+        var mine = await ReadAsync(await driver.GetAsync(Url("/me/requests")));
+        var market = await driver.GetAsync(Url($"/market/listings/{listingId}"));
+
+        var listed = Assert.Single(requests.EnumerateArray());
+        Assert.Equal("Mehmet Demir", listed.GetProperty("driverName").GetString());
+        Assert.DoesNotContain("+90", await requestsResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal("matched", job.GetProperty("status").GetString());
+        Assert.Equal(17_945m, job.GetProperty("driverPayout").GetDecimal());
+        Assert.StartsWith("+90", job.GetProperty("driver").GetProperty("phone").GetString(), StringComparison.Ordinal);
+        Assert.StartsWith("+90", seenByDriver.GetProperty("shipper").GetProperty("phone").GetString(), StringComparison.Ordinal);
+        Assert.Equal("Nilüfer OSB, Kayapa Cd. 12", seenByDriver.GetProperty("pickup").GetProperty("address").GetString());
+        Assert.Equal(jobId, Assert.Single(mine.EnumerateArray()).GetProperty("jobId").GetString());
+        Assert.Equal(HttpStatusCode.NotFound, market.StatusCode);
+    }
+
+    /// <summary>TC-03 API üzerinden: aynı ilan için aynı anda gelen iki onaydan yalnızca biri eşleşme oluşturur.</summary>
+    [Fact]
+    public async Task TwoApprovalsAtTheSameTime_OnlyOneMatchIsCreated()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var first = await ActiveDriverAsync("Mehmet Demir");
+        using var second = await ActiveDriverAsync("Hasan Yıldız");
+        var firstRequest = await RequestAsync(first, listingId);
+        var secondRequest = await RequestAsync(second, listingId);
+
+        var responses = await Task.WhenAll(
+            shipper.PostAsync(Url($"/listings/{listingId}/requests/{firstRequest}/approve"), null),
+            shipper.PostAsync(Url($"/listings/{listingId}/requests/{secondRequest}/approve"), null));
+        var jobs = await ReadAsync(await shipper.GetAsync(Url("/me/jobs")));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Conflict);
+        Assert.Single(jobs.EnumerateArray(), j => j.GetProperty("listingId").GetString() == listingId);
+    }
+
+    [Fact]
+    public async Task Strangers_CannotSeeOrAnswerTheRequests_OrTheJob()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var requestId = await RequestAsync(driver, listingId);
+        using var stranger = await ActiveShipperAsync();
+        using var otherDriver = await ActiveDriverAsync("Ali Kaya");
+
+        var list = await stranger.GetAsync(Url($"/listings/{listingId}/requests"));
+        var approve = await stranger.PostAsync(Url($"/listings/{listingId}/requests/{requestId}/approve"), null);
+        var withdraw = await otherDriver.PostAsync(Url($"/me/requests/{requestId}/withdraw"), null);
+        var job = await ReadAsync(await shipper.PostAsync(Url($"/listings/{listingId}/requests/{requestId}/approve"), null));
+        var peek = await otherDriver.GetAsync(Url($"/jobs/{job.GetProperty("id").GetString()}"));
+
+        Assert.Equal(HttpStatusCode.NotFound, list.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, approve.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, withdraw.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, peek.StatusCode);
+    }
+
+    [Fact]
+    public async Task SecondRequestForTheSameListing_IsConflict_AndNonFittingListing_IsRefused()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        using var pendingDriver = await SignUpAsync(factory, "driver");
+        await RequestAsync(driver, listingId);
+
+        var again = await driver.PostAsync(Url($"/market/listings/{listingId}/requests"), null);
+        var fromPending = await pendingDriver.PostAsync(Url($"/market/listings/{listingId}/requests"), null);
+        var missing = await driver.PostAsync(Url($"/market/listings/{Guid.NewGuid()}/requests"), null);
+
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, fromPending.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    private static async Task<HttpResponseMessage> PostPhotoAsync(HttpClient client, string url)
+    {
+        using var form = new MultipartFormDataContent();
+        var photo = new ByteArrayContent(Jpeg);
+        photo.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
+        form.Add(photo, "photo", "foto.jpg");
+        return await client.PostAsync(Url(url), form);
+    }
+
+    /// <summary>UC-05 gerçek veritabanı ve dosya deposuyla: yükleme → yol → teslim → onay; fotoğrafı yalnızca taraflar görür.</summary>
+    [Fact]
+    public async Task Delivery_IsConfirmed_AndThePhotoStaysBetweenTheTwoSides()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var requestId = await RequestAsync(driver, listingId);
+        var jobId = (await ReadAsync(await shipper.PostAsync(Url($"/listings/{listingId}/requests/{requestId}/approve"), null))).GetProperty("id").GetString()!;
+        using var stranger = await ActiveShipperAsync();
+
+        var early = await shipper.PostAsync(Url($"/jobs/{jobId}/confirm"), null);
+        await ReadAsync(await PostPhotoAsync(driver, $"/jobs/{jobId}/loaded"));
+        await ReadAsync(await driver.PostAsync(Url($"/jobs/{jobId}/in-transit"), null));
+        var delivered = await ReadAsync(await PostPhotoAsync(driver, $"/jobs/{jobId}/delivered"));
+        var done = await ReadAsync(await shipper.PostAsync(Url($"/jobs/{jobId}/confirm"), null));
+        var eventId = delivered.GetProperty("events").EnumerateArray().Last(e => e.GetProperty("hasPhoto").GetBoolean()).GetProperty("id").GetString();
+        var photo = await shipper.GetAsync(Url($"/jobs/{jobId}/events/{eventId}/photo"));
+        var peek = await stranger.GetAsync(Url($"/jobs/{jobId}/events/{eventId}/photo"));
+
+        Assert.Equal(HttpStatusCode.Conflict, early.StatusCode);
+        Assert.Equal("delivered", delivered.GetProperty("status").GetString());
+        Assert.Equal("completed", done.GetProperty("status").GetString());
+        Assert.Equal(5, done.GetProperty("events").GetArrayLength());
+        Assert.Equal(Jpeg, await photo.Content.ReadAsByteArrayAsync());
+        Assert.Equal(HttpStatusCode.NotFound, peek.StatusCode);
+    }
+}
