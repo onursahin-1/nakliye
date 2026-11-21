@@ -22,7 +22,7 @@ export type SentMessage = { message: MessageView; paymentWarning: boolean };
 
 export const MESSAGE_MAX = 2000;
 
-/** Bildirimler (FR-16) gelene kadar açık yazışma kısa aralıklarla yenilenir. */
+/** Açık yazışma kısa aralıklarla yenilenir; ekran dışındayken yeni mesaj bildirimle (FR-16) haber verilir. */
 const REFRESH_MS = 10_000;
 
 const id = (value: string) => encodeURIComponent(value);

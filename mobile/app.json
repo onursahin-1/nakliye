@@ -25,6 +25,12 @@
       "expo-router",
       "expo-secure-store",
       [
+        "expo-notifications",
+        {
+          "color": "#F5A524"
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Belgelerinin fotoğrafını galeriden seçebilmen için fotoğraflarına erişmemiz gerekiyor.",

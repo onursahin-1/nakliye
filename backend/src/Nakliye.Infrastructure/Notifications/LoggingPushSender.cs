@@ -9,9 +9,12 @@ public sealed partial class LoggingPushSender(ILogger<LoggingPushSender> logger)
     public Task<PushSendResult> SendAsync(IReadOnlyList<PushMessage> messages, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(messages);
-        foreach (var message in messages)
+        if (logger.IsEnabled(LogLevel.Information))
         {
-            LogPush(logger, Mask(message.Token), message.Title);
+            foreach (var message in messages)
+            {
+                LogPush(logger, Mask(message.Token), message.Title);
+            }
         }
 
         return Task.FromResult(new PushSendResult([]));
