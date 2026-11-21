@@ -69,6 +69,7 @@ public static class DependencyInjection
         services.AddScoped<IJobRepository, JobRepository>();
         services.AddScoped<JobRequestService>();
         services.AddScoped<MatchService>();
+        services.AddScoped<OfferService>();
         services.AddScoped<JobService>();
         services.AddScoped<DeliveryService>();
         services.AddScoped<IRatingRepository, RatingRepository>();

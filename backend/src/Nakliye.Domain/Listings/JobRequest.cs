@@ -82,6 +82,21 @@ public sealed class JobRequest : Entity
         ExpiresAt = Deadline(Direction, now, notAfter);
     }
 
+    /// <summary>
+    /// UC-10: işveren, bu ilan için daha önce talebi kapanmış (süresi dolmuş, geri çekilmiş, reddedilmiş ya da ilan
+    /// değiştiği için kapanmış) bir şoföre teklif gönderir. Aynı şoför ve ilan için tek kayıt tutulur.
+    /// </summary>
+    public void ReopenAsOffer(DateTimeOffset now, DateTimeOffset? notAfter = null)
+    {
+        Guard.Against(
+            Status is JobRequestStatus.Pending or JobRequestStatus.Accepted or JobRequestStatus.ListingCancelled,
+            "Bu şoföre şu an teklif gönderilemez.");
+        Direction = JobRequestDirection.ShipperOffer;
+        Status = JobRequestStatus.Pending;
+        CreatedAt = now;
+        ExpiresAt = Deadline(Direction, now, notAfter);
+    }
+
     public void Accept(DateTimeOffset now)
     {
         Guard.InState(Status, JobRequestStatus.Pending, "kabul");

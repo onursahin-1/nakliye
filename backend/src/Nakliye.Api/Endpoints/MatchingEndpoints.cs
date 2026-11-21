@@ -5,7 +5,9 @@ using Nakliye.Infrastructure.Auth;
 
 namespace Nakliye.Api.Endpoints;
 
-/// <summary>UC-04: şoför talebi, işverenin onayı veya reddi, eşleşmiş işler.</summary>
+public sealed record OfferRequest(Guid DriverId);
+
+/// <summary>UC-04 ve UC-10: şoför talebi, işverenin teklifi, onay veya ret, eşleşmiş işler.</summary>
 internal static class MatchingEndpoints
 {
     public static IEndpointRouteBuilder MapMatchingEndpoints(this IEndpointRouteBuilder app)
@@ -52,6 +54,27 @@ internal static class MatchingEndpoints
                 return Results.NoContent();
             })
             .WithSummary("İşveren talebi reddeder.");
+
+        var offers = app.MapGroup("/listings/{listingId:guid}").RequireAuthorization().WithTags("Teklif (UC-10)");
+
+        offers.MapGet("/candidates", (Guid listingId, ClaimsPrincipal principal, OfferService service, CancellationToken ct) =>
+                service.ListCandidatesAsync(UserId(principal), listingId, ct))
+            .WithSummary("İlana uyan, o tarihlerde boş, onaylı şoförler; puana göre sıralı. Telefon gösterilmez.");
+
+        offers.MapPost("/offers", (Guid listingId, OfferRequest body, ClaimsPrincipal principal, OfferService service, CancellationToken ct) =>
+                service.SendOfferAsync(UserId(principal), listingId, body.DriverId, ct))
+            .WithSummary("İşveren şoföre teklif gönderir; şoför 2 saat içinde kabul ya da ret eder.");
+
+        me.MapPost("/offers/{id:guid}/accept", (Guid id, ClaimsPrincipal principal, MatchService service, CancellationToken ct) =>
+                service.AcceptOfferAsync(UserId(principal), id, ct))
+            .WithSummary("Şoför teklifi kabul eder: iş oluşur, navlun emanete alınır, ilanın diğer teklifleri geri çekilir.");
+
+        me.MapPost("/offers/{id:guid}/decline", async (Guid id, ClaimsPrincipal principal, MatchService service, CancellationToken ct) =>
+            {
+                await service.DeclineOfferAsync(UserId(principal), id, ct);
+                return Results.NoContent();
+            })
+            .WithSummary("Şoför teklifi reddeder; işveren ilan detayında görür.");
 
         app.MapGet("/jobs/{id:guid}", (Guid id, ClaimsPrincipal principal, JobService service, CancellationToken ct) =>
                 service.GetAsync(UserId(principal), id, ct))

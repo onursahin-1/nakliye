@@ -143,7 +143,8 @@ public sealed class JobRequestService(
             throw new AppException(AppErrorCode.Conflict, "Bu ilan için talebin daha önce sonuçlandı.");
         }
 
-        if (mine.Count(request => request.IsOpen(now)) >= JobRequest.MaxPendingPerDriver)
+        // İşverenden gelen teklifler (UC-10) şoförün kendi talep sınırına sayılmaz.
+        if (mine.Count(request => request.Direction == JobRequestDirection.DriverRequest && request.IsOpen(now)) >= JobRequest.MaxPendingPerDriver)
         {
             throw new AppException(
                 AppErrorCode.Conflict,
@@ -179,5 +180,6 @@ public sealed class JobRequestService(
             listing.WeightTons,
             FreightPricing.Split(listing.Freight, pricing.PlatformFeeRate).DriverPayout,
             names.TryGetValue(listing.ShipperId, out var name) ? name : string.Empty,
-            jobId);
+            jobId,
+            request.Direction);
 }

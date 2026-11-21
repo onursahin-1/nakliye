@@ -378,4 +378,34 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         var listed = mine.EnumerateArray().Single(l => l.GetProperty("id").GetString() == listingId);
         Assert.Equal("Müşteri siparişi iptal etti.", listed.GetProperty("cancelReason").GetString());
     }
+
+    /// <summary>UC-10 gerçek veritabanıyla: işveren uygun şoförü görür, teklif gönderir, şoför kabul eder; yabancı 404.</summary>
+    [Fact]
+    public async Task Shipper_OffersTheJob_AndTheDriverAccepts()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var driverId = await IdOfAsync(driver);
+        using var stranger = await ActiveDriverAsync("Ali Kaya");
+
+        var candidatesResponse = await shipper.GetAsync(Url($"/listings/{listingId}/candidates"));
+        var candidates = await ReadAsync(candidatesResponse);
+        var offer = await ReadAsync(await shipper.PostAsJsonAsync(Url($"/listings/{listingId}/offers"), new { driverId }));
+        var requestId = offer.GetProperty("requestId").GetString()!;
+        var again = await shipper.PostAsJsonAsync(Url($"/listings/{listingId}/offers"), new { driverId });
+        var mine = await ReadAsync(await driver.GetAsync(Url("/me/requests")));
+        var byStranger = await stranger.PostAsync(Url($"/me/offers/{requestId}/accept"), null);
+        var job = await ReadAsync(await driver.PostAsync(Url($"/me/offers/{requestId}/accept"), null));
+        var shipperSide = await ReadAsync(await shipper.GetAsync(Url($"/listings/{listingId}/requests")));
+
+        Assert.Contains(candidates.EnumerateArray(), c => c.GetProperty("driverId").GetString() == driverId);
+        Assert.DoesNotContain("+90", await candidatesResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal("pending", offer.GetProperty("requestStatus").GetString());
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal("shipperOffer", Assert.Single(mine.EnumerateArray()).GetProperty("direction").GetString());
+        Assert.Equal(HttpStatusCode.NotFound, byStranger.StatusCode);
+        Assert.Equal("matched", job.GetProperty("status").GetString());
+        Assert.Equal("accepted", Assert.Single(shipperSide.EnumerateArray(), r => r.GetProperty("id").GetString() == requestId).GetProperty("status").GetString());
+    }
 }

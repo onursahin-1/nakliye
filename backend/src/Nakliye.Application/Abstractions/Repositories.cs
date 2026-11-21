@@ -1,6 +1,7 @@
 using Nakliye.Application.Market;
 using Nakliye.Application.Ratings;
 using Nakliye.Domain.Auth;
+using Nakliye.Domain.Freight;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
@@ -126,6 +127,9 @@ public sealed record UserPage(IReadOnlyList<UserRow> Items, int Total);
 public interface IVehicleRepository
 {
     Task<Vehicle?> FindForDriverAsync(Guid driverId, CancellationToken cancellationToken);
+
+    /// <summary>UC-10: bu dorse tipinde aracı olan, aktif hesaplı şoförler.</summary>
+    Task<IReadOnlyList<Guid>> ListActiveDriverIdsWithTrailerAsync(TrailerType trailer, CancellationToken cancellationToken);
 
     /// <summary>Plaka başka bir şoförün aracında kayıtlı mı?</summary>
     Task<bool> IsPlateTakenAsync(string plate, Guid exceptDriverId, CancellationToken cancellationToken);
