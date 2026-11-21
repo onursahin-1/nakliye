@@ -59,5 +59,8 @@
     "setupFiles": [
       "./jest.setup.ts"
     ]
+  },
+  "overrides": {
+    "node-forge": "^1.4.3"
   }
 }

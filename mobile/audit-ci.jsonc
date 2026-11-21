@@ -12,11 +12,13 @@
   // İkisi de yalnızca Expo komut satırı aracı (@expo/cli) üzerinden geliyor. Bu araç
   // geliştirici bilgisayarında ve derleme sırasında çalışır, uygulama paketine girmez.
   // Yalnızca aşağıdaki tam yollar kabul edilir; aynı açık başka bir paketten gelirse CI yine kırmızı olur.
+  //
+  // node-forge: 21 Kasım 2026'da 1.4.3 düzeltmesi çıktı; package.json "overrides" ile 1.4.3'e yükseltildi ve
+  // izin listesinden çıkarıldı.
   "allowlist": [
-    // node-forge <= 1.4.0, RSA imza doğrulama zayıflığı. Yayınlanmış düzeltme yok (son sürüm 1.4.0).
-    "GHSA-86w9-cpqp-85rv|expo>@expo/cli>node-forge",
-    "GHSA-86w9-cpqp-85rv|@expo/code-signing-certificates>node-forge",
     // zod < 4.6.6, büyük girdide bellek tüketimi. @expo/cli zod 3 kullanıyor; düzeltme Expo güncellemesi bekliyor.
-    "GHSA-mrhx-c7xc-m3w5|expo>@expo/cli>zod"
+    // npm rapor biçimine göre yol iki şekilde gelebiliyor; ikisi de aynı tek bağımlılık zinciri.
+    "GHSA-mrhx-c7xc-m3w5|expo>@expo/cli>zod",
+    "GHSA-mrhx-c7xc-m3w5|@expo/cli>zod"
   ]
 }
