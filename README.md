@@ -93,6 +93,8 @@ Ana ekrandan:
 
 - **Yük ara** (onaylı şoför, UC-03): başlangıç telefonun konumundan (izin yoksa il/ilçe seçilir), isteğe bağlı varış, yarıçap ve yükleme tarihiyle yayındaki ilanlar aranır; liste ya da harita. "Tercihlerime uygun" açıkken yalnızca aracına ve tercihlerine uyan ilanlar görünür; kapatılınca uymayanlar nedeniyle birlikte listelenir. İlan detayında şoföre geçecek tutar, uygunluk maddeleri ve dönüş yükleri var; açık adres eşleşmeden önce gösterilmez. "İşi al" UC-04 ile açılacak.
 
+- **Bildirimler** (FR-16): ana ekrandaki zilde okunmamış sayısı görünür. Yeni uygun ilan, talep, onay, teklif, yükleme/teslim, ödeme, puanlama, mesaj, itiraz ve başvuru kararı bildirim kutusuna düşer; dokununca ilgili ekran açılır. Telefona **anlık bildirim** için EAS proje kimliği (`app.json` → `expo.extra.eas.projectId`) ve geliştirme derlemesi gerekir; Expo Go'da yalnızca uygulama içi kutu çalışır. Sunucuda `.env` → `PUSH_PROVIDER=Expo` ile Expo Push Service'e gönderilir; varsayılan `Log` bildirimleri API log'una yazar (`Sahte push → …`).
+
 Harita (react-native-maps) Expo Go'da ek ayar gerektirmez. Uygulama mağazaya derlenirken Android için Google Maps API anahtarı eklenmelidir.
 
 ### Yönetici paneli

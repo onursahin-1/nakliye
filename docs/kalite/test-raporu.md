@@ -64,6 +64,13 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-48 | UC-15, NFR-03 | Profilde telefon ve plaka yok (sözleşme testi) | ✓ | `ProfileContract_HasNoContactFields` |
 | TC-49 | NFR-05 | Kullanılabilirlik: 3 dk içinde iş bulma | ◐ | `kullanilabilirlik-testi.md` |
 | TC-50 | Uçtan uca | Telefonda kayıt → ilan → eşleşme → teslim → puan | ○ | Maestro (planlı) |
+| TC-51 | FR-16, UC-02 adım 9 | Denklik: uygun / pasif / dorsesi uymayan şoför → yalnız uygun olana bildirim | ✓ | `NewListing_NotifiesOnlyFittingDrivers` |
+| TC-52 | FR-16, UC-04 | Talep işverene, onay şoföre, diğer talep sahibine "başka şoförle eşleşti" | ✓ | `RequestAndApproval_NotifyTheRightParties` |
+| TC-53 | FR-16, UC-10 | Teklif şoföre; ret ve kabul işverene | ✓ | `Offers_NotifyDriver_ThenShipper` |
+| TC-54 | FR-16, UC-05, UC-06 | Durum geçişi: yüklendi/yolda/teslim; ödeme + puanlama çağrısı; 48 saat otomatik onay | ✓ | `DeliverySteps_ThenConfirmation_*`, `AutoConfirmation_*` |
+| TC-55 | FR-16, UC-14, UC-13 | İtiraz bildirimleri; mesaj bildirimi yığılmaz, içerik bildirime girmez (NFR-03) | ✓ | `Dispute_Notifies*`, `Messages_DoNotPileUp_*` |
+| TC-56 | FR-16, NFR-08 | Uçtan uca (gerçek DB): ilan → talep → onay → kutu + push kuyruğu; R2 sahiplik | ✓ | `Notifications_FollowTheMatch_AndReachThePhone`, `Notifications_AreOwnedByTheirUser` |
+| TC-57 | FR-16 | Gönderim kuyruğu: her cihaza bir kez, hata → yeniden deneme, 1 saatten eski atlanır, kayıtsız token silinir | ✓ | `NotificationServiceTests` (`Dispatch_*`) |
 
 ## 3. Uygulanan teknikler
 
@@ -129,6 +136,7 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 - **TC-49 / NFR-05:** Gerçek kullanıcıyla gözlem yapılmadı. Protokol ve sonuç tablosu hazır; 5 katılımcıyla
   uygulanmalı.
 - **TC-50:** Telefonda uçtan uca otomatik test (Maestro) yok. Elle deneme senaryosu durum raporlarında var.
-- **Bildirimler (FR-16):** Yapılmadı. Teklif, mesaj ve itiraz için kullanıcı uygulamayı açınca görüyor; ekranlar
-  10–30 sn aralıkla yenileniyor.
+- **Anlık bildirimin telefonda denenmesi (FR-16):** Sunucu, kuyruk ve uygulama tarafı testli. Gerçek telefona
+  gönderim için EAS proje kimliği (`app.json` → `extra.eas.projectId`) ve geliştirme derlemesi gerekiyor; Expo Go
+  bunu desteklemiyor. O zamana kadar bildirimler uygulama içindeki kutuda görünüyor.
 - **Sızma testi:** Yapılmadı (Faz 2 risk tablosunda da açık).

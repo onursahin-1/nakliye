@@ -13,7 +13,8 @@ public sealed partial class LoggingPushSender(ILogger<LoggingPushSender> logger)
         {
             foreach (var message in messages)
             {
-                LogPush(logger, Mask(message.Token), message.Title);
+                var token = Mask(message.Token);
+                LogPush(logger, token, message.Title);
             }
         }
 
