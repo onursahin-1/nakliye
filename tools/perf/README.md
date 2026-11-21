@@ -19,7 +19,7 @@ cp .env.example .env
 docker compose up -d --build db storage api
 until curl -fs localhost:8080/health/ready; do sleep 3; done
 bash tools/perf/seed.sh
-docker run --rm --network host -v "$PWD/tools/perf:/perf" grafana/k6 run --env-file /perf/.env.k6 /perf/search.js
+docker run --rm --network host --env-file tools/perf/.env.k6 -v "$PWD/tools/perf:/perf" grafana/k6 run /perf/search.js
 ```
 
 Veritabanını sıfırlamak için `docker compose down -v`.
