@@ -1,6 +1,7 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Listings;
+using Nakliye.Application.Notifications;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
@@ -22,6 +23,7 @@ public sealed class MatchService(
     IJobRepository jobs,
     IPaymentService payments,
     PricingSettings pricing,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -101,8 +103,9 @@ public sealed class MatchService(
     /// <summary>UC-10 6a: şoför teklifi reddeder; işveren ilan detayındaki listede görür.</summary>
     public async Task DeclineOfferAsync(Guid driverId, Guid requestId, CancellationToken cancellationToken)
     {
-        var (request, _) = await OfferOfAsync(driverId, requestId, clock.UtcNow, cancellationToken);
+        var (request, listing) = await OfferOfAsync(driverId, requestId, clock.UtcNow, cancellationToken);
         request.Reject();
+        notifier.OfferDeclined(listing);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -110,6 +113,7 @@ public sealed class MatchService(
     {
         var job = Match(listing, request, actorId, now);
         await CloseOtherRequestsAsync(listing, request, cancellationToken);
+        notifier.Matched(job, listing, actorId);
         var hold = await payments.HoldAsync(job.Id, job.Freight, cancellationToken);
         jobs.AddPayment(Payment.Record(job.Id, PaymentType.Hold, job.Freight, hold, now));
         await SaveOrRefundAsync(hold, job.Freight, cancellationToken);
@@ -153,6 +157,7 @@ public sealed class MatchService(
         else if (request.Status == JobRequestStatus.Pending)
         {
             request.Reject();
+            notifier.RequestClosed(request, listing, matchedElsewhere: false);
         }
         else
         {
@@ -248,6 +253,7 @@ public sealed class MatchService(
             {
                 // Şoför talepleri reddedilir; diğer şoförlere giden teklifler geri çekilir (UC-10 4a).
                 CloseOther(other);
+                notifier.RequestClosed(other, listing, matchedElsewhere: true);
             }
         }
 

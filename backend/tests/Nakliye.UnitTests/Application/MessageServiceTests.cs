@@ -28,7 +28,7 @@ public sealed class MessageServiceTests
 
         public FakeMessageRepository Messages { get; } = new();
 
-        public MessageService Service => new(Matching.Jobs, Messages, Matching.Storage, Matching.UnitOfWork, Matching.Clock);
+        public MessageService Service => new(Matching.Jobs, Messages, Matching.Storage, Matching.Notifier, Matching.UnitOfWork, Matching.Clock);
 
         public Guid Driver => Matching.Driver.Id;
 

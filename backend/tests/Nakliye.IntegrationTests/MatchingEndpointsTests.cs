@@ -8,7 +8,7 @@ using static Nakliye.IntegrationTests.TestUsers;
 namespace Nakliye.IntegrationTests;
 
 /// <summary>UC-04 gerçek veritabanıyla: talep, onay, eşzamanlı onay (TC-03) ve yetki (R2).</summary>
-public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private static readonly byte[] Pdf = "%PDF-1.7 vergi levhası"u8.ToArray();
     private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, .. "belge"u8.ToArray()];

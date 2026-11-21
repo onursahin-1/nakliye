@@ -1,6 +1,7 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Delivery;
+using Nakliye.Application.Notifications;
 using Nakliye.Application.Onboarding;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Jobs;
@@ -16,6 +17,7 @@ public sealed class MessageService(
     IJobRepository jobs,
     IMessageRepository messages,
     IFileStorage storage,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -31,7 +33,8 @@ public sealed class MessageService(
             message.MarkRead(now);
         }
 
-        if (unread.Count > 0)
+        var cleared = await notifier.ClearMessageAlertsAsync(userId, job.Id, cancellationToken);
+        if (unread.Count > 0 || cleared)
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
@@ -59,6 +62,7 @@ public sealed class MessageService(
         var key = bytes is null ? null : await JobPhotos.StoreAsync(storage, job.Id, bytes, cancellationToken);
         var message = Message.Send(job, userId, body, key, now);
         messages.Add(message);
+        await notifier.MessageReceivedAsync(job, userId, cancellationToken);
         await JobPhotos.SaveOrForgetAsync(unitOfWork, storage, key, cancellationToken);
         return new SentMessageView(ViewOf(job, message, userId), PaymentHint.Mentions(body));
     }

@@ -2,6 +2,7 @@ using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Listings;
 using Nakliye.Application.Market;
+using Nakliye.Application.Notifications;
 using Nakliye.Domain.Freight;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
@@ -21,6 +22,7 @@ public sealed class JobRequestService(
     IJobRequestRepository requests,
     IJobRepository jobs,
     PricingSettings pricing,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -39,6 +41,7 @@ public sealed class JobRequestService(
         RequestExpiry.Apply(mine, now);
         await EnsureFreeAsync(driverId, listing, cancellationToken);
         var request = Open(mine, listing, driverId, now);
+        notifier.RequestReceived(listing);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var names = await CompanyNamesAsync([listing.ShipperId], cancellationToken);

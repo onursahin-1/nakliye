@@ -1,6 +1,7 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Delivery;
+using Nakliye.Application.Notifications;
 using Nakliye.Domain.Jobs;
 
 namespace Nakliye.Application.Matching;
@@ -16,6 +17,7 @@ public sealed class JobService(
     IListingRepository listings,
     IJobRepository jobs,
     IPaymentService payments,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -49,7 +51,7 @@ public sealed class JobService(
 
     private async Task SettleOverdueAsync(IReadOnlyList<Job> list, CancellationToken cancellationToken)
     {
-        var settlement = new DeliverySettlement(jobs, payments);
+        var settlement = new DeliverySettlement(jobs, payments, notifier);
         var now = clock.UtcNow;
         var changed = false;
         foreach (var job in list)

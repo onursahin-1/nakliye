@@ -1,6 +1,6 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
-using Nakliye.Application.Market;
+using Nakliye.Application.Notifications;
 using Nakliye.Application.Ratings;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
@@ -19,6 +19,7 @@ public sealed class OfferService(
     IJobRequestRepository requests,
     IJobRepository jobs,
     IRatingRepository ratings,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -78,6 +79,7 @@ public sealed class OfferService(
         }
 
         var request = Offer(existing.FirstOrDefault(item => item.DriverId == driverId), listing, driverId, now);
+        notifier.OfferReceived(request, listing);
         // Aynı şoföre aynı anda iki teklif giderse (ilan, şoför) tekil indeksi ikincisini Conflict ile durdurur.
         await unitOfWork.SaveChangesAsync(cancellationToken);
         var summaries = await ratings.SummarizeAsync([driverId], cancellationToken);
@@ -126,19 +128,8 @@ public sealed class OfferService(
     }
 
     /// <summary>Şoför aktif, aracı ve tercihleri ilana uyuyor (FR-08) ve o saatlerde başka işi yok.</summary>
-    private async Task<bool> FitsAsync(Guid driverId, Listing listing, DateTimeOffset now, CancellationToken cancellationToken)
-    {
-        var driver = await users.FindByIdAsync(driverId, cancellationToken);
-        if (driver is null || driver.Role != UserRole.Driver || driver.Status != UserStatus.Active)
-        {
-            return false;
-        }
-
-        var fit = await DriverFitReader.ReadAsync(users, vehicles, documents, now, driverId, cancellationToken);
-        return fit is not null
-            && ListingFit.Unmet(listing, fit).Count == 0
-            && !await jobs.DriverIsBusyAsync(driverId, listing.PickupFrom, listing.DeliveryTo, cancellationToken);
-    }
+    private Task<bool> FitsAsync(Guid driverId, Listing listing, DateTimeOffset now, CancellationToken cancellationToken) =>
+        new FittingDrivers(users, vehicles, documents, jobs).FitsAsync(driverId, listing, now, cancellationToken);
 
     private async Task<CandidateView> ViewOfAsync(Guid driverId, JobRequest? request, RatingSummary? summary, CancellationToken cancellationToken)
     {

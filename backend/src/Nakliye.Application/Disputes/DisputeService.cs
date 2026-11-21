@@ -2,6 +2,7 @@ using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Delivery;
 using Nakliye.Application.Matching;
+using Nakliye.Application.Notifications;
 using Nakliye.Application.Onboarding;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Jobs;
@@ -20,6 +21,7 @@ public sealed class DisputeService(
     IJobRepository jobs,
     IPaymentService payments,
     IFileStorage storage,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -56,6 +58,7 @@ public sealed class DisputeService(
         var bytes = photo is null ? null : await JobPhotos.ReadAsync(photo, cancellationToken);
         var key = bytes is null ? null : await JobPhotos.StoreAsync(storage, job.Id, bytes, cancellationToken);
         jobs.AddEvent(JobStatusEvent.Remark(job, userId, clock.UtcNow, answer, key));
+        notifier.DisputeAnswered(job, dispute.OpenedBy);
         await JobPhotos.SaveOrForgetAsync(unitOfWork, storage, key, cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
     }
@@ -71,7 +74,7 @@ public sealed class DisputeService(
 
         var now = clock.UtcNow;
         dispute.Withdraw(userId, now);
-        await new DeliverySettlement(jobs, payments).ConfirmAsync(job, userId, WithdrawNote, now, cancellationToken);
+        await new DeliverySettlement(jobs, payments, notifier).ConfirmAsync(job, userId, WithdrawNote, now, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
     }
@@ -131,6 +134,7 @@ public sealed class DisputeService(
         await MovePaymentAsync(job, split, now, cancellationToken);
         job.ResolveDispute(now);
         jobs.AddEvent(JobStatusEvent.Record(job, adminId, note: DecisionNote(input.Decision, reason)));
+        notifier.DisputeDecided(job, split);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
     }

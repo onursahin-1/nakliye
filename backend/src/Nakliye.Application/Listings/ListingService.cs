@@ -1,6 +1,7 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Matching;
+using Nakliye.Application.Notifications;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Freight;
 using Nakliye.Domain.Listings;
@@ -20,6 +21,8 @@ public sealed class ListingService(
     IPlaceDirectory places,
     IRouteDistance routes,
     PricingSettings pricing,
+    FittingDrivers fitting,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -59,8 +62,11 @@ public sealed class ListingService(
         ArgumentNullException.ThrowIfNull(input.Cargo);
         await LoadActiveShipperAsync(shipperId, cancellationToken);
         var draft = await DraftOfAsync(input, cancellationToken);
-        var listing = Listing.Publish(shipperId, draft, clock.UtcNow);
+        var now = clock.UtcNow;
+        var listing = Listing.Publish(shipperId, draft, now);
         listings.Add(listing);
+        // UC-02 adım 9 (FR-16): tercihleri uyan şoförlere bildirim, ilanla aynı kayıtta.
+        notifier.ListingMatch(await fitting.ListAsync(listing, now, Notifier.MaxListingAlerts, cancellationToken), listing);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ResultOf(listing);
     }
@@ -77,7 +83,8 @@ public sealed class ListingService(
         var listing = await OpenListingAsync(shipperId, listingId, "düzenlenemez", cancellationToken);
         var now = clock.UtcNow;
         listing.Revise(RevisedDraft(listing, input), now);
-        await CloseRequestsAsync(listing.Id, now, request => request.Supersede(), cancellationToken);
+        var affected = await CloseRequestsAsync(listing.Id, now, request => request.Supersede(), cancellationToken);
+        notifier.ListingRevised(affected, listing);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ResultOf(listing);
     }
@@ -95,7 +102,8 @@ public sealed class ListingService(
 
         var now = clock.UtcNow;
         listing.Cancel(text);
-        await CloseRequestsAsync(listing.Id, now, request => request.CloseForCancelledListing(), cancellationToken);
+        var affected = await CloseRequestsAsync(listing.Id, now, request => request.CloseForCancelledListing(), cancellationToken);
+        notifier.ListingCancelled(affected, listing);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ToView(listing);
     }
@@ -131,14 +139,18 @@ public sealed class ListingService(
     }
 
     /// <summary>İlanın bekleyen talepleri; süresi geçmiş olanlar önce düşürülür.</summary>
-    private async Task CloseRequestsAsync(Guid listingId, DateTimeOffset now, Action<JobRequest> close, CancellationToken cancellationToken)
+    /// <returns>Bekleyen talebi ya da teklifi kapanan şoförler (FR-17 bildirimi için).</returns>
+    private async Task<IReadOnlyList<Guid>> CloseRequestsAsync(Guid listingId, DateTimeOffset now, Action<JobRequest> close, CancellationToken cancellationToken)
     {
         var list = await requests.ListForListingAsync(listingId, cancellationToken);
         RequestExpiry.Apply(list, now);
-        foreach (var request in list.Where(request => request.Status == JobRequestStatus.Pending))
+        var pending = list.Where(request => request.Status == JobRequestStatus.Pending).ToList();
+        foreach (var request in pending)
         {
             close(request);
         }
+
+        return pending.Select(request => request.DriverId).ToList();
     }
 
     private async Task<ListingDraft> DraftOfAsync(CreateListingInput input, CancellationToken cancellationToken)
