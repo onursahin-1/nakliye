@@ -8,6 +8,7 @@ import { authApi } from '@/features/auth/api';
 import { formatPhone } from '@/features/auth/phone';
 import { ShipperListings } from '@/features/listings/ShipperListings';
 import { MyRequestsEntry } from '@/features/matching/MyRequestsScreen';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { useApiHealth } from '@/features/system/useApiHealth';
 import { useAuthStore, withAccessToken } from '@/stores/authStore';
 import { PrimaryButton, Screen } from '@/ui/components';
@@ -168,6 +169,8 @@ export function HomeScreen() {
           <TruckIcon size={22} strokeWidth={2.2} color={colors.accentText} />
         </View>
         <Text style={styles.brandName}>Nakliye</Text>
+        <View style={styles.spacer} />
+        <NotificationBell onOpen={() => router.push('/bildirimler')} />
       </View>
 
       <Text accessibilityRole="header" style={styles.title}>

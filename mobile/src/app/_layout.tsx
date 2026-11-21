@@ -7,6 +7,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { createQueryClient } from '@/api/queryClient';
+import { usePushNotifications } from '@/features/notifications/push';
 import { useAuthStore } from '@/stores/authStore';
 import { colors } from '@/ui/theme';
 
@@ -30,6 +31,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
+      <PushNotifications />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" />
@@ -48,6 +50,7 @@ export default function RootLayout() {
           <Stack.Screen name="profil/[id]" />
           <Stack.Screen name="mesajlar/[id]" />
           <Stack.Screen name="donus/[id]" />
+          <Stack.Screen name="bildirimler" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="giris" />
@@ -62,6 +65,12 @@ export default function RootLayout() {
       ) : null}
     </QueryClientProvider>
   );
+}
+
+/** FR-16: anlık bildirim kaydı ve bildirime dokununca ekran açma (sorgu istemcisinin içinde çalışır). */
+function PushNotifications() {
+  usePushNotifications();
+  return null;
 }
 
 /**

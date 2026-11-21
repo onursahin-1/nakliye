@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 
-import { ApiError } from '@/api/client';
+import { ApiError, apiRequest } from '@/api/client';
 import { authApi, type Session, type UserInfo } from '@/features/auth/api';
 import { tokenStorage } from '@/features/auth/tokenStorage';
+import { pushTokenMemory } from '@/features/notifications/pushToken';
 
 /**
  * Oturum durumu (Zustand). Sunucudan gelen iş verisi (ilanlar, işler) burada değil TanStack Query'de durur.
@@ -36,6 +37,17 @@ type AuthState = {
 };
 
 const EMPTY_SIGNUP: SignupState = { phone: null, resendAvailableAt: null, devCode: null, registrationToken: null };
+
+/**
+ * FR-16: çıkışta bu telefon sunucudan silinir; hesaptan çıkılan telefona o hesabın bildirimleri gitmez. Oturum
+ * kapanırken yenileme denenmez (yenileme hatası da çıkış yaptırır); başarısızsa bir sonraki girişte token yeni hesaba taşınır.
+ */
+async function forgetPushToken(accessToken: string | null) {
+  const pushToken = pushTokenMemory.get();
+  pushTokenMemory.set(null);
+  if (!pushToken || !accessToken) return;
+  await apiRequest<void>('/notifications/push-token/remove', { method: 'POST', body: { token: pushToken }, token: accessToken }).catch(() => undefined);
+}
 
 /** Aynı anda gelen birden çok 401 tek bir yenileme isteğini paylaşır. */
 let refreshInFlight: Promise<string | null> | null = null;
@@ -71,6 +83,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
 
   signOut: async () => {
+    await forgetPushToken(get().accessToken);
     const stored = await tokenStorage.getRefreshToken();
     await tokenStorage.clear();
     set({ status: 'signedOut', accessToken: null, user: null, signup: EMPTY_SIGNUP, justRegistered: false });

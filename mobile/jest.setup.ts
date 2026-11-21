@@ -61,6 +61,18 @@ jest.mock('react-native-maps', () => {
   return { __esModule: true, default: MapView, Marker, Circle };
 });
 
+// Bildirimler (FR-16): varsayılan olarak izin yok; testler gerektiğinde değiştirir.
+jest.mock('expo-notifications', () => ({
+  AndroidImportance: { HIGH: 4 },
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
+  getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false, canAskAgain: false, status: 'denied' })),
+  requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false, canAskAgain: false, status: 'denied' })),
+  getExpoPushTokenAsync: jest.fn(() => Promise.resolve({ type: 'expo', data: 'ExponentPushToken[test0123456789]' })),
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  useLastNotificationResponse: jest.fn(() => undefined),
+}));
+
 // Konum: varsayılan olarak izin verilir ve Bursa/Nilüfer'de olunur; testler gerektiğinde değiştirir.
 jest.mock('expo-location', () => ({
   Accuracy: { Balanced: 3 },
