@@ -92,24 +92,44 @@ export function useDisputeDecision(jobId: string) {
 
 type PhotoState = { url: string | null; error: boolean }
 
-/** Durum geçmişindeki fotoğrafı oturumla indirir; adres bileşen kapanınca bellekten silinir. */
-export function useEventPhoto(jobId: string, eventId: string): PhotoState {
-  const [state, setState] = useState<PhotoState & { key: string }>({ key: eventId, url: null, error: false })
+/** Oturumla korunan fotoğrafı indirir; adres bileşen kapanınca bellekten silinir. */
+function usePhoto(path: string): PhotoState {
+  const [state, setState] = useState<PhotoState & { key: string }>({ key: path, url: null, error: false })
   useEffect(() => {
     const controller = new AbortController()
     let url: string | null = null
-    apiBlob(`/admin/disputes/${jobId}/events/${eventId}/photo`, controller.signal)
+    apiBlob(path, controller.signal)
       .then((blob) => {
         url = URL.createObjectURL(blob)
-        setState({ key: eventId, url, error: false })
+        setState({ key: path, url, error: false })
       })
       .catch(() => {
-        if (!controller.signal.aborted) setState({ key: eventId, url: null, error: true })
+        if (!controller.signal.aborted) setState({ key: path, url: null, error: true })
       })
     return () => {
       controller.abort()
       if (url) URL.revokeObjectURL(url)
     }
-  }, [jobId, eventId])
-  return state.key === eventId ? state : { url: null, error: false }
+  }, [path])
+  return state.key === path ? state : { url: null, error: false }
+}
+
+/** Durum geçmişindeki (teslim, itiraz) fotoğraf. */
+export function useEventPhoto(jobId: string, eventId: string): PhotoState {
+  return usePhoto(`/admin/disputes/${jobId}/events/${eventId}/photo`)
+}
+
+/** UC-13 yazışmasındaki fotoğraf. */
+export function useMessagePhoto(jobId: string, messageId: string): PhotoState {
+  return usePhoto(`/admin/disputes/${jobId}/messages/${messageId}/photo`)
+}
+
+export type Message = { id: string; mine: boolean; sender: Side; body: string; hasPhoto: boolean; sentAt: string; readAt: string | null }
+
+/** UC-14 adım 5: itirazdaki işin yazışması (UC-13). */
+export function useDisputeMessages(jobId: string) {
+  return useQuery({
+    queryKey: [...DISPUTES_KEY, jobId, 'messages'],
+    queryFn: ({ signal }) => apiRequest<{ jobId: string; readOnly: boolean; messages: Message[] }>(`/admin/disputes/${jobId}/messages`, { signal }),
+  })
 }

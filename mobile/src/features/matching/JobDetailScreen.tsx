@@ -11,7 +11,7 @@ import { RatingCard } from '@/features/ratings/RatingCard';
 import { averageText } from '@/features/ratings/ratingModel';
 import { useRatingProfile } from '@/features/ratings/useRatings';
 import { useAuthStore } from '@/stores/authStore';
-import { ErrorNote } from '@/ui/components';
+import { ErrorNote, SecondaryButton } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
 
 import type { Job, JobEvent, JobStop, Party } from './api';
@@ -57,6 +57,8 @@ function Body({ job }: { job: Job }) {
       </View>
 
       <JobActions job={job} role={role} />
+
+      <MessagesEntry jobId={job.id} />
 
       <RatingCard
         jobId={job.id}
@@ -128,6 +130,12 @@ function Contact({ title, party, extra = null, showRating = false }: { title: st
       </Text>
     </Card>
   );
+}
+
+/** UC-13: iş üzerinden yazışma. */
+function MessagesEntry({ jobId }: { jobId: string }) {
+  const router = useRouter();
+  return <SecondaryButton label="Mesajlar" onPress={() => router.push({ pathname: '/mesajlar/[id]', params: { id: jobId } })} />;
 }
 
 /** UC-06 adım 5: karşı tarafın profil ortalaması. Yüklenemezse hiçbir şey gösterilmez. */

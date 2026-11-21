@@ -158,4 +158,24 @@ describe('UC-14 itiraz kararı', () => {
 
     expect(await screen.findByText('İtiraz zaten sonuçlandı.')).toBeInTheDocument()
   })
+
+  it('shows the parties\' conversation as evidence (step 5)', async () => {
+    setSession(sampleSession())
+    mockApi({
+      [`GET /admin/disputes/${JOB_ID}`]: { body: job() },
+      [`GET /admin/disputes/${JOB_ID}/messages`]: {
+        body: {
+          jobId: JOB_ID,
+          readOnly: true,
+          messages: [{ id: 'm1', mine: false, sender: 'driver', body: 'Paletler yüklerken sağlamdı.', hasPhoto: true, sentAt: hoursAgo(20), readAt: null }],
+        },
+      },
+    })
+    renderWithQuery(<DisputePage jobId={JOB_ID} />)
+
+    const section = await screen.findByRole('region', { name: 'Yazışma' })
+    expect(await within(section).findByText('Paletler yüklerken sağlamdı.')).toBeInTheDocument()
+    expect(within(section).getByText('Şoför')).toBeInTheDocument()
+    expect(within(section).getByRole('button', { name: 'Fotoğrafı göster' })).toBeInTheDocument()
+  })
 })

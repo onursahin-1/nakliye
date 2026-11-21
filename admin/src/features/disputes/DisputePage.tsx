@@ -8,7 +8,19 @@ import { ErrorNote } from '../../ui/ErrorNote'
 import { ChevronLeftIcon } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
 import { formatDateTime } from '../review/format'
-import { useDispute, useDisputeDecision, useEventPhoto, type Dispute, type DisputeDecision, type DisputedJob, type JobEvent, type Party } from './api'
+import {
+  useDispute,
+  useDisputeDecision,
+  useDisputeMessages,
+  useEventPhoto,
+  useMessagePhoto,
+  type Dispute,
+  type DisputeDecision,
+  type DisputedJob,
+  type JobEvent,
+  type Message,
+  type Party,
+} from './api'
 import {
   canDecide,
   DECISION_LABELS,
@@ -66,6 +78,7 @@ function Review({ job }: { job: DisputedJob }) {
           <PartyCard title="Şoför" party={job.driver} extra={job.vehicle?.plate ?? null} />
         </div>
         <History job={job} />
+        <Messages jobId={job.id} />
         {dispute ? <DecisionPanel job={job} dispute={dispute} /> : null}
       </div>
     </div>
@@ -136,6 +149,48 @@ function EventPhoto({ jobId, eventId }: { jobId: string; eventId: string }) {
   if (photo.error) return <ErrorNote>Fotoğraf yüklenemedi.</ErrorNote>
   if (!photo.url) return <span className="muted">Fotoğraf yükleniyor…</span>
   return <img src={photo.url} alt="Kanıt fotoğrafı" className="viewer-image" />
+}
+
+/** UC-14 adım 5: tarafların yazışması (UC-13); kanıt olarak okunur. */
+function Messages({ jobId }: { jobId: string }) {
+  const list = useDisputeMessages(jobId)
+  const items = list.data?.messages ?? []
+  return (
+    <section className="card" aria-label="Yazışma">
+      <h2 className="card-title">Yazışma</h2>
+      {list.isPending ? <p className="muted">Yazışma yükleniyor…</p> : null}
+      {list.isError ? <ErrorNote>{errorText(list.error, 'Yazışma yüklenemedi.')}</ErrorNote> : null}
+      {list.isSuccess && items.length === 0 ? <p className="muted">Taraflar uygulama içinde yazışmamış.</p> : null}
+      <ol className="history">
+        {items.map((message) => (
+          <MessageItem key={message.id} jobId={jobId} message={message} />
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function MessageItem({ jobId, message }: { jobId: string; message: Message }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <li>
+      <strong>{SIDE_LABELS[message.sender]}</strong> <span className="muted">· {formatDateTime(message.sentAt)}</span>
+      <div>{message.body}</div>
+      {message.hasPhoto && !open ? (
+        <button type="button" className="link-button" onClick={() => setOpen(true)}>
+          Fotoğrafı göster
+        </button>
+      ) : null}
+      {message.hasPhoto && open ? <MessagePhoto jobId={jobId} messageId={message.id} /> : null}
+    </li>
+  )
+}
+
+function MessagePhoto({ jobId, messageId }: { jobId: string; messageId: string }) {
+  const photo = useMessagePhoto(jobId, messageId)
+  if (photo.error) return <ErrorNote>Fotoğraf yüklenemedi.</ErrorNote>
+  if (!photo.url) return <span className="muted">Fotoğraf yükleniyor…</span>
+  return <img src={photo.url} alt="Mesaj fotoğrafı" className="viewer-image" />
 }
 
 function DecisionPanel({ job, dispute }: { job: DisputedJob; dispute: Dispute }) {

@@ -46,6 +46,7 @@ export default function RootLayout() {
           <Stack.Screen name="taleplerim" />
           <Stack.Screen name="is/[id]" />
           <Stack.Screen name="profil/[id]" />
+          <Stack.Screen name="mesajlar/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="giris" />
