@@ -46,7 +46,7 @@ describe('UC-11 dönüş yükleri ve UC-14 şoför itirazı', () => {
     await renderWithQuery(<ReturnLoadsScreen jobId="job-1" />);
 
     expect(await screen.findByText('Ankara, Sincan çevresinden, teslimden sonra yüklenecek ve sana uyan ilanlar.')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('market-market-7'));
+    await fireEvent.press(await screen.findByTestId('market-market-7'));
 
     expect(router.push).toHaveBeenCalledWith({ pathname: '/pazar/[id]', params: { id: 'market-7', originLat: '39.96', originLng: '32.56' } });
   });
