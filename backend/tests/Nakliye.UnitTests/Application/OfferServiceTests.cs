@@ -66,8 +66,8 @@ public sealed class OfferServiceTests
         Assert.Equal(JobStatus.Matched, job.Status);
         Assert.Equal(context.Driver.Id, job.Driver.Id);
         Assert.Equal(ListingStatus.Matched, listing.Status);
-        Assert.Equal(JobRequestStatus.Accepted, context.RequestOf(mine.RequestId.Value).Status);
-        Assert.Equal(JobRequestStatus.Withdrawn, context.RequestOf(theirs.RequestId.Value).Status);
+        Assert.Equal(JobRequestStatus.Accepted, context.RequestOf(mine.RequestId!.Value).Status);
+        Assert.Equal(JobRequestStatus.Withdrawn, context.RequestOf(theirs.RequestId!.Value).Status);
         Assert.Equal(AppErrorCode.Conflict, late.Code);
         Assert.Single(context.Payments.Holds);
         Assert.Equal("driver", job.Events[0].Actor);
@@ -99,7 +99,7 @@ public sealed class OfferServiceTests
         var sent = await OfferAsync(context, listing, context.Driver);
 
         await context.Matches.DeclineOfferAsync(context.Driver.Id, sent.RequestId!.Value, CancellationToken.None);
-        var declined = context.RequestOf(sent.RequestId.Value).Status;
+        var declined = context.RequestOf(sent.RequestId!.Value).Status;
         var again = await OfferAsync(context, listing, context.Driver);
 
         Assert.Equal(JobRequestStatus.Rejected, declined);
