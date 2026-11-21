@@ -56,7 +56,7 @@
   numarası yok. Sahiplik testi de var.
 - **Mobil:** 264/264 test (15 yeni), lint ve tip denetimi temiz.
 - **McCabe:** bildirim modülü en fazla 7. Ölçüm yenilendi.
-- [ ] CI (PR #15)
+- [x] CI (PR #15): yeşil. Birim 379, entegrasyon 80, mimari 4, mobil 264, panel 70.
 - [ ] Ekip: EAS projesi oluşturulup `app.json`'a `extra.eas.projectId` eklenmeli; geliştirme derlemesinde gerçek
   telefonla denenmeli (`PUSH_PROVIDER=Expo`).
 - [ ] İnceleyen.
