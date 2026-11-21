@@ -408,4 +408,32 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal("matched", job.GetProperty("status").GetString());
         Assert.Equal("accepted", Assert.Single(shipperSide.EnumerateArray(), r => r.GetProperty("id").GetString() == requestId).GetProperty("status").GetString());
     }
+
+    /// <summary>UC-13 gerçek veritabanıyla: şoför yazar, işveren okur (okundu), IBAN uyarısı; yabancı 404.</summary>
+    [Fact]
+    public async Task Sides_ExchangeMessages_AndReadReceiptsAreKept()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var requestId = await RequestAsync(driver, listingId);
+        var jobId = (await ReadAsync(await shipper.PostAsync(Url($"/listings/{listingId}/requests/{requestId}/approve"), null))).GetProperty("id").GetString()!;
+        using var stranger = await ActiveDriverAsync("Ali Kaya");
+
+        using var first = new MultipartFormDataContent { { new StringContent("Yarın 08:00'de rampadayım."), "text" } };
+        var sent = await ReadAsync(await driver.PostAsync(Url($"/jobs/{jobId}/messages"), first));
+        using var second = new MultipartFormDataContent { { new StringContent("IBAN: TR33 0006 1005 1978 6457 8413 26"), "text" } };
+        var warned = await ReadAsync(await shipper.PostAsync(Url($"/jobs/{jobId}/messages"), second));
+        var seenByShipper = await ReadAsync(await shipper.GetAsync(Url($"/jobs/{jobId}/messages")));
+        var seenByDriver = await ReadAsync(await driver.GetAsync(Url($"/jobs/{jobId}/messages")));
+        var peek = await stranger.GetAsync(Url($"/jobs/{jobId}/messages"));
+
+        Assert.False(sent.GetProperty("paymentWarning").GetBoolean());
+        Assert.True(warned.GetProperty("paymentWarning").GetBoolean());
+        Assert.Equal(2, seenByShipper.GetProperty("messages").GetArrayLength());
+        var mine = seenByDriver.GetProperty("messages")[0];
+        Assert.True(mine.GetProperty("mine").GetBoolean());
+        Assert.NotEqual(JsonValueKind.Null, mine.GetProperty("readAt").ValueKind);
+        Assert.Equal(HttpStatusCode.NotFound, peek.StatusCode);
+    }
 }
