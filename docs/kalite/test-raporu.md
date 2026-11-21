@@ -1,0 +1,134 @@
+# Faz 4 · Sistematik test ve kalite güvencesi raporu
+
+- **Tarih:** 21 Kasım 2026
+- **Ölçülen kod:** `test/faz-4-test-plani` dalı (UC-01 – UC-15)
+- **Hazırlayan:** Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-test.md`)
+- **İlgili belgeler:**
+  - [McCabe raporu](mccabe-raporu.md)
+  - [Kullanılabilirlik testi protokolü](kullanilabilirlik-testi.md)
+  - [Yük testi](../../tools/perf/README.md)
+
+## 1. Özet
+
+| Seviye | Araç | Test | Sonuç |
+| --- | --- | ---: | --- |
+| Birim (Domain + Application) | xUnit | 357 | Geçti |
+| Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
+| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 77 | Geçti* |
+| Mobil bileşen ve model | Jest + RN Testing Library | 249 | Geçti |
+| Yönetici paneli | Vitest + Testing Library | 70 | Geçti |
+| Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
+| Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
+| Telefonda uçtan uca | Maestro | — | Planlı |
+
+\* Entegrasyon sayısı bu PR'daki TC-07 (3 durum), TC-08 ve TC-10 ile birlikte. Sonuç PR #14 CI'ında.
+
+Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), bağımlılık güvenliği (K8),
+mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
+
+## 2. İzlenebilirlik matrisi
+
+**Durum:** ✓ otomatik test geçiyor · ◐ protokol hazır, uygulanmadı · ○ planlı
+
+| TC | UC / gereksinim | Teknik | Durum | Test (sınıf / dosya) |
+| --- | --- | --- | --- | --- |
+| TC-01 | UC-04, FR-11 | Sınır değer (pay oranı −0,01 · 0 · 0,10 · 0,11) | ✓ | `JobTests` |
+| TC-02 | UC-04 | Denklik (navlun 0, −100) | ✓ | `JobTests` |
+| TC-03 | UC-04, NFR-04 | Kara kutu: aynı ilana iki eşleşme | ✓ | `MatchingServiceTests`, `TwoApprovalsAtTheSameTime_OnlyOneMatchIsCreated` |
+| TC-04, 05 | UC-05 | Durum geçişi | ✓ | `JobTests` |
+| TC-06 | UC-07 3a | Sınır değer (2/3/4 hatalı OTP) | ✓ | `UserAndAuthTests`, `AuthServiceTests`, `AuthEndpointsTests` |
+| **TC-07** | UC-03, FR-07 | Sınır değer: 49,9 · 49,999 · 50,1 km (PostGIS, WGS84) | ✓ | `TC07_RadiusBoundary_50Km` |
+| **TC-08** | UC-03, UC-04, FR-08 | Denklik: ADR belgesi olmayan şoför, ADR'li ilan | ✓ | `TC08_DriverWithoutAdr_DoesNotGetAnAdrListing` |
+| TC-09 | UC-06, FR-14 | Aynı işe ikinci puan | ✓ | `RatingServiceTests`, entegrasyon |
+| **TC-10** | NFR-03, R4 | Güvenlik: eşleşmeden önce 10 uçta telefon yok | ✓ | `TC10_NoPhoneNumberBeforeMatching` |
+| **TC-11** | NFR-01 | Yük: 10.000 ilan, 50 eşzamanlı arama, p95 < 2 sn | ✓ | `tools/perf/search.js`, iş akışı `perf.yml` |
+| TC-12 – 14 | UC-08, R5, FR-20 | Kara kutu, güvenlik, durum | ✓ | `AdminReviewServiceTests`, `AdminEndpointsTests`, `AdminAccountEndpointsTests` |
+| TC-15 | UC-01 | Denklik (dorse–yük uyumu, plaka) | ✓ | `PreferencesServiceTests` |
+| TC-16, 17 | UC-02 | Sınır değer (en kısa süre), denklik (il/ilçe arama) | ✓ | `ListingServiceTests`, `ListingEndpointsTests`; mobil `NewListingScreen.test`, `scheduleModel.test` |
+| TC-18 | UC-07 | Durum: rol değişince ana ekran | ✓ | mobil `routing.test` (şoförden işverene geçiş) |
+| TC-19 | UC-03 | Denklik: uygun / uymayan ilan | ✓ | `MarketServiceTests`, `MarketEndpointsTests` |
+| TC-20 – 28 | UC-04 | Talep, geri çekme, onay, ret, süre | ✓ | `MatchingServiceTests` |
+| TC-29 – 35 | UC-05, UC-12 | Durum geçişi, 48 saat otomatik onay | ✓ | `DeliveryServiceTests` |
+| TC-36 | UC-06 | Sınır değer: 7 gün, 7 gün + 1 dk; puan 0/6; yorum 1000/1001 | ✓ | `RatingServiceTests` |
+| TC-37 | UC-06 | Misilleme önlemi: karşı tarafın puanı gizli | ✓ | `ReceivedRating_StaysHidden_UntilTheUserRates` |
+| TC-38 | UC-09 | UC-02 kuralları düzenlemede; eşleşmiş ilan 409 (1a) | ✓ | `ListingRevisionTests` |
+| TC-39 | UC-09 | Bekleyen talep yeniden onaya düşer, şoför yeniden gönderir | ✓ | `ListingRevisionTests`, entegrasyon |
+| TC-40 | UC-10 | İlk kabul eden eşleşir, diğer teklifler geri çekilir (4a) | ✓ | `OfferServiceTests` |
+| TC-41 | UC-10 | Sınır değer: teklif 2 saat, 2 saat + 1 dk | ✓ | `Offer_ExpiresAfterTwoHours` |
+| TC-42 | UC-11 | Dönüş yükleri yakınlık sırası; uzak ve uymayan yok | ✓ | `ReturnLoads_*` |
+| TC-43 | UC-13 | Sınır değer: 30 gün, 30 gün + 1 dk salt okunur; mesaj 2000/2001 | ✓ | `MessageServiceTests` |
+| TC-44 | UC-13 3a | Denklik: IBAN / "elden" / sıradan mesaj | ✓ | `PaymentDetails_TriggerAWarning` |
+| TC-45 | UC-14, R3 | Üç karar türünde tutar dağılımı; kısmi tutar sınırları | ✓ | `DisputeServiceTests`, panel `model.test` |
+| TC-46 | UC-14 4a | Sınır değer: yanıt yoksa 47:59 red, 48:00 karar | ✓ | `WithoutAnAnswer_TheAdminWaits48Hours` |
+| TC-47 | UC-14 | Çift karar ve çift ödeme yok | ✓ | `SecondDecision_IsConflict_AndPaysNothingMore` |
+| TC-48 | UC-15, NFR-03 | Profilde telefon ve plaka yok (sözleşme testi) | ✓ | `ProfileContract_HasNoContactFields` |
+| TC-49 | NFR-05 | Kullanılabilirlik: 3 dk içinde iş bulma | ◐ | `kullanilabilirlik-testi.md` |
+| TC-50 | Uçtan uca | Telefonda kayıt → ilan → eşleşme → teslim → puan | ○ | Maestro (planlı) |
+
+## 3. Uygulanan teknikler
+
+**Kara kutu**
+- **Sınır değer:** Her süre ve tutar kuralında sınırın iki yanı test edildi. Örnekler:
+  - 50 km yarıçap: 49,999 listelenir, 50,1 listelenmez.
+  - 7 gün puanlama, 48 saat itiraz yanıtı, 2 saat teklif, 30 gün yazışma.
+  - Kısmi ödeme 0 / şoför payı.
+  - Metin sınırları: 300 / 400 / 1000 / 2000 karakter.
+- **Denklik sınıfı:** ADR'li ve ADR'siz şoför; IBAN, "elden" ve sıradan mesaj; dorse–yük uyumu.
+- **Durum geçişi:** `Job` durumları bir tabloyla tanımlı. Her geçersiz geçiş için hata ve durumun değişmediği test
+  edildi.
+
+**Beyaz kutu**
+- **McCabe:** Fonksiyon başına ≤ 10 her PR'da denetleniyor. Modül tablosu ve temel yol örneği:
+  [mccabe-raporu.md](mccabe-raporu.md).
+- **Kapsam:** Domain ve Application satır kapsamı ≥ %70 (K7, coverlet).
+- **Mimari testleri:** Katman bağımlılıkları (Domain → hiçbir şey; Application → Domain).
+
+**Güvenlik**
+- Başkasının kaydı her uçta 404 döner (R2); var olup olmadığı bile söylenmez.
+- Rol kısıtı: şoför yönetici uçlarında 403 alır.
+- Eşleşmeden önce telefon gösterilmez (TC-10).
+- Dosya türü ve boyutu (R8) denetleniyor.
+- Bağımlılık açıkları K8 kapısında yakalanıyor.
+
+**Performans (TC-11, NFR-01)**
+
+| Koşul | Değer |
+| --- | --- |
+| Veri | 10.000 yayındaki ilan (Türkiye'ye yayılmış; ~%5'i Bursa çevresinde) |
+| Yük | 50 eşzamanlı sanal kullanıcı, 60 sn, ara vermeden |
+| Arama | 25–200 km yarıçap, 7 gün, dört sıralama, rastgele başlangıç |
+| Ortam | GitHub Actions `ubuntu-26.04`, Docker Compose (API + PostGIS + SeaweedFS), 21 Kasım 2026 ([çalışma](https://github.com/onursahin-1/nakliye/actions/runs/44940072251)) |
+| Sonuç | 5.827 istek (≈ 97 istek/sn) · hata %0 · medyan 483 ms · p90 714 ms · **p95 781 ms** · p99 1,01 sn · en fazla 3,02 sn |
+
+- **Değerlendirme:**
+  - NFR-01 (p95 < 2 sn) karşılanıyor.
+  - Yarıçap sorgusu PostGIS GiST indeksini (`ST_DWithin`) kullanıyor.
+  - En yavaş istekler (≈ 3 sn) testin ilk saniyelerinde, bağlantı havuzu ısınırken görüldü.
+- **Sınırlar:**
+  - Bu ölçüm paylaşımlı bir CI makinesinde yapıldı, üretim donanımında değil.
+  - Şoför tercihleri boş olduğu için uygunluk karşılaştırması en hafif hâliyle çalıştı.
+
+## 4. Bulunan ve düzeltilen hatalar
+
+Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı hatalar:
+
+| # | Nerede | Hata | Nasıl yakalandı | Düzeltme |
+| --- | --- | --- | --- | --- |
+| H1 | Mobil, UC-04/05 | `is/[id]` ve `taleplerim` rota dosyaları repoda yoktu; "İşi aç" eşleşmeyen rotaya düşüyordu | Kod incelemesi (bağlanmamış ekran) | Rotalar + rota testi (PR #6) |
+| H2 | Mobil, UC-04 | "İşi al" (`RequestFooter`) ve işverenin talep listesi hiçbir ekrana bağlı değildi; uygulamada eşleşme yapılamıyordu | Kod incelemesi; test pasif düğmeyi bekliyordu | Ekranlara bağlandı, testler güncellendi (PR #9) |
+| H3 | Mobil bağımlılık | `node-forge` 1.4.0'da yeni yüksek seviyeli açıklar | K8 (audit-ci) | 1.4.3'e yükseltme, izin listesi daraltıldı (PR #6) |
+| H4 | Panel, UC-14 | Karardan sonra sayfa eski veriyi gösteriyordu | Panel testi | Sunucu yanıtı önbelleğe yazılır (PR #7) |
+| H5 | Mobil, UC-14 | İade kararından sonra üst bilgi "ödeme şoföre aktarıldı" diyordu | İnceleme + model testi | Karara göre metin (PR #7) |
+| H6 | Entegrasyon testleri | Ham metinde `"+90"` araması etkisizdi; JSON `+` karakterini `+` yazar | TC-10 yazılırken | JSON'u çözen `Phones` yardımcısı (PR #14) |
+| H7 | Backend | `FirstOrDefault` indekslenebilir listede (CA1826); testte boş olabilecek değer (CS8629); dizi sabiti argüman (CA1861) | Derleme kapısı (0 uyarı) | Düzeltildi (PR #11, #14) |
+| H8 | Mobil ve panel | Üç fonksiyon McCabe 11'e çıktı (`footerKind`, `ChatScreen`, `DecisionFormCard` 10) | ESLint `complexity` kapısı / McCabe ölçümü | Tablo ve alt bileşenlere bölündü |
+| H9 | Mobil test | Dönüş yükü testi yük altında zaman aşımına düşüyordu (yarış durumu) | Tam test koşusu | Veri beklenir (`findBy…`) |
+
+## 5. Yapılmayanlar ve riskler
+
+- **TC-49 / NFR-05:** Gerçek kullanıcıyla gözlem yapılmadı. Protokol ve sonuç tablosu hazır; 5 katılımcıyla
+  uygulanmalı.
+- **TC-50:** Telefonda uçtan uca otomatik test (Maestro) yok. Elle deneme senaryosu durum raporlarında var.
+- **Bildirimler (FR-16):** Yapılmadı. Teklif, mesaj ve itiraz için kullanıcı uygulamayı açınca görüyor; ekranlar
+  10–30 sn aralıkla yenileniyor.
+- **Sızma testi:** Yapılmadı (Faz 2 risk tablosunda da açık).

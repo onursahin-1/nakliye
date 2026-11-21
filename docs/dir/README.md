@@ -20,3 +20,4 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-11-21 | UC-10 uygun şoförlere teklif (backend + mobil) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc10-teklif.md](2026-11-21-uc10-teklif.md) |
 | 2026-11-21 | UC-13 mesajlaşma (backend + mobil + panel) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc13-mesajlasma.md](2026-11-21-uc13-mesajlasma.md) |
 | 2026-11-21 | UC-11 dönüş yükleri; UC-14 şoför itirazı | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc11-donus-ve-sofor-itirazi.md](2026-11-21-uc11-donus-ve-sofor-itirazi.md) |
+| 2026-11-21 | Faz 4 test planı (TC-07/08/10/11), test raporu, NFR-05 protokolü | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-faz4-test.md](2026-11-21-faz4-test.md) |

@@ -15,6 +15,7 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
     private static readonly string NextYear = DateTime.UtcNow.AddYears(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     private static readonly string[] Cargo = ["dryFood", "generalPallet"];
     private static readonly string[] Regions = ["marmara", "centralAnatolia"];
+    private static readonly string[] LiquidBulk = ["liquidBulk"];
 
     private static string At(DateTimeOffset value) => value.ToOffset(TurkeyTime.Offset).ToString("O", CultureInfo.InvariantCulture);
 
@@ -488,7 +489,7 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         {
             vehicle = new { plate = $"34 TK {Random.Shared.Next(1000, 9999)}", trailerType = "tanker", capacityTons = 26 },
             adrClasses = Array.Empty<string>(),
-            cargoTypes = new[] { "liquidBulk" },
+            cargoTypes = LiquidBulk,
             regions = Regions,
             maxDistanceKm = 1000,
         }));
