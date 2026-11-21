@@ -271,6 +271,8 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         var strangerRates = await stranger.PostAsJsonAsync(Url($"/jobs/{jobId}/rating"), new { overall = 1, timeliness = 1, communication = 1, reliability = 1 });
         var profileResponse = await stranger.GetAsync(Url($"/users/{shipperId}/ratings"));
         var profile = await ReadAsync(profileResponse);
+        var fullResponse = await driver.GetAsync(Url($"/users/{shipperId}/profile"));
+        var full = await ReadAsync(fullResponse);
 
         Assert.Equal(HttpStatusCode.Conflict, early.StatusCode);
         Assert.False(byDriver.GetProperty("canRate").GetBoolean());
@@ -286,6 +288,13 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal("Kuzey Lojistik Ltd. Şti.", profile.GetProperty("displayName").GetString());
         Assert.Equal("Yük hazırdı, ödeme hızlı geldi.", Assert.Single(profile.GetProperty("comments").EnumerateArray()).GetProperty("comment").GetString());
         Assert.DoesNotContain("+90", await profileResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+
+        // UC-15: tam profil; rozet, tamamlanan iş, puan, telefon yok.
+        Assert.Equal(1, full.GetProperty("completedJobs").GetInt32());
+        Assert.Contains(full.GetProperty("verifiedDocuments").EnumerateArray(), d => d.GetString() == "taxCertificate");
+        Assert.False(full.GetProperty("isNewMember").GetBoolean());
+        Assert.Equal(5.0, full.GetProperty("ratings").GetProperty("average").GetDouble());
+        Assert.DoesNotContain("+90", await fullResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
     /// <summary>

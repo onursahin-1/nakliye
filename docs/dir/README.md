@@ -16,3 +16,4 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-11-21 | UC-14 itiraz yanıtı, geri çekme ve yönetici kararı (backend + mobil + panel) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc14-itiraz.md](2026-11-21-uc14-itiraz.md) |
 | 2026-11-21 | Faz 4 McCabe ölçüm betiği ve raporu | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-faz4-mccabe.md](2026-11-21-faz4-mccabe.md) |
 | 2026-11-21 | UC-09 ilan düzenle/iptal (backend + mobil + migration); UC-04 ekran bağlantıları | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc09-ilan-duzenle.md](2026-11-21-uc09-ilan-duzenle.md) |
+| 2026-11-21 | UC-15 profil ve değerlendirmeler (backend + mobil) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc15-profil.md](2026-11-21-uc15-profil.md) |

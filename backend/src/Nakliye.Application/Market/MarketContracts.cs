@@ -87,7 +87,8 @@ public sealed record MarketListingView(
     IReadOnlyList<FitRule> Unmet,
     DateTimeOffset CreatedAt,
     double? ShipperRating,
-    int ShipperRatingCount);
+    int ShipperRatingCount,
+    Guid ShipperId);
 
 /// <summary>
 /// Arama sonucu. <see cref="ProfileReady"/> yanlışsa şoför henüz aracını ve tercihlerini kaydetmemiştir;

@@ -234,6 +234,9 @@ internal sealed class JobRepository(AppDbContext db) : IJobRepository
             .OrderByDescending(job => job.StatusChangedAt)
             .ToListAsync(cancellationToken);
 
+    public Task<int> CountCompletedAsync(Guid userId, CancellationToken cancellationToken) =>
+        db.Jobs.CountAsync(job => job.Status == JobStatus.Completed && (job.DriverId == userId || job.ShipperId == userId), cancellationToken);
+
     public Task<bool> DriverIsBusyAsync(Guid driverId, DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken) =>
         (from job in db.Jobs
          join listing in db.Listings on job.ListingId equals listing.Id

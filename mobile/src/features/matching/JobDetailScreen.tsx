@@ -6,6 +6,7 @@ import { dateTime, km, money, windowText } from '@/features/listings/format';
 import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } from '@/features/listings/ListingUi';
 import { cargoLabel } from '@/features/listings/listingModel';
 import { trailerLabel } from '@/features/preferences/texts';
+import { ProfileLink } from '@/features/profiles/ProfileLink';
 import { RatingCard } from '@/features/ratings/RatingCard';
 import { averageText } from '@/features/ratings/ratingModel';
 import { useRatingProfile } from '@/features/ratings/useRatings';
@@ -118,7 +119,7 @@ function Contact({ title, party, extra = null, showRating = false }: { title: st
   return (
     <Card>
       <SectionTitle>{title}</SectionTitle>
-      <Text style={styles.name}>{party.name}</Text>
+      {showRating ? <ProfileLink userId={party.id} name={party.name} style={styles.name} /> : <Text style={styles.name}>{party.name}</Text>}
       {showRating ? <RatingSummaryLine userId={party.id} /> : null}
       {party.contactName ? <Text style={styles.muted}>Yetkili: {party.contactName}</Text> : null}
       {extra ? <Text style={styles.muted}>{extra}</Text> : null}

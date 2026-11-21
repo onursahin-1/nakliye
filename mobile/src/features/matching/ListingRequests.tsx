@@ -6,6 +6,7 @@ import { ApiError } from '@/api/client';
 import type { ListingStatus } from '@/features/listings/api';
 import { SectionTitle } from '@/features/listings/ListingUi';
 import { trailerLabel } from '@/features/preferences/texts';
+import { ProfileLink } from '@/features/profiles/ProfileLink';
 import { ErrorNote, Pill, PrimaryButton, SecondaryButton } from '@/ui/components';
 import { TruckIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
@@ -78,7 +79,7 @@ function RequestCard({ request, confirming, busy, onConfirm, onCancel, onApprove
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Text style={styles.name}>{request.driverName}</Text>
+        <ProfileLink userId={request.driverId} name={request.driverName} style={styles.name} />
         <Pill {...REQUEST_STATUS[request.status]} />
       </View>
       <Text style={styles.muted}>{vehicleText(request)}</Text>
