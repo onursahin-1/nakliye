@@ -16,7 +16,7 @@ public sealed class DataModelTests(ApiFactory factory) : IClassFixture<ApiFactor
     private static readonly string[] ExpectedTables =
     [
         "account_events", "companies", "disputes", "document_files", "document_reviews", "documents", "driver_profiles", "job_requests", "job_status_events", "jobs",
-        "listings", "messages", "otp_challenges", "payments", "ratings", "refresh_tokens", "users", "vehicles",
+        "listings", "messages", "notifications", "otp_challenges", "payments", "push_devices", "ratings", "refresh_tokens", "users", "vehicles",
     ];
 
     private AppDbContext NewDb(out IServiceScope scope)
