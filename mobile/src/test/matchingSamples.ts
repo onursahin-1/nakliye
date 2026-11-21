@@ -63,6 +63,7 @@ export function sampleJob(overrides: Partial<Job> = {}): Job {
     vehicle: { plate: '16MK482', trailer: 'curtainsider', capacityTons: 26 },
     events: [{ id: 'event-1', status: 'matched', at: '2026-11-10T09:30:00Z', actor: 'shipper', hasPhoto: false, note: null }],
     autoConfirmAt: null,
+    dispute: null,
     ...overrides,
   };
 }

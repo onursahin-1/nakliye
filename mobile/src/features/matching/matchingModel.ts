@@ -1,6 +1,8 @@
 import { colors } from '@/ui/theme';
 
-import type { JobStatus, RequestStatus } from './api';
+import { money } from '@/features/listings/format';
+
+import type { Dispute, DisputeDecision, DisputeReason, JobStatus, RequestStatus } from './api';
 
 type Badge = { label: string; color: string; background: string };
 
@@ -36,4 +38,33 @@ export function remainingText(expiresAt: string, now: Date = new Date()): string
 export function phoneText(phone: string): string {
   const match = /^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/.exec(phone);
   return match ? `+90 ${match[1]} ${match[2]} ${match[3]} ${match[4]}` : phone;
+}
+
+export const DISPUTE_REASON: Record<DisputeReason, string> = {
+  missingOrDamaged: 'Eksik ya da hasarlı',
+  delay: 'Gecikme',
+  paymentDisagreement: 'Ücret anlaşmazlığı',
+  other: 'Diğer',
+};
+
+export const DISPUTE_DECISION: Record<DisputeDecision, string> = {
+  fullPaymentToDriver: 'Ödemenin tamamı şoföre',
+  partialPayment: 'Kısmi ödeme',
+  refundToShipper: 'Navlun işverene iade',
+};
+
+/** UC-14 sonucu: "Kısmi ödeme · şoföre ₺10.000, işverene iade ₺7.945". Açık itirazda null. */
+export function disputeResultText(dispute: Dispute): string | null {
+  if (dispute.status === 'withdrawn') return 'İtiraz geri çekildi; ödeme şoföre aktarıldı.';
+  if (dispute.status !== 'resolved' || !dispute.decision) return null;
+  const parts = [`şoföre ${money(dispute.driverAmount ?? 0)}`];
+  if ((dispute.shipperRefund ?? 0) > 0) parts.push(`işverene iade ${money(dispute.shipperRefund ?? 0)}`);
+  return `${DISPUTE_DECISION[dispute.decision]} · ${parts.join(', ')}`;
+}
+
+/** İş ekranındaki üst bilgi: tamamlanan işte paranın kime gittiği itiraz kararına göre değişir. */
+export function moneyBannerText(status: JobStatus, dispute: Dispute | null): string {
+  if (status === 'disputed') return 'Ödeme yönetici kararına kadar emanette.';
+  if (status !== 'completed') return 'Navlun emanette. Teslim onaylanınca şoföre aktarılır.';
+  return (dispute ? disputeResultText(dispute) : null) ?? 'Ödeme şoföre aktarıldı.';
 }

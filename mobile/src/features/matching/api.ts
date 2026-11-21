@@ -75,10 +75,31 @@ export type Job = {
   events: JobEvent[];
   /** Teslim edildiyse işverenin onay süresinin bittiği an (UC-05 4b). */
   autoConfirmAt: string | null;
+  /** UC-14: itiraz açıldıysa dolu gelir. */
+  dispute: Dispute | null;
+};
+
+export type DisputeStatus = 'open' | 'resolved' | 'withdrawn';
+
+export type DisputeDecision = 'fullPaymentToDriver' | 'partialPayment' | 'refundToShipper';
+
+/** UC-14: tutarlar yalnızca yönetici karar verdiyse dolu gelir. */
+export type Dispute = {
+  reason: DisputeReason;
+  description: string;
+  openedBy: 'driver' | 'shipper';
+  openedAt: string;
+  responseDueAt: string;
+  responded: boolean;
+  status: DisputeStatus;
+  decision: DisputeDecision | null;
+  driverAmount: number | null;
+  shipperRefund: number | null;
+  decidedAt: string | null;
 };
 
 /** UC-12 durum geçmişindeki bir adım. */
-export type JobEvent = { id: string; status: JobStatus; at: string; actor: 'driver' | 'shipper'; hasPhoto: boolean; note: string | null };
+export type JobEvent = { id: string; status: JobStatus; at: string; actor: 'driver' | 'shipper' | 'admin'; hasPhoto: boolean; note: string | null };
 
 export type DisputeReason = 'missingOrDamaged' | 'delay' | 'paymentDisagreement' | 'other';
 
@@ -107,6 +128,13 @@ export const matchingApi = {
   job: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}`, { token })),
 };
 
+/** UC-14 adım 4: karşı tarafın yanıtı; fotoğraf isteğe bağlı. */
+export function buildAnswerForm(text: string, photo: PickedFile | null): FormData {
+  const form = photo ? buildPhotoForm(photo) : new FormData();
+  form.append('text', text);
+  return form;
+}
+
 /** UC-05 ve UC-12: şoförün adımları, işverenin onayı ya da itirazı. */
 export const deliveryApi = {
   loaded: (jobId: string, photo: PickedFile) =>
@@ -117,4 +145,7 @@ export const deliveryApi = {
   confirm: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/confirm`, { method: 'POST', token })),
   dispute: (jobId: string, reason: DisputeReason, description: string) =>
     withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/dispute`, { method: 'POST', body: { reason, description }, token })),
+  answer: (jobId: string, text: string, photo: PickedFile | null) =>
+    withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/dispute/respond`, { method: 'POST', form: buildAnswerForm(text, photo), token })),
+  withdraw: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/dispute/withdraw`, { method: 'POST', token })),
 };

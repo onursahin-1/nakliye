@@ -176,6 +176,12 @@ public interface IJobRepository
 
     void AddDispute(Dispute dispute);
 
+    /// <summary>İşin itirazı (bir işe en fazla bir itiraz açılır).</summary>
+    Task<Dispute?> FindDisputeAsync(Guid jobId, CancellationToken cancellationToken);
+
+    /// <summary>UC-14: yönetici kararı bekleyen itirazlar, en eskisi önce.</summary>
+    Task<IReadOnlyList<Dispute>> ListOpenDisputesAsync(CancellationToken cancellationToken);
+
     Task<Job?> FindAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>İşin durum geçmişi, en eskisi önce (UC-12).</summary>

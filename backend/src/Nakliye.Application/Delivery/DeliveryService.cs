@@ -77,8 +77,7 @@ public sealed class DeliveryService(
             throw new AppException(AppErrorCode.NotFound, "Fotoğraf bulunamadı.");
         }
 
-        var content = await storage.ReadAsync(key, cancellationToken);
-        return new JobPhoto(content, FileInspector.DetectContentType(content) ?? FileInspector.Jpeg);
+        return await JobPhotos.ReadStoredAsync(storage, key, cancellationToken);
     }
 
     private async Task<JobView> DriverStepAsync(
@@ -94,7 +93,7 @@ public sealed class DeliveryService(
             throw new AppException(AppErrorCode.Forbidden, "Bu adımı yalnızca işin şoförü işaretler.");
         }
 
-        var bytes = photo is null ? null : await ReadUploadAsync(photo, cancellationToken);
+        var bytes = photo is null ? null : await JobPhotos.ReadAsync(photo, cancellationToken);
         try
         {
             step(job, clock.UtcNow);
@@ -104,9 +103,9 @@ public sealed class DeliveryService(
             throw new AppException(AppErrorCode.Conflict, "İş bu adıma hazır değil; sayfayı yenile.", innerException: error);
         }
 
-        var key = bytes is null ? null : await StorePhotoAsync(job.Id, bytes, cancellationToken);
+        var key = bytes is null ? null : await JobPhotos.StoreAsync(storage, job.Id, bytes, cancellationToken);
         jobs.AddEvent(JobStatusEvent.Record(job, driverId, key));
-        await SaveOrForgetPhotoAsync(key, cancellationToken);
+        await JobPhotos.SaveOrForgetAsync(unitOfWork, storage, key, cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
     }
 
@@ -131,44 +130,6 @@ public sealed class DeliveryService(
         if (job.Status != JobStatus.Delivered)
         {
             throw new AppException(AppErrorCode.Conflict, "Teslim henüz işaretlenmedi ya da zaten sonuçlandı.");
-        }
-    }
-
-    /// <summary>R8: yalnızca JPEG veya PNG, en fazla 10 MB.</summary>
-    private static async Task<byte[]> ReadUploadAsync(UploadedFile photo, CancellationToken cancellationToken)
-    {
-        if (photo.Length <= 0 || photo.Length > FileInspector.MaxFileBytes)
-        {
-            throw new AppException(AppErrorCode.Validation, "Fotoğraf boş olamaz ve en fazla 10 MB olabilir.");
-        }
-
-        using var buffer = new MemoryStream((int)photo.Length);
-        await photo.Content.CopyToAsync(buffer, cancellationToken);
-        var bytes = buffer.ToArray();
-        return FileInspector.DetectContentType(bytes) is FileInspector.Jpeg or FileInspector.Png
-            ? bytes
-            : throw new AppException(AppErrorCode.Validation, "Yalnızca JPEG veya PNG fotoğraf yüklenebilir.");
-    }
-
-    private async Task<string> StorePhotoAsync(Guid jobId, byte[] bytes, CancellationToken cancellationToken)
-    {
-        var contentType = FileInspector.DetectContentType(bytes)!;
-        var key = $"jobs/{jobId:N}/{Guid.NewGuid():N}{FileInspector.ExtensionFor(contentType)}";
-        await storage.SaveAsync(key, bytes, contentType, cancellationToken);
-        return key;
-    }
-
-    /// <summary>Kayıt başarısız olursa depoya yazılmış fotoğraf silinir; yetim dosya kalmaz.</summary>
-    private async Task SaveOrForgetPhotoAsync(string? key, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-        }
-        catch (AppException) when (key is not null)
-        {
-            await storage.DeleteAsync(key, CancellationToken.None);
-            throw;
         }
     }
 }

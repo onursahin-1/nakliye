@@ -15,7 +15,7 @@ import { colors, radius } from '@/ui/theme';
 
 import type { Job, JobEvent, JobStop, Party } from './api';
 import { JobActions } from './JobActions';
-import { JOB_STATUS, phoneText } from './matchingModel';
+import { JOB_STATUS, moneyBannerText, phoneText } from './matchingModel';
 import { useJob } from './useMatching';
 
 /** UC-04 adım 6: eşleşmeden sonra iki tarafın gördüğü iş; açık adres ve telefonlar burada açılır. */
@@ -52,7 +52,7 @@ function Body({ job }: { job: Job }) {
       </Text>
       <View style={styles.banner}>
         <Text style={styles.bannerTitle}>{JOB_STATUS[job.status]}</Text>
-        <Text style={styles.bannerText}>{job.status === 'completed' ? 'Ödeme şoföre aktarıldı.' : 'Navlun emanette. Teslim onaylanınca şoföre aktarılır.'}</Text>
+        <Text style={styles.bannerText}>{moneyBannerText(job.status, job.dispute)}</Text>
       </View>
 
       <JobActions job={job} role={role} />
@@ -92,6 +92,8 @@ function Body({ job }: { job: Job }) {
   );
 }
 
+const ACTOR: Record<JobEvent['actor'], string> = { driver: 'Şoför', shipper: 'İşveren', admin: 'Yönetici' };
+
 /** UC-12 ve R9: her adım kim tarafından, ne zaman, fotoğraflı mı. */
 function Timeline({ events }: { events: JobEvent[] }) {
   if (events.length === 0) return null;
@@ -102,7 +104,7 @@ function Timeline({ events }: { events: JobEvent[] }) {
         <View key={event.id} style={styles.event}>
           <Text style={styles.name}>{JOB_STATUS[event.status]}</Text>
           <Text style={styles.muted}>
-            {dateTime(event.at)} · {event.actor === 'driver' ? 'Şoför' : 'İşveren'}
+            {dateTime(event.at)} · {ACTOR[event.actor]}
             {event.hasPhoto ? ' · fotoğraflı' : ''}
           </Text>
           {event.note ? <Text style={styles.muted}>{event.note}</Text> : null}

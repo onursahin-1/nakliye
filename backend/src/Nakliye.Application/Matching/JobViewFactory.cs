@@ -24,6 +24,7 @@ internal sealed class JobViewFactory(
         var company = await companies.FindAsync(job.ShipperId, cancellationToken);
         var vehicle = await vehicles.FindForDriverAsync(job.DriverId, cancellationToken);
         var events = await jobs.ListEventsAsync(job.Id, cancellationToken);
+        var dispute = await jobs.FindDisputeAsync(job.Id, cancellationToken);
 
         return new JobView(
             job.Id,
@@ -45,7 +46,8 @@ internal sealed class JobViewFactory(
             DriverOf(job, parties),
             VehicleOf(vehicle),
             events.Select(item => EventOf(job, item)).ToList(),
-            job.AutoConfirmAt);
+            job.AutoConfirmAt,
+            DisputeViews.ViewOf(job, dispute, events));
     }
 
     private static PartyView ShipperOf(Job job, IReadOnlyList<User> parties, Company? company)
@@ -64,7 +66,18 @@ internal sealed class JobViewFactory(
         vehicle is null ? null : new VehicleView(vehicle.Plate, vehicle.TrailerType, vehicle.CapacityTons);
 
     private static JobEventView EventOf(Job job, JobStatusEvent item) =>
-        new(item.Id, item.Status, item.OccurredAt, item.ActorId == job.DriverId ? "driver" : "shipper", item.PhotoKey is not null, item.Note);
+        new(item.Id, item.Status, item.OccurredAt, ActorOf(job, item.ActorId), item.PhotoKey is not null, item.Note);
+
+    /// <summary>"driver", "shipper" ya da UC-14 kararını veren yönetici için "admin".</summary>
+    private static string ActorOf(Job job, Guid actorId)
+    {
+        if (actorId == job.DriverId)
+        {
+            return "driver";
+        }
+
+        return actorId == job.ShipperId ? "shipper" : "admin";
+    }
 
     private static JobStopView PickupOf(Listing listing) =>
         new(listing.PickupProvince, listing.PickupDistrict, listing.PickupAddress,
