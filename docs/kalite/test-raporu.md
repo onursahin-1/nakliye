@@ -1,7 +1,7 @@
 # Faz 4 · Sistematik test ve kalite güvencesi raporu
 
 - **Tarih:** 21 Kasım 2026
-- **Ölçülen kod:** `test/faz-4-test-plani` dalı (UC-01 – UC-15)
+- **Ölçülen kod:** `feature/FR-16-bildirimler` dalı (UC-01 – UC-15, FR-16)
 - **Hazırlayan:** Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-test.md`)
 - **İlgili belgeler:**
   - [McCabe raporu](mccabe-raporu.md)
@@ -12,16 +12,16 @@
 
 | Seviye | Araç | Test | Sonuç |
 | --- | --- | ---: | --- |
-| Birim (Domain + Application) | xUnit | 357 | Geçti |
+| Birim (Domain + Application) | xUnit | 379 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
-| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 78 | Geçti* |
-| Mobil bileşen ve model | Jest + RN Testing Library | 249 | Geçti |
+| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 80 | Geçti* |
+| Mobil bileşen ve model | Jest + RN Testing Library | 264 | Geçti |
 | Yönetici paneli | Vitest + Testing Library | 70 | Geçti |
 | Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
 | Telefonda uçtan uca | Maestro | — | Planlı |
 
-\* Entegrasyon sayısı bu PR'daki TC-07 (3 durum), TC-08 ve TC-10 ile birlikte. PR #14 CI'ında 78/78 geçti (commit `29a573d`).
+\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10 ve FR-16 (TC-56) ile birlikte. PR #15 CI'ında 80/80 geçti (commit `7fe3b58`).
 
 Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
