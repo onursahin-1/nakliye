@@ -45,7 +45,12 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
     }
 
     /// <summary>Bursa Nilüfer → Ankara Sincan, yarın 08:00'de yükleme; UC-02 yayınlama ve UC-09 düzenleme gövdesi.</summary>
-    private static async Task<object> ListingBodyAsync(HttpClient shipper, decimal freight = 18_500m)
+    private static async Task<object> ListingBodyAsync(
+        HttpClient shipper,
+        decimal freight = 18_500m,
+        string cargoType = "dryFood",
+        string trailer = "curtainsider",
+        string? adrClass = null)
     {
         var (nilufer, sincan) = await DistrictIdsAsync(shipper);
         var today = DateTimeOffset.UtcNow.ToOffset(TurkeyTime.Offset);
@@ -54,7 +59,7 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         {
             pickup = new { districtId = nilufer, address = "Nilüfer OSB, Kayapa Cd. 12", pin = (object?)null, from = At(pickup), to = At(pickup.AddHours(4)) },
             delivery = new { districtId = sincan, address = "Sincan 1. OSB, Ahi Evran Cd. 5", pin = (object?)null, from = At(pickup.AddHours(21)), to = At(pickup.AddHours(30)) },
-            cargo = new { cargoType = "dryFood", weightTons = 18, palletCount = 33, requiredTrailer = "curtainsider", adrClass = (string?)null },
+            cargo = new { cargoType, weightTons = 18, palletCount = 33, requiredTrailer = trailer, adrClass },
             freight,
         };
     }
@@ -134,7 +139,7 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
 
         var listed = Assert.Single(requests.EnumerateArray());
         Assert.Equal("Mehmet Demir", listed.GetProperty("driverName").GetString());
-        Assert.DoesNotContain("+90", await requestsResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.False(Phones.Any(await requestsResponse.Content.ReadAsStringAsync()));
         Assert.Equal("matched", job.GetProperty("status").GetString());
         Assert.Equal(17_945m, job.GetProperty("driverPayout").GetDecimal());
         Assert.StartsWith("+90", job.GetProperty("driver").GetProperty("phone").GetString(), StringComparison.Ordinal);
@@ -287,14 +292,14 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(1, profile.GetProperty("count").GetInt32());
         Assert.Equal("Kuzey Lojistik Ltd. Şti.", profile.GetProperty("displayName").GetString());
         Assert.Equal("Yük hazırdı, ödeme hızlı geldi.", Assert.Single(profile.GetProperty("comments").EnumerateArray()).GetProperty("comment").GetString());
-        Assert.DoesNotContain("+90", await profileResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.False(Phones.Any(await profileResponse.Content.ReadAsStringAsync()));
 
         // UC-15: tam profil; rozet, tamamlanan iş, puan, telefon yok.
         Assert.Equal(1, full.GetProperty("completedJobs").GetInt32());
         Assert.Contains(full.GetProperty("verifiedDocuments").EnumerateArray(), d => d.GetString() == "taxCertificate");
         Assert.False(full.GetProperty("isNewMember").GetBoolean());
         Assert.Equal(5.0, full.GetProperty("ratings").GetProperty("average").GetDouble());
-        Assert.DoesNotContain("+90", await fullResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.False(Phones.Any(await fullResponse.Content.ReadAsStringAsync()));
     }
 
     /// <summary>
@@ -400,7 +405,7 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         var shipperSide = await ReadAsync(await shipper.GetAsync(Url($"/listings/{listingId}/requests")));
 
         Assert.Contains(candidates.EnumerateArray(), c => c.GetProperty("driverId").GetString() == driverId);
-        Assert.DoesNotContain("+90", await candidatesResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.False(Phones.Any(await candidatesResponse.Content.ReadAsStringAsync()));
         Assert.Equal("pending", offer.GetProperty("requestStatus").GetString());
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
         Assert.Equal("shipperOffer", Assert.Single(mine.EnumerateArray()).GetProperty("direction").GetString());
@@ -435,5 +440,120 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         Assert.True(mine.GetProperty("mine").GetBoolean());
         Assert.NotEqual(JsonValueKind.Null, mine.GetProperty("readAt").ValueKind);
         Assert.Equal(HttpStatusCode.NotFound, peek.StatusCode);
+    }
+
+    private static string SearchQuery(double lat, double lng, int radiusKm, bool matchOnly)
+    {
+        var from = DateTimeOffset.UtcNow;
+        return $"/market/listings?originLat={lat.ToString(CultureInfo.InvariantCulture)}&originLng={lng.ToString(CultureInfo.InvariantCulture)}"
+            + $"&radiusKm={radiusKm}&from={Uri.EscapeDataString(At(from))}&until={Uri.EscapeDataString(At(from.AddDays(7)))}&matchOnly={(matchOnly ? "true" : "false")}";
+    }
+
+    private static bool Lists(JsonElement page, string listingId) =>
+        page.GetProperty("items").EnumerateArray().Any(item => item.GetProperty("id").GetString() == listingId);
+
+    /// <summary>
+    /// TC-07 (UC-03, FR-07) sınır değer, gerçek PostGIS ile: ilan Nilüfer merkezinde; arama başlangıcı tam kuzeyde
+    /// 49,9 · 49,999 · 50,1 km uzakta (WGS84 jeodezik, GeographicLib ile hesaplandı). Yarıçap 50 km: ilk ikisi
+    /// listelenir, üçüncüsü listelenmez. "50 km" noktası kayan nokta eşitliğine düşmesin diye 1 m içeride alındı.
+    /// </summary>
+    [Theory]
+    [InlineData(40.6665949, true)]
+    [InlineData(40.6674864, true)]
+    [InlineData(40.6683959, false)]
+    public async Task TC07_RadiusBoundary_50Km(double originLat, bool listed)
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+
+        var page = await ReadAsync(await driver.GetAsync(Url(SearchQuery(originLat, 28.98472, 50, matchOnly: false))));
+
+        Assert.Equal(listed, Lists(page, listingId));
+    }
+
+    /// <summary>
+    /// TC-08 (UC-03, UC-04, FR-08) denklik sınıfı: geçerli ADR belgesi olmayan tanker şoförü, ADR'li ilanı varsayılan
+    /// ("tercihlerime uygun") listede görmez; filtre kapalıyken "ADR" gerekçesiyle görür; talep 400 ile reddedilir.
+    /// </summary>
+    [Fact]
+    public async Task TC08_DriverWithoutAdr_DoesNotGetAnAdrListing()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var created = await ReadAsync(await shipper.PostAsJsonAsync(Url("/listings"),
+            await ListingBodyAsync(shipper, cargoType: "liquidBulk", trailer: "tanker", adrClass: "flammableLiquids")));
+        var listingId = created.GetProperty("listing").GetProperty("id").GetString()!;
+        using var driver = await ActiveDriverAsync("Tanker Şoförü");
+        await ReadAsync(await driver.PutAsJsonAsync(Url("/me/preferences"), new
+        {
+            vehicle = new { plate = $"34 TK {Random.Shared.Next(1000, 9999)}", trailerType = "tanker", capacityTons = 26 },
+            adrClasses = Array.Empty<string>(),
+            cargoTypes = new[] { "liquidBulk" },
+            regions = Regions,
+            maxDistanceKm = 1000,
+        }));
+
+        var matching = await ReadAsync(await driver.GetAsync(Url(SearchQuery(40.21722, 28.98472, 25, matchOnly: true))));
+        var all = await ReadAsync(await driver.GetAsync(Url(SearchQuery(40.21722, 28.98472, 25, matchOnly: false))));
+        var request = await driver.PostAsync(Url($"/market/listings/{listingId}/requests"), null);
+
+        Assert.False(Lists(matching, listingId));
+        var item = all.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("id").GetString() == listingId);
+        Assert.False(item.GetProperty("fits").GetBoolean());
+        Assert.Equal(["adr"], item.GetProperty("unmet").EnumerateArray().Select(u => u.GetString()));
+        Assert.Equal(HttpStatusCode.BadRequest, request.StatusCode);
+    }
+
+    /// <summary>
+    /// TC-10 (NFR-03, R4) güvenlik: eşleşmeden önce kullanıcının görebildiği hiçbir yanıtta karşı tarafın telefonu yok.
+    /// Kontrol: eşleşme sonrası iş yanıtında telefon var (testin telefonu yakalayabildiğini gösterir).
+    /// </summary>
+    [Fact]
+    public async Task TC10_NoPhoneNumberBeforeMatching()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var shipperId = await IdOfAsync(shipper);
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var driverId = await IdOfAsync(driver);
+        var requestId = await RequestAsync(driver, listingId);
+
+        string[] driverSees =
+        [
+            SearchQuery(40.21722, 28.98472, 50, matchOnly: false),
+            $"/market/listings/{listingId}",
+            $"/users/{shipperId}/profile",
+            $"/users/{shipperId}/ratings",
+            "/me/requests",
+        ];
+        string[] shipperSees =
+        [
+            $"/listings/{listingId}/requests",
+            $"/listings/{listingId}/candidates",
+            $"/users/{driverId}/profile",
+            $"/users/{driverId}/ratings",
+            "/me/listings",
+        ];
+
+        foreach (var path in driverSees)
+        {
+            await AssertNoPhoneAsync(driver, path);
+        }
+
+        foreach (var path in shipperSees)
+        {
+            await AssertNoPhoneAsync(shipper, path);
+        }
+
+        var job = await shipper.PostAsync(Url($"/listings/{listingId}/requests/{requestId}/approve"), null);
+        Assert.True(Phones.Any(await job.Content.ReadAsStringAsync()));
+    }
+
+    private static async Task AssertNoPhoneAsync(HttpClient client, string path)
+    {
+        var response = await client.GetAsync(Url(path));
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.IsSuccessStatusCode, $"{path}: {(int)response.StatusCode}");
+        Assert.False(Phones.Any(body), $"{path} yanıtında telefon numarası var.");
     }
 }
