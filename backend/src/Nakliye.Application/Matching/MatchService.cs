@@ -9,6 +9,7 @@ namespace Nakliye.Application.Matching;
 
 /// <summary>
 /// UC-04 işveren tarafı: ilana gelen talepleri görme (adım 3), şoförü onaylama (adım 4–6) ve reddetme.
+/// UC-10 şoför tarafı: işverenin teklifini kabul etme (adım 6) ya da reddetme (6a).
 /// Onayda iş oluşur, navlun emanete alınır, ilan diğer şoförlere kapanır ve diğer talepler reddedilir.
 /// Aynı ilan için iki eşleşmeyi veritabanındaki tekil indeks engeller (5a, NFR-04).
 /// </summary>
@@ -31,9 +32,7 @@ public sealed class MatchService(
     {
         await LoadShipperAsync(shipperId, requireActive: false, cancellationToken);
         var listing = await OwnListingAsync(shipperId, listingId, cancellationToken);
-        var list = (await requests.ListForListingAsync(listing.Id, cancellationToken))
-            .Where(request => request.Direction == JobRequestDirection.DriverRequest)
-            .ToList();
+        var list = (await requests.ListForListingAsync(listing.Id, cancellationToken)).ToList();
         if (RequestExpiry.Apply(list, clock.UtcNow))
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -54,7 +53,8 @@ public sealed class MatchService(
                 request.ExpiresAt,
                 name ?? "Şoför",
                 vehicle?.TrailerType,
-                vehicle?.CapacityTons));
+                vehicle?.CapacityTons,
+                request.Direction));
         }
 
         return views;
@@ -72,15 +72,71 @@ public sealed class MatchService(
         }
 
         var request = await PendingRequestAsync(listing, requestId, now, cancellationToken);
-        await EnsureDriverCanTakeAsync(request.DriverId, listing, cancellationToken);
+        if (request.Direction != JobRequestDirection.DriverRequest)
+        {
+            throw new AppException(AppErrorCode.Conflict, "Bu bir teklif; şoförün kabul etmesi bekleniyor.");
+        }
 
-        var job = Match(listing, request, shipperId, now);
+        await EnsureDriverCanTakeAsync(request.DriverId, listing, cancellationToken);
+        return await CompleteMatchAsync(listing, request, shipperId, now, cancellationToken);
+    }
+
+    /// <summary>
+    /// UC-10 adım 6: şoför teklifi kabul eder; akış UC-04'ün 5. adımından devam eder (iş, emanet, iletişim).
+    /// 4a: aynı ilan için ilk kabul eden eşleşir; diğer teklifler geri çekilir.
+    /// </summary>
+    public async Task<JobView> AcceptOfferAsync(Guid driverId, Guid requestId, CancellationToken cancellationToken)
+    {
+        var now = clock.UtcNow;
+        var (request, listing) = await OfferOfAsync(driverId, requestId, now, cancellationToken);
+        if (listing.Status != ListingStatus.Published)
+        {
+            throw new AppException(AppErrorCode.Conflict, "Bu ilan artık eşleşmeye açık değil.");
+        }
+
+        await EnsureDriverCanTakeAsync(driverId, listing, cancellationToken);
+        return await CompleteMatchAsync(listing, request, driverId, now, cancellationToken);
+    }
+
+    /// <summary>UC-10 6a: şoför teklifi reddeder; işveren ilan detayındaki listede görür.</summary>
+    public async Task DeclineOfferAsync(Guid driverId, Guid requestId, CancellationToken cancellationToken)
+    {
+        var (request, _) = await OfferOfAsync(driverId, requestId, clock.UtcNow, cancellationToken);
+        request.Reject();
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<JobView> CompleteMatchAsync(Listing listing, JobRequest request, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var job = Match(listing, request, actorId, now);
         await CloseOtherRequestsAsync(listing, request, cancellationToken);
         var hold = await payments.HoldAsync(job.Id, job.Freight, cancellationToken);
         jobs.AddPayment(Payment.Record(job.Id, PaymentType.Hold, job.Freight, hold, now));
         await SaveOrRefundAsync(hold, job.Freight, cancellationToken);
-
         return await Views.BuildAsync(job, cancellationToken);
+    }
+
+    /// <summary>Şoföre gelmiş, bekleyen teklif. Başkasının teklifi 404 (R2); süresi geçmiş teklif düşürülür (6a).</summary>
+    private async Task<(JobRequest Request, Listing Listing)> OfferOfAsync(Guid driverId, Guid requestId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var request = await requests.FindAsync(requestId, cancellationToken);
+        if (request is null || request.DriverId != driverId || request.Direction != JobRequestDirection.ShipperOffer)
+        {
+            throw new AppException(AppErrorCode.NotFound, "Teklif bulunamadı.");
+        }
+
+        var listing = await listings.FindAsync(request.ListingId, cancellationToken)
+            ?? throw new AppException(AppErrorCode.NotFound, "İlan bulunamadı.");
+        if (request.IsOverdue(now))
+        {
+            request.Expire(now);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            throw new AppException(AppErrorCode.Conflict, "Teklifin süresi doldu.");
+        }
+
+        return request.Status == JobRequestStatus.Pending
+            ? (request, listing)
+            : throw new AppException(AppErrorCode.Conflict, "Bu teklif artık yanıtlanamaz.");
     }
 
     /// <summary>İşveren talebi reddeder. Süresi geçmiş talep yalnızca düşürülür.</summary>
@@ -169,13 +225,14 @@ public sealed class MatchService(
         }
     }
 
-    private Job Match(Listing listing, JobRequest request, Guid shipperId, DateTimeOffset now)
+    /// <param name="actorId">Eşleşmeyi yapan: talebi onaylayan işveren ya da teklifi kabul eden şoför.</param>
+    private Job Match(Listing listing, JobRequest request, Guid actorId, DateTimeOffset now)
     {
         request.Accept(now);
         listing.MarkMatched();
-        var job = Job.Match(listing.Id, request.DriverId, shipperId, listing.Freight, pricing.PlatformFeeRate, now);
+        var job = Job.Match(listing.Id, request.DriverId, listing.ShipperId, listing.Freight, pricing.PlatformFeeRate, now);
         jobs.Add(job);
-        jobs.AddEvent(JobStatusEvent.Record(job, shipperId));
+        jobs.AddEvent(JobStatusEvent.Record(job, actorId));
         return job;
     }
 
@@ -189,7 +246,8 @@ public sealed class MatchService(
         {
             if (other.Id != accepted.Id && other.Status == JobRequestStatus.Pending)
             {
-                other.Reject();
+                // Şoför talepleri reddedilir; diğer şoförlere giden teklifler geri çekilir (UC-10 4a).
+                CloseOther(other);
             }
         }
 
@@ -201,6 +259,18 @@ public sealed class MatchService(
         foreach (var request in driverPending.Where(r => their.TryGetValue(r.ListingId, out var theirs) && theirs.OverlapsWith(listing)))
         {
             request.Withdraw();
+        }
+    }
+
+    private static void CloseOther(JobRequest other)
+    {
+        if (other.Direction == JobRequestDirection.ShipperOffer)
+        {
+            other.Withdraw();
+        }
+        else
+        {
+            other.Reject();
         }
     }
 

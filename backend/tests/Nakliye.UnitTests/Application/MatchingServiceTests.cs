@@ -133,6 +133,7 @@ internal sealed class MatchingTestContext
         JobQueries = new JobService(Users, Companies, Vehicles, Listings, Jobs, Payments, UnitOfWork, Clock);
         Deliveries = new DeliveryService(Users, Companies, Vehicles, Listings, Jobs, Payments, Storage, UnitOfWork, Clock);
         Disputes = new DisputeService(Users, Companies, Vehicles, Listings, Jobs, Payments, Storage, UnitOfWork, Clock);
+        Offers = new OfferService(Users, Vehicles, Documents, Listings, RequestRepository, Jobs, Ratings, UnitOfWork, Clock);
     }
 
     public User Driver { get; }
@@ -168,6 +169,10 @@ internal sealed class MatchingTestContext
     public DeliveryService Deliveries { get; }
 
     public DisputeService Disputes { get; }
+
+    public OfferService Offers { get; }
+
+    public FakeRatingRepository Ratings { get; } = new();
 
     public FakeFileStorage Storage { get; } = new();
 

@@ -4,6 +4,7 @@ using Nakliye.Application.Common;
 using Nakliye.Application.Market;
 using Nakliye.Application.Ratings;
 using Nakliye.Domain.Auth;
+using Nakliye.Domain.Freight;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
@@ -140,6 +141,12 @@ internal sealed class DocumentReviewRepository(AppDbContext db) : IDocumentRevie
 
 internal sealed class VehicleRepository(AppDbContext db) : IVehicleRepository
 {
+    public async Task<IReadOnlyList<Guid>> ListActiveDriverIdsWithTrailerAsync(TrailerType trailer, CancellationToken cancellationToken) =>
+        await (from vehicle in db.Vehicles
+               join user in db.Users on vehicle.DriverId equals user.Id
+               where vehicle.TrailerType == trailer && user.Status == UserStatus.Active && user.Role == UserRole.Driver
+               select vehicle.DriverId).ToListAsync(cancellationToken);
+
     public Task<Vehicle?> FindForDriverAsync(Guid driverId, CancellationToken cancellationToken) =>
         db.Vehicles.SingleOrDefaultAsync(vehicle => vehicle.DriverId == driverId, cancellationToken);
 

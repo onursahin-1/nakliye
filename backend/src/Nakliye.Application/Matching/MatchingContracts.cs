@@ -28,7 +28,8 @@ public sealed record MyRequestView(
     decimal WeightTons,
     decimal DriverPayout,
     string CompanyName,
-    Guid? JobId);
+    Guid? JobId,
+    JobRequestDirection Direction);
 
 /// <summary>İşverenin ilan detayında gördüğü talep. Şoförün telefonu eşleşmeden önce gösterilmez (NFR-03).</summary>
 public sealed record ListingRequestView(
@@ -39,7 +40,23 @@ public sealed record ListingRequestView(
     DateTimeOffset ExpiresAt,
     string DriverName,
     TrailerType? Trailer,
-    decimal? CapacityTons);
+    decimal? CapacityTons,
+    JobRequestDirection Direction);
+
+/// <summary>
+/// UC-10 adım 2: ilana uyan, o tarihlerde boş, onaylı şoför. Telefon gösterilmez.
+/// <see cref="RequestStatus"/>: bu ilan için şoförle mevcut kayıt (talep ya da teklif) varsa durumu.
+/// </summary>
+public sealed record CandidateView(
+    Guid DriverId,
+    string Name,
+    TrailerType Trailer,
+    decimal CapacityTons,
+    double? Rating,
+    int RatingCount,
+    Guid? RequestId,
+    JobRequestStatus? RequestStatus,
+    JobRequestDirection? RequestDirection);
 
 /// <summary>Eşleşmeden sonra açılan iletişim bilgisi (UC-04 adım 6).</summary>
 public sealed record PartyView(Guid Id, string Name, string? ContactName, string Phone);
