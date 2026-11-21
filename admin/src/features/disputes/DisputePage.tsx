@@ -164,14 +164,14 @@ function Outcome({ dispute }: { dispute: Dispute }) {
 
 const DECISIONS: DisputeDecision[] = ['fullPaymentToDriver', 'partialPayment', 'refundToShipper']
 
-function DecisionFormCard({ job }: { job: DisputedJob }) {
+/** Karar formunun durumu: seçim, doğrulama, önizleme ve onaydan sonra gönderme. */
+function useDecisionForm(job: DisputedJob) {
   const decide = useDisputeDecision(job.id)
   const [form, setForm] = useState<DecisionForm>(emptyForm)
   const [showError, setShowError] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const problem = formError(form, job.driverPayout)
   const split = form.decision ? splitOf(form.decision, parseAmount(form.amount), job) : null
-
   const submit = () => {
     setShowError(true)
     if (!problem) setConfirming(true)
@@ -181,7 +181,11 @@ function DecisionFormCard({ job }: { job: DisputedJob }) {
     const amount = form.decision === 'partialPayment' ? parseAmount(form.amount) : null
     decide.mutate({ decision: form.decision, driverAmount: amount, reason: form.reason.trim() }, { onSettled: () => setConfirming(false) })
   }
+  return { decide, form, setForm, error: showError ? problem : null, confirming, setConfirming, split, submit, send }
+}
 
+function DecisionFormCard({ job }: { job: DisputedJob }) {
+  const { decide, form, setForm, error, confirming, setConfirming, split, submit, send } = useDecisionForm(job)
   return (
     <section className="card" aria-label="Karar">
       <h2 className="card-title">Karar</h2>
@@ -192,22 +196,13 @@ function DecisionFormCard({ job }: { job: DisputedJob }) {
           </button>
         ))}
       </div>
-      {form.decision === 'partialPayment' ? (
-        <label className="field">
-          <span className="label">Şoföre geçecek tutar (en fazla {money(job.driverPayout)})</span>
-          <input inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
-        </label>
-      ) : null}
+      {form.decision === 'partialPayment' ? <AmountField value={form.amount} max={job.driverPayout} onChange={(amount) => setForm({ ...form, amount })} /> : null}
       <label className="field">
         <span className="label">Gerekçe (iki tarafa gösterilir)</span>
         <textarea rows={3} maxLength={MAX_REASON} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
       </label>
-      {split ? (
-        <p className="muted">
-          Şoföre {money(split.driver)} · işverene iade {money(split.shipper)}
-        </p>
-      ) : null}
-      {showError && problem ? <span className="danger-text">{problem}</span> : null}
+      {split ? <p className="muted">{splitText(split)}</p> : null}
+      {error ? <span className="danger-text">{error}</span> : null}
       {decide.isError ? <ErrorNote>{errorText(decide.error, 'Karar kaydedilemedi.')}</ErrorNote> : null}
       <div className="row-end">
         <button type="button" className="button-primary" onClick={submit} disabled={decide.isPending}>
@@ -215,20 +210,42 @@ function DecisionFormCard({ job }: { job: DisputedJob }) {
         </button>
       </div>
       {confirming && split && form.decision ? (
-        <Modal title="Karar uygulansın mı?" onClose={() => setConfirming(false)}>
-          <p>
-            {DECISION_LABELS[form.decision]}: şoföre {money(split.driver)}, işverene iade {money(split.shipper)}. Para emanetten çıkar ve iş tamamlanır. Bu geri alınamaz.
-          </p>
-          <div className="row-end">
-            <button type="button" className="button-secondary" onClick={() => setConfirming(false)}>
-              Vazgeç
-            </button>
-            <button type="button" className="button-primary" onClick={send} disabled={decide.isPending}>
-              Evet, uygula
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog decision={form.decision} split={split} busy={decide.isPending} onCancel={() => setConfirming(false)} onConfirm={send} />
       ) : null}
     </section>
+  )
+}
+
+type Split = { driver: number; shipper: number }
+
+const splitText = (split: Split) => `Şoföre ${money(split.driver)} · işverene iade ${money(split.shipper)}`
+
+function AmountField({ value, max, onChange }: { value: string; max: number; onChange: (value: string) => void }) {
+  return (
+    <label className="field">
+      <span className="label">Şoföre geçecek tutar (en fazla {money(max)})</span>
+      <input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  )
+}
+
+type ConfirmProps = { decision: DisputeDecision; split: Split; busy: boolean; onCancel: () => void; onConfirm: () => void }
+
+/** Para emanetten çıkmadan önce son onay; karar geri alınamaz. */
+function ConfirmDialog({ decision, split, busy, onCancel, onConfirm }: ConfirmProps) {
+  return (
+    <Modal title="Karar uygulansın mı?" onClose={onCancel}>
+      <p>
+        {DECISION_LABELS[decision]}: şoföre {money(split.driver)}, işverene iade {money(split.shipper)}. Para emanetten çıkar ve iş tamamlanır. Bu geri alınamaz.
+      </p>
+      <div className="row-end">
+        <button type="button" className="button-secondary" onClick={onCancel}>
+          Vazgeç
+        </button>
+        <button type="button" className="button-primary" onClick={onConfirm} disabled={busy}>
+          Evet, uygula
+        </button>
+      </div>
+    </Modal>
   )
 }
