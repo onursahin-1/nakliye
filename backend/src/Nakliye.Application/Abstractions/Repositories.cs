@@ -1,4 +1,5 @@
 using Nakliye.Application.Market;
+using Nakliye.Application.Ratings;
 using Nakliye.Domain.Auth;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
@@ -191,6 +192,23 @@ public interface IJobRepository
     /// [<paramref name="windowStart"/>, <paramref name="windowEnd"/>) aralığıyla çakışıyor mu?
     /// </summary>
     Task<bool> DriverIsBusyAsync(Guid driverId, DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken);
+}
+
+/// <summary>UC-06 puanları. Her taraf bir işe bir kez puan verir; (iş, puanlayan) tekil indekslidir.</summary>
+public interface IRatingRepository
+{
+    void Add(Rating rating);
+
+    Task<Rating?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>İşe verilmiş puanlar (en fazla iki: şoförün ve işverenin).</summary>
+    Task<IReadOnlyList<Rating>> ListForJobAsync(Guid jobId, CancellationToken cancellationToken);
+
+    /// <summary>Kullanıcının aldığı puanlar, en yenisi önce.</summary>
+    Task<IReadOnlyList<Rating>> ListForRateeAsync(Guid rateeId, CancellationToken cancellationToken);
+
+    /// <summary>Verilen kullanıcıların ortalama genel puanı ve puan sayısı; puanı olmayanlar listede yer almaz.</summary>
+    Task<IReadOnlyList<RatingSummary>> SummarizeAsync(IReadOnlyCollection<Guid> rateeIds, CancellationToken cancellationToken);
 }
 
 /// <summary>UC-03 yük pazarı sorgusu (PostGIS ST_DWithin).</summary>

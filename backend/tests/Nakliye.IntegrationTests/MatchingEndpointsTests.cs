@@ -218,4 +218,50 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(Jpeg, await photo.Content.ReadAsByteArrayAsync());
         Assert.Equal(HttpStatusCode.NotFound, peek.StatusCode);
     }
+
+    /// <summary>
+    /// UC-06 gerçek veritabanıyla: iki taraf birbirini puanlar; ikinci puan reddedilir (TC-09); yabancı göremez (R2);
+    /// profil ortalaması güncellenir ve telefon numarası gösterilmez (NFR-03).
+    /// </summary>
+    [Fact]
+    public async Task CompletedJob_IsRatedOncePerSide_AndTheProfileShowsTheAverage()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var shipperId = await IdOfAsync(shipper);
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var requestId = await RequestAsync(driver, listingId);
+        var jobId = (await ReadAsync(await shipper.PostAsync(Url($"/listings/{listingId}/requests/{requestId}/approve"), null))).GetProperty("id").GetString()!;
+        using var stranger = await ActiveDriverAsync("Ali Kaya");
+
+        var early = await driver.PostAsJsonAsync(Url($"/jobs/{jobId}/rating"), new { overall = 5, timeliness = 5, communication = 5, reliability = 5 });
+        await ReadAsync(await PostPhotoAsync(driver, $"/jobs/{jobId}/loaded"));
+        await ReadAsync(await driver.PostAsync(Url($"/jobs/{jobId}/in-transit"), null));
+        await ReadAsync(await PostPhotoAsync(driver, $"/jobs/{jobId}/delivered"));
+        await ReadAsync(await shipper.PostAsync(Url($"/jobs/{jobId}/confirm"), null));
+
+        var byDriver = await ReadAsync(await driver.PostAsJsonAsync(Url($"/jobs/{jobId}/rating"), new { overall = 5, timeliness = 4, communication = 5, reliability = 5, comment = "Yük hazırdı, ödeme hızlı geldi." }));
+        var again = await driver.PostAsJsonAsync(Url($"/jobs/{jobId}/rating"), new { overall = 1, timeliness = 1, communication = 1, reliability = 1 });
+        var invalid = await shipper.PostAsJsonAsync(Url($"/jobs/{jobId}/rating"), new { overall = 6, timeliness = 5, communication = 5, reliability = 5 });
+        var shipperBefore = await ReadAsync(await shipper.GetAsync(Url($"/jobs/{jobId}/rating")));
+        var peek = await stranger.GetAsync(Url($"/jobs/{jobId}/rating"));
+        var strangerRates = await stranger.PostAsJsonAsync(Url($"/jobs/{jobId}/rating"), new { overall = 1, timeliness = 1, communication = 1, reliability = 1 });
+        var profileResponse = await stranger.GetAsync(Url($"/users/{shipperId}/ratings"));
+        var profile = await ReadAsync(profileResponse);
+
+        Assert.Equal(HttpStatusCode.Conflict, early.StatusCode);
+        Assert.False(byDriver.GetProperty("canRate").GetBoolean());
+        Assert.Equal(5, byDriver.GetProperty("given").GetProperty("overall").GetInt32());
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.True(shipperBefore.GetProperty("canRate").GetBoolean());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, shipperBefore.GetProperty("received").ValueKind);
+        Assert.Equal(HttpStatusCode.NotFound, peek.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, strangerRates.StatusCode);
+        Assert.Equal(5.0, profile.GetProperty("average").GetDouble());
+        Assert.Equal(1, profile.GetProperty("count").GetInt32());
+        Assert.Equal("Kuzey Lojistik Ltd. Şti.", profile.GetProperty("displayName").GetString());
+        Assert.Equal("Yük hazırdı, ödeme hızlı geldi.", Assert.Single(profile.GetProperty("comments").EnumerateArray()).GetProperty("comment").GetString());
+        Assert.DoesNotContain("+90", await profileResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
 }

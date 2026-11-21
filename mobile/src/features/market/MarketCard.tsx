@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { km, money, windowText } from '@/features/listings/format';
 import { cargoLabel } from '@/features/listings/listingModel';
 import { trailerLabel } from '@/features/preferences/texts';
+import { averageText } from '@/features/ratings/ratingModel';
 import { colors, radius } from '@/ui/theme';
 
 import type { MarketListing } from './api';
@@ -43,7 +44,7 @@ export function MarketCard({ listing, onPress }: { listing: MarketListing; onPre
         <Text style={styles.footText} numberOfLines={1}>
           {listing.companyName}
         </Text>
-        <Text style={styles.footText}>Henüz puan yok</Text>
+        <Text style={[styles.footText, listing.shipperRatingCount > 0 && styles.rated]}>{averageText(listing.shipperRating, listing.shipperRatingCount)}</Text>
       </View>
     </Pressable>
   );
@@ -67,4 +68,5 @@ const styles = StyleSheet.create({
   reason: { padding: 8, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: colors.dangerSoft, color: colors.dangerText, fontSize: 13 },
   foot: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#2A2E36' },
   footText: { flexShrink: 1, fontSize: 13, color: colors.textMuted },
+  rated: { color: colors.accent, fontWeight: '600' },
 });

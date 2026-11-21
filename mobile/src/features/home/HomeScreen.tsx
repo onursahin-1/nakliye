@@ -7,6 +7,7 @@ import type { UserInfo } from '@/features/auth/api';
 import { authApi } from '@/features/auth/api';
 import { formatPhone } from '@/features/auth/phone';
 import { ShipperListings } from '@/features/listings/ShipperListings';
+import { MyRequestsEntry } from '@/features/matching/MyRequestsScreen';
 import { useApiHealth } from '@/features/system/useApiHealth';
 import { useAuthStore, withAccessToken } from '@/stores/authStore';
 import { PrimaryButton, Screen } from '@/ui/components';
@@ -179,6 +180,8 @@ export function HomeScreen() {
       <AccountStatus stage={stageOf(user)} onAction={(href) => router.push(href)} />
 
       {user.role === 'driver' && user.status === 'active' ? <MarketEntry onOpen={() => router.push('/pazar')} /> : null}
+
+      {user.role === 'driver' && user.status === 'active' ? <MyRequestsEntry onOpen={() => router.push('/taleplerim')} /> : null}
 
       {user.role === 'shipper' ? <ShipperListings user={user} onNew={() => router.push('/yeni-ilan')} onOpen={(id) => router.push({ pathname: '/ilan/[id]', params: { id } })} /> : null}
 

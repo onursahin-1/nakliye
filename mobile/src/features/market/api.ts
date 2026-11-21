@@ -35,6 +35,9 @@ export type MarketListing = {
   fits: boolean;
   unmet: FitRule[];
   createdAt: string;
+  /** UC-06: işverenin ortalama genel puanı; hiç puanı yoksa null. */
+  shipperRating: number | null;
+  shipperRatingCount: number;
 };
 
 export type MarketPage = { profileReady: boolean; items: MarketListing[]; hiddenCount: number };

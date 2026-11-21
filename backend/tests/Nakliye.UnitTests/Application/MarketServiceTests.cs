@@ -3,6 +3,7 @@ using Nakliye.Application.Common;
 using Nakliye.Application.Market;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Freight;
+using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
 
@@ -41,7 +42,7 @@ internal sealed class MarketTestContext
 
         Users.Add(Driver);
         Market = new FakeMarketQuery(Listings);
-        Service = new MarketService(Users, Vehicles, Documents, Companies, Listings, Market, ListingTestContext.Pricing, Clock);
+        Service = new MarketService(Users, Vehicles, Documents, Companies, Listings, Market, Ratings, ListingTestContext.Pricing, Clock);
     }
 
     public User Driver { get; }
@@ -60,6 +61,8 @@ internal sealed class MarketTestContext
 
     public FakeMarketQuery Market { get; }
 
+    public FakeRatingRepository Ratings { get; } = new();
+
     public MarketService Service { get; }
 
     /// <summary>Tenteli dorse, 26 t; kuru gıda ve paletli yük; Marmara ve İç Anadolu; en fazla 1.000 km.</summary>
@@ -71,9 +74,9 @@ internal sealed class MarketTestContext
         Users.AddDriverProfile(profile);
     }
 
-    public Listing Publish(Func<ListingDraft, ListingDraft>? change = null, string company = "Kuzey Lojistik Ltd. Şti.")
+    public Listing Publish(Func<ListingDraft, ListingDraft>? change = null, string company = "Kuzey Lojistik Ltd. Şti.", Guid? shipper = null)
     {
-        var shipperId = Guid.NewGuid();
+        var shipperId = shipper ?? Guid.NewGuid();
         Companies.Add(Company.Create(shipperId, company, "1234567890"));
         var listing = Listing.Publish(shipperId, (change ?? (d => d))(TestData.Draft()), TestData.Now);
         Listings.Add(listing);
@@ -267,5 +270,37 @@ public sealed class MarketServiceTests
         Assert.Equal([FitRule.Adr], withoutDocument.Listing.Unmet);
         Assert.True(withDocument.Listing.Fits);
         Assert.True(withDocument.Driver!.AdrDocumentValid);
+    }
+
+    /// <summary>UC-03 adım 4 + UC-06: işvereni yüksek puanlı ilan önce; puansız işveren sonda, puanı boş gelir.</summary>
+    [Fact]
+    public async Task Search_SortsByShipperRating_AndShowsTheAverage()
+    {
+        var context = new MarketTestContext();
+        context.SavePreferences();
+        var unratedShipper = Guid.NewGuid();
+        var lowShipper = Guid.NewGuid();
+        var topShipper = Guid.NewGuid();
+        var unrated = context.Publish(company: "Yeni Firma A.Ş.", shipper: unratedShipper);
+        var low = context.Publish(company: "Orta Lojistik", shipper: lowShipper);
+        var top = context.Publish(company: "Güvenilir Nakliyat", shipper: topShipper);
+        Rate(context, lowShipper, 3);
+        Rate(context, topShipper, 5);
+        Rate(context, topShipper, 4);
+
+        var page = await context.Service.SearchAsync(context.Driver.Id, MarketTestContext.Search(sort: MarketSort.ShipperRating), CancellationToken.None);
+
+        Assert.Equal([top.Id, low.Id, unrated.Id], page.Items.Select(i => i.Id));
+        var first = page.Items[0];
+        Assert.Equal(4.5, first.ShipperRating);
+        Assert.Equal(2, first.ShipperRatingCount);
+        Assert.Null(page.Items[2].ShipperRating);
+        Assert.Equal(0, page.Items[2].ShipperRatingCount);
+    }
+
+    private static void Rate(MarketTestContext context, Guid shipperId, int overall)
+    {
+        var job = TestData.CompletedJob(Guid.NewGuid(), shipperId);
+        context.Ratings.Add(Rating.Give(job, job.DriverId, new RatingScores(overall, overall, overall, overall), null, TestData.Now));
     }
 }

@@ -15,7 +15,7 @@ export type Place = { label: string; latitude: number; longitude: number; provin
 export type Radius = 25 | 50 | 100 | 200;
 export type DestinationRadius = 25 | 50 | 100 | 'province';
 export type DateRange = 'today' | 'tomorrow' | 'three' | 'week';
-export type MarketSort = 'nearest' | 'payout' | 'perKm' | 'earliest';
+export type MarketSort = 'nearest' | 'payout' | 'perKm' | 'earliest' | 'shipperRating';
 
 export type MarketSearch = {
   /** null: telefonun konumu kullanılır (alınabildiyse). */
@@ -41,6 +41,7 @@ export const SORTS: { value: MarketSort; label: string }[] = [
   { value: 'payout', label: 'En yüksek ücret' },
   { value: 'perKm', label: 'Km başı' },
   { value: 'earliest', label: 'En erken' },
+  { value: 'shipperRating', label: 'İşveren puanı' },
 ];
 
 export function defaultSearch(): MarketSearch {

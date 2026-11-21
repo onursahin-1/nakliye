@@ -18,6 +18,9 @@ public enum MarketSort
 
     /// <summary>Yüklemesi en erken başlayan önce.</summary>
     Earliest = 3,
+
+    /// <summary>İşvereni en yüksek puanlı olan önce (UC-06); puanı olmayanlar sonda.</summary>
+    ShipperRating = 4,
 }
 
 /// <summary>
@@ -82,7 +85,9 @@ public sealed record MarketListingView(
     string CompanyName,
     bool Fits,
     IReadOnlyList<FitRule> Unmet,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    double? ShipperRating,
+    int ShipperRatingCount);
 
 /// <summary>
 /// Arama sonucu. <see cref="ProfileReady"/> yanlışsa şoför henüz aracını ve tercihlerini kaydetmemiştir;
