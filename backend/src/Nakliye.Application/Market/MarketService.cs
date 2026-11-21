@@ -4,6 +4,7 @@ using Nakliye.Application.Listings;
 using Nakliye.Application.Ratings;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Freight;
+using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
 using NetTopologySuite.Geometries;
@@ -22,6 +23,7 @@ public sealed class MarketService(
     IListingRepository listings,
     IMarketQuery market,
     IRatingRepository ratings,
+    IJobRepository jobs,
     PricingSettings pricing,
     IClock clock)
 {
@@ -33,6 +35,9 @@ public sealed class MarketService(
 
     /// <summary>Dönüş yükü, teslimden sonraki bu kadar gün içinde yüklenmeli.</summary>
     public const int ReturnWindowDays = 3;
+
+    /// <summary>UC-11: iş ekranındaki dönüş yükü listesinde en fazla bu kadar ilan.</summary>
+    public const int ReturnSuggestionLimit = 10;
 
     private const int SearchLimit = 100;
     private const int ReturnLimit = 3;
@@ -62,7 +67,10 @@ public sealed class MarketService(
         }
 
         var fit = await DriverFitAsync(driverId, cancellationToken);
-        var returns = await ReturnLoadsAsync(listing, fit, cancellationToken);
+        var returns = (await ReturnHitsAsync(listing, fit, cancellationToken))
+            .OrderBy(hit => hit.Listing.PickupFrom)
+            .Take(ReturnLimit)
+            .ToList();
         var shippers = await ShippersAsync(returns.Select(hit => hit.Listing.ShipperId).Append(listing.ShipperId), cancellationToken);
         var away = origin is null ? 0 : Geo.StraightKm(origin, listing.PickupPoint);
 
@@ -73,6 +81,36 @@ public sealed class MarketService(
             fit is null ? [] : ListingFit.Check(listing, fit),
             fit is null ? null : new DriverFitView(fit.Trailer, fit.CapacityTons, fit.CargoTypes, fit.AdrClasses, fit.AdrDocumentValid, fit.Regions, fit.MaxDistanceKm),
             returns.Select(hit => ToView(hit.Listing, hit.DistanceToPickupKm, fit, shippers)).ToList());
+    }
+
+    /// <summary>
+    /// UC-11 adım 2–3: şoförün devam eden işinin teslim noktasından çıkan, teslimden sonra yüklenecek ve şoföre uyan
+    /// ilanlar; teslim noktasına yakın olan, sonra şoföre geçecek tutarı yüksek olan önce.
+    /// </summary>
+    public async Task<IReadOnlyList<MarketListingView>> ReturnLoadsForJobAsync(Guid driverId, Guid jobId, CancellationToken cancellationToken)
+    {
+        var job = await jobs.FindAsync(jobId, cancellationToken);
+        if (job is null || job.DriverId != driverId)
+        {
+            throw new AppException(AppErrorCode.NotFound, "İş bulunamadı.");
+        }
+
+        if (job.Status is JobStatus.Completed or JobStatus.Cancelled)
+        {
+            throw new AppException(AppErrorCode.Conflict, "Dönüş yükü önerileri devam eden işler içindir.");
+        }
+
+        var listing = await listings.FindAsync(job.ListingId, cancellationToken)
+            ?? throw new AppException(AppErrorCode.NotFound, "İşin ilanı bulunamadı.");
+        var fit = await DriverFitAsync(driverId, cancellationToken);
+        var hits = await ReturnHitsAsync(listing, fit, cancellationToken);
+        var shippers = await ShippersAsync(hits.Select(hit => hit.Listing.ShipperId), cancellationToken);
+        return hits
+            .Select(hit => ToView(hit.Listing, hit.DistanceToPickupKm, fit, shippers))
+            .OrderBy(view => view.DistanceToPickupKm)
+            .ThenByDescending(view => view.DriverPayout)
+            .Take(ReturnSuggestionLimit)
+            .ToList();
     }
 
     private async Task LoadDriverAsync(Guid driverId, CancellationToken cancellationToken)
@@ -143,8 +181,8 @@ public sealed class MarketService(
     private Task<DriverFit?> DriverFitAsync(Guid driverId, CancellationToken cancellationToken) =>
         DriverFitReader.ReadAsync(users, vehicles, documents, clock.UtcNow, driverId, cancellationToken);
 
-    /// <summary>Teslim yerinin çevresinde, teslimden sonraki günlerde yüklenecek ve şoföre uyan ilanlar.</summary>
-    private async Task<IReadOnlyList<MarketHit>> ReturnLoadsAsync(Listing listing, DriverFit? fit, CancellationToken cancellationToken)
+    /// <summary>Teslim yerinin çevresinde, teslimden sonraki günlerde yüklenecek ve şoföre uyan ilanlar (sırasız).</summary>
+    private async Task<List<MarketHit>> ReturnHitsAsync(Listing listing, DriverFit? fit, CancellationToken cancellationToken)
     {
         var criteria = new MarketCriteria(
             listing.DeliveryPoint,
@@ -159,8 +197,6 @@ public sealed class MarketService(
         var hits = await market.SearchAsync(criteria, cancellationToken);
         return hits
             .Where(hit => hit.Listing.Id != listing.Id && (fit is null || ListingFit.Unmet(hit.Listing, fit).Count == 0))
-            .OrderBy(hit => hit.Listing.PickupFrom)
-            .Take(ReturnLimit)
             .ToList();
     }
 

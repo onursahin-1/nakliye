@@ -21,6 +21,12 @@ internal static class MarketEndpoints
                 service.DetailAsync(UserId(principal), id, Origin(originLat, originLng), ct))
             .WithSummary("İlan detayı: şoföre geçecek tutar, uygunluk kontrolleri ve dönüş yükü önerileri. Açık adres eşleşmeden önce gösterilmez.");
 
+        app.MapGet("/jobs/{id:guid}/return-loads", (Guid id, ClaimsPrincipal principal, MarketService service, CancellationToken ct) =>
+                service.ReturnLoadsForJobAsync(UserId(principal), id, ct))
+            .RequireAuthorization()
+            .WithTags("Yük pazarı")
+            .WithSummary("UC-11: şoförün devam eden işinin teslim noktasından çıkan, teslimden sonra yüklenecek ve ona uyan ilanlar.");
+
         return app;
     }
 
