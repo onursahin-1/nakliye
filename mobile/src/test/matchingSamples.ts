@@ -23,6 +23,7 @@ export function sampleMyRequest(overrides: Partial<MyRequest> = {}): MyRequest {
     driverPayout: 17945,
     companyName: 'Kuzey Lojistik Ltd. Şti.',
     jobId: null,
+    direction: 'driverRequest',
     ...overrides,
   };
 }
@@ -37,6 +38,7 @@ export function sampleListingRequest(overrides: Partial<ListingRequest> = {}): L
     driverName: 'Mehmet Demir',
     trailer: 'curtainsider',
     capacityTons: 26,
+    direction: 'driverRequest',
     ...overrides,
   };
 }

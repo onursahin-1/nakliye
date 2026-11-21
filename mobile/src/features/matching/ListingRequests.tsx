@@ -35,7 +35,9 @@ function Requests({ listingId }: { listingId: string }) {
 
   return (
     <View style={styles.section}>
-      <SectionTitle>TALEPLER</SectionTitle>
+      <SectionTitle action="Uygun şoförler" actionLabel="Uygun şoförleri gör ve teklif gönder" onAction={() => router.push({ pathname: '/ilan/soforler/[id]', params: { id: listingId } })}>
+        TALEPLER VE TEKLİFLER
+      </SectionTitle>
       <Failure error={approve.error ?? reject.error ?? list.error} />
       {list.isSuccess && items.length === 0 ? <Empty /> : null}
       {items.map((request) => (
@@ -75,7 +77,9 @@ function vehicleText(request: ListingRequest): string {
 }
 
 function RequestCard({ request, confirming, busy, onConfirm, onCancel, onApprove, onReject }: CardProps) {
-  const pending = request.status === 'pending';
+  // UC-10: işverenin teklifini şoför yanıtlar; işveren yalnızca şoför taleplerini onaylar.
+  const offer = request.direction === 'shipperOffer';
+  const pending = request.status === 'pending' && !offer;
   return (
     <View style={styles.card}>
       <View style={styles.head}>
@@ -83,6 +87,7 @@ function RequestCard({ request, confirming, busy, onConfirm, onCancel, onApprove
         <Pill {...REQUEST_STATUS[request.status]} />
       </View>
       <Text style={styles.muted}>{vehicleText(request)}</Text>
+      {offer ? <Text style={styles.muted}>{request.status === 'pending' ? `Teklifin gönderildi · şoförün yanıtı için ${remainingText(request.expiresAt)}` : 'Senin teklifin'}</Text> : null}
       {pending ? <Text style={styles.muted}>Yanıt için {remainingText(request.expiresAt)}</Text> : null}
       {pending && !confirming ? (
         <View style={styles.actions}>
@@ -114,7 +119,7 @@ function Empty() {
     <View style={styles.empty}>
       <TruckIcon size={28} color={colors.textMuted} />
       <Text style={styles.emptyTitle}>Henüz talep yok</Text>
-      <Text style={styles.emptyText}>Bir şoför bu yükü almak istediğinde talebi burada göreceksin.</Text>
+      <Text style={styles.emptyText}>Bir şoför bu yükü almak istediğinde talebi burada göreceksin. “Uygun şoförler”den kendin de teklif gönderebilirsin.</Text>
     </View>
   );
 }
