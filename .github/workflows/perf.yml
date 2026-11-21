@@ -1,0 +1,46 @@
+# TC-11 (NFR-01) yük testi: 10.000 yayındaki ilan, 50 eşzamanlı arama, isteklerin %95'i 2 sn altında.
+# Her PR'da çalışmaz (birkaç dakika sürer); yük testi dosyaları değişince ve elle başlatılınca çalışır.
+name: Yük testi
+
+on:
+  pull_request:
+    paths:
+      - 'tools/perf/**'
+      - '.github/workflows/perf.yml'
+  workflow_dispatch:
+
+jobs:
+  k6:
+    name: k6 · yük araması (TC-11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sunucuyu başlat (API + PostGIS + dosya deposu)
+        run: |
+          cp .env.example .env
+          docker compose up -d --build db storage api
+          for i in $(seq 1 60); do curl -fs http://localhost:8080/health/ready && break; sleep 5; done
+          curl -fs http://localhost:8080/health/ready
+
+      - name: 10.000 ilan ve test kullanıcıları
+        run: bash tools/perf/seed.sh
+
+      - name: k6 (50 kullanıcı, 60 sn)
+        run: |
+          docker run --rm --network host -v "$PWD/tools/perf:/perf" grafana/k6:latest run \
+            --env-file /perf/.env.k6 --summary-export=/perf/k6-summary.json /perf/search.js
+
+      - name: Özet
+        if: always()
+        run: |
+          test -f tools/perf/k6-summary.json && jq '{p95: .metrics.http_req_duration["p(95)"], median: .metrics.http_req_duration.med, max: .metrics.http_req_duration.max, istek: .metrics.http_reqs.count, hata_orani: .metrics.http_req_failed.value}' tools/perf/k6-summary.json || true
+          docker compose logs api --tail 50
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: k6-summary
+          path: tools/perf/k6-summary.json
+          if-no-files-found: ignore
