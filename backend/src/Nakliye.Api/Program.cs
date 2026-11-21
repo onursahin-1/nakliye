@@ -110,6 +110,7 @@ app.MapMarketEndpoints();
 app.MapMatchingEndpoints();
 app.MapDeliveryEndpoints();
 app.MapRatingEndpoints();
+app.MapDisputeEndpoints();
 
 await app.RunAsync();
 

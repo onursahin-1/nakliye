@@ -1,0 +1,234 @@
+import { useState } from 'react'
+
+import { ApiError } from '../../api/client'
+import { hrefFor } from '../../app/router'
+import { useNow } from '../../app/useNow'
+import { formatPhone } from '../../auth/authApi'
+import { ErrorNote } from '../../ui/ErrorNote'
+import { ChevronLeftIcon } from '../../ui/icons'
+import { Modal } from '../../ui/Modal'
+import { formatDateTime } from '../review/format'
+import { useDispute, useDisputeDecision, useEventPhoto, type Dispute, type DisputeDecision, type DisputedJob, type JobEvent, type Party } from './api'
+import {
+  canDecide,
+  DECISION_LABELS,
+  emptyForm,
+  formError,
+  MAX_REASON,
+  money,
+  parseAmount,
+  REASON_LABELS,
+  SIDE_LABELS,
+  splitOf,
+  type DecisionForm,
+} from './model'
+
+const errorText = (error: unknown, fallback: string) => (error instanceof ApiError ? error.message : fallback)
+
+/** UC-14 adım 5–7: iki tarafın kanıtları, durum geçmişi ve karar. */
+export function DisputePage({ jobId }: { jobId: string }) {
+  const job = useDispute(jobId)
+  if (job.isPending) return <p className="page lead">İtiraz yükleniyor…</p>
+  if (job.isError) {
+    return (
+      <div className="page">
+        <BackLink />
+        <ErrorNote>{errorText(job.error, 'İtiraz yüklenemedi.')}</ErrorNote>
+      </div>
+    )
+  }
+  return <Review key={jobId} job={job.data} />
+}
+
+function BackLink() {
+  return (
+    <a href={hrefFor({ name: 'disputes' })} className="back-link">
+      <ChevronLeftIcon size={16} /> İtirazlara dön
+    </a>
+  )
+}
+
+function Review({ job }: { job: DisputedJob }) {
+  const dispute = job.dispute
+  return (
+    <div className="page">
+      <BackLink />
+      <h1>
+        {job.pickup.province} → {job.delivery.province}
+      </h1>
+      <p className="lead">
+        Navlun {money(job.freight)} · platform payı {money(job.platformFee)} · şoför payı {money(job.driverPayout)}
+      </p>
+      <div className="stack">
+        {dispute ? <DisputeCard dispute={dispute} /> : null}
+        <div className="row">
+          <PartyCard title="İşveren" party={job.shipper} />
+          <PartyCard title="Şoför" party={job.driver} extra={job.vehicle?.plate ?? null} />
+        </div>
+        <History job={job} />
+        {dispute ? <DecisionPanel job={job} dispute={dispute} /> : null}
+      </div>
+    </div>
+  )
+}
+
+function DisputeCard({ dispute }: { dispute: Dispute }) {
+  return (
+    <section className="card" aria-label="İtiraz">
+      <h2 className="card-title">İtiraz · {REASON_LABELS[dispute.reason]}</h2>
+      <p>“{dispute.description}”</p>
+      <dl className="facts">
+        <dt>Açan</dt>
+        <dd>
+          {SIDE_LABELS[dispute.openedBy]} · {formatDateTime(dispute.openedAt)}
+        </dd>
+        <dt>Yanıt</dt>
+        <dd>{dispute.responded ? 'Karşı taraf yanıt verdi' : `Bekleniyor · son: ${formatDateTime(dispute.responseDueAt)}`}</dd>
+      </dl>
+    </section>
+  )
+}
+
+function PartyCard({ title, party, extra = null }: { title: string; party: Party; extra?: string | null }) {
+  return (
+    <section className="card" aria-label={title}>
+      <h2 className="card-title">{title}</h2>
+      <strong>{party.name}</strong>
+      {party.contactName ? <div className="muted">Yetkili: {party.contactName}</div> : null}
+      {extra ? <div className="muted">{extra}</div> : null}
+      <div>{formatPhone(party.phone)}</div>
+    </section>
+  )
+}
+
+/** UC-12 durum geçmişi; teslim ve itiraz fotoğrafları istenince yüklenir. */
+function History({ job }: { job: DisputedJob }) {
+  return (
+    <section className="card" aria-label="Durum geçmişi">
+      <h2 className="card-title">Durum geçmişi ve kanıtlar</h2>
+      <ol className="history">
+        {job.events.map((event) => (
+          <EventItem key={event.id} jobId={job.id} event={event} />
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function EventItem({ jobId, event }: { jobId: string; event: JobEvent }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <li>
+      <strong>{SIDE_LABELS[event.actor]}</strong> <span className="muted">· {formatDateTime(event.at)}</span>
+      {event.note ? <div>{event.note}</div> : null}
+      {event.hasPhoto && !open ? (
+        <button type="button" className="link-button" onClick={() => setOpen(true)}>
+          Fotoğrafı göster
+        </button>
+      ) : null}
+      {event.hasPhoto && open ? <EventPhoto jobId={jobId} eventId={event.id} /> : null}
+    </li>
+  )
+}
+
+function EventPhoto({ jobId, eventId }: { jobId: string; eventId: string }) {
+  const photo = useEventPhoto(jobId, eventId)
+  if (photo.error) return <ErrorNote>Fotoğraf yüklenemedi.</ErrorNote>
+  if (!photo.url) return <span className="muted">Fotoğraf yükleniyor…</span>
+  return <img src={photo.url} alt="Kanıt fotoğrafı" className="viewer-image" />
+}
+
+function DecisionPanel({ job, dispute }: { job: DisputedJob; dispute: Dispute }) {
+  const now = useNow()
+  if (dispute.status !== 'open') return <Outcome dispute={dispute} />
+  if (!canDecide(dispute, now)) {
+    return (
+      <section className="card" aria-label="Karar">
+        <h2 className="card-title">Karar</h2>
+        <p className="muted">Karşı tarafın yanıtı bekleniyor. Yanıt gelince ya da {formatDateTime(dispute.responseDueAt)} itibarıyla karar verebilirsin.</p>
+      </section>
+    )
+  }
+  return <DecisionFormCard job={job} />
+}
+
+function Outcome({ dispute }: { dispute: Dispute }) {
+  const text = dispute.status === 'withdrawn' ? 'İtiraz geri çekildi; ödeme şoföre aktarıldı.' : `${dispute.decision ? DECISION_LABELS[dispute.decision] : ''} · şoföre ${money(dispute.driverAmount ?? 0)}, işverene ${money(dispute.shipperRefund ?? 0)}`
+  return (
+    <section className="card" aria-label="Karar">
+      <h2 className="card-title">Sonuç</h2>
+      <p className="result result-good">{text}</p>
+    </section>
+  )
+}
+
+const DECISIONS: DisputeDecision[] = ['fullPaymentToDriver', 'partialPayment', 'refundToShipper']
+
+function DecisionFormCard({ job }: { job: DisputedJob }) {
+  const decide = useDisputeDecision(job.id)
+  const [form, setForm] = useState<DecisionForm>(emptyForm)
+  const [showError, setShowError] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const problem = formError(form, job.driverPayout)
+  const split = form.decision ? splitOf(form.decision, parseAmount(form.amount), job) : null
+
+  const submit = () => {
+    setShowError(true)
+    if (!problem) setConfirming(true)
+  }
+  const send = () => {
+    if (!form.decision) return
+    const amount = form.decision === 'partialPayment' ? parseAmount(form.amount) : null
+    decide.mutate({ decision: form.decision, driverAmount: amount, reason: form.reason.trim() }, { onSettled: () => setConfirming(false) })
+  }
+
+  return (
+    <section className="card" aria-label="Karar">
+      <h2 className="card-title">Karar</h2>
+      <div role="group" aria-label="Karar seçenekleri" className="segmented">
+        {DECISIONS.map((decision) => (
+          <button key={decision} type="button" aria-pressed={form.decision === decision} onClick={() => setForm({ ...form, decision })}>
+            {DECISION_LABELS[decision]}
+          </button>
+        ))}
+      </div>
+      {form.decision === 'partialPayment' ? (
+        <label className="field">
+          <span className="label">Şoföre geçecek tutar (en fazla {money(job.driverPayout)})</span>
+          <input inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
+        </label>
+      ) : null}
+      <label className="field">
+        <span className="label">Gerekçe (iki tarafa gösterilir)</span>
+        <textarea rows={3} maxLength={MAX_REASON} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
+      </label>
+      {split ? (
+        <p className="muted">
+          Şoföre {money(split.driver)} · işverene iade {money(split.shipper)}
+        </p>
+      ) : null}
+      {showError && problem ? <span className="danger-text">{problem}</span> : null}
+      {decide.isError ? <ErrorNote>{errorText(decide.error, 'Karar kaydedilemedi.')}</ErrorNote> : null}
+      <div className="row-end">
+        <button type="button" className="button-primary" onClick={submit} disabled={decide.isPending}>
+          Kararı uygula
+        </button>
+      </div>
+      {confirming && split && form.decision ? (
+        <Modal title="Karar uygulansın mı?" onClose={() => setConfirming(false)}>
+          <p>
+            {DECISION_LABELS[form.decision]}: şoföre {money(split.driver)}, işverene iade {money(split.shipper)}. Para emanetten çıkar ve iş tamamlanır. Bu geri alınamaz.
+          </p>
+          <div className="row-end">
+            <button type="button" className="button-secondary" onClick={() => setConfirming(false)}>
+              Vazgeç
+            </button>
+            <button type="button" className="button-primary" onClick={send} disabled={decide.isPending}>
+              Evet, uygula
+            </button>
+          </div>
+        </Modal>
+      ) : null}
+    </section>
+  )
+}

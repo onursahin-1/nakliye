@@ -63,7 +63,9 @@ export type DeliveryAction =
   | { kind: 'inTransit' }
   | { kind: 'delivered'; photo: PickedFile }
   | { kind: 'confirm' }
-  | { kind: 'dispute'; reason: DisputeReason; description: string };
+  | { kind: 'dispute'; reason: DisputeReason; description: string }
+  | { kind: 'answer'; text: string; photo: PickedFile | null }
+  | { kind: 'withdraw' };
 
 function runDelivery(jobId: string, action: DeliveryAction): Promise<Job> {
   switch (action.kind) {
@@ -75,6 +77,10 @@ function runDelivery(jobId: string, action: DeliveryAction): Promise<Job> {
       return deliveryApi.delivered(jobId, action.photo);
     case 'confirm':
       return deliveryApi.confirm(jobId);
+    case 'answer':
+      return deliveryApi.answer(jobId, action.text, action.photo);
+    case 'withdraw':
+      return deliveryApi.withdraw(jobId);
     default:
       return deliveryApi.dispute(jobId, action.reason, action.description);
   }

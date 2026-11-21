@@ -204,6 +204,15 @@ internal sealed class JobRepository(AppDbContext db) : IJobRepository
 
     public void AddDispute(Dispute dispute) => db.Disputes.Add(dispute);
 
+    public Task<Dispute?> FindDisputeAsync(Guid jobId, CancellationToken cancellationToken) =>
+        db.Disputes.SingleOrDefaultAsync(dispute => dispute.JobId == jobId, cancellationToken);
+
+    public async Task<IReadOnlyList<Dispute>> ListOpenDisputesAsync(CancellationToken cancellationToken) =>
+        await db.Disputes
+            .Where(dispute => dispute.Status == DisputeStatus.Open)
+            .OrderBy(dispute => dispute.OpenedAt)
+            .ToListAsync(cancellationToken);
+
     public Task<Job?> FindAsync(Guid id, CancellationToken cancellationToken) =>
         db.Jobs.SingleOrDefaultAsync(job => job.Id == id, cancellationToken);
 

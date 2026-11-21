@@ -38,4 +38,15 @@ public sealed class JobStatusEvent : Entity
         Guard.Against(note is { Length: > 500 }, "Not en fazla 500 karakter olabilir.");
         return new JobStatusEvent(Guid.NewGuid(), job.Id, job.Status, Guard.NotEmpty(actorId, "İşlemi yapan"), job.StatusChangedAt, photoKey, note);
     }
+
+    /// <summary>
+    /// Durum değiştirmeyen bir kayıt; ör. UC-14 adım 4'te karşı tarafın itiraza yanıtı.
+    /// İşin o anki durumuyla ve verilen anla yazılır.
+    /// </summary>
+    public static JobStatusEvent Remark(Job job, Guid actorId, DateTimeOffset at, string note, string? photoKey = null)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        var text = Guard.NotBlank(note, "Not", 500);
+        return new JobStatusEvent(Guid.NewGuid(), job.Id, job.Status, Guard.NotEmpty(actorId, "İşlemi yapan"), at, photoKey, text);
+    }
 }

@@ -1,6 +1,7 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Delivery;
+using Nakliye.Application.Disputes;
 using Nakliye.Application.Matching;
 using Nakliye.Domain.Freight;
 using Nakliye.Domain.Jobs;
@@ -47,6 +48,12 @@ internal sealed class FakeJobRepository(FakeListingRepository listings) : IJobRe
     public List<Dispute> Disputes { get; } = [];
 
     public void AddDispute(Dispute dispute) => Disputes.Add(dispute);
+
+    public Task<Dispute?> FindDisputeAsync(Guid jobId, CancellationToken cancellationToken) =>
+        Task.FromResult(Disputes.SingleOrDefault(d => d.JobId == jobId));
+
+    public Task<IReadOnlyList<Dispute>> ListOpenDisputesAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Dispute>>(Disputes.Where(d => d.Status == DisputeStatus.Open).OrderBy(d => d.OpenedAt).ToList());
 
     public Task<IReadOnlyList<JobStatusEvent>> ListEventsAsync(Guid jobId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<JobStatusEvent>>(Events.Where(e => e.JobId == jobId).OrderBy(e => e.OccurredAt).ToList());
@@ -122,6 +129,7 @@ internal sealed class MatchingTestContext
         Matches = new MatchService(Users, Companies, Vehicles, Listings, RequestRepository, Jobs, Payments, ListingTestContext.Pricing, UnitOfWork, Clock);
         JobQueries = new JobService(Users, Companies, Vehicles, Listings, Jobs, Payments, UnitOfWork, Clock);
         Deliveries = new DeliveryService(Users, Companies, Vehicles, Listings, Jobs, Payments, Storage, UnitOfWork, Clock);
+        Disputes = new DisputeService(Users, Companies, Vehicles, Listings, Jobs, Payments, Storage, UnitOfWork, Clock);
     }
 
     public User Driver { get; }
@@ -155,6 +163,8 @@ internal sealed class MatchingTestContext
     public JobService JobQueries { get; }
 
     public DeliveryService Deliveries { get; }
+
+    public DisputeService Disputes { get; }
 
     public FakeFileStorage Storage { get; } = new();
 

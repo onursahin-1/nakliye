@@ -10,6 +10,7 @@ import { ErrorNote, PrimaryButton, SecondaryButton, TextField } from '@/ui/compo
 import { colors, radius } from '@/ui/theme';
 
 import type { DisputeReason, Job } from './api';
+import { DisputeStep, DisputeSummary } from './DisputePanel';
 import { type DeliveryAction, useDeliveryStep } from './useMatching';
 
 type Role = 'driver' | 'shipper';
@@ -46,7 +47,9 @@ export function JobActions({ job, role }: { job: Job; role: Role }) {
     <Card>
       <SectionTitle>SIRADAKİ ADIM</SectionTitle>
       {step.error || pickError ? <ErrorNote>{errorText(step.error ?? pickError)}</ErrorNote> : null}
-      {role === 'driver' ? (
+      {job.status === 'disputed' && job.dispute?.status === 'open' ? (
+        <DisputeStep dispute={job.dispute} role={role} busy={step.isPending} run={run} version={job.events.length} />
+      ) : role === 'driver' ? (
         <DriverStep job={job} busy={step.isPending} run={run} withPhoto={withPhoto} />
       ) : (
         <ShipperStep job={job} busy={step.isPending} run={run} />
@@ -128,6 +131,7 @@ function ReasonChip({ label, selected, onPress }: { label: string; selected: boo
 }
 
 function Closed({ job }: { job: Job }) {
+  if (job.dispute) return <DisputeSummary dispute={job.dispute} />;
   const text: Partial<Record<Job['status'], string>> = {
     completed: 'İş tamamlandı; ödeme şoföre aktarıldı.',
     disputed: 'İtiraz incelemede; ödeme yönetici kararına kadar emanette.',

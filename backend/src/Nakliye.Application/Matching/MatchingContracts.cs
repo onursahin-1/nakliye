@@ -77,7 +77,26 @@ public sealed record JobView(
     PartyView Driver,
     VehicleView? Vehicle,
     IReadOnlyList<JobEventView> Events,
-    DateTimeOffset? AutoConfirmAt);
+    DateTimeOffset? AutoConfirmAt,
+    DisputeView? Dispute);
+
+/// <summary>
+/// UC-14: işin itirazı. <see cref="Responded"/>: karşı taraf yanıt verdi mi (adım 4).
+/// Tutarlar yalnızca karar verildiyse dolar: şoföre geçen ve işverene iade edilen.
+/// </summary>
+/// <param name="OpenedBy">"driver" ya da "shipper".</param>
+public sealed record DisputeView(
+    DisputeReason Reason,
+    string Description,
+    string OpenedBy,
+    DateTimeOffset OpenedAt,
+    DateTimeOffset ResponseDueAt,
+    bool Responded,
+    DisputeStatus Status,
+    DisputeDecision? Decision,
+    decimal? DriverAmount,
+    decimal? ShipperRefund,
+    DateTimeOffset? DecidedAt);
 
 /// <summary>UC-12 durum geçmişindeki bir adım. Fotoğraf varsa ayrı uç noktadan, yalnızca işin taraflarına açılır.</summary>
 public sealed record JobEventView(Guid Id, JobStatus Status, DateTimeOffset At, string Actor, bool HasPhoto, string? Note);

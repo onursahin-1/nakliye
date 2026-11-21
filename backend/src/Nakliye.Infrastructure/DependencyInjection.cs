@@ -7,6 +7,7 @@ using Nakliye.Application.Accounts;
 using Nakliye.Application.Admin;
 using Nakliye.Application.Auth;
 using Nakliye.Application.Delivery;
+using Nakliye.Application.Disputes;
 using Nakliye.Application.Onboarding;
 using Nakliye.Application.Listings;
 using Nakliye.Application.Market;
@@ -71,6 +72,7 @@ public static class DependencyInjection
         services.AddScoped<DeliveryService>();
         services.AddScoped<IRatingRepository, RatingRepository>();
         services.AddScoped<RatingService>();
+        services.AddScoped<DisputeService>();
         services.AddScoped<AdminReviewService>();
         services.AddScoped<AdminProvisioning>();
 

@@ -264,4 +264,51 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal("Yük hazırdı, ödeme hızlı geldi.", Assert.Single(profile.GetProperty("comments").EnumerateArray()).GetProperty("comment").GetString());
         Assert.DoesNotContain("+90", await profileResponse.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// UC-14 gerçek veritabanıyla: işveren itiraz eder, şoför fotoğrafla yanıtlar, yönetici kısmi ödemeye karar verir.
+    /// Yönetici uçlarına şoför giremez (R2); para emanetten iki tarafa bölünür (R3).
+    /// </summary>
+    [Fact]
+    public async Task Dispute_IsAnswered_AndTheAdminSplitsThePayment()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var requestId = await RequestAsync(driver, listingId);
+        var jobId = (await ReadAsync(await shipper.PostAsync(Url($"/listings/{listingId}/requests/{requestId}/approve"), null))).GetProperty("id").GetString()!;
+        await ReadAsync(await PostPhotoAsync(driver, $"/jobs/{jobId}/loaded"));
+        await ReadAsync(await driver.PostAsync(Url($"/jobs/{jobId}/in-transit"), null));
+        await ReadAsync(await PostPhotoAsync(driver, $"/jobs/{jobId}/delivered"));
+        await ReadAsync(await shipper.PostAsJsonAsync(Url($"/jobs/{jobId}/dispute"), new { reason = "missingOrDamaged", description = "İki palet hasarlı geldi." }));
+        using var admin = await SignInAdminAsync(factory);
+
+        var tooEarly = await admin.PostAsJsonAsync(Url($"/admin/disputes/{jobId}/decision"), new { decision = "fullPaymentToDriver", reason = "Kanıtlar incelendi, teslim tamam." });
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent("Yükleme fotoğrafında paletler sağlam görünüyor."), "text");
+        var photo = new ByteArrayContent(Jpeg);
+        photo.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
+        form.Add(photo, "photo", "kanit.jpg");
+        var answered = await ReadAsync(await driver.PostAsync(Url($"/jobs/{jobId}/dispute/respond"), form));
+        var byDriver = await driver.GetAsync(Url("/admin/disputes"));
+        var queue = await ReadAsync(await admin.GetAsync(Url("/admin/disputes")));
+        var detail = await ReadAsync(await admin.GetAsync(Url($"/admin/disputes/{jobId}")));
+        var answerEvent = detail.GetProperty("events").EnumerateArray().Last().GetProperty("id").GetString();
+        var evidence = await admin.GetAsync(Url($"/admin/disputes/{jobId}/events/{answerEvent}/photo"));
+        var done = await ReadAsync(await admin.PostAsJsonAsync(Url($"/admin/disputes/{jobId}/decision"), new { decision = "partialPayment", driverAmount = 10_000, reason = "İki palet hasarlı; şoför payının bir kısmı iade." }));
+        var seenByShipper = await ReadAsync(await shipper.GetAsync(Url($"/jobs/{jobId}")));
+
+        Assert.Equal(HttpStatusCode.Conflict, tooEarly.StatusCode);
+        Assert.True(answered.GetProperty("dispute").GetProperty("responded").GetBoolean());
+        Assert.Equal(HttpStatusCode.Forbidden, byDriver.StatusCode);
+        Assert.Contains(queue.EnumerateArray(), item => item.GetProperty("jobId").GetString() == jobId && item.GetProperty("canDecide").GetBoolean());
+        Assert.Equal(Jpeg, await evidence.Content.ReadAsByteArrayAsync());
+        Assert.Equal("completed", done.GetProperty("status").GetString());
+        Assert.Equal("completed", seenByShipper.GetProperty("status").GetString());
+        var dispute = seenByShipper.GetProperty("dispute");
+        Assert.Equal("partialPayment", dispute.GetProperty("decision").GetString());
+        Assert.Equal(10_000m, dispute.GetProperty("driverAmount").GetDecimal());
+        Assert.Equal(7_945m, dispute.GetProperty("shipperRefund").GetDecimal());
+        Assert.Equal("admin", seenByShipper.GetProperty("events").EnumerateArray().Last().GetProperty("actor").GetString());
+    }
 }
