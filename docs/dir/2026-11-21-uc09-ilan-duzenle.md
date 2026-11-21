@@ -50,7 +50,7 @@
 ## Doğrulama
 
 - Mobil: 230/230 test (9 yeni test), typecheck ve lint temiz.
-- Backend: PR CI'ı: [ ]
+- Backend: PR #9 CI ilk çalışmada yeşil. Birim 328/328 (10 yeni test), entegrasyon 71/71 (migration gerçek PostgreSQL üzerinde uygulandı), mimari 4/4.
 - Telefonda elle deneme: [ ]
 - İnceleyen: [ ]
 
