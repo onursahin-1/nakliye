@@ -52,17 +52,21 @@ public sealed class DeliveryService(
         return await Views.BuildAsync(job, cancellationToken);
     }
 
-    /// <summary>4a: işveren itiraz eder; ödeme yönetici karar verene kadar emanette bekler (UC-14).</summary>
-    public async Task<JobView> DisputeAsync(Guid shipperId, Guid jobId, DisputeInput input, CancellationToken cancellationToken)
+    /// <summary>
+    /// UC-05 4a ve UC-14 adım 1–3: teslim edilmiş işte taraflardan biri itiraz eder (işveren: eksik/hasarlı teslim;
+    /// şoför: ör. ödeme anlaşmazlığı). Ödeme yönetici kararına kadar emanette bekler; karşı taraf yanıt verir.
+    /// </summary>
+    public async Task<JobView> DisputeAsync(Guid userId, Guid jobId, DisputeInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var job = await ShipperJobAsync(shipperId, jobId, cancellationToken);
+        var job = await PartyJobAsync(userId, jobId, cancellationToken);
         EnsureDelivered(job);
         var now = clock.UtcNow;
         // Dispute.Open işi de "itirazda" durumuna geçirir.
-        var dispute = Dispute.Open(job, shipperId, input.Reason, input.Description, now);
+        var dispute = Dispute.Open(job, userId, input.Reason, input.Description, now);
         jobs.AddDispute(dispute);
-        jobs.AddEvent(JobStatusEvent.Record(job, shipperId, note: "İtiraz açıldı; ödeme yönetici kararına kadar emanette."));
+        var side = userId == job.DriverId ? "Şoför" : "İşveren";
+        jobs.AddEvent(JobStatusEvent.Record(job, userId, note: $"{side} itiraz açtı; ödeme yönetici kararına kadar emanette."));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
     }

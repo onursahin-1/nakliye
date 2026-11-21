@@ -70,6 +70,8 @@ export type Coordinates = { latitude: number; longitude: number };
 export const marketApi = {
   search: (params: Record<string, string>) =>
     withAccessToken((token) => apiRequest<MarketPage>(`/market/listings?${new URLSearchParams(params).toString()}`, { token })),
+  /** UC-11: şoförün devam eden işinin teslim noktasından çıkan uygun ilanlar. */
+  returnLoads: (jobId: string) => withAccessToken((token) => apiRequest<MarketListing[]>(`/jobs/${encodeURIComponent(jobId)}/return-loads`, { token })),
   detail: (id: string, origin: Coordinates | null) => {
     const query = origin ? `?${new URLSearchParams({ originLat: String(origin.latitude), originLng: String(origin.longitude) }).toString()}` : '';
     return withAccessToken((token) => apiRequest<MarketDetail>(`/market/listings/${encodeURIComponent(id)}${query}`, { token }));

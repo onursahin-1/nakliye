@@ -59,6 +59,7 @@ function Body({ job }: { job: Job }) {
       <JobActions job={job} role={role} />
 
       <MessagesEntry jobId={job.id} />
+      {role === 'driver' ? <ReturnLoadsEntry job={job} /> : null}
 
       <RatingCard
         jobId={job.id}
@@ -130,6 +131,14 @@ function Contact({ title, party, extra = null, showRating = false }: { title: st
       </Text>
     </Card>
   );
+}
+
+/** UC-11 adım 1: devam eden işte şoför dönüş yüklerine bakar. */
+function ReturnLoadsEntry({ job }: { job: Job }) {
+  const router = useRouter();
+  if (job.status === 'completed' || job.status === 'cancelled') return null;
+  const params = { id: job.id, lat: String(job.delivery.latitude), lng: String(job.delivery.longitude), to: `${job.delivery.province}, ${job.delivery.district}` };
+  return <SecondaryButton label="Dönüş yükleri" onPress={() => router.push({ pathname: '/donus/[id]', params })} />;
 }
 
 /** UC-13: iş üzerinden yazışma. */

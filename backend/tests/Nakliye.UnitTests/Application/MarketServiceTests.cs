@@ -42,7 +42,8 @@ internal sealed class MarketTestContext
 
         Users.Add(Driver);
         Market = new FakeMarketQuery(Listings);
-        Service = new MarketService(Users, Vehicles, Documents, Companies, Listings, Market, Ratings, ListingTestContext.Pricing, Clock);
+        Jobs = new FakeJobRepository(Listings);
+        Service = new MarketService(Users, Vehicles, Documents, Companies, Listings, Market, Ratings, Jobs, ListingTestContext.Pricing, Clock);
     }
 
     public User Driver { get; }
@@ -62,6 +63,8 @@ internal sealed class MarketTestContext
     public FakeMarketQuery Market { get; }
 
     public FakeRatingRepository Ratings { get; } = new();
+
+    public FakeJobRepository Jobs { get; }
 
     public MarketService Service { get; }
 
@@ -302,5 +305,51 @@ public sealed class MarketServiceTests
     {
         var job = TestData.CompletedJob(Guid.NewGuid(), shipperId);
         context.Ratings.Add(Rating.Give(job, job.DriverId, new RatingScores(overall, overall, overall, overall), null, TestData.Now));
+    }
+
+    /// <summary>Ankara Sincan'dan (teslim noktası) Bursa'ya, teslimden birkaç saat sonra yüklenecek dönüş ilanı.</summary>
+    private static ListingDraft ReturnDraft(ListingDraft d, double lat = 39.97, double lng = 32.60, decimal freight = 18_500m) => d with
+    {
+        Pickup = Shift(d.Pickup, lat, lng, "Ankara", "Sincan", Region.CentralAnatolia) with { From = TestData.Now.AddDays(2).AddHours(6), To = TestData.Now.AddDays(2).AddHours(9) },
+        Delivery = Shift(d.Delivery, 40.2156, 28.9408, "Bursa", "Nilüfer", Region.Marmara) with { From = TestData.Now.AddDays(3), To = TestData.Now.AddDays(3).AddHours(6) },
+        Freight = freight,
+    };
+
+    /// <summary>UC-11: şoförün işinin teslim noktasından çıkan uygun ilanlar, yakın olan önce; uzak ve uymayan yok.</summary>
+    [Fact]
+    public async Task ReturnLoads_StartNearTheDelivery_AndFitTheDriver()
+    {
+        var context = new MarketTestContext();
+        context.SavePreferences();
+        var outbound = context.Publish();
+        var job = Job.Match(outbound.Id, context.Driver.Id, outbound.ShipperId, outbound.Freight, 0.03m, TestData.Now);
+        context.Jobs.Add(job);
+        var near = context.Publish(d => ReturnDraft(d));
+        var farther = context.Publish(d => ReturnDraft(d, lat: 40.05, lng: 32.75, freight: 25_000m));
+        context.Publish(d => ReturnDraft(d) with { CargoType = CargoType.ColdChain, RequiredTrailer = TrailerType.Reefer });
+        context.Publish(d => ReturnDraft(d, lat: 41.0, lng: 28.98));
+
+        var list = await context.Service.ReturnLoadsForJobAsync(context.Driver.Id, job.Id, CancellationToken.None);
+
+        Assert.Equal([near.Id, farther.Id], list.Select(item => item.Id));
+        Assert.All(list, item => Assert.True(item.Fits));
+        Assert.InRange(list[0].DistanceToPickupKm, 0, 10);
+    }
+
+    [Fact]
+    public async Task ReturnLoads_AreOnlyForTheDriversOngoingJob()
+    {
+        var context = new MarketTestContext();
+        context.SavePreferences();
+        var outbound = context.Publish();
+        var job = Job.Match(outbound.Id, context.Driver.Id, outbound.ShipperId, outbound.Freight, 0.03m, TestData.Now);
+        context.Jobs.Add(job);
+
+        var stranger = await Assert.ThrowsAsync<AppException>(() => context.Service.ReturnLoadsForJobAsync(Guid.NewGuid(), job.Id, CancellationToken.None));
+        job.Cancel(TestData.Now);
+        var cancelled = await Assert.ThrowsAsync<AppException>(() => context.Service.ReturnLoadsForJobAsync(context.Driver.Id, job.Id, CancellationToken.None));
+
+        Assert.Equal(AppErrorCode.NotFound, stranger.Code);
+        Assert.Equal(AppErrorCode.Conflict, cancelled.Code);
     }
 }

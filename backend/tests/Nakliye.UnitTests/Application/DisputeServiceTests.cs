@@ -262,4 +262,30 @@ public sealed class DisputeServiceTests
         Assert.Equal(AppErrorCode.NotFound, missing.Code);
         Assert.Null(job.Dispute);
     }
+
+    /// <summary>UC-14: itirazı şoför de açabilir (ör. ödeme anlaşmazlığı); bu durumda işveren yanıtlar, şoför geri çeker.</summary>
+    [Fact]
+    public async Task Driver_CanOpenADispute_AndTheShipperAnswers()
+    {
+        var context = new MatchingTestContext();
+        var listing = context.Publish();
+        var request = await context.RequestAsync(listing);
+        var job = await context.ApproveAsync(listing, request.Id);
+        var driver = context.Driver.Id;
+        await context.Deliveries.MarkLoadedAsync(driver, job.Id, Photo(), CancellationToken.None);
+        await context.Deliveries.StartTransitAsync(driver, job.Id, CancellationToken.None);
+        await context.Deliveries.MarkDeliveredAsync(driver, job.Id, Photo(), CancellationToken.None);
+
+        var opened = await context.Deliveries.DisputeAsync(driver, job.Id, new DisputeInput(DisputeReason.PaymentDisagreement, "İşveren bekleme ücretini kabul etmiyor."), CancellationToken.None);
+        var answered = await context.Disputes.RespondAsync(context.Shipper.Id, job.Id, "Bekleme süresi sözleşmede yoktu.", null, CancellationToken.None);
+        var byShipper = await Assert.ThrowsAsync<AppException>(() => context.Disputes.WithdrawAsync(context.Shipper.Id, job.Id, CancellationToken.None));
+        var done = await context.Disputes.WithdrawAsync(driver, job.Id, CancellationToken.None);
+
+        Assert.Equal("driver", opened.Dispute!.OpenedBy);
+        Assert.StartsWith("Şoför itiraz açtı", opened.Events[^1].Note, StringComparison.Ordinal);
+        Assert.True(answered.Dispute!.Responded);
+        Assert.Equal(AppErrorCode.Forbidden, byShipper.Code);
+        Assert.Equal(JobStatus.Completed, done.Status);
+        Assert.Equal(17_945m, Assert.Single(context.Payments.Releases).Amount);
+    }
 }

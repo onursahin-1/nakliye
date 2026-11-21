@@ -79,10 +79,22 @@ function DriverStep({ job, busy, run, withPhoto }: { job: Job; busy: boolean; ru
     case 'inTransit':
       return <PhotoButtons kind="delivered" label="Teslim edince teslim fotoğrafını ekle." busy={busy} withPhoto={withPhoto} />;
     case 'delivered':
-      return <Text style={styles.text}>İşverenin onayı bekleniyor. {autoConfirmText(job)}</Text>;
+      return <DriverDelivered job={job} busy={busy} run={run} />;
     default:
       return <Closed job={job} />;
   }
+}
+
+/** UC-14: teslimden sonra şoför de itiraz açabilir (ör. ödeme anlaşmazlığı). */
+function DriverDelivered({ job, busy, run }: { job: Job; busy: boolean; run: Run }) {
+  const [disputing, setDisputing] = useState(false);
+  if (disputing) return <DisputeForm busy={busy} run={run} onCancel={() => setDisputing(false)} />;
+  return (
+    <View style={styles.gap}>
+      <Text style={styles.text}>İşverenin onayı bekleniyor. {autoConfirmText(job)}</Text>
+      <SecondaryButton label="Sorun var, itiraz et" disabled={busy} onPress={() => setDisputing(true)} />
+    </View>
+  );
 }
 
 function autoConfirmText(job: Job): string {

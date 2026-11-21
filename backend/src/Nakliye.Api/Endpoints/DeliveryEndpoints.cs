@@ -43,7 +43,7 @@ internal static class DeliveryEndpoints
 
         jobs.MapPost("/dispute", (Guid id, DisputeRequest body, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
                 service.DisputeAsync(UserId(principal), id, new DisputeInput(body.Reason, body.Description), ct))
-            .WithSummary("İşveren teslime itiraz eder; ödeme yönetici kararına kadar emanette bekler.");
+            .WithSummary("Teslim edilmiş işte şoför ya da işveren itiraz eder; ödeme yönetici kararına kadar emanette bekler.");
 
         jobs.MapGet("/events/{eventId:guid}/photo", async (Guid id, Guid eventId, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
             {

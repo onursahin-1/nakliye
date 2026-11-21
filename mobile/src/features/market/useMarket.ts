@@ -17,6 +17,11 @@ export function useMarketSearch(params: Record<string, string> | null) {
   });
 }
 
+/** UC-11 adım 2–3. */
+export function useReturnLoads(jobId: string) {
+  return useQuery({ queryKey: ['market', 'returnLoads', jobId], queryFn: () => marketApi.returnLoads(jobId) });
+}
+
 export function useMarketDetail(id: string, origin: Coordinates | null) {
   return useQuery({ queryKey: ['market', 'detail', id, origin], queryFn: () => marketApi.detail(id, origin) });
 }
