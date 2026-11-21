@@ -1,6 +1,8 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Listings;
+using Nakliye.Application.Matching;
+using Nakliye.Application.Notifications;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Freight;
 using Nakliye.Domain.Listings;
@@ -65,7 +67,18 @@ internal sealed class ListingTestContext
         }
 
         Users.Add(User);
-        Service = new ListingService(Users, Listings, Requests, new FakePlaceDirectory(), Routes, Pricing, UnitOfWork, Clock);
+        Jobs = new FakeJobRepository(Listings);
+        Service = new ListingService(
+            Users,
+            Listings,
+            Requests,
+            new FakePlaceDirectory(),
+            Routes,
+            Pricing,
+            new FittingDrivers(Users, Vehicles, Documents, Jobs),
+            new Notifier(Notifications, Clock),
+            UnitOfWork,
+            Clock);
     }
 
     public User User { get; }
@@ -79,6 +92,14 @@ internal sealed class ListingTestContext
     public FakeJobRequestRepository Requests { get; } = new();
 
     public FakeRouteDistance Routes { get; } = new();
+
+    public FakeVehicleRepository Vehicles { get; } = new();
+
+    public FakeDocumentRepository Documents { get; } = new();
+
+    public FakeJobRepository Jobs { get; }
+
+    public FakeNotificationRepository Notifications { get; } = new();
 
     public CountingUnitOfWork UnitOfWork { get; } = new();
 

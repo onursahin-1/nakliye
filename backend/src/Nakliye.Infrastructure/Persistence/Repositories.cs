@@ -7,6 +7,7 @@ using Nakliye.Domain.Auth;
 using Nakliye.Domain.Freight;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
+using Nakliye.Domain.Notifications;
 using Nakliye.Domain.Users;
 using Npgsql;
 
@@ -301,6 +302,52 @@ internal sealed class MessageRepository(AppDbContext db) : IMessageRepository
             .ToListAsync(cancellationToken);
 }
 
+internal sealed class NotificationRepository(AppDbContext db) : INotificationRepository
+{
+    public void Add(Notification notification) => db.Notifications.Add(notification);
+
+    public Task<Notification?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Notifications.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<Notification>> ListForUserAsync(Guid userId, int limit, CancellationToken cancellationToken) =>
+        await db.Notifications
+            .Where(item => item.UserId == userId)
+            .OrderByDescending(item => item.CreatedAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Notification>> ListUnreadAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.Notifications.Where(item => item.UserId == userId && item.ReadAt == null).ToListAsync(cancellationToken);
+
+    public Task<int> CountUnreadAsync(Guid userId, CancellationToken cancellationToken) =>
+        db.Notifications.CountAsync(item => item.UserId == userId && item.ReadAt == null, cancellationToken);
+
+    public Task<bool> HasUnreadAsync(Guid userId, NotificationKind kind, Guid jobId, CancellationToken cancellationToken) =>
+        db.Notifications.AnyAsync(
+            item => item.UserId == userId && item.Kind == kind && item.JobId == jobId && item.ReadAt == null,
+            cancellationToken);
+
+    public async Task<IReadOnlyList<Notification>> ListUnpushedAsync(int limit, CancellationToken cancellationToken) =>
+        await db.Notifications
+            .Where(item => item.PushedAt == null)
+            .OrderBy(item => item.CreatedAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+}
+
+internal sealed class PushDeviceRepository(AppDbContext db) : IPushDeviceRepository
+{
+    public Task<PushDevice?> FindByTokenAsync(string token, CancellationToken cancellationToken) =>
+        db.PushDevices.SingleOrDefaultAsync(device => device.Token == token, cancellationToken);
+
+    public async Task<IReadOnlyList<PushDevice>> ListForUsersAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        await db.PushDevices.Where(device => userIds.Contains(device.UserId)).ToListAsync(cancellationToken);
+
+    public void Add(PushDevice device) => db.PushDevices.Add(device);
+
+    public void Remove(PushDevice device) => db.PushDevices.Remove(device);
+}
+
 /// <summary>UC-03: yarıçap sorguları geography üzerinde ST_DWithin ile, GiST indeksini kullanarak yapılır.</summary>
 internal sealed class MarketQuery(AppDbContext db) : IMarketQuery
 {
@@ -410,6 +457,8 @@ internal sealed class AccountRepository(AppDbContext db) : IAccountRepository
         db.Companies.RemoveRange(await db.Companies.Where(c => c.UserId == user.Id).ToListAsync(cancellationToken));
         db.DriverProfiles.RemoveRange(await db.DriverProfiles.Where(p => p.UserId == user.Id).ToListAsync(cancellationToken));
         db.RefreshTokens.RemoveRange(await db.RefreshTokens.Where(t => t.UserId == user.Id).ToListAsync(cancellationToken));
+        db.PushDevices.RemoveRange(await db.PushDevices.Where(d => d.UserId == user.Id).ToListAsync(cancellationToken));
+        db.Notifications.RemoveRange(await db.Notifications.Where(n => n.UserId == user.Id).ToListAsync(cancellationToken));
         db.OtpChallenges.RemoveRange(await db.OtpChallenges.Where(o => o.Phone == user.Phone).ToListAsync(cancellationToken));
         db.JobRequests.RemoveRange(await db.JobRequests
             .Where(r => r.DriverId == user.Id && r.Status == JobRequestStatus.Pending)
@@ -432,6 +481,9 @@ internal sealed class AccountRepository(AppDbContext db) : IAccountRepository
         {
             token.Revoke(now);
         }
+
+        // Askıya alınan hesabın telefonlarına bildirim gitmez; yeniden girişte uygulama token'ı yeniden kaydeder.
+        db.PushDevices.RemoveRange(await db.PushDevices.Where(device => device.UserId == userId).ToListAsync(cancellationToken));
     }
 
     public async Task<IReadOnlyList<AccountEvent>> ListEventsAsync(Guid userId, CancellationToken cancellationToken) =>

@@ -1,6 +1,7 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Matching;
+using Nakliye.Application.Notifications;
 using Nakliye.Application.Onboarding;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Jobs;
@@ -23,12 +24,13 @@ public sealed class DeliveryService(
     IJobRepository jobs,
     IPaymentService payments,
     IFileStorage storage,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
     private JobViewFactory Views => new(users, companies, vehicles, listings, jobs);
 
-    private DeliverySettlement Settlement => new(jobs, payments);
+    private DeliverySettlement Settlement => new(jobs, payments, notifier);
 
     /// <summary>Adım 1: yükleme tamamlandı, fotoğrafla.</summary>
     public Task<JobView> MarkLoadedAsync(Guid driverId, Guid jobId, UploadedFile photo, CancellationToken cancellationToken) =>
@@ -67,6 +69,7 @@ public sealed class DeliveryService(
         jobs.AddDispute(dispute);
         var side = userId == job.DriverId ? "Şoför" : "İşveren";
         jobs.AddEvent(JobStatusEvent.Record(job, userId, note: $"{side} itiraz açtı; ödeme yönetici kararına kadar emanette."));
+        notifier.DisputeOpened(job, userId);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
     }
@@ -109,6 +112,7 @@ public sealed class DeliveryService(
 
         var key = bytes is null ? null : await JobPhotos.StoreAsync(storage, job.Id, bytes, cancellationToken);
         jobs.AddEvent(JobStatusEvent.Record(job, driverId, key));
+        notifier.JobProgress(job);
         await JobPhotos.SaveOrForgetAsync(unitOfWork, storage, key, cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
     }

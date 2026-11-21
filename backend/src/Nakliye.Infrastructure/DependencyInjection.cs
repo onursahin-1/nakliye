@@ -13,11 +13,13 @@ using Nakliye.Application.Listings;
 using Nakliye.Application.Market;
 using Nakliye.Application.Matching;
 using Nakliye.Application.Messaging;
+using Nakliye.Application.Notifications;
 using Nakliye.Application.Preferences;
 using Nakliye.Application.Profiles;
 using Nakliye.Application.Ratings;
 using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Storage;
+using Nakliye.Infrastructure.Notifications;
 using Nakliye.Infrastructure.Payments;
 using Nakliye.Infrastructure.Persistence;
 using Nakliye.Infrastructure.Places;
@@ -82,6 +84,8 @@ public static class DependencyInjection
         services.AddScoped<AdminReviewService>();
         services.AddScoped<AdminProvisioning>();
 
+        AddNotifications(services, configuration);
+
         AddStorage(services, configuration, environment);
 
         AddAuth(services, configuration, environment);
@@ -99,6 +103,32 @@ public static class DependencyInjection
         var options = configuration.GetSection(AuthOptions.SectionName).Get<AuthOptions>() ?? new AuthOptions();
         options.Validate();
         return options;
+    }
+
+    /// <summary>FR-16: bildirim kutusu, gönderim kuyruğu ve sağlayıcı (NFR-08).</summary>
+    private static void AddNotifications(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = configuration.GetSection(PushOptions.SectionName).Get<PushOptions>() ?? new PushOptions();
+        services.AddSingleton(options);
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IPushDeviceRepository, PushDeviceRepository>();
+        services.AddScoped<Notifier>();
+        services.AddScoped<FittingDrivers>();
+        services.AddScoped<NotificationService>();
+        services.AddScoped<PushDispatcher>();
+        if (options.UsesExpo)
+        {
+            services.AddHttpClient<IPushSender, ExpoPushSender>(client => client.Timeout = TimeSpan.FromSeconds(15));
+        }
+        else
+        {
+            services.AddSingleton<IPushSender, LoggingPushSender>();
+        }
+
+        if (options.DispatchInBackground)
+        {
+            services.AddHostedService<PushDispatchWorker>();
+        }
     }
 
     private static void AddStorage(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)

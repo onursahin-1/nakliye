@@ -49,6 +49,9 @@ services:
       ConnectionStrings__Database: Host=db;Port=5432;Database=nakliye;Username=${POSTGRES_USER:-nakliye};Password=${POSTGRES_PASSWORD:-nakliye_dev}
       Storage__ServiceUrl: http://storage:8333
       Admin__Phones__0: ${ADMIN_PHONE:-+905550000000}
+      # FR-16: "Expo" ile telefona gerçek anlık bildirim gider; varsayılan "Log" yalnızca log'a yazar.
+      Notifications__Push__Provider: ${PUSH_PROVIDER:-Log}
+      Notifications__Push__ExpoAccessToken: ${EXPO_ACCESS_TOKEN:-}
     ports:
       - "8080:8080"
     depends_on:

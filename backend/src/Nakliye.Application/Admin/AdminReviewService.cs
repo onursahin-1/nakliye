@@ -1,5 +1,6 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
+using Nakliye.Application.Notifications;
 using Nakliye.Domain.Users;
 
 namespace Nakliye.Application.Admin;
@@ -14,6 +15,7 @@ public sealed class AdminReviewService(
     IDocumentRepository documents,
     IDocumentReviewRepository reviews,
     IFileStorage storage,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -100,7 +102,8 @@ public sealed class AdminReviewService(
         var user = await LoadApplicantAsync(userId, cancellationToken);
         var docs = await documents.ListForUserAsync(user.Id, cancellationToken);
         var pendingCount = docs.Count(d => d.Status == DocumentStatus.Pending);
-        if (!user.IsUnderReview && !ApplicationReview.IsDocumentUpdate(user, pendingCount))
+        var documentUpdate = !user.IsUnderReview && ApplicationReview.IsDocumentUpdate(user, pendingCount);
+        if (!user.IsUnderReview && !documentUpdate)
         {
             throw new AppException(AppErrorCode.Conflict, AlreadyDecided);
         }
@@ -109,6 +112,8 @@ public sealed class AdminReviewService(
         {
             reviews.Add(review);
         }
+
+        notifier.AccountReviewed(user, documentUpdate);
 
         try
         {

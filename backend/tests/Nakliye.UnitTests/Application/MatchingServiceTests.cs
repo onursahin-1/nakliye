@@ -3,6 +3,7 @@ using Nakliye.Application.Common;
 using Nakliye.Application.Delivery;
 using Nakliye.Application.Disputes;
 using Nakliye.Application.Matching;
+using Nakliye.Application.Notifications;
 using Nakliye.Domain.Freight;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
@@ -128,12 +129,13 @@ internal sealed class MatchingTestContext
         Driver = AddDriver("+905321112233", "Mehmet Demir");
         Shipper = AddShipper("+905329998877", "Kuzey Lojistik Ltd. Şti.");
         Jobs = new FakeJobRepository(Listings);
-        Requests = new JobRequestService(Users, Vehicles, Documents, Companies, Listings, RequestRepository, Jobs, ListingTestContext.Pricing, UnitOfWork, Clock);
-        Matches = new MatchService(Users, Companies, Vehicles, Listings, RequestRepository, Jobs, Payments, ListingTestContext.Pricing, UnitOfWork, Clock);
-        JobQueries = new JobService(Users, Companies, Vehicles, Listings, Jobs, Payments, UnitOfWork, Clock);
-        Deliveries = new DeliveryService(Users, Companies, Vehicles, Listings, Jobs, Payments, Storage, UnitOfWork, Clock);
-        Disputes = new DisputeService(Users, Companies, Vehicles, Listings, Jobs, Payments, Storage, UnitOfWork, Clock);
-        Offers = new OfferService(Users, Vehicles, Documents, Listings, RequestRepository, Jobs, Ratings, UnitOfWork, Clock);
+        Notifier = new Notifier(Notifications, Clock);
+        Requests = new JobRequestService(Users, Vehicles, Documents, Companies, Listings, RequestRepository, Jobs, ListingTestContext.Pricing, Notifier, UnitOfWork, Clock);
+        Matches = new MatchService(Users, Companies, Vehicles, Listings, RequestRepository, Jobs, Payments, ListingTestContext.Pricing, Notifier, UnitOfWork, Clock);
+        JobQueries = new JobService(Users, Companies, Vehicles, Listings, Jobs, Payments, Notifier, UnitOfWork, Clock);
+        Deliveries = new DeliveryService(Users, Companies, Vehicles, Listings, Jobs, Payments, Storage, Notifier, UnitOfWork, Clock);
+        Disputes = new DisputeService(Users, Companies, Vehicles, Listings, Jobs, Payments, Storage, Notifier, UnitOfWork, Clock);
+        Offers = new OfferService(Users, Vehicles, Documents, Listings, RequestRepository, Jobs, Ratings, Notifier, UnitOfWork, Clock);
     }
 
     public User Driver { get; }
@@ -157,6 +159,10 @@ internal sealed class MatchingTestContext
     public FakeJobRepository Jobs { get; }
 
     public CapturingPaymentService Payments { get; } = new();
+
+    public FakeNotificationRepository Notifications { get; } = new();
+
+    public Notifier Notifier { get; }
 
     public SwitchableUnitOfWork UnitOfWork { get; } = new();
 

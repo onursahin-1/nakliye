@@ -112,6 +112,7 @@ app.MapDeliveryEndpoints();
 app.MapRatingEndpoints();
 app.MapDisputeEndpoints();
 app.MapMessageEndpoints();
+app.MapNotificationEndpoints();
 
 await app.RunAsync();
 

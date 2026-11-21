@@ -1,6 +1,7 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Admin;
 using Nakliye.Application.Common;
+using Nakliye.Application.Notifications;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Users;
 
@@ -35,7 +36,7 @@ internal sealed class AdminTestContext
         Admin = User.CreateAdmin("+905550000001", TestData.Now);
         Users.Add(Admin);
         Users.HasPendingDocuments = id => Documents.Items.Any(d => d.UserId == id && d.Status == DocumentStatus.Pending);
-        Service = new AdminReviewService(Users, Companies, Documents, Reviews, Storage, unitOfWork ?? UnitOfWork, Clock);
+        Service = new AdminReviewService(Users, Companies, Documents, Reviews, Storage, new Notifier(Notifications, Clock), unitOfWork ?? UnitOfWork, Clock);
     }
 
     public User Admin { get; }
@@ -51,6 +52,8 @@ internal sealed class AdminTestContext
     public FakeDocumentReviewRepository Reviews { get; } = new();
 
     public FakeFileStorage Storage { get; } = new();
+
+    public FakeNotificationRepository Notifications { get; } = new();
 
     public CountingUnitOfWork UnitOfWork { get; } = new();
 
