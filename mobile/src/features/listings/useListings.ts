@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { listingsApi, type CreateListingInput, type District, type Province, type QuoteInput } from './api';
+import { listingsApi, type CreateListingInput, type District, type Province, type QuoteInput, type ReviseListingInput } from './api';
 
 export const MY_LISTINGS_KEY = ['listings', 'mine'] as const;
 
@@ -39,5 +39,22 @@ export function useCreateListing() {
   return useMutation({
     mutationFn: (input: CreateListingInput) => listingsApi.create(input),
     onSuccess: () => client.invalidateQueries({ queryKey: MY_LISTINGS_KEY }),
+  });
+}
+
+/** UC-09: düzenleme ve iptalden sonra "İlanlarım" ve ilanın talep listesi yeniden okunur. */
+export function useReviseListing(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ReviseListingInput) => listingsApi.revise(id, input),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: MY_LISTINGS_KEY }), client.invalidateQueries({ queryKey: ['matching', 'listingRequests', id] })]),
+  });
+}
+
+export function useCancelListing(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (reason: string) => listingsApi.cancel(id, reason),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: MY_LISTINGS_KEY }), client.invalidateQueries({ queryKey: ['matching', 'listingRequests', id] })]),
   });
 }

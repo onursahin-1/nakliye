@@ -2,14 +2,16 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
+import { ListingRequests } from '@/features/matching/ListingRequests';
 import { ADR, trailerLabel } from '@/features/preferences/texts';
 import { ErrorNote, Pill } from '@/ui/components';
-import { ClockIcon, TruckIcon } from '@/ui/icons';
+import { ClockIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
 
 import type { ListingStatus, ListingView, StopView } from './api';
 import { clock, dateTime, dayLabel, km, money, windowText } from './format';
 import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } from './ListingUi';
+import { ListingActions } from './ListingActions';
 import { cargoLabel } from './listingModel';
 import { LISTING_STATUS } from './ShipperListings';
 import { useMyListings } from './useListings';
@@ -48,7 +50,7 @@ function banner(listing: ListingView): { title: string; text: string } {
   const texts: Record<ListingStatus, { title: string; text: string }> = {
     published: { title: 'Uygun şoförler ilanını görüyor', text: `Yükleme ${startText(listing.pickup)}’de başlıyor.` },
     matched: { title: 'Bir şoförle eşleşti', text: `Yükleme ${startText(listing.pickup)}’de başlıyor.` },
-    cancelled: { title: 'İlan iptal edildi', text: 'Yük pazarında görünmüyor.' },
+    cancelled: { title: 'İlan iptal edildi', text: listing.cancelReason ? `Gerekçe: ${listing.cancelReason}` : 'Yük pazarında görünmüyor.' },
     expired: { title: 'Yükleme zamanı geçti', text: 'İlan artık yük pazarında görünmüyor.' },
   };
   return texts[listing.status];
@@ -71,7 +73,8 @@ function Detail({ listing }: { listing: ListingView }) {
           <Pill {...LISTING_STATUS[listing.status]} />
         </View>
         <Text style={styles.muted}>
-          Yayınlandı {dateTime(listing.createdAt)} · ≈ {km(listing.distanceKm)}
+          Yayınlandı {dateTime(listing.createdAt)}
+          {listing.revisedAt ? ` · düzenlendi ${dateTime(listing.revisedAt)}` : ''} · ≈ {km(listing.distanceKm)}
         </Text>
       </View>
 
@@ -105,7 +108,9 @@ function Detail({ listing }: { listing: ListingView }) {
         <Row label="Şoföre geçecek" value={money(listing.driverPayout)} strong tone="success" />
       </Card>
 
-      {listing.status === 'published' ? <Requests /> : null}
+      <ListingActions listing={listing} />
+
+      <ListingRequests listingId={listing.id} status={listing.status} />
     </View>
   );
 }
@@ -120,19 +125,6 @@ function CargoRows({ listing }: { listing: ListingView }) {
       <Row label="Dorse" value={trailerLabel(listing.requiredTrailer)} />
       <Row label="ADR" value={adr ? `Sınıf ${adr.number} · ${adr.label}` : 'Gerekmiyor'} />
     </>
-  );
-}
-
-function Requests() {
-  return (
-    <View style={styles.requests}>
-      <SectionTitle>TALEPLER</SectionTitle>
-      <View style={styles.empty}>
-        <TruckIcon size={28} color={colors.textMuted} />
-        <Text style={styles.emptyTitle}>Henüz talep yok</Text>
-        <Text style={styles.emptyText}>Bir şoför bu yükü almak istediğinde talebi burada göreceksin.</Text>
-      </View>
-    </View>
   );
 }
 
@@ -156,8 +148,4 @@ const styles = StyleSheet.create({
   },
   bannerTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   bannerText: { fontSize: 13, color: colors.textSecondary },
-  requests: { marginTop: 10, gap: 8 },
-  empty: { alignItems: 'center', gap: 6, paddingVertical: 22, paddingHorizontal: 16, borderRadius: radius.xl, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.inputBorder },
-  emptyTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
-  emptyText: { fontSize: 14, lineHeight: 20, color: colors.textMuted, textAlign: 'center' },
 });

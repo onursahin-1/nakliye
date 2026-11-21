@@ -35,9 +35,15 @@ export function MyRequestsScreen() {
   );
 }
 
+function noteOf(request: MyRequest): string {
+  if (request.status === 'pending') return remainingText(request.expiresAt);
+  if (request.status === 'superseded') return 'İlan değişti; yeni koşullara bakıp yeniden gönderebilirsin.';
+  return request.jobId ? 'İşi açmak için dokun' : '';
+}
+
 function RequestRow({ request, onOpen }: { request: MyRequest; onOpen: () => void }) {
   const route = request.route;
-  const note = request.status === 'pending' ? remainingText(request.expiresAt) : request.jobId ? 'İşi açmak için dokun' : '';
+  const note = noteOf(request);
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${route.pickupProvince} → ${route.deliveryProvince}`} onPress={onOpen} style={styles.card}>
       <View style={styles.flex}>

@@ -66,7 +66,21 @@ public sealed record ListingView(
     decimal Freight,
     decimal PlatformFee,
     decimal DriverPayout,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? RevisedAt,
+    string? CancelReason);
 
 /// <summary>Yayınlama sonucu; navlun önerilen aralığın altındaysa ekranda hatırlatılır (6a).</summary>
 public sealed record PublishResult(ListingView Listing, bool BelowSuggested);
+
+/// <summary>
+/// UC-09 adım 3: işveren tarihleri, navlunu ve yük bilgisini değiştirir. Yükleme ve teslim yeri değişmez;
+/// yer değişecekse ilan iptal edilip yenisi verilir.
+/// </summary>
+public sealed record ReviseListingInput(
+    DateTimeOffset PickupFrom,
+    DateTimeOffset PickupTo,
+    DateTimeOffset DeliveryFrom,
+    DateTimeOffset DeliveryTo,
+    CargoInput Cargo,
+    decimal Freight);

@@ -18,6 +18,12 @@ public enum JobRequestStatus
     Rejected = 2,
     Expired = 3,
     Withdrawn = 4,
+
+    /// <summary>UC-09 adım 5: işveren ilanı değiştirdi; şoför yeni koşulları görüp yeniden talep gönderir.</summary>
+    Superseded = 5,
+
+    /// <summary>UC-09 2a: işveren ilanı iptal etti.</summary>
+    ListingCancelled = 6,
 }
 
 /// <summary>Bir ilan için şoför talebi veya işveren teklifi. Aynı şoför aynı ilan için tek kayıt alabilir.</summary>
@@ -70,7 +76,7 @@ public sealed class JobRequest : Entity
     /// <summary>UC-04: süresi dolan veya geri çekilen talep aynı ilan için yeniden gönderilebilir; reddedilen gönderilemez.</summary>
     public void Reopen(DateTimeOffset now, DateTimeOffset? notAfter = null)
     {
-        Guard.Against(Status is not (JobRequestStatus.Expired or JobRequestStatus.Withdrawn), "Bu talep yeniden gönderilemez.");
+        Guard.Against(Status is not (JobRequestStatus.Expired or JobRequestStatus.Withdrawn or JobRequestStatus.Superseded), "Bu talep yeniden gönderilemez.");
         Status = JobRequestStatus.Pending;
         CreatedAt = now;
         ExpiresAt = Deadline(Direction, now, notAfter);
@@ -93,6 +99,20 @@ public sealed class JobRequest : Entity
     {
         Guard.InState(Status, JobRequestStatus.Pending, "geri çekme");
         Status = JobRequestStatus.Withdrawn;
+    }
+
+    /// <summary>UC-09 adım 5: ilan değişti; bekleyen talep yeniden onay için kapanır.</summary>
+    public void Supersede()
+    {
+        Guard.InState(Status, JobRequestStatus.Pending, "ilan değişikliği");
+        Status = JobRequestStatus.Superseded;
+    }
+
+    /// <summary>UC-09 2a: ilan iptal edildi.</summary>
+    public void CloseForCancelledListing()
+    {
+        Guard.InState(Status, JobRequestStatus.Pending, "ilan iptali");
+        Status = JobRequestStatus.ListingCancelled;
     }
 
     public void Expire(DateTimeOffset now)

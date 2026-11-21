@@ -82,6 +82,20 @@ export type ListingView = {
   platformFee: number;
   driverPayout: number;
   createdAt: string;
+  /** UC-09: en son düzenlendiği an. */
+  revisedAt: string | null;
+  /** UC-09 2a: iptal gerekçesi. */
+  cancelReason: string | null;
+};
+
+/** UC-09 adım 3: tarihler, yük ve navlun değişir; yerler değişmez. */
+export type ReviseListingInput = {
+  pickupFrom: string;
+  pickupTo: string;
+  deliveryFrom: string;
+  deliveryTo: string;
+  cargo: CreateListingInput['cargo'];
+  freight: number;
 };
 
 export type PublishResult = { listing: ListingView; belowSuggested: boolean };
@@ -94,4 +108,8 @@ export const listingsApi = {
   create: (input: CreateListingInput) =>
     withAccessToken((token) => apiRequest<PublishResult>('/listings', { method: 'POST', body: input, token })),
   mine: () => withAccessToken((token) => apiRequest<ListingView[]>('/me/listings', { token })),
+  revise: (id: string, input: ReviseListingInput) =>
+    withAccessToken((token) => apiRequest<PublishResult>(`/listings/${encodeURIComponent(id)}`, { method: 'PUT', body: input, token })),
+  cancel: (id: string, reason: string) =>
+    withAccessToken((token) => apiRequest<ListingView>(`/listings/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: { reason }, token })),
 };

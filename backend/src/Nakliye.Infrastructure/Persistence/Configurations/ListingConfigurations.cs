@@ -29,6 +29,7 @@ internal sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
         builder.Property(listing => listing.DeliveryRegion).HasConversion<string>().HasMaxLength(30);
         builder.Property(listing => listing.PickupAddress).HasMaxLength(300);
         builder.Property(listing => listing.DeliveryAddress).HasMaxLength(300);
+        builder.Property(listing => listing.CancelReason).HasMaxLength(Listing.MaxCancelReasonLength);
         builder.Property(listing => listing.PickupPoint).HasColumnType(GeographyPoint);
         builder.Property(listing => listing.DeliveryPoint).HasColumnType(GeographyPoint);
 

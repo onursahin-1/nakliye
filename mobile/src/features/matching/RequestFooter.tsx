@@ -5,22 +5,26 @@ import { ApiError } from '@/api/client';
 import { listingStyles } from '@/features/listings/ListingUi';
 import { ErrorNote, PrimaryButton, SecondaryButton } from '@/ui/components';
 
-import type { MyRequest } from './api';
+import type { MyRequest, RequestStatus } from './api';
 import { remainingText } from './matchingModel';
 import { useMyRequests, useSendRequest, useWithdrawRequest } from './useMatching';
 
-type Kind = 'notFit' | 'pending' | 'accepted' | 'rejected' | 'open';
+type Kind = 'notFit' | 'pending' | 'accepted' | 'rejected' | 'cancelled' | 'open';
+
+/** Talep durumu → alttaki bölüm. Tabloda olmayanlar (yok, süresi doldu, geri çekildi, ilan değişti) yeniden gönderilebilir. */
+const KIND_BY_STATUS: Partial<Record<RequestStatus, Kind>> = { pending: 'pending', rejected: 'rejected', listingCancelled: 'cancelled' };
 
 /** Bu ilan için şoförün talebine göre altta ne gösterileceği. */
 export function footerKind(request: MyRequest | undefined, fits: boolean): Kind {
   if (request?.status === 'accepted' && request.jobId) return 'accepted';
-  if (request?.status === 'pending') return 'pending';
-  if (request?.status === 'rejected') return 'rejected';
+  const fixed = request ? KIND_BY_STATUS[request.status] : undefined;
+  if (fixed) return fixed;
   return fits ? 'open' : 'notFit';
 }
 
 const LOCKED_TEXT = {
   rejected: 'İşveren bu ilan için talebini kabul etmedi.',
+  cancelled: 'İşveren bu ilanı iptal etti.',
   notFit: 'Bu ilan aracına ya da tercihlerine uymadığı için talep gönderemezsin.',
 } as const;
 
@@ -36,14 +40,16 @@ export function RequestFooter({ listingId, fits }: { listingId: string; fits: bo
 
   if (kind === 'pending') return <Pending request={request!} />;
   if (kind === 'accepted') return <Accepted jobId={request!.jobId!} />;
-  if (kind === 'open') return <Open listingId={listingId} loading={mine.isPending} />;
+  if (kind === 'open') return <Open listingId={listingId} loading={mine.isPending} changed={request?.status === 'superseded'} />;
   return <Locked text={LOCKED_TEXT[kind]} />;
 }
 
-function Open({ listingId, loading }: { listingId: string; loading: boolean }) {
+/** `changed`: işveren ilanı talepten sonra değiştirdi (UC-09); şoför yeni koşullarla yeniden gönderir. */
+function Open({ listingId, loading, changed }: { listingId: string; loading: boolean; changed: boolean }) {
   const send = useSendRequest();
   return (
     <View>
+      {changed ? <Text style={listingStyles.hint}>İşveren ilanı değiştirdi. Yeni tarih, yük ve ücrete bakıp istersen yeniden gönder.</Text> : null}
       {send.error ? <ErrorNote>{errorText(send.error)}</ErrorNote> : null}
       <PrimaryButton label="İşi al" loading={loading || send.isPending} onPress={() => send.mutate(listingId)} />
     </View>

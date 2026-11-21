@@ -6,7 +6,8 @@ import type { AdrClass, CargoType, TrailerType } from '@/features/preferences/ap
 import { withAccessToken } from '@/stores/authStore';
 
 /** Backend sözleşmesi (UC-04). */
-export type RequestStatus = 'pending' | 'accepted' | 'rejected' | 'withdrawn' | 'expired';
+/** superseded: işveren ilanı değiştirdi, yeniden gönderilebilir (UC-09); listingCancelled: ilan iptal edildi. */
+export type RequestStatus = 'pending' | 'accepted' | 'rejected' | 'withdrawn' | 'expired' | 'superseded' | 'listingCancelled';
 
 export type JobStatus = 'matched' | 'loaded' | 'inTransit' | 'delivered' | 'completed' | 'disputed' | 'cancelled';
 
