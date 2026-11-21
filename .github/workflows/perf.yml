@@ -29,8 +29,8 @@ jobs:
 
       - name: k6 (50 kullanıcı, 60 sn)
         run: |
-          docker run --rm --network host -v "$PWD/tools/perf:/perf" grafana/k6:latest run \
-            --env-file /perf/.env.k6 --summary-export=/perf/k6-summary.json /perf/search.js
+          docker run --rm --network host --env-file tools/perf/.env.k6 -v "$PWD/tools/perf:/perf" grafana/k6:latest run \
+            --summary-export=/perf/k6-summary.json /perf/search.js
 
       - name: Özet
         if: always()
