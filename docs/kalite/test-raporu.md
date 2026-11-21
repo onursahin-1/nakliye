@@ -14,14 +14,14 @@
 | --- | --- | ---: | --- |
 | Birim (Domain + Application) | xUnit | 357 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
-| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 77 | Geçti* |
+| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 78 | Geçti* |
 | Mobil bileşen ve model | Jest + RN Testing Library | 249 | Geçti |
 | Yönetici paneli | Vitest + Testing Library | 70 | Geçti |
 | Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
 | Telefonda uçtan uca | Maestro | — | Planlı |
 
-\* Entegrasyon sayısı bu PR'daki TC-07 (3 durum), TC-08 ve TC-10 ile birlikte. Sonuç PR #14 CI'ında.
+\* Entegrasyon sayısı bu PR'daki TC-07 (3 durum), TC-08 ve TC-10 ile birlikte. PR #14 CI'ında 78/78 geçti (commit `29a573d`).
 
 Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
