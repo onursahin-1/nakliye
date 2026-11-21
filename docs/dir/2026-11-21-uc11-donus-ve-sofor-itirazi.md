@@ -26,4 +26,4 @@
 
 - Backend birim testleri: dönüş yükleri (2 test), şoför itirazı (1 test).
 - Mobil: 249/249 (4 yeni test), typecheck ve lint temiz.
-- CI: [ ] · İnceleyen: [ ]
+- CI (PR #13): yeşil. Birim 357, entegrasyon 73, mimari 4. · İnceleyen: [ ]

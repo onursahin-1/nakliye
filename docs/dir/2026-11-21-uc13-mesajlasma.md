@@ -32,4 +32,4 @@
 - Backend: `MessageServiceTests` (13). Entegrasyon: mesaj → okundu → IBAN uyarısı → yabancı 404.
 - Mobil: 245/245 (4 yeni test). Panel: 70/70 (1 yeni test).
 - McCabe kapısı `ChatScreen`'i 11 olarak yakaladı; mesaj listesi ayrı bileşene ayrıldı.
-- CI: [ ] · İnceleyen: [ ]
+- CI (PR #12): yeşil. Birim 354, entegrasyon 73. · İnceleyen: [ ]
