@@ -224,6 +224,15 @@ public interface IRatingRepository
     Task<IReadOnlyList<RatingSummary>> SummarizeAsync(IReadOnlyCollection<Guid> rateeIds, CancellationToken cancellationToken);
 }
 
+/// <summary>UC-13 iş yazışmaları.</summary>
+public interface IMessageRepository
+{
+    void Add(Message message);
+
+    /// <summary>İşin mesajları, en eskisi önce.</summary>
+    Task<IReadOnlyList<Message>> ListForJobAsync(Guid jobId, CancellationToken cancellationToken);
+}
+
 /// <summary>UC-03 yük pazarı sorgusu (PostGIS ST_DWithin).</summary>
 public interface IMarketQuery
 {

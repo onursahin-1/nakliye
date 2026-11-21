@@ -290,6 +290,17 @@ internal sealed class RatingRepository(AppDbContext db) : IRatingRepository
     }
 }
 
+internal sealed class MessageRepository(AppDbContext db) : IMessageRepository
+{
+    public void Add(Message message) => db.Messages.Add(message);
+
+    public async Task<IReadOnlyList<Message>> ListForJobAsync(Guid jobId, CancellationToken cancellationToken) =>
+        await db.Messages
+            .Where(message => message.JobId == jobId)
+            .OrderBy(message => message.SentAt)
+            .ToListAsync(cancellationToken);
+}
+
 /// <summary>UC-03: yarıçap sorguları geography üzerinde ST_DWithin ile, GiST indeksini kullanarak yapılır.</summary>
 internal sealed class MarketQuery(AppDbContext db) : IMarketQuery
 {
