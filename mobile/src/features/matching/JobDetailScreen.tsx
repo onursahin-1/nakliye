@@ -6,6 +6,9 @@ import { dateTime, km, money, windowText } from '@/features/listings/format';
 import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } from '@/features/listings/ListingUi';
 import { cargoLabel } from '@/features/listings/listingModel';
 import { trailerLabel } from '@/features/preferences/texts';
+import { RatingCard } from '@/features/ratings/RatingCard';
+import { averageText } from '@/features/ratings/ratingModel';
+import { useRatingProfile } from '@/features/ratings/useRatings';
 import { useAuthStore } from '@/stores/authStore';
 import { ErrorNote } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
@@ -54,13 +57,26 @@ function Body({ job }: { job: Job }) {
 
       <JobActions job={job} role={role} />
 
+      <RatingCard
+        jobId={job.id}
+        completed={job.status === 'completed'}
+        rateeId={role === 'driver' ? job.shipper.id : job.driver.id}
+        rateeRole={role === 'driver' ? 'shipper' : 'driver'}
+        rateeName={role === 'driver' ? job.shipper.name : job.driver.name}
+      />
+
       <Card>
         <SectionTitle>GÜZERGAH VE ZAMAN</SectionTitle>
         <RouteTimeline pickup={stop('Yükleme', job.pickup)} delivery={stop('Teslim', job.delivery)} middle={`≈ ${km(job.distanceKm)}`} />
       </Card>
 
-      <Contact title="İŞVEREN" party={job.shipper} />
-      <Contact title="ŞOFÖR" party={job.driver} extra={job.vehicle ? `${job.vehicle.plate} · ${trailerLabel(job.vehicle.trailer)}` : null} />
+      <Contact title="İŞVEREN" party={job.shipper} showRating={role === 'driver'} />
+      <Contact
+        title="ŞOFÖR"
+        party={job.driver}
+        extra={job.vehicle ? `${job.vehicle.plate} · ${trailerLabel(job.vehicle.trailer)}` : null}
+        showRating={role === 'shipper'}
+      />
 
       <Card>
         <SectionTitle>YÜK VE ÜCRET</SectionTitle>
@@ -96,11 +112,12 @@ function Timeline({ events }: { events: JobEvent[] }) {
   );
 }
 
-function Contact({ title, party, extra = null }: { title: string; party: Party; extra?: string | null }) {
+function Contact({ title, party, extra = null, showRating = false }: { title: string; party: Party; extra?: string | null; showRating?: boolean }) {
   return (
     <Card>
       <SectionTitle>{title}</SectionTitle>
       <Text style={styles.name}>{party.name}</Text>
+      {showRating ? <RatingSummaryLine userId={party.id} /> : null}
       {party.contactName ? <Text style={styles.muted}>Yetkili: {party.contactName}</Text> : null}
       {extra ? <Text style={styles.muted}>{extra}</Text> : null}
       <Text selectable style={styles.phone}>
@@ -108,6 +125,13 @@ function Contact({ title, party, extra = null }: { title: string; party: Party; 
       </Text>
     </Card>
   );
+}
+
+/** UC-06 adım 5: karşı tarafın profil ortalaması. Yüklenemezse hiçbir şey gösterilmez. */
+function RatingSummaryLine({ userId }: { userId: string }) {
+  const profile = useRatingProfile(userId);
+  if (!profile.data) return null;
+  return <Text style={styles.rating}>{averageText(profile.data.average, profile.data.count)}</Text>;
 }
 
 const styles = StyleSheet.create({
@@ -120,5 +144,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 17, fontWeight: '600', color: colors.text },
   muted: { fontSize: 14, color: colors.textMuted },
   phone: { fontSize: 18, fontWeight: '700', color: colors.link },
+  rating: { fontSize: 14, fontWeight: '600', color: colors.accent },
   event: { gap: 2, paddingVertical: 4 },
 });

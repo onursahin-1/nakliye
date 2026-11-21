@@ -207,6 +207,8 @@ export function sampleMarketListing(overrides: Record<string, unknown> = {}) {
     fits: true,
     unmet: [],
     createdAt: '2026-10-27T10:00:00Z',
+    shipperRating: null,
+    shipperRatingCount: 0,
     ...overrides,
   };
 }

@@ -12,3 +12,4 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-10-26 | Hesap yönetimi ve UC-01 yük tercihleri (backend + panel + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-26-hesap-yonetimi-uc01.md](2026-10-26-hesap-yonetimi-uc01.md) |
 | 2026-10-27 | UC-02 yük ilanı oluşturma (backend + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-27-uc02-ilan-olusturma.md](2026-10-27-uc02-ilan-olusturma.md) |
 | 2026-10-27 | UC-03 güzergaha göre yük arama (backend + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-27-uc03-yuk-arama.md](2026-10-27-uc03-yuk-arama.md) |
+| 2026-11-21 | UC-06 karşılıklı puanlama (backend + mobil), eksik iş rotaları | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc06-puanlama.md](2026-11-21-uc06-puanlama.md) |

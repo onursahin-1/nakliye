@@ -41,6 +41,8 @@ export default function RootLayout() {
           <Stack.Screen name="ilan/[id]" />
           <Stack.Screen name="pazar/index" />
           <Stack.Screen name="pazar/[id]" />
+          <Stack.Screen name="taleplerim" />
+          <Stack.Screen name="is/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="giris" />

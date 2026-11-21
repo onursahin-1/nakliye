@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Market;
+using Nakliye.Application.Ratings;
 using Nakliye.Domain.Auth;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
@@ -232,6 +233,42 @@ internal sealed class JobRepository(AppDbContext db) : IJobRepository
                && listing.PickupFrom < windowEnd
                && windowStart < listing.DeliveryTo
          select job.Id).AnyAsync(cancellationToken);
+}
+
+internal sealed class RatingRepository(AppDbContext db) : IRatingRepository
+{
+    public void Add(Rating rating) => db.Ratings.Add(rating);
+
+    public Task<Rating?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Ratings.SingleOrDefaultAsync(rating => rating.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<Rating>> ListForJobAsync(Guid jobId, CancellationToken cancellationToken) =>
+        await db.Ratings
+            .Where(rating => rating.JobId == jobId)
+            .OrderBy(rating => rating.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Rating>> ListForRateeAsync(Guid rateeId, CancellationToken cancellationToken) =>
+        await db.Ratings
+            .Where(rating => rating.RateeId == rateeId)
+            .OrderByDescending(rating => rating.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<RatingSummary>> SummarizeAsync(IReadOnlyCollection<Guid> rateeIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(rateeIds);
+        if (rateeIds.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await db.Ratings
+            .Where(rating => rateeIds.Contains(rating.RateeId))
+            .GroupBy(rating => rating.RateeId)
+            .Select(group => new { UserId = group.Key, Average = group.Average(rating => (double)rating.Overall), Count = group.Count() })
+            .ToListAsync(cancellationToken);
+        return rows.Select(row => new RatingSummary(row.UserId, Math.Round(row.Average, 1), row.Count)).ToList();
+    }
 }
 
 /// <summary>UC-03: yarıçap sorguları geography üzerinde ST_DWithin ile, GiST indeksini kullanarak yapılır.</summary>

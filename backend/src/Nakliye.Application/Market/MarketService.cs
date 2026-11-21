@@ -1,6 +1,7 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Application.Listings;
+using Nakliye.Application.Ratings;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Freight;
 using Nakliye.Domain.Listings;
@@ -20,6 +21,7 @@ public sealed class MarketService(
     ICompanyRepository companies,
     IListingRepository listings,
     IMarketQuery market,
+    IRatingRepository ratings,
     PricingSettings pricing,
     IClock clock)
 {
@@ -42,9 +44,9 @@ public sealed class MarketService(
         var criteria = Criteria(input);
         var fit = await DriverFitAsync(driverId, cancellationToken);
         var hits = await market.SearchAsync(criteria, cancellationToken);
-        var names = await CompanyNamesAsync(hits.Select(hit => hit.Listing.ShipperId), cancellationToken);
+        var shippers = await ShippersAsync(hits.Select(hit => hit.Listing.ShipperId), cancellationToken);
 
-        var all = hits.Select(hit => ToView(hit.Listing, hit.DistanceToPickupKm, fit, names)).ToList();
+        var all = hits.Select(hit => ToView(hit.Listing, hit.DistanceToPickupKm, fit, shippers)).ToList();
         var shown = input.MatchOnly ? all.Where(view => view.Fits).ToList() : all;
         return new MarketPage(fit is not null, Sort(shown, input.Sort), all.Count - shown.Count);
     }
@@ -61,16 +63,16 @@ public sealed class MarketService(
 
         var fit = await DriverFitAsync(driverId, cancellationToken);
         var returns = await ReturnLoadsAsync(listing, fit, cancellationToken);
-        var names = await CompanyNamesAsync(returns.Select(hit => hit.Listing.ShipperId).Append(listing.ShipperId), cancellationToken);
+        var shippers = await ShippersAsync(returns.Select(hit => hit.Listing.ShipperId).Append(listing.ShipperId), cancellationToken);
         var away = origin is null ? 0 : Geo.StraightKm(origin, listing.PickupPoint);
 
         return new MarketDetailView(
-            ToView(listing, away, fit, names),
+            ToView(listing, away, fit, shippers),
             Listing.MinTransitHours(listing.DistanceKm),
             pricing.PlatformFeeRate,
             fit is null ? [] : ListingFit.Check(listing, fit),
             fit is null ? null : new DriverFitView(fit.Trailer, fit.CapacityTons, fit.CargoTypes, fit.AdrClasses, fit.AdrDocumentValid, fit.Regions, fit.MaxDistanceKm),
-            returns.Select(hit => ToView(hit.Listing, hit.DistanceToPickupKm, fit, names)).ToList());
+            returns.Select(hit => ToView(hit.Listing, hit.DistanceToPickupKm, fit, shippers)).ToList());
     }
 
     private async Task LoadDriverAsync(Guid driverId, CancellationToken cancellationToken)
@@ -162,11 +164,15 @@ public sealed class MarketService(
             .ToList();
     }
 
-    private async Task<IReadOnlyDictionary<Guid, string>> CompanyNamesAsync(IEnumerable<Guid> shipperIds, CancellationToken cancellationToken)
+    /// <summary>İlanlardaki işverenlerin firma adı ve puan özeti (UC-06).</summary>
+    private async Task<ShipperInfo> ShippersAsync(IEnumerable<Guid> shipperIds, CancellationToken cancellationToken)
     {
         var ids = shipperIds.Distinct().ToList();
         var list = await companies.ListAsync(ids, cancellationToken);
-        return list.ToDictionary(company => company.UserId, company => company.Name);
+        var summaries = await ratings.SummarizeAsync(ids, cancellationToken);
+        return new ShipperInfo(
+            list.ToDictionary(company => company.UserId, company => company.Name),
+            summaries.ToDictionary(summary => summary.UserId));
     }
 
     private static List<MarketListingView> Sort(List<MarketListingView> items, MarketSort sort) => sort switch
@@ -174,13 +180,19 @@ public sealed class MarketService(
         MarketSort.Payout => items.OrderByDescending(view => view.DriverPayout).ToList(),
         MarketSort.PerKm => items.OrderByDescending(view => view.PayoutPerKm).ToList(),
         MarketSort.Earliest => items.OrderBy(view => view.Pickup.From).ToList(),
+        MarketSort.ShipperRating => items
+            .OrderByDescending(view => view.ShipperRating ?? 0)
+            .ThenByDescending(view => view.ShipperRatingCount)
+            .ThenBy(view => view.DistanceToPickupKm)
+            .ToList(),
         _ => items.OrderBy(view => view.DistanceToPickupKm).ToList(),
     };
 
-    private MarketListingView ToView(Listing listing, double awayKm, DriverFit? fit, IReadOnlyDictionary<Guid, string> names)
+    private MarketListingView ToView(Listing listing, double awayKm, DriverFit? fit, ShipperInfo shippers)
     {
         var split = FreightPricing.Split(listing.Freight, pricing.PlatformFeeRate);
         var unmet = fit is null ? [] : ListingFit.Unmet(listing, fit);
+        var rating = shippers.Ratings.GetValueOrDefault(listing.ShipperId);
         return new MarketListingView(
             listing.Id,
             new MarketStop(listing.PickupProvince, listing.PickupDistrict, listing.PickupRegion,
@@ -198,12 +210,16 @@ public sealed class MarketService(
             split.DriverPayout,
             decimal.Round(split.DriverPayout / listing.DistanceKm, 2),
             Math.Round(awayKm, 1),
-            names.TryGetValue(listing.ShipperId, out var name) ? name : string.Empty,
+            shippers.Names.TryGetValue(listing.ShipperId, out var name) ? name : string.Empty,
             fit is not null && unmet.Count == 0,
             unmet,
-            listing.CreatedAt);
+            listing.CreatedAt,
+            rating?.Average,
+            rating?.Count ?? 0);
     }
 
     /// <summary>Yaklaşık 1 km: açık adres eşleşmeden önce paylaşılmaz.</summary>
     private static double Rough(double degrees) => Math.Round(degrees, 2);
+
+    private sealed record ShipperInfo(Dictionary<Guid, string> Names, Dictionary<Guid, RatingSummary> Ratings);
 }
