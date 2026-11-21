@@ -80,7 +80,8 @@ public sealed class OfferService(
         var request = Offer(existing.FirstOrDefault(item => item.DriverId == driverId), listing, driverId, now);
         // Aynı şoföre aynı anda iki teklif giderse (ilan, şoför) tekil indeksi ikincisini Conflict ile durdurur.
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        var summary = (await ratings.SummarizeAsync([driverId], cancellationToken)).FirstOrDefault();
+        var summaries = await ratings.SummarizeAsync([driverId], cancellationToken);
+        var summary = summaries.Count > 0 ? summaries[0] : null;
         return await ViewOfAsync(driverId, request, summary, cancellationToken);
     }
 
