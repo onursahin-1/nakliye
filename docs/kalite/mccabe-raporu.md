@@ -1,7 +1,7 @@
 # Faz 4 (iii) · Modül bazında McCabe karmaşıklığı
 
 - **Tarih:** 21 Kasım 2026
-- **Ölçülen kod:** `feature/UC-14-itiraz` dalı (UC-01–UC-08, UC-06, UC-12, UC-14)
+- **Ölçülen kod:** `feature/FR-16-bildirimler` dalı (UC-01–UC-15 ve FR-16 bildirimler)
 - **Hazırlayan:** Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-mccabe.md`)
 - **Ham tablolar:** [`mccabe-olcum.md`](mccabe-olcum.md). Yeniden üretmek için:
 
@@ -39,38 +39,38 @@ Projede iki ölçüm var:
 
 ## 2. Sonuçlar
 
-**1.672 fonksiyon, 11.819 satır kod (NLOC). Hiçbir fonksiyon 10'u aşmıyor.**
+**1.984 fonksiyon, 13.830 satır kod (NLOC). Hiçbir fonksiyon 10'u aşmıyor.**
 
 | Bant | 1–4 | 5–7 | 8–10 | > 10 |
 | --- | ---: | ---: | ---: | ---: |
-| Fonksiyon | 1.515 (%90,6) | 134 (%8,0) | 23 (%1,4) | 0 |
+| Fonksiyon | 1.796 (%90,5) | 158 (%8,0) | 30 (%1,5) | 0 |
 
 Katman ve uygulama bazında:
 
 | Bölüm | Fonksiyon | Ort. CCN | En yüksek | 8–10 arası |
 | --- | ---: | ---: | ---: | ---: |
-| Backend · Domain | 150 | 1,41 | 6 | 0 |
-| Backend · Application | 179 | 2,84 | 8 | 2 |
-| Backend · Infrastructure | 139 | 1,60 | 8 | 2 |
-| Backend · Api | 42 | 1,79 | 4 | 0 |
-| Mobil | 883 | 2,00 | 10 | 14 |
-| Yönetici paneli | 279 | 2,11 | 10 | 5 |
+| Backend · Domain | 167 | 1,39 | 6 | 0 |
+| Backend · Application | 248 | 2,73 | 8 | 5 |
+| Backend · Infrastructure | 165 | 1,67 | 8 | 2 |
+| Backend · Api | 47 | 1,77 | 4 | 0 |
+| Mobil | 1.069 | 1,98 | 10 | 18 |
+| Yönetici paneli | 288 | 2,11 | 10 | 5 |
 
-Klasör düzeyindeki ayrıntı (51 modül) ham tablolarda.
+Klasör düzeyindeki ayrıntı (58 modül) ham tablolarda.
 
 ## 3. Yorum
 
 **Katmanlar beklendiği gibi ayrışıyor.**
-- **Domain (ort. 1,41):** En sade katman. Kurallar `Guard` yardımcısıyla tek satırlık kontrollere bölünmüş. Durum
+- **Domain (ort. 1,39):** En sade katman. Kurallar `Guard` yardımcısıyla tek satırlık kontrollere bölünmüş. Durum
   geçişleri `if` zinciri yerine bir tabloyla (`Job.AllowedTransitions`) tanımlandığı için `Job` sınıfı en çok kuralı
   taşıdığı hâlde en yüksek değeri 4.
-- **Application (ort. 2,84):** İş akışının kurulduğu katman olduğu için en yüksek ortalama burada. Yine de en yüksek
+- **Application (ort. 2,73):** İş akışının kurulduğu katman olduğu için en yüksek ortalama burada. Yine de en yüksek
   değer 8. Akışlar küçük özel metotlara bölünmüş: ör. `DisputeService.DecideAsync` (2) doğrulamayı
   `ValidateDecision`'a (6), para hareketini `MovePaymentAsync`'e bırakıyor.
 - **Infrastructure ve Api (≤ 1,8):** Ayrıntıyı EF Core ve ASP.NET üstleniyor. Uç noktalar yalnızca servis çağırıyor.
 
 **Kullanıcı arayüzünde değerler daha yüksek, ama nedeni dallanan mantık değil, ekran koşulları.**
-- 8–10 bandındaki 19 arayüz fonksiyonunun çoğu React bileşeni: `Results`, `DocumentsForm`, `SheetBody`, `ListingForm`.
+- 8–10 bandındaki 23 arayüz fonksiyonunun çoğu React bileşeni: `Results`, `DocumentsForm`, `SheetBody`, `ListingForm`.
 - Puanı yükselten şey JSX içindeki "yükleniyor / hata / boş / veri" koşulları (`cond ? <A/> : null`).
 - Bu kod okunması kolay olsa da her koşul ayrı bir ekran durumu demek ve ayrı bir test gerektiriyor. Bileşen testleri
   bu durumları tek tek kapsıyor (ör. `MarketScreen.test.tsx`: sonuç yok, konum izni yok, uygun olmayan ilan).
@@ -120,9 +120,10 @@ Dört yolun dördü de birim testlerle kapsanıyor. Süre koşulu ayrıca sını
 
 ## 6. Sonuç
 
-- Tüm modüller McCabe'nin "basit" bandında (≤ 10). Fonksiyonların %90,6'sı 1–4 aralığında.
+- Tüm modüller McCabe'nin "basit" bandında (≤ 10). Fonksiyonların %90,5'i 1–4 aralığında.
 - Eşik her PR'da otomatik denetlendiği için karmaşıklık proje büyüdükçe artmadı: UC-06 ve UC-14 eklendikten sonra da
-  aşan fonksiyon yok.
+  aşan fonksiyon yok. İlk ölçümden (UC-14 dalı, 1.672 fonksiyon) bu yana UC-09, UC-10, UC-11, UC-13, UC-15 ve FR-16
+  eklendi; ortalama ve bantların oranı neredeyse aynı kaldı. Yeni bildirim modülü (98 fonksiyon) en fazla 7.
 - Eşiğe yakın iki fonksiyon için öneriler yukarıda. Bu sprintte biri düzeltildi.
 
 ## Kaynaklar
