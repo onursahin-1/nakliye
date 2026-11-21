@@ -36,6 +36,23 @@ export type MyRequest = {
   driverPayout: number;
   companyName: string;
   jobId: string | null;
+  /** UC-10: işverenden gelen teklif mi, şoförün kendi talebi mi. */
+  direction: RequestDirection;
+};
+
+export type RequestDirection = 'driverRequest' | 'shipperOffer';
+
+/** UC-10 adım 2: ilana uyan, o tarihlerde boş şoför. Telefon gelmez. */
+export type Candidate = {
+  driverId: string;
+  name: string;
+  trailer: TrailerType;
+  capacityTons: number;
+  rating: number | null;
+  ratingCount: number;
+  requestId: string | null;
+  requestStatus: RequestStatus | null;
+  requestDirection: RequestDirection | null;
 };
 
 /** İşverenin gördüğü talep; şoförün telefonu eşleşmeden önce gelmez. */
@@ -48,6 +65,7 @@ export type ListingRequest = {
   driverName: string;
   trailer: TrailerType | null;
   capacityTons: number | null;
+  direction: RequestDirection;
 };
 
 export type Party = { id: string; name: string; contactName: string | null; phone: string };
@@ -126,6 +144,11 @@ export const matchingApi = {
   reject: (listingId: string, requestId: string) =>
     withAccessToken((token) => apiRequest<void>(`/listings/${id(listingId)}/requests/${id(requestId)}/reject`, { method: 'POST', token })),
   myJobs: () => withAccessToken((token) => apiRequest<Job[]>('/me/jobs', { token })),
+  candidates: (listingId: string) => withAccessToken((token) => apiRequest<Candidate[]>(`/listings/${id(listingId)}/candidates`, { token })),
+  offer: (listingId: string, driverId: string) =>
+    withAccessToken((token) => apiRequest<Candidate>(`/listings/${id(listingId)}/offers`, { method: 'POST', body: { driverId }, token })),
+  acceptOffer: (requestId: string) => withAccessToken((token) => apiRequest<Job>(`/me/offers/${id(requestId)}/accept`, { method: 'POST', token })),
+  declineOffer: (requestId: string) => withAccessToken((token) => apiRequest<void>(`/me/offers/${id(requestId)}/decline`, { method: 'POST', token })),
   job: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}`, { token })),
 };
 

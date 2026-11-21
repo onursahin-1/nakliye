@@ -50,6 +50,32 @@ export function useAnswerRequest(listingId: string) {
   return { approve, reject };
 }
 
+const candidatesKey = (listingId: string) => ['matching', 'candidates', listingId] as const;
+
+/** UC-10 adım 2: uygun şoförler. */
+export function useCandidates(listingId: string) {
+  return useQuery({ queryKey: candidatesKey(listingId), queryFn: () => matchingApi.candidates(listingId) });
+}
+
+/** UC-10 adım 4: teklif gider; liste ve ilanın talepleri yenilenir. */
+export function useSendOffer(listingId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (driverId: string) => matchingApi.offer(listingId, driverId),
+    onSettled: () =>
+      Promise.all([client.invalidateQueries({ queryKey: candidatesKey(listingId) }), client.invalidateQueries({ queryKey: listingRequestsKey(listingId) })]),
+  });
+}
+
+/** UC-10 adım 6 / 6a: şoför teklifi kabul eder ya da reddeder. */
+export function useAnswerOffer() {
+  const client = useQueryClient();
+  const refresh = () => Promise.all([client.invalidateQueries({ queryKey: MY_REQUESTS_KEY }), client.invalidateQueries({ queryKey: MY_JOBS_KEY })]);
+  const accept = useMutation({ mutationFn: (requestId: string) => matchingApi.acceptOffer(requestId), onSettled: refresh });
+  const decline = useMutation({ mutationFn: (requestId: string) => matchingApi.declineOffer(requestId), onSettled: refresh });
+  return { accept, decline };
+}
+
 export function useMyJobs(enabled = true) {
   return useQuery({ queryKey: MY_JOBS_KEY, queryFn: matchingApi.myJobs, enabled });
 }

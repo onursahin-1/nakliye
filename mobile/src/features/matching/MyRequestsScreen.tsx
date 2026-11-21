@@ -36,6 +36,7 @@ export function MyRequestsScreen() {
 }
 
 function noteOf(request: MyRequest): string {
+  if (request.status === 'pending' && request.direction === 'shipperOffer') return `İşverenden teklif · ${remainingText(request.expiresAt)} · yanıtlamak için dokun`;
   if (request.status === 'pending') return remainingText(request.expiresAt);
   if (request.status === 'superseded') return 'İlan değişti; yeni koşullara bakıp yeniden gönderebilirsin.';
   return request.jobId ? 'İşi açmak için dokun' : '';
