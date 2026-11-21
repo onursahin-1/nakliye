@@ -173,6 +173,8 @@ export function sampleListing(overrides: Record<string, unknown> = {}) {
     platformFee: 555,
     driverPayout: 17945,
     createdAt: '2026-10-27T10:00:00Z',
+    revisedAt: null,
+    cancelReason: null,
     ...overrides,
   };
 }

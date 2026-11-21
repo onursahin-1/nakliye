@@ -5,7 +5,9 @@ using Nakliye.Infrastructure.Auth;
 
 namespace Nakliye.Api.Endpoints;
 
-/// <summary>UC-02: il/ilçe listesi, mesafe ve fiyat hesabı, ilan oluşturma, işverenin ilanları.</summary>
+public sealed record CancelListingRequest(string Reason);
+
+/// <summary>UC-02 ve UC-09: il/ilçe listesi, mesafe ve fiyat hesabı, ilan oluşturma, düzenleme ve iptal, işverenin ilanları.</summary>
 internal static class ListingEndpoints
 {
     public static IEndpointRouteBuilder MapListingEndpoints(this IEndpointRouteBuilder app)
@@ -31,6 +33,14 @@ internal static class ListingEndpoints
                 return Results.Created($"/listings/{result.Listing.Id}", result);
             })
             .WithSummary("İlanı doğrular ve yayınlar. Yalnızca onaylı (aktif) işveren hesabı yayınlayabilir.");
+
+        listings.MapPut("/{id:guid}", (Guid id, ReviseListingInput body, ClaimsPrincipal principal, ListingService service, CancellationToken ct) =>
+                service.UpdateAsync(UserId(principal), id, body, ct))
+            .WithSummary("UC-09: yayındaki ilanın tarihlerini, yükünü ve navlununu UC-02 kurallarıyla günceller (yerler değişmez); bekleyen talepler yeniden onay için kapanır. Eşleşmiş ilan 409.");
+
+        listings.MapPost("/{id:guid}/cancel", (Guid id, CancelListingRequest body, ClaimsPrincipal principal, ListingService service, CancellationToken ct) =>
+                service.CancelAsync(UserId(principal), id, body.Reason, ct))
+            .WithSummary("UC-09 2a: işveren ilanı gerekçesiyle iptal eder; bekleyen talepler kapanır. Eşleşmiş ilan 409.");
 
         app.MapGet("/me/listings", (ClaimsPrincipal principal, ListingService service, CancellationToken ct) =>
                 service.ListMineAsync(UserId(principal), ct))

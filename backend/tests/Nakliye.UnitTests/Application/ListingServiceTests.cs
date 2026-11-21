@@ -65,7 +65,7 @@ internal sealed class ListingTestContext
         }
 
         Users.Add(User);
-        Service = new ListingService(Users, Listings, new FakePlaceDirectory(), Routes, Pricing, UnitOfWork, Clock);
+        Service = new ListingService(Users, Listings, Requests, new FakePlaceDirectory(), Routes, Pricing, UnitOfWork, Clock);
     }
 
     public User User { get; }
@@ -75,6 +75,8 @@ internal sealed class ListingTestContext
     public FakeUserRepository Users { get; } = new();
 
     public FakeListingRepository Listings { get; } = new();
+
+    public FakeJobRequestRepository Requests { get; } = new();
 
     public FakeRouteDistance Routes { get; } = new();
 

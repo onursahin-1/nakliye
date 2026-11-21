@@ -487,6 +487,11 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("adr_class");
 
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("cancel_reason");
+
                     b.Property<string>("CargoType")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -594,6 +599,10 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ShipperId")
                         .HasColumnType("uuid")
                         .HasColumnName("shipper_id");
+
+                    b.Property<DateTimeOffset?>("RevisedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revised_at");
 
                     b.Property<string>("Status")
                         .IsRequired()

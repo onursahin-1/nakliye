@@ -1,5 +1,6 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
+using Nakliye.Application.Matching;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Freight;
 using Nakliye.Domain.Listings;
@@ -9,12 +10,13 @@ using NetTopologySuite.Geometries;
 namespace Nakliye.Application.Listings;
 
 /// <summary>
-/// UC-02: işveren yük ilanı oluşturur. Mesafe, önerilen fiyat ve platform payı sunucuda hesaplanır;
-/// istemcinin gönderdiği mesafeye güvenilmez.
+/// UC-02: işveren yük ilanı oluşturur; UC-09: eşleşmeden önce düzenler ya da gerekçesiyle iptal eder.
+/// Mesafe, önerilen fiyat ve platform payı sunucuda hesaplanır; istemcinin gönderdiği mesafeye güvenilmez.
 /// </summary>
 public sealed class ListingService(
     IUserRepository users,
     IListingRepository listings,
+    IJobRequestRepository requests,
     IPlaceDirectory places,
     IRouteDistance routes,
     PricingSettings pricing,
@@ -23,6 +25,8 @@ public sealed class ListingService(
 {
     /// <summary>Haritadaki iğne, seçilen ilçenin merkezinden en fazla bu kadar uzak olabilir.</summary>
     public const double MaxPinDistanceKm = 40;
+
+    public const int MinCancelReasonLength = 5;
 
     public IReadOnlyList<Province> Provinces => places.Provinces;
 
@@ -53,18 +57,100 @@ public sealed class ListingService(
         ArgumentNullException.ThrowIfNull(input.Pickup);
         ArgumentNullException.ThrowIfNull(input.Delivery);
         ArgumentNullException.ThrowIfNull(input.Cargo);
+        await LoadActiveShipperAsync(shipperId, cancellationToken);
+        var draft = await DraftOfAsync(input, cancellationToken);
+        var listing = Listing.Publish(shipperId, draft, clock.UtcNow);
+        listings.Add(listing);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return ResultOf(listing);
+    }
+
+    /// <summary>
+    /// UC-09 adım 2–5: tarihler, yük ve navlun UC-02 kurallarıyla yeniden doğrulanır. Bekleyen şoför talepleri "ilan değişti"
+    /// olarak kapanır; şoför yeni koşulları görüp yeniden talep gönderir (yeniden onay).
+    /// </summary>
+    public async Task<PublishResult> UpdateAsync(Guid shipperId, Guid listingId, ReviseListingInput input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(input.Cargo);
+        await LoadActiveShipperAsync(shipperId, cancellationToken);
+        var listing = await OpenListingAsync(shipperId, listingId, "düzenlenemez", cancellationToken);
+        var now = clock.UtcNow;
+        listing.Revise(RevisedDraft(listing, input), now);
+        await CloseRequestsAsync(listing.Id, now, request => request.Supersede(), cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return ResultOf(listing);
+    }
+
+    /// <summary>UC-09 2a: işveren gerekçesiyle iptal eder; bekleyen talepler "ilan iptal edildi" olarak kapanır.</summary>
+    public async Task<ListingView> CancelAsync(Guid shipperId, Guid listingId, string reason, CancellationToken cancellationToken)
+    {
+        await LoadShipperAsync(shipperId, cancellationToken);
+        var listing = await OpenListingAsync(shipperId, listingId, "iptal edilemez", cancellationToken);
+        var text = (reason ?? string.Empty).Trim();
+        if (text.Length is < MinCancelReasonLength or > Listing.MaxCancelReasonLength)
+        {
+            throw new AppException(AppErrorCode.Validation, $"İptal gerekçesi {MinCancelReasonLength} ile {Listing.MaxCancelReasonLength} karakter arasında olmalı.");
+        }
+
+        var now = clock.UtcNow;
+        listing.Cancel(text);
+        await CloseRequestsAsync(listing.Id, now, request => request.CloseForCancelledListing(), cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return ToView(listing);
+    }
+
+    public async Task<IReadOnlyList<ListingView>> ListMineAsync(Guid shipperId, CancellationToken cancellationToken)
+    {
+        await LoadShipperAsync(shipperId, cancellationToken);
+        var mine = await listings.ListByShipperAsync(shipperId, cancellationToken);
+        return mine.Select(ToView).ToList();
+    }
+
+    private async Task LoadActiveShipperAsync(Guid shipperId, CancellationToken cancellationToken)
+    {
         var shipper = await LoadShipperAsync(shipperId, cancellationToken);
         if (shipper.Status != UserStatus.Active)
         {
             throw new AppException(AppErrorCode.Forbidden, "Hesabın onaylanınca ilan yayınlayabilirsin.");
         }
+    }
 
+    /// <summary>İşverenin yayındaki ilanı. Başkasının ilanı 404 (R2); eşleşmiş ya da kapanmış ilan 409 (UC-09 1a).</summary>
+    private async Task<Listing> OpenListingAsync(Guid shipperId, Guid listingId, string action, CancellationToken cancellationToken)
+    {
+        var listing = await listings.FindAsync(listingId, cancellationToken);
+        if (listing is null || listing.ShipperId != shipperId)
+        {
+            throw new AppException(AppErrorCode.NotFound, "İlan bulunamadı.");
+        }
+
+        return listing.Status == ListingStatus.Published
+            ? listing
+            : throw new AppException(AppErrorCode.Conflict, $"Eşleşmiş ya da kapanmış ilan {action}. Eşleşmiş işte sorun varsa iş ekranından itiraz açabilirsin.");
+    }
+
+    /// <summary>İlanın bekleyen talepleri; süresi geçmiş olanlar önce düşürülür.</summary>
+    private async Task CloseRequestsAsync(Guid listingId, DateTimeOffset now, Action<JobRequest> close, CancellationToken cancellationToken)
+    {
+        var list = await requests.ListForListingAsync(listingId, cancellationToken);
+        RequestExpiry.Apply(list, now);
+        foreach (var request in list.Where(request => request.Status == JobRequestStatus.Pending))
+        {
+            close(request);
+        }
+    }
+
+    private async Task<ListingDraft> DraftOfAsync(CreateListingInput input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input.Pickup);
+        ArgumentNullException.ThrowIfNull(input.Delivery);
+        ArgumentNullException.ThrowIfNull(input.Cargo);
         var (pickupDistrict, pickupPoint) = Locate(input.Pickup.DistrictId, input.Pickup.Pin, "Yükleme");
         var (deliveryDistrict, deliveryPoint) = Locate(input.Delivery.DistrictId, input.Delivery.Pin, "Teslim");
         var route = await routes.MeasureAsync(pickupPoint, deliveryPoint, cancellationToken);
-
         var cargo = input.Cargo;
-        var draft = new ListingDraft(
+        return new ListingDraft(
             Stop(pickupDistrict, pickupPoint, input.Pickup),
             Stop(deliveryDistrict, deliveryPoint, input.Delivery),
             cargo.CargoType,
@@ -74,19 +160,28 @@ public sealed class ListingService(
             cargo.AdrClass,
             input.Freight,
             route.RoadKm);
-        var listing = Listing.Publish(shipperId, draft, clock.UtcNow);
-        listings.Add(listing);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-
-        var price = Suggest(route.RoadKm, cargo.RequiredTrailer, cargo.AdrClass is not null);
-        return new PublishResult(ToView(listing), price.IsBelow(listing.Freight));
     }
 
-    public async Task<IReadOnlyList<ListingView>> ListMineAsync(Guid shipperId, CancellationToken cancellationToken)
+    /// <summary>Yerler ve mesafe ilandan; tarihler, yük ve navlun yeni girdiden.</summary>
+    private static ListingDraft RevisedDraft(Listing listing, ReviseListingInput input) =>
+        new(
+            new ListingStop(listing.PickupProvince, listing.PickupDistrict, listing.PickupRegion, listing.PickupAddress,
+                listing.PickupPoint, input.PickupFrom, input.PickupTo),
+            new ListingStop(listing.DeliveryProvince, listing.DeliveryDistrict, listing.DeliveryRegion, listing.DeliveryAddress,
+                listing.DeliveryPoint, input.DeliveryFrom, input.DeliveryTo),
+            input.Cargo.CargoType,
+            input.Cargo.WeightTons,
+            input.Cargo.PalletCount,
+            input.Cargo.RequiredTrailer,
+            input.Cargo.AdrClass,
+            input.Freight,
+            listing.DistanceKm);
+
+    /// <summary>Navlun önerilen aralığın altındaysa ekranda hatırlatılır (UC-02 6a).</summary>
+    private PublishResult ResultOf(Listing listing)
     {
-        await LoadShipperAsync(shipperId, cancellationToken);
-        var mine = await listings.ListByShipperAsync(shipperId, cancellationToken);
-        return mine.Select(ToView).ToList();
+        var price = Suggest(listing.DistanceKm, listing.RequiredTrailer, listing.AdrClass is not null);
+        return new PublishResult(ToView(listing), price.IsBelow(listing.Freight));
     }
 
     private async Task<User> LoadShipperAsync(Guid shipperId, CancellationToken cancellationToken)
@@ -151,6 +246,8 @@ public sealed class ListingService(
             listing.Freight,
             split.PlatformFee,
             split.DriverPayout,
-            listing.CreatedAt);
+            listing.CreatedAt,
+            listing.RevisedAt,
+            listing.CancelReason);
     }
 }

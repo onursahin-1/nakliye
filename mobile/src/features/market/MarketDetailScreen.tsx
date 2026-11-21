@@ -3,10 +3,11 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { ApiError } from '@/api/client';
 import { dateTime, km, money, windowText } from '@/features/listings/format';
-import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar, listingStyles } from '@/features/listings/ListingUi';
+import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } from '@/features/listings/ListingUi';
 import { cargoLabel } from '@/features/listings/listingModel';
 import { ADR, trailerLabel } from '@/features/preferences/texts';
-import { ErrorNote, PrimaryButton } from '@/ui/components';
+import { RequestFooter } from '@/features/matching/RequestFooter';
+import { ErrorNote } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
 
 import type { Coordinates, MarketDetail, MarketListing } from './api';
@@ -15,21 +16,14 @@ import { useMarketDetail } from './useMarket';
 
 type Props = { id: string; origin: Coordinates | null };
 
-/** UC-03 adım 6: şoförün gördüğü ilan detayı (tasarım: pano 34). Talep gönderme UC-04 ile açılacak. */
+/** UC-03 adım 6: şoförün gördüğü ilan detayı (tasarım: pano 34); altta UC-04 "İşi al". */
 export function MarketDetailScreen({ id, origin }: Props) {
   const router = useRouter();
   const detail = useMarketDetail(id, origin);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/pazar'));
   const fits = detail.data?.listing.fits ?? false;
 
-  const footer = detail.data ? (
-    <View>
-      <PrimaryButton label="İşi al" disabled onPress={() => undefined} />
-      <Text style={listingStyles.hint}>
-        {fits ? 'Talep gönderme bir sonraki sürümde açılacak (UC-04).' : 'Bu ilan aracına ya da tercihlerine uymadığı için talep gönderemezsin.'}
-      </Text>
-    </View>
-  ) : undefined;
+  const footer = detail.data ? <RequestFooter listingId={id} fits={fits} /> : undefined;
 
   return (
     <FormLayout footer={footer}>

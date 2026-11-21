@@ -12,6 +12,8 @@ export const REQUEST_STATUS: Record<RequestStatus, Badge> = {
   rejected: { label: 'Reddedildi', color: colors.dangerText, background: colors.dangerSoft },
   withdrawn: { label: 'Geri çekildi', color: colors.textSecondary, background: colors.surfaceRaised },
   expired: { label: 'Süresi doldu', color: colors.textSecondary, background: colors.surfaceRaised },
+  superseded: { label: 'İlan değişti', color: colors.accent, background: colors.accentSoft },
+  listingCancelled: { label: 'İlan iptal edildi', color: colors.textSecondary, background: colors.surfaceRaised },
 };
 
 export const JOB_STATUS: Record<JobStatus, string> = {

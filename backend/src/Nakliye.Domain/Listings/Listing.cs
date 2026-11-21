@@ -42,33 +42,15 @@ public sealed class Listing : Entity
     /// <summary>Teslimin mümkün olup olmadığı hesaplanırken kullanılan ortalama hız (molalar dahil).</summary>
     public const int AverageSpeedKmh = 70;
 
+    public const int MaxCancelReasonLength = 300;
+
     private const int MinAddressLength = 5;
 
     private Listing(Guid id, Guid shipperId, ListingDraft draft, DateTimeOffset now)
         : base(id)
     {
         ShipperId = shipperId;
-        PickupProvince = draft.Pickup.Province.Trim();
-        PickupDistrict = draft.Pickup.District.Trim();
-        PickupRegion = draft.Pickup.Region;
-        PickupAddress = draft.Pickup.Address.Trim();
-        PickupPoint = draft.Pickup.Point;
-        PickupFrom = draft.Pickup.From.ToUniversalTime();
-        PickupTo = draft.Pickup.To.ToUniversalTime();
-        DeliveryProvince = draft.Delivery.Province.Trim();
-        DeliveryDistrict = draft.Delivery.District.Trim();
-        DeliveryRegion = draft.Delivery.Region;
-        DeliveryAddress = draft.Delivery.Address.Trim();
-        DeliveryPoint = draft.Delivery.Point;
-        DeliveryFrom = draft.Delivery.From.ToUniversalTime();
-        DeliveryTo = draft.Delivery.To.ToUniversalTime();
-        CargoType = draft.CargoType;
-        WeightTons = draft.WeightTons;
-        PalletCount = draft.PalletCount;
-        RequiredTrailer = draft.RequiredTrailer;
-        AdrClass = draft.AdrClass;
-        Freight = draft.Freight;
-        DistanceKm = draft.DistanceKm;
+        Apply(draft);
         Status = ListingStatus.Published;
         CreatedAt = now;
     }
@@ -128,6 +110,12 @@ public sealed class Listing : Entity
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>UC-09: ilan yayındayken en son düzenlendiği an; hiç düzenlenmediyse boş.</summary>
+    public DateTimeOffset? RevisedAt { get; private set; }
+
+    /// <summary>UC-09 2a: işverenin iptal gerekçesi; talep etmiş şoförlere gösterilir.</summary>
+    public string? CancelReason { get; private set; }
+
     /// <summary>UC-02: ilanı doğrular ve yayınlar.</summary>
     public static Listing Publish(Guid shipperId, ListingDraft draft, DateTimeOffset now)
     {
@@ -145,11 +133,31 @@ public sealed class Listing : Entity
         Status = ListingStatus.Matched;
     }
 
-    /// <summary>UC-09: eşleşmeden önce iptal.</summary>
+    /// <summary>UC-09 adım 3–5: yayındaki ilan UC-02'deki kurallarla yeniden doğrulanıp güncellenir.</summary>
+    public void Revise(ListingDraft draft, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        Guard.InState(Status, ListingStatus.Published, "düzenleme");
+        ValidatePlaces(draft);
+        ValidateTimes(draft, now);
+        ValidateCargo(draft);
+        Apply(draft);
+        RevisedAt = now;
+    }
+
+    /// <summary>Eşleşmeden önce iptal (ör. hesap silinirken yayındaki ilanlar).</summary>
     public void Cancel()
     {
         Guard.InState(Status, ListingStatus.Published, "iptal");
         Status = ListingStatus.Cancelled;
+    }
+
+    /// <summary>UC-09 2a: işveren gerekçesiyle iptal eder.</summary>
+    public void Cancel(string reason)
+    {
+        var text = Guard.NotBlank(reason, "İptal gerekçesi", MaxCancelReasonLength);
+        Cancel();
+        CancelReason = text;
     }
 
     public void Expire()
@@ -219,5 +227,30 @@ public sealed class Listing : Entity
         Guard.Against(draft.WeightTons > MaxWeightTons, $"Ağırlık en fazla {MaxWeightTons} ton olabilir.");
         Guard.Against(draft.PalletCount is <= 0, "Palet sayısı pozitif olmalı.");
         Guard.Positive(draft.Freight, "Navlun");
+    }
+
+    private void Apply(ListingDraft draft)
+    {
+        PickupProvince = draft.Pickup.Province.Trim();
+        PickupDistrict = draft.Pickup.District.Trim();
+        PickupRegion = draft.Pickup.Region;
+        PickupAddress = draft.Pickup.Address.Trim();
+        PickupPoint = draft.Pickup.Point;
+        PickupFrom = draft.Pickup.From.ToUniversalTime();
+        PickupTo = draft.Pickup.To.ToUniversalTime();
+        DeliveryProvince = draft.Delivery.Province.Trim();
+        DeliveryDistrict = draft.Delivery.District.Trim();
+        DeliveryRegion = draft.Delivery.Region;
+        DeliveryAddress = draft.Delivery.Address.Trim();
+        DeliveryPoint = draft.Delivery.Point;
+        DeliveryFrom = draft.Delivery.From.ToUniversalTime();
+        DeliveryTo = draft.Delivery.To.ToUniversalTime();
+        CargoType = draft.CargoType;
+        WeightTons = draft.WeightTons;
+        PalletCount = draft.PalletCount;
+        RequiredTrailer = draft.RequiredTrailer;
+        AdrClass = draft.AdrClass;
+        Freight = draft.Freight;
+        DistanceKm = draft.DistanceKm;
     }
 }

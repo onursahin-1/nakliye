@@ -138,7 +138,7 @@ public sealed class JobRequestService(
             throw new AppException(AppErrorCode.Conflict, "Bu ilana zaten talep gönderdin.");
         }
 
-        if (existing is not null && existing.Status is not (JobRequestStatus.Expired or JobRequestStatus.Withdrawn))
+        if (existing is not null && existing.Status is not (JobRequestStatus.Expired or JobRequestStatus.Withdrawn or JobRequestStatus.Superseded))
         {
             throw new AppException(AppErrorCode.Conflict, "Bu ilan için talebin daha önce sonuçlandı.");
         }

@@ -12,7 +12,7 @@ const initial = useAuthStore.getState();
 
 async function open(body: object, status = 200) {
   await useAuthStore.getState().setSession(sampleSession());
-  const fetchMock = mockApi({ 'GET /market/listings/market-1': { status, body } });
+  const fetchMock = mockApi({ 'GET /market/listings/market-1': { status, body }, 'GET /me/requests': { status: 200, body: [] } });
   await renderWithQuery(<MarketDetailScreen id="market-1" origin={{ latitude: 40.22, longitude: 28.95 }} />);
   return fetchMock;
 }
@@ -24,7 +24,7 @@ describe('Şoförün ilan detayı (UC-03)', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the payout, the fit and return loads; requests come with UC-04', async () => {
+  it('shows the payout, the fit and return loads, and lets the driver request the job (UC-04)', async () => {
     const fetchMock = await open(sampleMarketDetail());
 
     expect(await screen.findByText('Bursa → Ankara')).toBeTruthy();
@@ -35,8 +35,7 @@ describe('Şoförün ilan detayı (UC-03)', () => {
     expect(screen.getByText('NEDEN SANA UYGUN')).toBeTruthy();
     expect(screen.getByText('Tenteli dorse, aracınla aynı')).toBeTruthy();
     expect(screen.getByText('383 km, en fazla 1.000 km içinde')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'İşi al' })).toBeDisabled();
-    expect(screen.getByText('Talep gönderme bir sonraki sürümde açılacak (UC-04).')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'İşi al' })).toBeEnabled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Dönüş yükü: Ankara → Bursa' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/pazar/[id]', params: { id: 'market-2', originLat: '40.22', originLng: '28.95' } });

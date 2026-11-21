@@ -12,7 +12,7 @@ const initial = useAuthStore.getState();
 
 async function open(id: string, listings: object[]) {
   await useAuthStore.getState().setSession(sampleSession());
-  mockApi({ 'GET /me/listings': { status: 200, body: listings } });
+  mockApi({ 'GET /me/listings': { status: 200, body: listings }, [`GET /listings/${id}/requests`]: { status: 200, body: [] } });
   await renderWithQuery(<ListingDetailScreen id={id} />);
 }
 
@@ -38,7 +38,7 @@ describe('İlan detayı (işveren)', () => {
     expect(screen.getByText('33 palet')).toBeTruthy();
     expect(screen.getByText('Platform payı (%3)')).toBeTruthy();
     expect(screen.getByText('₺17.945')).toBeTruthy();
-    expect(screen.getByText('Henüz talep yok')).toBeTruthy();
+    expect(await screen.findByText('Henüz talep yok')).toBeTruthy();
   });
 
   it('explains an expired listing and hides the request list', async () => {

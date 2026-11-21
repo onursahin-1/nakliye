@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Nakliye.Domain.Common;
 using static Nakliye.IntegrationTests.TestUsers;
 
@@ -43,18 +44,40 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         return (Find("Bursa", "Nilüfer"), Find("Ankara", "Sincan"));
     }
 
-    private static async Task<string> PublishAsync(HttpClient shipper)
+    /// <summary>Bursa Nilüfer → Ankara Sincan, yarın 08:00'de yükleme; UC-02 yayınlama ve UC-09 düzenleme gövdesi.</summary>
+    private static async Task<object> ListingBodyAsync(HttpClient shipper, decimal freight = 18_500m)
     {
         var (nilufer, sincan) = await DistrictIdsAsync(shipper);
         var today = DateTimeOffset.UtcNow.ToOffset(TurkeyTime.Offset);
         var pickup = new DateTimeOffset(today.Year, today.Month, today.Day, 8, 0, 0, TurkeyTime.Offset).AddDays(1);
-        var created = await ReadAsync(await shipper.PostAsJsonAsync(Url("/listings"), new
+        return new
         {
             pickup = new { districtId = nilufer, address = "Nilüfer OSB, Kayapa Cd. 12", pin = (object?)null, from = At(pickup), to = At(pickup.AddHours(4)) },
             delivery = new { districtId = sincan, address = "Sincan 1. OSB, Ahi Evran Cd. 5", pin = (object?)null, from = At(pickup.AddHours(21)), to = At(pickup.AddHours(30)) },
             cargo = new { cargoType = "dryFood", weightTons = 18, palletCount = 33, requiredTrailer = "curtainsider", adrClass = (string?)null },
-            freight = 18_500,
-        }));
+            freight,
+        };
+    }
+
+    /// <summary>UC-09 düzenleme gövdesi: yarın 10:00'da yükleme, verilen navlunla. Yerler değişmez.</summary>
+    private static object ReviseBody(decimal freight)
+    {
+        var today = DateTimeOffset.UtcNow.ToOffset(TurkeyTime.Offset);
+        var pickup = new DateTimeOffset(today.Year, today.Month, today.Day, 10, 0, 0, TurkeyTime.Offset).AddDays(1);
+        return new
+        {
+            pickupFrom = At(pickup),
+            pickupTo = At(pickup.AddHours(4)),
+            deliveryFrom = At(pickup.AddHours(21)),
+            deliveryTo = At(pickup.AddHours(30)),
+            cargo = new { cargoType = "dryFood", weightTons = 20, palletCount = 33, requiredTrailer = "curtainsider", adrClass = (string?)null },
+            freight,
+        };
+    }
+
+    private static async Task<string> PublishAsync(HttpClient shipper)
+    {
+        var created = await ReadAsync(await shipper.PostAsJsonAsync(Url("/listings"), await ListingBodyAsync(shipper)));
         return created.GetProperty("listing").GetProperty("id").GetString()!;
     }
 
@@ -310,5 +333,40 @@ public sealed class MatchingEndpointsTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(10_000m, dispute.GetProperty("driverAmount").GetDecimal());
         Assert.Equal(7_945m, dispute.GetProperty("shipperRefund").GetDecimal());
         Assert.Equal("admin", seenByShipper.GetProperty("events").EnumerateArray().Last().GetProperty("actor").GetString());
+    }
+
+    /// <summary>
+    /// UC-09 gerçek veritabanıyla: işveren ilanı düzenler (bekleyen talep yeniden onaya düşer, şoför yeniden gönderir),
+    /// sonra gerekçesiyle iptal eder. Başka işveren dokunamaz (R2); iptal edilmiş ilan düzenlenemez (1a).
+    /// </summary>
+    [Fact]
+    public async Task Listing_IsRevisedAndCancelled_AndTheDriversRequestFollows()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        await RequestAsync(driver, listingId);
+        using var stranger = await ActiveShipperAsync();
+
+        var byStranger = await stranger.PutAsJsonAsync(Url($"/listings/{listingId}"), ReviseBody(30_000m));
+        var revised = await ReadAsync(await shipper.PutAsJsonAsync(Url($"/listings/{listingId}"), ReviseBody(21_000m)));
+        var afterRevision = await ReadAsync(await driver.GetAsync(Url("/me/requests")));
+        await RequestAsync(driver, listingId);
+        var cancelled = await ReadAsync(await shipper.PostAsJsonAsync(Url($"/listings/{listingId}/cancel"), new { reason = "Müşteri siparişi iptal etti." }));
+        var afterCancel = await ReadAsync(await driver.GetAsync(Url("/me/requests")));
+        var editCancelled = await shipper.PutAsJsonAsync(Url($"/listings/{listingId}"), ReviseBody(18_500m));
+        var market = await driver.GetAsync(Url($"/market/listings/{listingId}"));
+        var mine = await ReadAsync(await shipper.GetAsync(Url("/me/listings")));
+
+        Assert.Equal(HttpStatusCode.NotFound, byStranger.StatusCode);
+        Assert.Equal(21_000m, revised.GetProperty("listing").GetProperty("freight").GetDecimal());
+        Assert.NotEqual(JsonValueKind.Null, revised.GetProperty("listing").GetProperty("revisedAt").ValueKind);
+        Assert.Equal("superseded", Assert.Single(afterRevision.EnumerateArray()).GetProperty("status").GetString());
+        Assert.Equal("cancelled", cancelled.GetProperty("status").GetString());
+        Assert.Equal("listingCancelled", Assert.Single(afterCancel.EnumerateArray()).GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.Conflict, editCancelled.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, market.StatusCode);
+        var listed = mine.EnumerateArray().Single(l => l.GetProperty("id").GetString() == listingId);
+        Assert.Equal("Müşteri siparişi iptal etti.", listed.GetProperty("cancelReason").GetString());
     }
 }
