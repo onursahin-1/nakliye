@@ -215,7 +215,8 @@ public sealed class MarketService(
             unmet,
             listing.CreatedAt,
             rating?.Average,
-            rating?.Count ?? 0);
+            rating?.Count ?? 0,
+            listing.ShipperId);
     }
 
     /// <summary>Yaklaşık 1 km: açık adres eşleşmeden önce paylaşılmaz.</summary>

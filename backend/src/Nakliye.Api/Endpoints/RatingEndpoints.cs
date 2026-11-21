@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Nakliye.Application.Common;
+using Nakliye.Application.Profiles;
 using Nakliye.Application.Ratings;
 using Nakliye.Infrastructure.Auth;
 
@@ -7,7 +8,7 @@ namespace Nakliye.Api.Endpoints;
 
 public sealed record RatingRequest(int Overall, int Timeliness, int Communication, int Reliability, string? Comment);
 
-/// <summary>UC-06: karşılıklı puanlama, profil puan özeti ve yöneticinin yorum gizlemesi (5a).</summary>
+/// <summary>UC-06 ve UC-15: karşılıklı puanlama, profil ve yöneticinin yorum gizlemesi (5a).</summary>
 internal static class RatingEndpoints
 {
     public static IEndpointRouteBuilder MapRatingEndpoints(this IEndpointRouteBuilder app)
@@ -27,6 +28,12 @@ internal static class RatingEndpoints
             .RequireAuthorization()
             .WithTags("Puanlama")
             .WithSummary("Kullanıcının ortalama puanı, alt kriter ortalamaları ve son yorumları. Telefon numarası gösterilmez.");
+
+        app.MapGet("/users/{id:guid}/profile", (Guid id, ClaimsPrincipal principal, ProfileService service, CancellationToken ct) =>
+                service.GetAsync(UserId(principal), id, ct))
+            .RequireAuthorization()
+            .WithTags("Puanlama")
+            .WithSummary("UC-15: doğrulanmış belgeler, üyelik süresi, tamamlanan iş, puanlar ve yorumlar. Telefon ve plaka gösterilmez.");
 
         app.MapPost("/admin/ratings/{id:guid}/hide-comment", async (Guid id, RatingService service, CancellationToken ct) =>
             {

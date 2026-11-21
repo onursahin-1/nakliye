@@ -67,6 +67,9 @@ internal sealed class FakeJobRepository(FakeListingRepository listings) : IJobRe
     public Task<IReadOnlyList<Job>> ListForUserAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Job>>(Items.Where(j => j.DriverId == userId || j.ShipperId == userId).ToList());
 
+    public Task<int> CountCompletedAsync(Guid userId, CancellationToken cancellationToken) =>
+        Task.FromResult(Items.Count(j => j.Status == JobStatus.Completed && (j.DriverId == userId || j.ShipperId == userId)));
+
     public Task<bool> DriverIsBusyAsync(Guid driverId, DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken) =>
         Task.FromResult(Items
             .Where(j => j.DriverId == driverId && Busy.Contains(j.Status))

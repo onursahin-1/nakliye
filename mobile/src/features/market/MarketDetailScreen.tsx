@@ -7,6 +7,7 @@ import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } f
 import { cargoLabel } from '@/features/listings/listingModel';
 import { ADR, trailerLabel } from '@/features/preferences/texts';
 import { RequestFooter } from '@/features/matching/RequestFooter';
+import { ProfileLink } from '@/features/profiles/ProfileLink';
 import { ErrorNote } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
 
@@ -56,9 +57,8 @@ function Body({ data, origin, onOpen }: { data: MarketDetail; origin: Coordinate
         <Text accessibilityRole="header" style={styles.title}>
           {listing.pickup.province} → {listing.delivery.province}
         </Text>
-        <Text style={styles.muted}>
-          {listing.companyName} · yayınlandı {dateTime(listing.createdAt)}
-        </Text>
+        <ProfileLink userId={listing.shipperId} name={listing.companyName} style={styles.muted} />
+        <Text style={styles.muted}>Yayınlandı {dateTime(listing.createdAt)}</Text>
       </View>
 
       <View style={styles.payout}>

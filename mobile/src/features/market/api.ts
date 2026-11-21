@@ -38,6 +38,8 @@ export type MarketListing = {
   /** UC-06: işverenin ortalama genel puanı; hiç puanı yoksa null. */
   shipperRating: number | null;
   shipperRatingCount: number;
+  /** UC-15: işverenin profiline bağlantı için. */
+  shipperId: string;
 };
 
 export type MarketPage = { profileReady: boolean; items: MarketListing[]; hiddenCount: number };

@@ -193,6 +193,9 @@ public interface IJobRepository
     /// <summary>Kullanıcının şoför ya da işveren olduğu işler, en yenisi önce.</summary>
     Task<IReadOnlyList<Job>> ListForUserAsync(Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>UC-15: kullanıcının şoför ya da işveren olarak tamamladığı iş sayısı.</summary>
+    Task<int> CountCompletedAsync(Guid userId, CancellationToken cancellationToken);
+
     /// <summary>
     /// UC-04 2a: şoförün yüklenmemiş, yüklenmiş ya da yoldaki bir işinin yüklemeden teslime kadar olan zamanı
     /// [<paramref name="windowStart"/>, <paramref name="windowEnd"/>) aralığıyla çakışıyor mu?
