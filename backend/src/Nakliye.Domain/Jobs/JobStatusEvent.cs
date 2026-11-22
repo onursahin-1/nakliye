@@ -32,11 +32,16 @@ public sealed class JobStatusEvent : Entity
 
     public string? Note { get; private set; }
 
-    public static JobStatusEvent Record(Job job, Guid actorId, string? photoKey = null, string? note = null)
+    /// <param name="occurredAt">
+    /// UC-12 4a: çevrimdışı kuyruğa alınıp sonradan gönderilen adımın cihazdaki zamanı. Verilmezse durumun değiştiği
+    /// (sunucu) an yazılır. Süreler (ör. 48 saatlik onay) her zaman sunucunun aldığı andan sayılır.
+    /// </param>
+    public static JobStatusEvent Record(Job job, Guid actorId, string? photoKey = null, string? note = null, DateTimeOffset? occurredAt = null)
     {
         ArgumentNullException.ThrowIfNull(job);
         Guard.Against(note is { Length: > 500 }, "Not en fazla 500 karakter olabilir.");
-        return new JobStatusEvent(Guid.NewGuid(), job.Id, job.Status, Guard.NotEmpty(actorId, "İşlemi yapan"), job.StatusChangedAt, photoKey, note);
+        Guard.Against(occurredAt > job.StatusChangedAt, "Adımın zamanı sunucunun aldığı andan sonra olamaz.");
+        return new JobStatusEvent(Guid.NewGuid(), job.Id, job.Status, Guard.NotEmpty(actorId, "İşlemi yapan"), occurredAt ?? job.StatusChangedAt, photoKey, note);
     }
 
     /// <summary>

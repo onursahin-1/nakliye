@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react-native';
 
 import { JobDetailScreen } from '@/features/matching/JobDetailScreen';
+import { flushOfflineSteps, useOfflineQueue } from '@/features/matching/offlineQueue';
+import { sendQueuedStep } from '@/features/matching/useMatching';
 import { useAuthStore } from '@/stores/authStore';
 import { mockApi, sampleSession } from '@/test/fetchMock';
 import { sampleJob } from '@/test/matchingSamples';
@@ -27,7 +29,28 @@ describe('UC-05 iş adımları', () => {
   afterEach(async () => {
     await cleanup();
     useAuthStore.setState(initial, true);
+    useOfflineQueue.setState({ items: [], failures: [], loaded: true });
     jest.clearAllMocks();
+  });
+
+  it('UC-12 4a: without a connection the step waits on the phone and is sent later with its time', async () => {
+    // POST yanıtı tanımlı değil: istek ağ hatası verir (bağlantı yok).
+    mockApi({ 'GET /jobs/job-1': { status: 200, body: asDriver({ status: 'loaded' }) } });
+    await renderWithQuery(<JobDetailScreen id="job-1" />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Yola çıktım' }));
+
+    expect(await screen.findByText(/Bağlantı yok\. Cihazda bekleyen adımlar: Yola çıktım/)).toBeTruthy();
+    expect(screen.getByText('Teslim edince teslim fotoğrafını ekle.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Yola çıktım' })).toBeNull();
+    const [queued] = useOfflineQueue.getState().items;
+
+    const fetchMock = mockApi({ 'POST /jobs/job-1/in-transit': { status: 200, body: asDriver({ status: 'inTransit' }) } });
+    await flushOfflineSteps(ME, sendQueuedStep, jest.fn());
+
+    const url = String(fetchMock.mock.calls[0][0]);
+    expect(url).toContain(`/jobs/job-1/in-transit?occurredAt=${encodeURIComponent(queued.occurredAt)}`);
+    expect(useOfflineQueue.getState().items).toEqual([]);
   });
 
   it('driver is asked for a loading photo after reporting arrival', async () => {

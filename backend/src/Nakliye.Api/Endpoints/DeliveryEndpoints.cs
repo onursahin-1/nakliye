@@ -21,28 +21,29 @@ internal static class DeliveryEndpoints
 
     public static IEndpointRouteBuilder MapDeliveryEndpoints(this IEndpointRouteBuilder app)
     {
+        // UC-12 4a: şoför adımları isteğe bağlı ?occurredAt= ile çevrimdışı kaydedildikleri anı taşır.
         var jobs = app.MapGroup("/jobs/{id:guid}").RequireAuthorization().WithTags("Teslim ve ödeme");
 
-        jobs.MapPost("/loaded", (Guid id, IFormFile photo, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
-                WithPhotoAsync(photo, upload => service.MarkLoadedAsync(UserId(principal), id, upload, ct)))
+        jobs.MapPost("/loaded", (Guid id, IFormFile photo, DateTimeOffset? occurredAt, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
+                WithPhotoAsync(photo, upload => service.MarkLoadedAsync(UserId(principal), id, upload, occurredAt, ct)))
             .DisableAntiforgery()
             .WithMetadata(new RequestSizeLimitAttribute(MaxPhotoRequestBytes))
             .WithSummary("Şoför yüklemeyi tamamladı (multipart/form-data: photo, JPEG veya PNG).");
 
-        jobs.MapPost("/arrived", (Guid id, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
-                service.ArriveAtPickupAsync(UserId(principal), id, ct))
+        jobs.MapPost("/arrived", (Guid id, DateTimeOffset? occurredAt, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
+                service.ArriveAtPickupAsync(UserId(principal), id, occurredAt, ct))
             .WithSummary("UC-12 adım 1: şoför yükleme noktasına vardı; işverene bildirilir.");
 
         jobs.MapPost("/delay", (Guid id, DelayRequest body, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
                 service.ReportDelayAsync(UserId(principal), id, new DelayInput(body.EstimatedArrival, body.Reason), ct))
             .WithSummary("UC-12 3a: şoför gecikme bildirir (tahmini varış, 5–300 karakter neden); işverene bildirilir.");
 
-        jobs.MapPost("/in-transit", (Guid id, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
-                service.StartTransitAsync(UserId(principal), id, ct))
+        jobs.MapPost("/in-transit", (Guid id, DateTimeOffset? occurredAt, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
+                service.StartTransitAsync(UserId(principal), id, occurredAt, ct))
             .WithSummary("Şoför yola çıktı.");
 
-        jobs.MapPost("/delivered", (Guid id, IFormFile photo, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
-                WithPhotoAsync(photo, upload => service.MarkDeliveredAsync(UserId(principal), id, upload, ct)))
+        jobs.MapPost("/delivered", (Guid id, IFormFile photo, DateTimeOffset? occurredAt, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
+                WithPhotoAsync(photo, upload => service.MarkDeliveredAsync(UserId(principal), id, upload, occurredAt, ct)))
             .DisableAntiforgery()
             .WithMetadata(new RequestSizeLimitAttribute(MaxPhotoRequestBytes))
             .WithSummary("Şoför teslim etti (multipart/form-data: photo). İşveren 48 saat içinde onaylar ya da itiraz eder.");

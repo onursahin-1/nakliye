@@ -50,6 +50,31 @@ public sealed partial class MatchingEndpointsTests
         Assert.Contains("Gecikme bildirildi", titles);
     }
 
+    /// <summary>
+    /// TC-69 gerçek veritabanıyla (UC-12 4a): bağlantısız kaydedilip sonradan gönderilen "yola çıktım" cihazdaki
+    /// zamanıyla geçmişe yazılır; 24 saatten eski zaman 400 alır ve işi değiştirmez.
+    /// </summary>
+    [Fact]
+    public async Task OfflineStep_IsRecordedWithItsDeviceTime()
+    {
+        var (shipper, driver, jobId) = await MatchedJobAsync();
+        using var _ = shipper;
+        using var __ = driver;
+        await ReadAsync(await PostPhotoAsync(driver, $"/jobs/{jobId}/loaded"));
+        var offlineAt = DateTimeOffset.UtcNow;
+        await Task.Delay(TimeSpan.FromMilliseconds(1500));
+        string Query(DateTimeOffset at) => Uri.EscapeDataString(At(at));
+
+        var stale = await driver.PostAsync(Url($"/jobs/{jobId}/in-transit?occurredAt={Query(offlineAt.AddHours(-25))}"), null);
+        var sent = await ReadAsync(await driver.PostAsync(Url($"/jobs/{jobId}/in-transit?occurredAt={Query(offlineAt)}"), null));
+
+        Assert.Equal(HttpStatusCode.BadRequest, stale.StatusCode);
+        var last = sent.GetProperty("events").EnumerateArray().Last();
+        Assert.Equal("inTransit", last.GetProperty("status").GetString());
+        Assert.Equal(offlineAt.ToUnixTimeMilliseconds(), last.GetProperty("at").GetDateTimeOffset().ToUnixTimeMilliseconds());
+        Assert.Contains("Çevrimdışı kaydedildi", last.GetProperty("note").GetString(), StringComparison.Ordinal);
+    }
+
     /// <summary>H14 / NFR-04: işveren "Teslimi onayla"ya iki kez aynı anda dokunur; ödeme bir kez yazılır, ikincisi 409.</summary>
     [Fact]
     public async Task TwoConfirmationsAtTheSameTime_ReleaseThePaymentOnce()

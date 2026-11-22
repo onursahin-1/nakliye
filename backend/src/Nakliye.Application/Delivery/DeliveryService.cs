@@ -37,33 +37,60 @@ public sealed class DeliveryService(
 
     private DeliverySettlement Settlement => new(jobs, payments, notifier);
 
+    /// <summary>UC-12 4a: çevrimdışı kuyruktan gelen adımın en fazla bu kadar eski olmasına izin verilir.</summary>
+    public static readonly TimeSpan MaxOfflineAge = TimeSpan.FromHours(24);
+
+    /// <summary>UC-12 4a: cihaz saati sunucudan biraz ileride olabilir; bu kadarı "şimdi" sayılır.</summary>
+    public static readonly TimeSpan ClockSkew = TimeSpan.FromMinutes(5);
+
     /// <summary>Adım 1: yükleme tamamlandı, fotoğrafla.</summary>
     public Task<JobView> MarkLoadedAsync(Guid driverId, Guid jobId, UploadedFile photo, CancellationToken cancellationToken) =>
-        DriverStepAsync(driverId, jobId, photo, (job, now) => job.MarkLoaded(now), cancellationToken);
+        MarkLoadedAsync(driverId, jobId, photo, null, cancellationToken);
+
+    /// <inheritdoc cref="MarkLoadedAsync(Guid, Guid, UploadedFile, CancellationToken)"/>
+    /// <param name="occurredAt">UC-12 4a: çevrimdışı kaydedilen adımın cihazdaki zamanı.</param>
+    public Task<JobView> MarkLoadedAsync(Guid driverId, Guid jobId, UploadedFile photo, DateTimeOffset? occurredAt, CancellationToken cancellationToken) =>
+        DriverStepAsync(driverId, jobId, photo, occurredAt, (job, now) => job.MarkLoaded(now), cancellationToken);
 
     /// <summary>UC-12: şoför yola çıktı.</summary>
     public Task<JobView> StartTransitAsync(Guid driverId, Guid jobId, CancellationToken cancellationToken) =>
-        DriverStepAsync(driverId, jobId, null, (job, now) => job.StartTransit(now), cancellationToken);
+        StartTransitAsync(driverId, jobId, null, cancellationToken);
+
+    /// <inheritdoc cref="StartTransitAsync(Guid, Guid, CancellationToken)"/>
+    /// <param name="occurredAt">UC-12 4a: çevrimdışı kaydedilen adımın cihazdaki zamanı.</param>
+    public Task<JobView> StartTransitAsync(Guid driverId, Guid jobId, DateTimeOffset? occurredAt, CancellationToken cancellationToken) =>
+        DriverStepAsync(driverId, jobId, null, occurredAt, (job, now) => job.StartTransit(now), cancellationToken);
 
     /// <summary>Adım 2: teslim edildi, fotoğrafla. İşverenden onay beklenir (48 saat).</summary>
     public Task<JobView> MarkDeliveredAsync(Guid driverId, Guid jobId, UploadedFile photo, CancellationToken cancellationToken) =>
-        DriverStepAsync(driverId, jobId, photo, (job, now) => job.MarkDelivered(now), cancellationToken);
+        MarkDeliveredAsync(driverId, jobId, photo, null, cancellationToken);
+
+    /// <inheritdoc cref="MarkDeliveredAsync(Guid, Guid, UploadedFile, CancellationToken)"/>
+    /// <param name="occurredAt">UC-12 4a: çevrimdışı kaydedilen adımın cihazdaki zamanı; 48 saat yine sunucunun aldığı andan sayılır.</param>
+    public Task<JobView> MarkDeliveredAsync(Guid driverId, Guid jobId, UploadedFile photo, DateTimeOffset? occurredAt, CancellationToken cancellationToken) =>
+        DriverStepAsync(driverId, jobId, photo, occurredAt, (job, now) => job.MarkDelivered(now), cancellationToken);
 
     /// <summary>UC-12 adım 1: "Yükleme noktasındayım"; işverene bildirilir ve durum geçmişine yazılır.</summary>
-    public async Task<JobView> ArriveAtPickupAsync(Guid driverId, Guid jobId, CancellationToken cancellationToken)
+    public Task<JobView> ArriveAtPickupAsync(Guid driverId, Guid jobId, CancellationToken cancellationToken) =>
+        ArriveAtPickupAsync(driverId, jobId, null, cancellationToken);
+
+    /// <inheritdoc cref="ArriveAtPickupAsync(Guid, Guid, CancellationToken)"/>
+    /// <param name="occurredAt">UC-12 4a: çevrimdışı kaydedilen varışın cihazdaki zamanı.</param>
+    public async Task<JobView> ArriveAtPickupAsync(Guid driverId, Guid jobId, DateTimeOffset? occurredAt, CancellationToken cancellationToken)
     {
         var job = await DriverJobAsync(driverId, jobId, cancellationToken);
         var now = clock.UtcNow;
+        var at = await OccurredAtAsync(job, occurredAt, now, cancellationToken) ?? now;
         try
         {
-            job.ArriveAtPickup(now);
+            job.ArriveAtPickup(at);
         }
         catch (DomainException error)
         {
             throw new AppException(AppErrorCode.Conflict, error.Message, innerException: error);
         }
 
-        jobs.AddEvent(JobStatusEvent.Remark(job, driverId, now, ArrivedNote));
+        jobs.AddEvent(JobStatusEvent.Remark(job, driverId, at, ArrivedNote));
         notifier.ArrivedAtPickup(job);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
@@ -147,18 +174,53 @@ public sealed class DeliveryService(
         return await JobPhotos.ReadStoredAsync(storage, key, cancellationToken);
     }
 
+    /// <summary>
+    /// UC-12 4a: çevrimdışı kaydedilen adımın zamanını doğrular. Cihaz saati biraz ileride ise "şimdi" sayılır;
+    /// 24 saatten eski ya da işin son kaydından önceki zaman kabul edilmez (R9: geçmiş geriye doğru yazılamaz).
+    /// </summary>
+    private async Task<DateTimeOffset?> OccurredAtAsync(Job job, DateTimeOffset? reported, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (reported is not { } at)
+        {
+            return null;
+        }
+
+        if (at > now + ClockSkew)
+        {
+            throw new AppException(AppErrorCode.Validation, "Adımın zamanı ileri bir saat olamaz; cihazın saatini kontrol et.");
+        }
+
+        if (at >= now)
+        {
+            return now;
+        }
+
+        if (at < now - MaxOfflineAge)
+        {
+            throw new AppException(AppErrorCode.Validation, "Çevrimdışı kaydedilen adım 24 saatten eski; adımı yeniden işaretle.");
+        }
+
+        var last = (await jobs.ListEventsAsync(job.Id, cancellationToken)).Select(e => e.OccurredAt).DefaultIfEmpty(DateTimeOffset.MinValue).Max();
+        return at < last
+            ? throw new AppException(AppErrorCode.Validation, "Adımın zamanı işin son kaydından önce olamaz.")
+            : at;
+    }
+
     private async Task<JobView> DriverStepAsync(
         Guid driverId,
         Guid jobId,
         UploadedFile? photo,
+        DateTimeOffset? occurredAt,
         Action<Job, DateTimeOffset> step,
         CancellationToken cancellationToken)
     {
         var job = await DriverJobAsync(driverId, jobId, cancellationToken);
+        var now = clock.UtcNow;
+        var at = await OccurredAtAsync(job, occurredAt, now, cancellationToken);
         var bytes = photo is null ? null : await JobPhotos.ReadAsync(photo, cancellationToken);
         try
         {
-            step(job, clock.UtcNow);
+            step(job, now);
         }
         catch (DomainException error)
         {
@@ -166,7 +228,8 @@ public sealed class DeliveryService(
         }
 
         var key = bytes is null ? null : await JobPhotos.StoreAsync(storage, job.Id, bytes, cancellationToken);
-        jobs.AddEvent(JobStatusEvent.Record(job, driverId, key));
+        var note = at is { } offline && offline < now ? $"Çevrimdışı kaydedildi; sunucuya {TurkeyTime.Format(now)} ulaştı." : null;
+        jobs.AddEvent(JobStatusEvent.Record(job, driverId, key, note, at));
         notifier.JobProgress(job);
         await JobPhotos.SaveOrForgetAsync(unitOfWork, storage, key, cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);

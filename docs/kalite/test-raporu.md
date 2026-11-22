@@ -82,6 +82,9 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-65 | UC-12 adım 1, 3a | Varış bir kez ve yüklemeden önce; gecikme: tahmini varış şimdi/geçmiş, 7 gün + 1 dk, neden 4/301 karakter red; teslimden sonra 409; işveren görür | ✓ | `DeadlineAndProgressTests` (3), entegrasyon, mobil `JobProgress.test` |
 | TC-66 | UC-05 adım 5 | Makbuz yalnızca tamamlanan işte; itirazla bitende karar tutarları (kısmi, iade) | ✓ | mobil `JobProgress.test` |
 | TC-67 | NFR-04 | Eşzamanlılık: aynı anda iki "Teslimi onayla" → bir 200, bir 409, tek ödeme kaydı | ✓ | `TwoConfirmationsAtTheSameTime_ReleaseThePaymentOnce` |
+| TC-68 | UC-11 1a/2a, FR-16 | Denklik ve sınır: devam eden işin teslim noktasından ve teslimden sonra çıkan ilan o işin şoförüne "dönüş yükü" bildirimi olur (iş kimliğiyle); aynı ilan için ayrıca "uygun yük" gitmez; teslimden 4 gün sonra yüklenecek ilan dönüş yükü sayılmaz; işi olmayan uygun şoför "uygun yük" alır | ✓ | `NotificationTests`, entegrasyon (PostGIS), mobil `targets.test` |
+| TC-69 | UC-12 4a | Sınır değer ve durum: bağlantısız adım cihazdaki zamanıyla kuyruğa girer, ekran sıradaki adımı gösterir; bağlantı gelince sırayla gönderilir. Cihaz saati +5 dk kabul, +5 dk 1 sn red; 24 saat + 1 sn red; son kayıttan önceki zaman red; 48 saat sunucunun aldığı andan sayılır; sunucu reddederse o işin kalan adımları düşer ve neden gösterilir | ✓ | `DeadlineAndProgressTests` (2), entegrasyon, mobil `offlineQueue.test` (3), `JobActions.test` |
+| TC-70 | NFR-02, R2 | Beyaz kutu: uygulamadaki her uç (açık liste dışında) yetkilendirme istiyor; yeni uç eklenince test kırılır | ✓ | `EveryEndpoint_RequiresAuthorization_ExceptTheAllowList` |
 
 ## 3. Uygulanan teknikler
 
@@ -146,13 +149,15 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H12 | Backend, NFR-06 | `Program.cs` üst düzey kodu yeni koşullarla McCabe 11'e çıktı | CA1502 kapısı | Kurulum `TransportSecurity` sınıfına taşındı |
 | H13 | Backend, NFR-02 | `Cross-Origin-Resource-Policy` başlığı `same-site` idi (ZAP 90004, düşük risk) | OWASP ZAP taraması (TC-63) | `same-origin`; entegrasyon testi başlığı denetliyor |
 | H14 | Backend, NFR-04 | Ödeme kayıtlarında tekil kısıt yoktu: aynı anda iki teslim onayı (çift dokunma ya da 48 saat otomatik onayıyla çakışma) şoföre iki ödeme yazabilirdi | Kod incelemesi (süre servisi tasarlanırken) | (iş, ödeme türü) tekil indeks; ödeme servisi idempotent; eşzamanlılık testi (TC-67) |
+| H15 | Backend, UC-08 | Askıya alınan ya da silinen işverenin açık ilanları pazarda görünmeye ve talep almaya devam ediyordu; hesap silinince ilanı iptal edilse de bekleyen talepler açık kalıyordu | Use case karşılaştırması (UC-08 ↔ UC-03) | Pazar sorgusu ve talep yalnızca aktif işverenin ilanında; silmede bekleyen talepler kapanıyor; birim ve entegrasyon testi |
 
 ## 5. Yapılmayanlar ve riskler
 
 - **TC-49 / NFR-05:** Gerçek kullanıcıyla gözlem yapılmadı. Protokol ve sonuç tablosu hazır; 5 katılımcıyla
   uygulanmalı.
 - **TC-50:** Telefonda uçtan uca otomatik test (Maestro) yok. Elle deneme senaryosu durum raporlarında var.
-- **UC-12 4a (çevrimdışı durum kuyruğu):** Yapılmadı; bağlantı yokken adım işaretlenemiyor, uygulama hata gösteriyor.
+- **UC-12 4a (çevrimdışı durum kuyruğu):** Kuyruk cihazın güvenli deposunda, fotoğraflar uygulama klasöründe tutuluyor.
+  24 saatten eski adım sunucuda reddediliyor. Uçak modunda telefonda elle denenmedi (TC-50 ile birlikte).
 - **Anlık bildirimin telefonda denenmesi (FR-16):** Sunucu, kuyruk ve uygulama tarafı testli. Gerçek telefona
   gönderim için EAS proje kimliği (`app.json` → `extra.eas.projectId`) ve geliştirme derlemesi gerekiyor; Expo Go
   bunu desteklemiyor. O zamana kadar bildirimler uygulama içindeki kutuda görünüyor.

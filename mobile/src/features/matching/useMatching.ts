@@ -1,10 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { MY_LISTINGS_KEY } from '@/features/listings/useListings';
+import { useAuthStore } from '@/stores/authStore';
 
 import type { PickedFile } from '@/features/onboarding/api';
 
 import { type DisputeReason, type Job, deliveryApi, matchingApi } from './api';
+import { flushOfflineSteps, isOffline, isOfflineKind, keepPhoto, type OfflineKind, type SendStep, useOfflineQueue } from './offlineQueue';
 
 export const MY_REQUESTS_KEY = ['matching', 'myRequests'] as const;
 export const MY_JOBS_KEY = ['matching', 'myJobs'] as const;
@@ -114,12 +118,86 @@ function runDelivery(jobId: string, action: DeliveryAction): Promise<Job> {
   return (RUNNERS[action.kind] as Runner<DeliveryAction['kind']>)(jobId, action as never);
 }
 
+/** UC-12 4a: kuyruktaki adım cihazdaki zamanıyla gönderilir. */
+const QUEUED_RUNNERS: Record<OfflineKind, SendStep> = {
+  arrived: (step) => deliveryApi.arrived(step.jobId, step.occurredAt),
+  loaded: (step) => deliveryApi.loaded(step.jobId, step.photo as PickedFile, step.occurredAt),
+  inTransit: (step) => deliveryApi.inTransit(step.jobId, step.occurredAt),
+  delivered: (step) => deliveryApi.delivered(step.jobId, step.photo as PickedFile, step.occurredAt),
+};
+
+export const sendQueuedStep: SendStep = (step) => QUEUED_RUNNERS[step.kind](step);
+
+/** Kuyruğu şimdi göndermeyi dener; gönderilen her adım ekrandaki işi ve iş listesini yeniler. */
+export function useFlushOfflineSteps(): () => void {
+  const client = useQueryClient();
+  const userId = useAuthStore((state) => state.user?.id ?? '');
+  return useCallback(() => {
+    if (!userId) return;
+    void flushOfflineSteps(userId, sendQueuedStep, (job) => {
+      client.setQueryData(['matching', 'job', job.id], job);
+      void client.invalidateQueries({ queryKey: MY_JOBS_KEY });
+    });
+  }, [client, userId]);
+}
+
+const OFFLINE_RETRY_MS = 30_000;
+
+/**
+ * UC-12 4a: kuyruk uygulama açılınca yüklenir; açılışta, uygulamaya her dönüşte ve kuyruk boşalana dek
+ * 30 saniyede bir gönderilir. Kök yerleşimde bir kez çalışır.
+ */
+export function useOfflineSync() {
+  const flush = useFlushOfflineSteps();
+  const pending = useOfflineQueue((state) => state.items.length);
+  useEffect(() => {
+    void useOfflineQueue.getState().load().then(flush);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') flush();
+    });
+    return () => subscription.remove();
+  }, [flush]);
+  useEffect(() => {
+    if (pending === 0) return undefined;
+    const timer = setInterval(flush, OFFLINE_RETRY_MS);
+    return () => clearInterval(timer);
+  }, [pending, flush]);
+}
+
+/**
+ * Şoför adımı bağlantı yokken (ya da aynı işin önceki adımı hâlâ beklerken) dokunduğu anla kuyruğa girer;
+ * null döner ve ekran adımı bekleyen olarak gösterir (UC-12 4a). Diğer adımlar doğrudan gönderilir.
+ */
+async function runOrQueue(jobId: string, userId: string, action: DeliveryAction, flush: () => void): Promise<Job | null> {
+  if (!isOfflineKind(action.kind) || !userId) return runDelivery(jobId, action);
+  const kind = action.kind;
+  const occurredAt = new Date().toISOString();
+  const queue = () => {
+    useOfflineQueue.getState().enqueue({ userId, jobId, kind, occurredAt, photo: keepPhoto('photo' in action ? action.photo : null) });
+    return null;
+  };
+  if (useOfflineQueue.getState().items.some((item) => item.jobId === jobId)) {
+    queue();
+    flush();
+    return null;
+  }
+  try {
+    return await runDelivery(jobId, action);
+  } catch (error) {
+    if (isOffline(error)) return queue();
+    throw error;
+  }
+}
+
 /** UC-05: her adım sunucunun döndürdüğü güncel işle ekranı yeniler. */
 export function useDeliveryStep(jobId: string) {
   const client = useQueryClient();
+  const userId = useAuthStore((state) => state.user?.id ?? '');
+  const flush = useFlushOfflineSteps();
   return useMutation({
-    mutationFn: (action: DeliveryAction) => runDelivery(jobId, action),
+    mutationFn: (action: DeliveryAction) => runOrQueue(jobId, userId, action, flush),
     onSuccess: (job) => {
+      if (!job) return;
       client.setQueryData(['matching', 'job', jobId], job);
       void client.invalidateQueries({ queryKey: MY_JOBS_KEY });
     },

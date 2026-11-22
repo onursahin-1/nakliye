@@ -12,6 +12,7 @@ import { colors, radius } from '@/ui/theme';
 import type { DisputeReason, Job } from './api';
 import { DelayForm } from './DelayForm';
 import { DisputeStep, DisputeSummary } from './DisputePanel';
+import { OFFLINE_LABELS, type QueuedStep, useOfflineQueue, withPendingSteps } from './offlineQueue';
 import { type DeliveryAction, useDeliveryStep } from './useMatching';
 
 type Role = 'driver' | 'shipper';
@@ -30,8 +31,11 @@ function errorText(error: unknown): string {
 }
 
 /** UC-05 ve UC-12: işin durumuna ve kullanıcının rolüne göre sıradaki adım. */
-export function JobActions({ job, role }: { job: Job; role: Role }) {
-  const step = useDeliveryStep(job.id);
+export function JobActions({ job: serverJob, role }: { job: Job; role: Role }) {
+  const step = useDeliveryStep(serverJob.id);
+  const pending = usePendingSteps(serverJob.id);
+  // UC-12 4a: cihazda bekleyen adımlar uygulanmış gibi gösterilir; şoför sıradaki adıma geçebilir.
+  const job = withPendingSteps(serverJob, pending);
   const [pickError, setPickError] = useState<unknown>(null);
   const run: Run = (action) => {
     setPickError(null);
@@ -47,6 +51,7 @@ export function JobActions({ job, role }: { job: Job; role: Role }) {
   return (
     <Card>
       <SectionTitle>SIRADAKİ ADIM</SectionTitle>
+      <OfflineNote jobId={job.id} pending={pending} />
       {step.error || pickError ? <ErrorNote>{errorText(step.error ?? pickError)}</ErrorNote> : null}
       {job.status === 'disputed' && job.dispute?.status === 'open' ? (
         <DisputeStep dispute={job.dispute} role={role} busy={step.isPending} run={run} version={job.events.length} />
@@ -56,6 +61,35 @@ export function JobActions({ job, role }: { job: Job; role: Role }) {
         <ShipperStep job={job} busy={step.isPending} run={run} />
       )}
     </Card>
+  );
+}
+
+const EMPTY: QueuedStep[] = [];
+
+function usePendingSteps(jobId: string): QueuedStep[] {
+  const items = useOfflineQueue((state) => state.items);
+  const mine = items.filter((item) => item.jobId === jobId);
+  return mine.length > 0 ? mine : EMPTY;
+}
+
+/** UC-12 4a: bekleyen adımlar ve sunucunun reddettiği çevrimdışı adım. */
+function OfflineNote({ jobId, pending }: { jobId: string; pending: QueuedStep[] }) {
+  const failure = useOfflineQueue((state) => state.failures.find((item) => item.jobId === jobId));
+  const dismiss = useOfflineQueue((state) => state.dismiss);
+  if (failure) {
+    return (
+      <View style={styles.gap}>
+        <ErrorNote>{`Bağlantı yokken kaydettiğin "${OFFLINE_LABELS[failure.kind]}" adımı gönderilemedi: ${failure.message}`}</ErrorNote>
+        <SecondaryButton label="Tamam" onPress={() => dismiss(jobId)} />
+      </View>
+    );
+  }
+  if (pending.length === 0) return null;
+  const names = pending.map((item) => `${OFFLINE_LABELS[item.kind]} (${dateTime(item.occurredAt)})`).join(', ');
+  return (
+    <View accessibilityRole="alert" style={styles.offline}>
+      <Text style={styles.offlineText}>{`Bağlantı yok. Cihazda bekleyen adımlar: ${names}. Bağlantı gelince bu saatlerle gönderilecek.`}</Text>
+    </View>
   );
 }
 
@@ -198,6 +232,8 @@ const styles = StyleSheet.create({
   gap: { gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   text: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
+  offline: { padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised },
+  offlineText: { fontSize: 14, lineHeight: 20, color: colors.text },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised },
   chipOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },

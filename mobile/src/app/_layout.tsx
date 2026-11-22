@@ -7,6 +7,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { createQueryClient } from '@/api/queryClient';
+import { useOfflineSync } from '@/features/matching/useMatching';
 import { usePushNotifications } from '@/features/notifications/push';
 import { useAuthStore } from '@/stores/authStore';
 import { colors } from '@/ui/theme';
@@ -32,6 +33,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
       <PushNotifications />
+      <OfflineSteps />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" />
@@ -70,6 +72,12 @@ export default function RootLayout() {
 /** FR-16: anlık bildirim kaydı ve bildirime dokununca ekran açma (sorgu istemcisinin içinde çalışır). */
 function PushNotifications() {
   usePushNotifications();
+  return null;
+}
+
+/** UC-12 4a: bağlantısızken kaydedilen şoför adımlarını bağlantı gelince gönderir. */
+function OfflineSteps() {
+  useOfflineSync();
   return null;
 }
 

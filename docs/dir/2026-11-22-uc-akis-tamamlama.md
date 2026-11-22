@@ -36,7 +36,7 @@ yazılmasını engelleyen bir kısıt yoktu. Aynı anda iki teslim onayı gelirs
 | Tahmini varış sınırı | En fazla 7 gün sonrası | Mantıksız girişleri engellemek |
 | Makbuz | Sunucu verisinden uygulamada oluşturuluyor; ayrı belge (PDF) yok | Ödeme simüle; gerçek makbuz sağlayıcıdan gelir |
 | Süre servisi aralığı | 60 sn | Bildirim gecikmesi en fazla 1 dakika |
-| UC-12 4a (çevrimdışı kuyruk) | Yapılmadı | Fotoğraflı adımların cihazda saklanması ve sunucunun istemci saatine güvenmesi ayrı bir tasarım kararı gerektiriyor |
+| UC-12 4a (çevrimdışı kuyruk) | Yapılmadı | Fotoğraflı adımların cihazda saklanması ve sunucunun istemci saatine güvenmesi ayrı bir tasarım kararı gerektiriyor ; PR #20'de yapıldı ([kayıt](2026-11-22-denetim-ve-akislar.md)) |
 
 ## Doğrulama
 
