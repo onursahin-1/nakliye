@@ -123,6 +123,11 @@ public sealed partial class MatchingEndpointsTests
         var backId = created.GetProperty("listing").GetProperty("id").GetString()!;
         var alert = Find(await InboxAsync(driver), "returnLoadMatch", "listingId", backId);
 
+        var returnLoads = await ReadAsync(await driver.GetAsync(Url($"/jobs/{jobId}/return-loads")));
+        var byShipper = await shipper.GetAsync(Url($"/jobs/{jobId}/return-loads"));
+
+        Assert.Contains(returnLoads.EnumerateArray(), item => item.GetProperty("id").GetString() == backId);
+        Assert.Contains(byShipper.StatusCode, new[] { System.Net.HttpStatusCode.Forbidden, System.Net.HttpStatusCode.NotFound });
         Assert.Equal(jobId, alert.GetProperty("jobId").GetString());
         Assert.StartsWith("Dönüş yükü: Ankara", alert.GetProperty("title").GetString(), StringComparison.Ordinal);
     }
