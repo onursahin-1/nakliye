@@ -14,7 +14,7 @@
 | --- | --- | ---: | --- |
 | Birim (Domain + Application) | xUnit | 395 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
-| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 96 | Geçti* |
+| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 98 | Geçti* |
 | Mobil bileşen ve model | Jest + RN Testing Library | 280 | Geçti |
 | Yönetici paneli | Vitest + Testing Library | 72 | Geçti |
 | Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | Geçti ([rapor](guvenlik-taramasi.md)) |
@@ -22,9 +22,9 @@
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
 | Telefonda uçtan uca | Maestro | — | Planlı |
 
-\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 96/96 geçti; birim kapsamı satır %91,8, dal %85,3.
+\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 98/98 geçti; 76 ucun hepsi en az bir testte çağrılıyor (TC-71); birim kapsamı satır %91,8, dal %85,3.
 
-Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), bağımlılık güvenliği (K8),
+Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), her ucun entegrasyon testi (TC-71), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
 
 ## 2. İzlenebilirlik matrisi
@@ -85,7 +85,7 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-68 | UC-11 1a/2a, FR-16 | Denklik ve sınır: devam eden işin teslim noktasından ve teslimden sonra çıkan ilan o işin şoförüne "dönüş yükü" bildirimi olur (iş kimliğiyle); aynı ilan için ayrıca "uygun yük" gitmez; teslimden 4 gün sonra yüklenecek ilan dönüş yükü sayılmaz; işi olmayan uygun şoför "uygun yük" alır | ✓ | `NotificationTests`, entegrasyon (PostGIS), mobil `targets.test` |
 | TC-69 | UC-12 4a | Sınır değer ve durum: bağlantısız adım cihazdaki zamanıyla kuyruğa girer, ekran sıradaki adımı gösterir; bağlantı gelince sırayla gönderilir. Cihaz saati +5 dk kabul, +5 dk 1 sn red; 24 saat + 1 sn red; son kayıttan önceki zaman red; 48 saat sunucunun aldığı andan sayılır; sunucu reddederse o işin kalan adımları düşer ve neden gösterilir | ✓ | `DeadlineAndProgressTests` (2), entegrasyon, mobil `offlineQueue.test` (3), `JobActions.test` |
 | TC-70 | NFR-02, R2 | Beyaz kutu: uygulamadaki her uç (açık liste dışında) yetkilendirme istiyor; yeni uç eklenince test kırılır | ✓ | `EveryEndpoint_RequiresAuthorization_ExceptTheAllowList` |
-| TC-71 | UC-04, UC-10, UC-11, UC-13, UC-14 | Kara kutu, gerçek veritabanı: entegrasyon testinde hiç çağrılmamış 7 uç (talep reddi, teklif reddi, dönüş yükü listesi, mesaj fotoğrafı, yöneticinin itirazdaki yazışması ve fotoğrafı, itirazı geri çekme); yanlış taraf 403/404, reddedilen talep ve teklif sonradan kabul edilemez (409) | ✓ | `MatchingEndpointsTests.Remaining`, `ListingFromTheDeliveryPoint_NotifiesTheDriverAsAReturnLoad` |
+| TC-71 | UC-04, UC-10, UC-11, UC-13, UC-14 | Kara kutu, gerçek veritabanı: entegrasyon testinde hiç çağrılmamış 7 uç (talep reddi, teklif reddi, dönüş yükü listesi, mesaj fotoğrafı, yöneticinin itirazdaki yazışması ve fotoğrafı, itirazı geri çekme); yanlış taraf 403/404, reddedilen talep ve teklif sonradan kabul edilemez (409) | ✓ | `MatchingEndpointsTests.Remaining`, `ListingFromTheDeliveryPoint_NotifiesTheDriverAsAReturnLoad`; CI kapısı `tools/metrics/endpoint_coverage.py` |
 
 ## 3. Uygulanan teknikler
 
