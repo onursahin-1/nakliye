@@ -12,17 +12,17 @@
 
 | Seviye | Araç | Test | Sonuç |
 | --- | --- | ---: | --- |
-| Birim (Domain + Application) | xUnit | 386 | Geçti |
+| Birim (Domain + Application) | xUnit | 391 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
-| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 92 | Geçti* |
-| Mobil bileşen ve model | Jest + RN Testing Library | 276 | Geçti |
+| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 96 | Geçti* |
+| Mobil bileşen ve model | Jest + RN Testing Library | 280 | Geçti |
 | Yönetici paneli | Vitest + Testing Library | 72 | Geçti |
 | Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | Geçti ([rapor](guvenlik-taramasi.md)) |
 | Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
 | Telefonda uçtan uca | Maestro | — | Planlı |
 
-\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #19 CI'ında 92/92 geçti.
+\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 96/96 geçti; birim kapsamı satır %91,4, dal %84,4.
 
 Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
