@@ -8,6 +8,9 @@ public enum NotificationKind
     /// <summary>UC-02 adım 9: şoförün aracına ve tercihlerine uyan yeni ilan.</summary>
     ListingMatch,
 
+    /// <summary>UC-11 1a/2a: şoförün devam eden işinin teslim noktasından çıkan yeni dönüş yükü.</summary>
+    ReturnLoadMatch,
+
     /// <summary>UC-04 adım 2: işverenin ilanına talep geldi.</summary>
     RequestReceived,
 

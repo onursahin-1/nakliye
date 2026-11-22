@@ -6,6 +6,7 @@ describe('bildirim hedefi', () => {
     expect(notificationTarget('paymentReleased', 'job-1', null)).toEqual({ pathname: '/is/[id]', params: { id: 'job-1' } });
     expect(notificationTarget('messageReceived', 'job-1', null)).toEqual({ pathname: '/mesajlar/[id]', params: { id: 'job-1' } });
     expect(notificationTarget('listingMatch', null, 'listing-1')).toEqual({ pathname: '/pazar/[id]', params: { id: 'listing-1' } });
+    expect(notificationTarget('returnLoadMatch', 'job-1', 'listing-2')).toEqual({ pathname: '/donus/[id]', params: { id: 'job-1' } });
     expect(notificationTarget('requestReceived', null, 'listing-1')).toEqual({ pathname: '/ilan/[id]', params: { id: 'listing-1' } });
   });
 

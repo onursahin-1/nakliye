@@ -5,6 +5,7 @@ using Nakliye.Domain.Freight;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
+using NetTopologySuite.Geometries;
 
 namespace Nakliye.Application.Abstractions;
 
@@ -199,6 +200,20 @@ public interface IJobRepository
 
     /// <summary>Kullanıcının şoför ya da işveren olduğu işler, en yenisi önce.</summary>
     Task<IReadOnlyList<Job>> ListForUserAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// UC-11 2a (ters yön): devam eden (eşleşmiş, yüklenmiş, yoldaki) ve teslim noktası <paramref name="pickup"/> noktasının
+    /// <paramref name="radiusKm"/> çevresinde olan işler; yeni ilanın yükleme aralığı, teslimin başlangıcından teslim
+    /// bitişinden <paramref name="window"/> sonrasına kadar olan aralıkla kesişmeli.
+    /// </summary>
+    Task<IReadOnlyList<Job>> ListReturnLoadCandidatesAsync(
+        Point pickup,
+        double radiusKm,
+        DateTimeOffset pickupFrom,
+        DateTimeOffset pickupTo,
+        TimeSpan window,
+        int limit,
+        CancellationToken cancellationToken);
 
     /// <summary>UC-05 4b: teslim edilmiş ve onay süresi (48 saat) dolmuş işler, en eskisi önce.</summary>
     Task<IReadOnlyList<Job>> ListAutoConfirmDueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken);
