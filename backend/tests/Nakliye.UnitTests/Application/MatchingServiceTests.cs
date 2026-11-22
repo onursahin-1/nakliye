@@ -8,6 +8,8 @@ using Nakliye.Domain.Freight;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
+using NetTopologySuite.Geometries;
+using Nakliye.Domain.Common;
 
 namespace Nakliye.UnitTests.Application;
 
@@ -70,6 +72,24 @@ internal sealed class FakeJobRepository(FakeListingRepository listings) : IJobRe
 
     public Task<IReadOnlyList<Job>> ListForUserAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Job>>(Items.Where(j => j.DriverId == userId || j.ShipperId == userId).ToList());
+
+    public Task<IReadOnlyList<Job>> ListReturnLoadCandidatesAsync(
+        Point pickup,
+        double radiusKm,
+        DateTimeOffset pickupFrom,
+        DateTimeOffset pickupTo,
+        TimeSpan window,
+        int limit,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Job>>(Items
+            .Where(j => Busy.Contains(j.Status))
+            .Select(j => (Job: j, Listing: listings.Items.Single(l => l.Id == j.ListingId)))
+            .Where(x => Geo.StraightKm(x.Listing.DeliveryPoint, pickup) <= radiusKm
+                && x.Listing.DeliveryFrom <= pickupTo
+                && x.Listing.DeliveryTo >= pickupFrom - window)
+            .Select(x => x.Job)
+            .Take(limit)
+            .ToList());
 
     public Task<IReadOnlyList<Job>> ListAutoConfirmDueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Job>>(Items.Where(j => j.IsAutoConfirmDue(now)).OrderBy(j => j.StatusChangedAt).Take(limit).ToList());

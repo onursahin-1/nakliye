@@ -65,8 +65,7 @@ public sealed class ListingService(
         var now = clock.UtcNow;
         var listing = Listing.Publish(shipperId, draft, now);
         listings.Add(listing);
-        // UC-02 adım 9 (FR-16): tercihleri uyan şoförlere bildirim, ilanla aynı kayıtta.
-        notifier.ListingMatch(await fitting.ListAsync(listing, now, Notifier.MaxListingAlerts, cancellationToken), listing);
+        await AlertDriversAsync(listing, now, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ResultOf(listing);
     }
@@ -139,6 +138,23 @@ public sealed class ListingService(
     }
 
     /// <summary>İlanın bekleyen talepleri; süresi geçmiş olanlar önce düşürülür.</summary>
+    /// <summary>
+    /// UC-02 adım 9 (FR-16): tercihleri uyan şoförlere "uygun yük"; UC-11 2a: ilan, devam eden bir işin dönüş yükü olan
+    /// şoförlere "dönüş yükü" (bunlara ayrıca "uygun yük" gitmez). Bildirimler ilanla aynı kayıtta yazılır.
+    /// </summary>
+    private async Task AlertDriversAsync(Listing listing, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var returnJobs = await fitting.ListReturnLoadJobsAsync(listing, now, Notifier.MaxListingAlerts, cancellationToken);
+        foreach (var job in returnJobs)
+        {
+            notifier.ReturnLoadMatch(job, listing);
+        }
+
+        var told = returnJobs.Select(job => job.DriverId).ToHashSet();
+        var fittingDrivers = await fitting.ListAsync(listing, now, Notifier.MaxListingAlerts, cancellationToken);
+        notifier.ListingMatch(fittingDrivers.Where(driverId => !told.Contains(driverId)), listing);
+    }
+
     /// <returns>Bekleyen talebi ya da teklifi kapanan şoförler (FR-17 bildirimi için).</returns>
     private async Task<IReadOnlyList<Guid>> CloseRequestsAsync(Guid listingId, DateTimeOffset now, Action<JobRequest> close, CancellationToken cancellationToken)
     {

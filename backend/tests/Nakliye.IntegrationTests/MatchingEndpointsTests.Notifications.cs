@@ -94,4 +94,36 @@ public sealed partial class MatchingEndpointsTests
         Assert.DoesNotContain(factory.Push.Sent, message => message.Token == token);
         Assert.Equal(HttpStatusCode.NoContent, own.StatusCode);
     }
+
+    /// <summary>
+    /// TC-68 gerçek PostGIS ile: devam eden işin teslim noktasından (Sincan) teslimden sonra çıkan ilan, o işin şoförüne
+    /// "dönüş yükü" bildirimi olarak gider; bildirimde iş kimliği var (dokununca dönüş yükü listesi açılır).
+    /// </summary>
+    [Fact]
+    public async Task ListingFromTheDeliveryPoint_NotifiesTheDriverAsAReturnLoad()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var requestId = await RequestAsync(driver, listingId);
+        var jobId = (await ReadAsync(await shipper.PostAsync(Url($"/listings/{listingId}/requests/{requestId}/approve"), null))).GetProperty("id").GetString()!;
+        using var other = await ActiveShipperAsync();
+        var (nilufer, sincan) = await DistrictIdsAsync(other);
+        var today = DateTimeOffset.UtcNow.ToOffset(Nakliye.Domain.Common.TurkeyTime.Offset);
+        var firstPickup = new DateTimeOffset(today.Year, today.Month, today.Day, 8, 0, 0, Nakliye.Domain.Common.TurkeyTime.Offset).AddDays(1);
+        var back = new
+        {
+            pickup = new { districtId = sincan, address = "Sincan 2. OSB", pin = (object?)null, from = At(firstPickup.AddHours(31)), to = At(firstPickup.AddHours(35)) },
+            delivery = new { districtId = nilufer, address = "Nilüfer OSB", pin = (object?)null, from = At(firstPickup.AddHours(55)), to = At(firstPickup.AddHours(64)) },
+            cargo = new { cargoType = "dryFood", weightTons = 18, palletCount = 33, requiredTrailer = "curtainsider", adrClass = (string?)null },
+            freight = 16_000m,
+        };
+
+        var created = await ReadAsync(await other.PostAsJsonAsync(Url("/listings"), back));
+        var backId = created.GetProperty("listing").GetProperty("id").GetString()!;
+        var alert = Find(await InboxAsync(driver), "returnLoadMatch", "listingId", backId);
+
+        Assert.Equal(jobId, alert.GetProperty("jobId").GetString());
+        Assert.StartsWith("Dönüş yükü: Ankara", alert.GetProperty("title").GetString(), StringComparison.Ordinal);
+    }
 }

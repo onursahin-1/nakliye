@@ -6,6 +6,7 @@ import { withAccessToken } from '@/stores/authStore';
 /** Backend sözleşmesi (FR-16). Tür, dokununca hangi ekranın açılacağını belirler. */
 export type NotificationKind =
   | 'listingMatch'
+  | 'returnLoadMatch'
   | 'requestReceived'
   | 'matched'
   | 'requestClosed'

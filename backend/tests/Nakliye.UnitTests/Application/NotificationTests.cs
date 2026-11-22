@@ -68,6 +68,40 @@ public sealed class NotificationTests
         Assert.Empty(context.Notifications.KindsFor(reefer.Id));
     }
 
+    /// <summary>
+    /// TC-68 (UC-11 1a/2a): ilan, devam eden işin teslim noktasından ve teslimden sonra çıkıyorsa o işin şoförüne
+    /// "dönüş yükü" bildirimi gider (dokununca o işin dönüş yükü listesi açılır); ona ayrıca "uygun yük" gitmez.
+    /// İşi olmayan uygun şoför yine "uygun yük" alır. Teslimden 3 günden sonra yüklenecek ilan dönüş yükü sayılmaz.
+    /// </summary>
+    [Fact]
+    public async Task ListingFromTheDeliveryPoint_IsAReturnLoad_ForTheDriverOnThatJob()
+    {
+        var context = new MatchingTestContext();
+        var free = context.AddDriver("+905321110005", "Hasan Yıldız");
+        var listing = context.Publish();
+        var request = await context.RequestAsync(listing);
+        var job = await context.ApproveAsync(listing, request.Id);
+        context.Notifications.Items.Clear();
+        var otherShipper = context.AddShipper("+905329990001", "Anadolu Gıda A.Ş.");
+        var deliveryStart = listing.DeliveryFrom;
+        CreateListingInput Back(TimeSpan after) => new(
+            new StopInput(FakePlaceDirectory.Sincan.Id, "Sincan 2. OSB", null, deliveryStart + after, deliveryStart + after + TimeSpan.FromHours(4)),
+            new StopInput(FakePlaceDirectory.Nilufer.Id, "Nilüfer OSB", null, deliveryStart + after + TimeSpan.FromDays(1), deliveryStart + after + TimeSpan.FromDays(1) + TimeSpan.FromHours(8)),
+            new CargoInput(CargoType.DryFood, 18m, 33, TrailerType.Curtainsider, null),
+            16_000m);
+
+        var back = await ListingsOf(context).CreateAsync(otherShipper.Id, Back(TimeSpan.FromHours(6)), None);
+        await ListingsOf(context).CreateAsync(otherShipper.Id, Back(TimeSpan.FromDays(4)), None);
+
+        var mine = context.Notifications.Items.Where(n => n.UserId == context.Driver.Id).ToList();
+        var alert = Assert.Single(mine, n => n.ListingId == back.Listing.Id);
+        Assert.Equal(NotificationKind.ReturnLoadMatch, alert.Kind);
+        Assert.Equal(job.Id, alert.JobId);
+        Assert.Equal("Dönüş yükü: Ankara → Bursa", alert.Title);
+        Assert.DoesNotContain(mine, n => n.Kind == NotificationKind.ReturnLoadMatch && n.ListingId != back.Listing.Id);
+        Assert.Contains(context.Notifications.Items, n => n.UserId == free.Id && n.Kind == NotificationKind.ListingMatch && n.ListingId == back.Listing.Id);
+    }
+
     /// <summary>TC-52 (UC-04): talep işverene; onay şoföre; aynı ilana talep eden diğer şoföre "başka şoförle eşleşti".</summary>
     [Fact]
     public async Task RequestAndApproval_NotifyTheRightParties()

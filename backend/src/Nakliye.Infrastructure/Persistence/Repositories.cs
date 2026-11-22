@@ -10,6 +10,7 @@ using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Notifications;
 using Nakliye.Domain.Users;
+using NetTopologySuite.Geometries;
 using Npgsql;
 
 namespace Nakliye.Infrastructure.Persistence;
@@ -209,6 +210,29 @@ internal sealed class JobRequestRepository(AppDbContext db) : IJobRequestReposit
 
 internal sealed class JobRepository(AppDbContext db) : IJobRepository
 {
+    public async Task<IReadOnlyList<Job>> ListReturnLoadCandidatesAsync(
+        Point pickup,
+        double radiusKm,
+        DateTimeOffset pickupFrom,
+        DateTimeOffset pickupTo,
+        TimeSpan window,
+        int limit,
+        CancellationToken cancellationToken)
+    {
+        var meters = radiusKm * 1000;
+        var latestDeliveryEnd = pickupFrom - window;
+        return await db.Jobs
+            .Join(db.Listings, job => job.ListingId, listing => listing.Id, (job, listing) => new { job, listing })
+            .Where(row => BusyStatuses.Contains(row.job.Status)
+                && row.listing.DeliveryPoint.IsWithinDistance(pickup, meters)
+                && row.listing.DeliveryFrom <= pickupTo
+                && row.listing.DeliveryTo >= latestDeliveryEnd)
+            .OrderBy(row => row.listing.DeliveryPoint.Distance(pickup))
+            .Select(row => row.job)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Job>> ListAutoConfirmDueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken)
     {
         var dueBefore = now - Deadlines.DeliveryAutoConfirm;

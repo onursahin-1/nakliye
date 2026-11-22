@@ -2,12 +2,12 @@ import type { NotificationKind } from './api';
 
 /** Bildirime dokununca açılacak ekran. */
 export type NotificationTarget =
-  | { pathname: '/is/[id]' | '/mesajlar/[id]' | '/pazar/[id]' | '/ilan/[id]'; params: { id: string } }
+  | { pathname: '/is/[id]' | '/mesajlar/[id]' | '/donus/[id]' | '/pazar/[id]' | '/ilan/[id]'; params: { id: string } }
   | '/taleplerim'
   | '/basvuru';
 
 type Rule =
-  | { by: 'job'; pathname: '/is/[id]' | '/mesajlar/[id]' }
+  | { by: 'job'; pathname: '/is/[id]' | '/mesajlar/[id]' | '/donus/[id]' }
   | { by: 'listing'; pathname: '/pazar/[id]' | '/ilan/[id]' }
   | { by: 'none'; href: '/taleplerim' | '/basvuru' };
 
@@ -17,6 +17,8 @@ const MY_REQUESTS: Rule = { by: 'none', href: '/taleplerim' };
 const RULES: Record<NotificationKind, Rule> = {
   // Şoför: uygun ilan pazardaki ilan detayında açılır; talep ve teklif durumları "Taleplerim"de.
   listingMatch: { by: 'listing', pathname: '/pazar/[id]' },
+  // UC-11 1a: dönüş yükü bildirimi doğrudan o işin öneri listesini açar.
+  returnLoadMatch: { by: 'job', pathname: '/donus/[id]' },
   offerReceived: MY_REQUESTS,
   requestClosed: MY_REQUESTS,
   listingRevised: MY_REQUESTS,

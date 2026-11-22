@@ -33,6 +33,17 @@ public sealed class Notifier(INotificationRepository notifications, IClock clock
         }
     }
 
+    /// <summary>
+    /// UC-11 1a/2a: devam eden işinin teslim noktasından çıkan yeni ilan. Bildirime dokununca o işin dönüş yükü listesi
+    /// açılır (jobId). Aynı ilan için bu şoföre ayrıca "uygun yük" bildirimi gitmez.
+    /// </summary>
+    public void ReturnLoadMatch(Job job, Listing listing)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        ArgumentNullException.ThrowIfNull(listing);
+        Send(job.DriverId, NotificationKind.ReturnLoadMatch, $"Dönüş yükü: {Route(listing)}", $"Teslim noktana yakın, teslimden sonra yüklenecek yeni bir ilan var. Navlun {Money(listing.Freight)}.", job.Id, listing.Id);
+    }
+
     /// <summary>UC-04 adım 2: işverene.</summary>
     public void RequestReceived(Listing listing)
     {
