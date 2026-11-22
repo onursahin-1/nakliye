@@ -34,7 +34,7 @@
 | Neler değişir | Tarihler, yük, navlun. Yükleme ve teslim yeri değişmez | UC-09 adım 3. Yer değişirse mesafe ve uygun şoförler tamamen değişir; iptal edip yeni ilan vermek daha açık |
 | Yeniden onay (adım 5) | Bekleyen talepler `superseded` olur; şoför yeni koşulları görüp tek dokunuşla yeniden gönderir | Şoför, kabul etmediği koşullarla eşleşmez |
 | İptal gerekçesi | 5–300 karakter, talep etmiş şoförlere gösterilir | 2a |
-| Bildirim | Yapılmadı (FR-16). Şoför "Taleplerim"de durumu görür | — |
+| Bildirim | Yapılmadı (FR-16). Şoför "Taleplerim"de durumu görür Sonradan FR-16 ile eklendi (PR #15, [kayıt](2026-11-21-fr16-bildirimler.md)). | — |
 
 ## Güvenlik ve doğruluk
 
