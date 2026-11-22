@@ -279,6 +279,7 @@ public sealed class DisputeServiceTests
         var photo = await context.Disputes.ReadPhotoAsync(jobId, delivered.Id, none);
         var noPhoto = await Assert.ThrowsAsync<AppException>(() => context.Disputes.ReadPhotoAsync(jobId, withoutPhoto.Id, none));
         var otherJob = await Assert.ThrowsAsync<AppException>(() => context.Disputes.ReadPhotoAsync(Guid.NewGuid(), delivered.Id, none));
+        await RespondAsync(context, jobId);
         var unknown = await Assert.ThrowsAsync<AppException>(() => DecideAsync(context, jobId, (DisputeDecision)99));
 
         Assert.Equal(JobStatus.Disputed, view.Status);
