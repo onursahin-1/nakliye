@@ -38,6 +38,10 @@ jobs:
       - name: Test ve kapsam (K5, K7)
         run: dotnet test --no-build -c Release
 
+      - name: Kapsam özeti (K7)
+        if: always()
+        run: python3 ../tools/metrics/coverage_summary.py tests/Nakliye.UnitTests/TestResults/coverage/coverage.cobertura.xml || true
+
       - name: Kapsam raporunu sakla
         if: always()
         uses: actions/upload-artifact@v7

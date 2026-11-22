@@ -1,5 +1,7 @@
 using System.Net;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +13,26 @@ namespace Nakliye.IntegrationTests;
 
 public sealed class HealthAndDatabaseTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
+    /// <summary>
+    /// NFR-02 ve R2: oturum açmadan çağrılabilen uçlar yalnızca izin listesindekiler (giriş, sağlık, il/ilçe listesi).
+    /// Yeni bir uç `RequireAuthorization` olmadan eklenirse bu test kırılır.
+    /// </summary>
+    [Fact]
+    public void EveryEndpoint_RequiresAuthorization_ExceptTheAllowList()
+    {
+        string[] anonymous = ["/auth/", "/admin/auth/", "/health/", "/places", "/openapi/", "/scalar"];
+        var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToList();
+
+        var open = endpoints
+            .Where(endpoint => endpoint.Metadata.GetMetadata<IAuthorizeData>() is null || endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            .Select(endpoint => "/" + (endpoint.RoutePattern.RawText ?? string.Empty).TrimStart('/'))
+            .Where(route => !anonymous.Any(prefix => route.StartsWith(prefix, StringComparison.Ordinal)))
+            .ToList();
+
+        Assert.True(endpoints.Count > 60, $"Beklenenden az uç bulundu: {endpoints.Count}");
+        Assert.Empty(open);
+    }
+
     /// <summary>NFR-02: her yanıtta temel güvenlik başlıkları; kişisel veri içerebilecek yanıtlar önbelleğe alınmaz.</summary>
     [Fact]
     public async Task SecurityHeaders_AreSentOnEveryResponse()
