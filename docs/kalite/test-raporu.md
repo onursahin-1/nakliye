@@ -1,7 +1,7 @@
 # Faz 4 · Sistematik test ve kalite güvencesi raporu
 
 - **Tarih:** 21 Kasım 2026
-- **Ölçülen kod:** `feature/moderasyon-ve-fotograflar` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05)
+- **Ölçülen kod:** `feature/uc-akis-tamamlama` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05)
 - **Hazırlayan:** Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-test.md`)
 - **İlgili belgeler:**
   - [McCabe raporu](mccabe-raporu.md)
@@ -12,17 +12,17 @@
 
 | Seviye | Araç | Test | Sonuç |
 | --- | --- | ---: | --- |
-| Birim (Domain + Application) | xUnit | 380 | Geçti |
+| Birim (Domain + Application) | xUnit | 386 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
-| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 90 | Geçti* |
-| Mobil bileşen ve model | Jest + RN Testing Library | 270 | Geçti |
+| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 92 | Geçti* |
+| Mobil bileşen ve model | Jest + RN Testing Library | 276 | Geçti |
 | Yönetici paneli | Vitest + Testing Library | 72 | Geçti |
 | Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | Geçti ([rapor](guvenlik-taramasi.md)) |
 | Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
 | Telefonda uçtan uca | Maestro | — | Planlı |
 
-\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #18 CI'ında 90/90 geçti (commit `f2edb3e`).
+\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #19 CI'ında 92/92 geçti.
 
 Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
@@ -78,6 +78,10 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-61 | UC-06 5a | Yönetici gizlenmiş yorumu görür, gizler (puan ortalamada kalır) ve geri açar; şoföre 403 | ✓ | `Moderation_ListsHiddenComments_AndCanRestoreThem`, entegrasyon, panel `UserPage.test` |
 | TC-62 | UC-12, UC-13, R2 | Fotoğraf yalnızca oturum token'ıyla açılır; başarısız ilk denemede oturum bir kez yenilenir | ✓ | mobil `PhotoButton.test` |
 | TC-63 | NFR-02, NFR-03 | DAST: oturum açmış kullanıcı olarak tüm uçlara pasif + aktif tarama; enjeksiyon/XSS/dizin geçişi/XXE = FAIL | ✓ | `security.yml` (ZAP 120/120) |
+| TC-64 | UC-04 4a, UC-10 6a, UC-05 4b | Sınır değer ve zaman: süre dolmadan 1 dk önce dokunulmaz, sonra talep/teklif düşer ve karşı tarafa bildirilir; teslim kimse açmadan onaylanır, ikinci turda tekrar ödenmez | ✓ | `DeadlineAndProgressTests` (3) |
+| TC-65 | UC-12 adım 1, 3a | Varış bir kez ve yüklemeden önce; gecikme: tahmini varış şimdi/geçmiş, 7 gün + 1 dk, neden 4/301 karakter red; teslimden sonra 409; işveren görür | ✓ | `DeadlineAndProgressTests` (3), entegrasyon, mobil `JobProgress.test` |
+| TC-66 | UC-05 adım 5 | Makbuz yalnızca tamamlanan işte; itirazla bitende karar tutarları (kısmi, iade) | ✓ | mobil `JobProgress.test` |
+| TC-67 | NFR-04 | Eşzamanlılık: aynı anda iki "Teslimi onayla" → bir 200, bir 409, tek ödeme kaydı | ✓ | `TwoConfirmationsAtTheSameTime_ReleaseThePaymentOnce` |
 
 ## 3. Uygulanan teknikler
 
@@ -141,12 +145,14 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H11 | Backend, NFR-02 | HTTPS için vekil başlıklarına koşulsuz güvenilseydi istemci `X-Forwarded-For` ile IP taklit edip OTP sınırını (R7) aşabilirdi | Tasarım incelemesi (kod birleşmeden önce) | Vekil başlıkları yalnızca `Security:TrustForwardedHeaders` ile açılıyor |
 | H12 | Backend, NFR-06 | `Program.cs` üst düzey kodu yeni koşullarla McCabe 11'e çıktı | CA1502 kapısı | Kurulum `TransportSecurity` sınıfına taşındı |
 | H13 | Backend, NFR-02 | `Cross-Origin-Resource-Policy` başlığı `same-site` idi (ZAP 90004, düşük risk) | OWASP ZAP taraması (TC-63) | `same-origin`; entegrasyon testi başlığı denetliyor |
+| H14 | Backend, NFR-04 | Ödeme kayıtlarında tekil kısıt yoktu: aynı anda iki teslim onayı (çift dokunma ya da 48 saat otomatik onayıyla çakışma) şoföre iki ödeme yazabilirdi | Kod incelemesi (süre servisi tasarlanırken) | (iş, ödeme türü) tekil indeks; ödeme servisi idempotent; eşzamanlılık testi (TC-67) |
 
 ## 5. Yapılmayanlar ve riskler
 
 - **TC-49 / NFR-05:** Gerçek kullanıcıyla gözlem yapılmadı. Protokol ve sonuç tablosu hazır; 5 katılımcıyla
   uygulanmalı.
 - **TC-50:** Telefonda uçtan uca otomatik test (Maestro) yok. Elle deneme senaryosu durum raporlarında var.
+- **UC-12 4a (çevrimdışı durum kuyruğu):** Yapılmadı; bağlantı yokken adım işaretlenemiyor, uygulama hata gösteriyor.
 - **Anlık bildirimin telefonda denenmesi (FR-16):** Sunucu, kuyruk ve uygulama tarafı testli. Gerçek telefona
   gönderim için EAS proje kimliği (`app.json` → `extra.eas.projectId`) ve geliştirme derlemesi gerekiyor; Expo Go
   bunu desteklemiyor. O zamana kadar bildirimler uygulama içindeki kutuda görünüyor.

@@ -24,3 +24,4 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-11-21 | FR-16 bildirimler (backend + mobil), McCabe ölçümü yenilendi | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-fr16-bildirimler.md](2026-11-21-fr16-bildirimler.md) |
 | 2026-11-22 | FR-06 OSRM yol mesafesi, NFR-05 44 px dokunma hedefleri, NFR-02 HTTPS/HSTS | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-fr06-nfr02-nfr05.md](2026-11-22-fr06-nfr02-nfr05.md) |
 | 2026-11-22 | UC-06 5a yorum moderasyonu (panel), mobilde fotoğraf görüntüleme, OWASP ZAP taraması | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-moderasyon-fotograf-zap.md](2026-11-22-moderasyon-fotograf-zap.md) |
+| 2026-11-22 | Use case akışlarını tamamlama (süre servisi, varış/gecikme, makbuz), çift ödeme düzeltmesi | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-uc-akis-tamamlama.md](2026-11-22-uc-akis-tamamlama.md) |
