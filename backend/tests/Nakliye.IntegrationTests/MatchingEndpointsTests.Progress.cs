@@ -72,4 +72,25 @@ public sealed partial class MatchingEndpointsTests
         var id = Guid.Parse(jobId);
         Assert.Equal(1, await db.Payments.CountAsync(p => p.JobId == id && p.Type == PaymentType.Release));
     }
+
+    /// <summary>H15: askıya alınan işverenin ilanı şoföre görünmez, talep alamaz; hesap yeniden açılınca geri gelir.</summary>
+    [Fact]
+    public async Task ListingOfASuspendedShipper_IsHidden_UntilTheAccountIsReopened()
+    {
+        using var shipper = await ActiveShipperAsync();
+        var shipperId = await IdOfAsync(shipper);
+        var listingId = await PublishAsync(shipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        using var admin = await SignInAdminAsync(factory);
+
+        await ReadAsync(await admin.PostAsJsonAsync(Url($"/admin/users/{shipperId}/suspend"), new { reason = "Sahte belge şüphesi." }));
+        var hidden = await driver.GetAsync(Url($"/market/listings/{listingId}"));
+        var refused = await driver.PostAsync(Url($"/market/listings/{listingId}/requests"), null);
+        await ReadAsync(await admin.PostAsync(Url($"/admin/users/{shipperId}/reactivate"), null));
+        var back = await driver.GetAsync(Url($"/market/listings/{listingId}"));
+
+        Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, back.StatusCode);
+    }
 }

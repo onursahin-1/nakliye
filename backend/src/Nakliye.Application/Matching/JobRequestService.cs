@@ -31,7 +31,8 @@ public sealed class JobRequestService(
         await LoadDriverAsync(driverId, requireActive: true, cancellationToken);
         var now = clock.UtcNow;
         var listing = await listings.FindAsync(listingId, cancellationToken);
-        if (listing is null || listing.Status != ListingStatus.Published || listing.PickupTo <= now)
+        if (listing is null || listing.Status != ListingStatus.Published || listing.PickupTo <= now
+            || !await MarketService.ShipperIsActiveAsync(users, listing.ShipperId, cancellationToken))
         {
             throw new AppException(AppErrorCode.NotFound, "Bu ilan artık yayında değil.");
         }
