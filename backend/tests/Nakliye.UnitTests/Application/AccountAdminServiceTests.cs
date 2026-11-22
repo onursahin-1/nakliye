@@ -292,4 +292,75 @@ public sealed class AccountAdminServiceTests
         Assert.True(detail.CanDelete);
         Assert.Null(detail.BlockReason);
     }
+
+    /// <summary>Sınır değer: silme gerekçesi 4 ve 301 karakter reddedilir, 5 kabul edilir; hesap reddedilende silinmez.</summary>
+    [Fact]
+    public async Task Delete_ReasonMustBeBetween5And300Characters()
+    {
+        var ctx = new AccountTestContext();
+        var driver = ctx.ActiveDriver();
+
+        foreach (var reason in new[] { "Kısa", new string('a', User.MaxReasonLength + 1), "   " })
+        {
+            var error = await Assert.ThrowsAsync<AppException>(() => ctx.Service.DeleteAsync(ctx.Admin.Id, driver.Id, reason, None));
+            Assert.Equal(AppErrorCode.Validation, error.Code);
+        }
+
+        Assert.False(driver.IsDeleted);
+        await ctx.Service.DeleteAsync(ctx.Admin.Id, driver.Id, "İstek", None);
+        Assert.True(driver.IsDeleted);
+    }
+
+    /// <summary>Dosya deposu o an silmeyi reddetse de hesap silinir; dosya sahipsiz kalır, temizlik sonra siler.</summary>
+    [Fact]
+    public async Task Delete_Succeeds_EvenIfTheFileStoreIsDown()
+    {
+        var ctx = new AccountTestContext();
+        var driver = ctx.ActiveDriver();
+        ctx.Storage.FailDeletes = true;
+
+        await ctx.Service.DeleteAsync(ctx.Admin.Id, driver.Id, "Kullanıcı hesabının silinmesini istedi.", None);
+
+        Assert.True(driver.IsDeleted);
+        Assert.Empty(ctx.Documents.Items);
+        Assert.Single(ctx.Storage.Files);
+        Assert.Equal(1, ctx.UnitOfWork.SaveCount);
+    }
+
+    /// <summary>
+    /// UC-08: listede başvurunun durumu not olarak görünür (inceleniyor / reddedildi); detayda başvuru ve belge
+    /// kararları, karar veren yöneticinin telefonuyla, en yenisi önce.
+    /// </summary>
+    [Fact]
+    public async Task ApplicationSteps_AppearInTheListAndTheHistory()
+    {
+        var ctx = new AccountTestContext();
+        var waiting = Applicant(ctx, "+905321110001");
+        var rejected = Applicant(ctx, "+905321110002");
+        var documents = ctx.Documents.Items.Where(d => d.UserId == rejected.Id).ToList();
+        var reviews = ApplicationReview.Decide(rejected, documents, [new DocumentDecision(DocumentType.Src, false, "Fotoğraf okunmuyor.")], ctx.Admin.Id, TestData.Now.AddHours(2));
+        ctx.Reviews.Items.AddRange(reviews);
+
+        var list = await ctx.Service.ListAsync(new UserSearch(UserRole.Driver, null, null, 1, 50), None);
+        var detail = await ctx.Service.GetAsync(ctx.Admin.Id, rejected.Id, None);
+
+        Assert.Equal("Belgeleri inceleniyor", list.Items.Single(i => i.Id == waiting.Id).Note);
+        Assert.Equal("Başvurusu reddedildi; düzeltmesi bekleniyor", list.Items.Single(i => i.Id == rejected.Id).Note);
+        Assert.Equal([HistoryKind.DocumentRejected, HistoryKind.Submitted, HistoryKind.Registered], detail.History.Select(h => h.Kind));
+        var decision = detail.History[0];
+        Assert.Equal(DocumentType.Src, decision.DocumentType);
+        Assert.Equal("Fotoğraf okunmuyor.", decision.Reason);
+        Assert.Equal(ctx.Admin.Phone, decision.ActorPhone);
+    }
+
+    private static User Applicant(AccountTestContext ctx, string phone)
+    {
+        var user = User.Register(phone, UserRole.Driver, TestData.Now);
+        user.SetFullName("Ali Veli");
+        ctx.Users.Add(user);
+        var file = new StoredFile($"documents/{user.Id:N}/src.jpg", "image/jpeg", 3);
+        ctx.Documents.Add(Document.Upload(user, DocumentType.Src, null, [file], TestData.Now));
+        user.SubmitForReview(TestData.Now.AddHours(1));
+        return user;
+    }
 }

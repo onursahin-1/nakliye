@@ -176,15 +176,16 @@ public sealed class MessageServiceTests
         Assert.Single(context.Messages.Items);
     }
 
-    /// <summary>UC-14 adım 5: yönetici yalnızca itirazdaki işin yazışmasını görür; okundu bilgisi değişmez.</summary>
+    /// <summary>UC-14 adım 5: yönetici yalnızca itirazdaki işin yazışmasını ve fotoğraflarını görür; okundu bilgisi değişmez.</summary>
     [Fact]
     public async Task Admin_SeesTheConversation_OnlyForDisputedJobs()
     {
         var context = new Context();
         var jobId = await context.MatchedJobAsync();
-        await context.SendAsync(context.Driver, jobId, "Paletler sağlam yüklendi.");
+        var withPhoto = await context.SendAsync(context.Driver, jobId, "Paletler sağlam yüklendi.", Jpeg);
 
         var before = await Assert.ThrowsAsync<AppException>(() => context.Service.GetForDisputeAsync(jobId, CancellationToken.None));
+        var photoBefore = await Assert.ThrowsAsync<AppException>(() => context.Service.ReadPhotoForDisputeAsync(jobId, withPhoto.Message.Id, CancellationToken.None));
         var job = context.Matching.Jobs.Items.Single();
         job.MarkLoaded(TestData.Now);
         job.StartTransit(TestData.Now);
@@ -192,7 +193,13 @@ public sealed class MessageServiceTests
         context.Matching.Jobs.AddDispute(Dispute.Open(job, context.Shipper, DisputeReason.MissingOrDamaged, "İki palet hasarlı.", TestData.Now));
         var view = await context.Service.GetForDisputeAsync(jobId, CancellationToken.None);
 
+        var photo = await context.Service.ReadPhotoForDisputeAsync(jobId, withPhoto.Message.Id, CancellationToken.None);
+        var noSuchPhoto = await Assert.ThrowsAsync<AppException>(() => context.Service.ReadPhotoForDisputeAsync(jobId, Guid.NewGuid(), CancellationToken.None));
+
         Assert.Equal(AppErrorCode.NotFound, before.Code);
+        Assert.Equal(AppErrorCode.NotFound, photoBefore.Code);
+        Assert.Equal(Jpeg, photo.Content);
+        Assert.Equal(AppErrorCode.NotFound, noSuchPhoto.Code);
         var message = Assert.Single(view.Messages);
         Assert.Equal("driver", message.Sender);
         Assert.Null(message.ReadAt);
