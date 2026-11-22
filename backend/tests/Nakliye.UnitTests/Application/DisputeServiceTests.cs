@@ -263,6 +263,35 @@ public sealed class DisputeServiceTests
         Assert.Null(job.Dispute);
     }
 
+    /// <summary>
+    /// UC-14 adım 5: yönetici itirazlı işi iki tarafın bilgisi ve durum geçmişiyle açar, teslim fotoğrafını görür.
+    /// Fotoğrafı olmayan ya da başka işe ait kayıt 404; tanımsız karar türü 400 ve ödeme yapılmaz.
+    /// </summary>
+    [Fact]
+    public async Task Admin_ReviewsTheDisputedJob_WithItsPhotos()
+    {
+        var (context, jobId) = await DisputedAsync();
+        var none = CancellationToken.None;
+
+        var view = await context.Disputes.GetAsync(jobId, none);
+        var delivered = view.Events.Last(e => e.Status == JobStatus.Delivered);
+        var withoutPhoto = view.Events.First(e => !e.HasPhoto);
+        var photo = await context.Disputes.ReadPhotoAsync(jobId, delivered.Id, none);
+        var noPhoto = await Assert.ThrowsAsync<AppException>(() => context.Disputes.ReadPhotoAsync(jobId, withoutPhoto.Id, none));
+        var otherJob = await Assert.ThrowsAsync<AppException>(() => context.Disputes.ReadPhotoAsync(Guid.NewGuid(), delivered.Id, none));
+        var unknown = await Assert.ThrowsAsync<AppException>(() => DecideAsync(context, jobId, (DisputeDecision)99));
+
+        Assert.Equal(JobStatus.Disputed, view.Status);
+        Assert.Equal("shipper", view.Dispute!.OpenedBy);
+        Assert.True(delivered.HasPhoto);
+        Assert.Equal(Jpeg, photo.Content);
+        Assert.Equal("image/jpeg", photo.ContentType);
+        Assert.Equal(AppErrorCode.NotFound, noPhoto.Code);
+        Assert.Equal(AppErrorCode.NotFound, otherJob.Code);
+        Assert.Equal(AppErrorCode.Validation, unknown.Code);
+        Assert.Empty(context.Payments.Releases);
+    }
+
     /// <summary>UC-14: itirazı şoför de açabilir (ör. ödeme anlaşmazlığı); bu durumda işveren yanıtlar, şoför geri çeker.</summary>
     [Fact]
     public async Task Driver_CanOpenADispute_AndTheShipperAnswers()
