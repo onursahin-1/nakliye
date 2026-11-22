@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import { dateTime, km, money, windowText } from '@/features/listings/format';
 import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } from '@/features/listings/ListingUi';
+import { PhotoButton } from '@/features/matching/PhotoButton';
 import { cargoLabel } from '@/features/listings/listingModel';
 import { trailerLabel } from '@/features/preferences/texts';
 import { ProfileLink } from '@/features/profiles/ProfileLink';
@@ -91,7 +92,7 @@ function Body({ job }: { job: Job }) {
         <Row label="Şoföre geçecek" value={money(job.driverPayout)} strong tone="success" />
       </Card>
 
-      <Timeline events={job.events} />
+      <Timeline jobId={job.id} events={job.events} />
     </View>
   );
 }
@@ -99,7 +100,7 @@ function Body({ job }: { job: Job }) {
 const ACTOR: Record<JobEvent['actor'], string> = { driver: 'Şoför', shipper: 'İşveren', admin: 'Yönetici' };
 
 /** UC-12 ve R9: her adım kim tarafından, ne zaman, fotoğraflı mı. */
-function Timeline({ events }: { events: JobEvent[] }) {
+function Timeline({ jobId, events }: { jobId: string; events: JobEvent[] }) {
   if (events.length === 0) return null;
   return (
     <Card>
@@ -109,9 +110,14 @@ function Timeline({ events }: { events: JobEvent[] }) {
           <Text style={styles.name}>{JOB_STATUS[event.status]}</Text>
           <Text style={styles.muted}>
             {dateTime(event.at)} · {ACTOR[event.actor]}
-            {event.hasPhoto ? ' · fotoğraflı' : ''}
           </Text>
           {event.note ? <Text style={styles.muted}>{event.note}</Text> : null}
+          {event.hasPhoto ? (
+            <PhotoButton
+              path={`/jobs/${encodeURIComponent(jobId)}/events/${encodeURIComponent(event.id)}/photo`}
+              label={`${JOB_STATUS[event.status]} fotoğrafı, ${dateTime(event.at)}`}
+            />
+          ) : null}
         </View>
       ))}
     </Card>

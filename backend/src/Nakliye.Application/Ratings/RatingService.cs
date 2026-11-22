@@ -71,13 +71,67 @@ public sealed class RatingService(
     }
 
     /// <summary>UC-06 5a: yönetici uygunsuz yorumu gizler; puan geçerli kalır.</summary>
-    public async Task HideCommentAsync(Guid ratingId, CancellationToken cancellationToken)
+    public async Task<AdminRatingView> HideCommentAsync(Guid ratingId, CancellationToken cancellationToken)
     {
-        var rating = await ratings.FindAsync(ratingId, cancellationToken)
-            ?? throw new AppException(AppErrorCode.NotFound, "Puan bulunamadı.");
+        var rating = await FindRatingAsync(ratingId, cancellationToken);
         rating.HideComment();
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        return await AdminViewOfAsync(rating, cancellationToken);
     }
+
+    /// <summary>Yanlışlıkla gizlenen yorum yeniden profilde görünür.</summary>
+    public async Task<AdminRatingView> ShowCommentAsync(Guid ratingId, CancellationToken cancellationToken)
+    {
+        var rating = await FindRatingAsync(ratingId, cancellationToken);
+        rating.ShowComment();
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return await AdminViewOfAsync(rating, cancellationToken);
+    }
+
+    /// <summary>UC-06 5a: yöneticinin incelediği, kullanıcının aldığı puanlar (gizlenenler dahil), en yenisi önce.</summary>
+    public async Task<IReadOnlyList<AdminRatingView>> ListForModerationAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdAsync(userId, cancellationToken);
+        if (user is null || user.Role == UserRole.Admin)
+        {
+            throw new AppException(AppErrorCode.NotFound, "Kullanıcı bulunamadı.");
+        }
+
+        var received = await ratings.ListForRateeAsync(user.Id, cancellationToken);
+        var raters = (await users.ListByIdsAsync(received.Select(rating => rating.RaterId).Distinct().ToList(), cancellationToken))
+            .ToDictionary(rater => rater.Id);
+        var views = new List<AdminRatingView>(received.Count);
+        foreach (var rating in received.OrderByDescending(item => item.CreatedAt))
+        {
+            var name = raters.TryGetValue(rating.RaterId, out var rater) ? await DisplayNameAsync(rater, cancellationToken) : ClosedAccount;
+            views.Add(AdminViewOf(rating, name));
+        }
+
+        return views;
+    }
+
+    private async Task<Rating> FindRatingAsync(Guid ratingId, CancellationToken cancellationToken) =>
+        await ratings.FindAsync(ratingId, cancellationToken)
+            ?? throw new AppException(AppErrorCode.NotFound, "Puan bulunamadı.");
+
+    private async Task<AdminRatingView> AdminViewOfAsync(Rating rating, CancellationToken cancellationToken)
+    {
+        var rater = await users.FindByIdAsync(rating.RaterId, cancellationToken);
+        return AdminViewOf(rating, rater is null ? ClosedAccount : await DisplayNameAsync(rater, cancellationToken));
+    }
+
+    private static AdminRatingView AdminViewOf(Rating rating, string raterName) =>
+        new(
+            rating.Id,
+            rating.JobId,
+            raterName,
+            rating.Overall,
+            rating.Timeliness,
+            rating.Communication,
+            rating.Reliability,
+            rating.Comment,
+            rating.IsCommentHidden,
+            rating.CreatedAt);
 
     /// <summary>Puanlamanın kapanacağı an: iş tamamlandıktan 7 gün sonra (UC-06 1a).</summary>
     public static DateTimeOffset? DeadlineOf(Job job)

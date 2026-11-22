@@ -39,7 +39,12 @@ type Handler = MockResponse | (() => MockResponse)
 
 function open(body: UserDetail, extra: Record<string, Handler> = {}) {
   setSession(sampleSession())
-  const fetchMock = mockApi({ [`GET /admin/users/${body.id}`]: { body }, 'GET /admin/users': { body: { items: [], total: 0, page: 1, pageSize: 50 } }, ...extra })
+  const fetchMock = mockApi({
+    [`GET /admin/users/${body.id}`]: { body },
+    [`GET /admin/users/${body.id}/ratings`]: { body: [] },
+    'GET /admin/users': { body: { items: [], total: 0, page: 1, pageSize: 50 } },
+    ...extra,
+  })
   renderWithQuery(<UserPage userId={body.id} adminId={ADMIN_ID} />)
   return fetchMock
 }
@@ -141,5 +146,40 @@ describe('UserPage', () => {
     renderWithQuery(<UserPage userId={DRIVER_ID} adminId={ADMIN_ID} />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Kullanıcı bulunamadı.')
+  })
+
+  it('UC-06 5a: hides an offensive comment and can publish it again', async () => {
+    const rating = {
+      id: 'rating-1',
+      jobId: 'job-1',
+      raterName: 'Kuzey Lojistik Ltd. Şti.',
+      overall: 1,
+      timeliness: 1,
+      communication: 1,
+      reliability: 1,
+      comment: 'Uygunsuz yorum',
+      commentHidden: false,
+      createdAt: '2026-11-20T09:00:00Z',
+    }
+    const fetchMock = open(detail(), {
+      [`GET /admin/users/${DRIVER_ID}/ratings`]: { body: [rating] },
+      'POST /admin/ratings/rating-1/hide-comment': { body: { ...rating, commentHidden: true } },
+      'POST /admin/ratings/rating-1/show-comment': { body: rating },
+    })
+
+    const section = within(await screen.findByRole('region', { name: 'Aldığı puanlar ve yorumlar' }))
+    expect(await section.findByLabelText('Kuzey Lojistik Ltd. Şti.: 1 yıldız')).toBeInTheDocument()
+    fireEvent.click(section.getByRole('button', { name: 'Yorumu gizle' }))
+
+    expect(await section.findByText('Gizlendi')).toBeInTheDocument()
+    fireEvent.click(section.getByRole('button', { name: 'Yorumu yeniden yayınla' }))
+    await waitFor(() => expect(section.queryByText('Gizlendi')).not.toBeInTheDocument())
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(2)
+  })
+
+  it('says when the user has no ratings yet', async () => {
+    open(detail())
+
+    expect(await screen.findByText('Henüz puan almamış.')).toBeInTheDocument()
   })
 })

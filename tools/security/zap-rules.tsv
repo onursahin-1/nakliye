@@ -1,0 +1,15 @@
+# OWASP ZAP kural ayarları (kural kimliği <TAB> IGNORE | WARN | FAIL <TAB> gerekçe).
+# Varsayılan: her kural WARN. Yüksek riskli saldırı sınıfları FAIL: bulunursa CI kırmızı olur.
+40018	FAIL	(SQL enjeksiyonu)
+40019	FAIL	(SQL enjeksiyonu, MySQL)
+40020	FAIL	(SQL enjeksiyonu, Hypersonic)
+40021	FAIL	(SQL enjeksiyonu, Oracle)
+40022	FAIL	(SQL enjeksiyonu, PostgreSQL)
+90019	FAIL	(Sunucu tarafı kod enjeksiyonu)
+90020	FAIL	(İşletim sistemi komut enjeksiyonu)
+6	FAIL	(Dizin geçişi / path traversal)
+7	FAIL	(Uzak dosya ekleme)
+40012	FAIL	(Yansıyan XSS)
+40014	FAIL	(Kalıcı XSS)
+90023	FAIL	(XML dış varlık saldırısı)
+40009	FAIL	(Sunucu tarafı ekleme)

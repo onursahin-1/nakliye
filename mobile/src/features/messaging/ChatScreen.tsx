@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import { clock, dateTime } from '@/features/listings/format';
 import { FormLayout, TopBar } from '@/features/listings/ListingUi';
+import { PhotoButton } from '@/features/matching/PhotoButton';
 import { PickError, pickPhoto } from '@/features/onboarding/filePicker';
 import type { PickedFile } from '@/features/onboarding/api';
 import { ErrorNote, PrimaryButton, SecondaryButton, TextField } from '@/ui/components';
@@ -40,18 +41,20 @@ function Thread({ conversation }: { conversation: Conversation }) {
       {messages.length === 0 ? <Text style={styles.notice}>Henüz mesaj yok. Yükleme saati, rampa ya da evrak için buradan yazabilirsin.</Text> : null}
       <View style={styles.list}>
         {messages.map((message, index) => (
-          <Bubble key={message.id} message={message} last={index === messages.length - 1} />
+          <Bubble key={message.id} jobId={conversation.jobId} message={message} last={index === messages.length - 1} />
         ))}
       </View>
     </>
   );
 }
 
-function Bubble({ message, last }: { message: MessageView; last: boolean }) {
+function Bubble({ jobId, message, last }: { jobId: string; message: MessageView; last: boolean }) {
   return (
     <View style={[styles.bubble, message.mine ? styles.mine : styles.theirs]}>
       <Text style={styles.body}>{message.body}</Text>
-      {message.hasPhoto ? <Text style={styles.meta}>Fotoğraf eklendi</Text> : null}
+      {message.hasPhoto ? (
+        <PhotoButton path={`/jobs/${encodeURIComponent(jobId)}/messages/${encodeURIComponent(message.id)}/photo`} label={`Mesaj fotoğrafı, ${dateTime(message.sentAt)}`} />
+      ) : null}
       <Text style={styles.meta}>
         {dateTime(message.sentAt)}
         {message.mine && last ? ` · ${message.readAt ? `Okundu ${clock(new Date(message.readAt))}` : 'İletildi'}` : ''}

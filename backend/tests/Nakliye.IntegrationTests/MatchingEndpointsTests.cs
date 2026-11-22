@@ -301,6 +301,26 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         Assert.False(full.GetProperty("isNewMember").GetBoolean());
         Assert.Equal(5.0, full.GetProperty("ratings").GetProperty("average").GetDouble());
         Assert.False(Phones.Any(await fullResponse.Content.ReadAsStringAsync()));
+
+        // UC-06 5a: yönetici yorumu görür, gizler (profilden kalkar, puan kalır) ve geri açar; şoför bu uçlara giremez.
+        using var admin = await SignInAdminAsync(factory);
+        var moderationResponse = await admin.GetAsync(Url($"/admin/users/{shipperId}/ratings"));
+        var moderation = Assert.Single((await ReadAsync(moderationResponse)).EnumerateArray());
+        var ratingId = moderation.GetProperty("id").GetString();
+        var driverTries = await driver.GetAsync(Url($"/admin/users/{shipperId}/ratings"));
+        var hidden = await ReadAsync(await admin.PostAsync(Url($"/admin/ratings/{ratingId}/hide-comment"), null));
+        var afterHide = await ReadAsync(await stranger.GetAsync(Url($"/users/{shipperId}/ratings")));
+        var shown = await ReadAsync(await admin.PostAsync(Url($"/admin/ratings/{ratingId}/show-comment"), null));
+        var afterShow = await ReadAsync(await stranger.GetAsync(Url($"/users/{shipperId}/ratings")));
+
+        Assert.Equal("Mehmet Demir", moderation.GetProperty("raterName").GetString());
+        Assert.False(Phones.Any(await moderationResponse.Content.ReadAsStringAsync()));
+        Assert.Equal(HttpStatusCode.Forbidden, driverTries.StatusCode);
+        Assert.True(hidden.GetProperty("commentHidden").GetBoolean());
+        Assert.Empty(afterHide.GetProperty("comments").EnumerateArray());
+        Assert.Equal(5.0, afterHide.GetProperty("average").GetDouble());
+        Assert.False(shown.GetProperty("commentHidden").GetBoolean());
+        Assert.Single(afterShow.GetProperty("comments").EnumerateArray());
     }
 
     /// <summary>

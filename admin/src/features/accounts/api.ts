@@ -57,6 +57,40 @@ export function useAccountActions(userId: string) {
   }
 }
 
+/** UC-06 5a: kullanıcının aldığı puan; gizlenmiş yorum da görünür. */
+export type AdminRating = {
+  id: string
+  jobId: string
+  raterName: string
+  overall: number
+  timeliness: number
+  communication: number
+  reliability: number
+  comment: string | null
+  commentHidden: boolean
+  createdAt: string
+}
+
+const ratingsKey = (userId: string) => [...USERS_KEY, 'ratings', userId] as const
+
+export function useUserRatings(userId: string) {
+  return useQuery({
+    queryKey: ratingsKey(userId),
+    queryFn: ({ signal }) => apiRequest<AdminRating[]>(`/admin/users/${userId}/ratings`, { signal }),
+  })
+}
+
+/** Yorumu gizler ya da yeniden yayınlar; sunucunun döndürdüğü kayıt listede hemen yerine konur. */
+export function useCommentVisibility(userId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ ratingId, hide }: { ratingId: string; hide: boolean }) =>
+      apiRequest<AdminRating>(`/admin/ratings/${ratingId}/${hide ? 'hide' : 'show'}-comment`, { method: 'POST' }),
+    onSuccess: (updated) =>
+      client.setQueryData<AdminRating[]>(ratingsKey(userId), (list) => list?.map((item) => (item.id === updated.id ? updated : item))),
+  })
+}
+
 export function useAddAdmin() {
   const client = useQueryClient()
   return useMutation({
