@@ -162,6 +162,7 @@ Her pull request'te ve `main`'e her push'ta [GitHub Actions](.github/workflows/c
 | Katman kuralı | `Nakliye.ArchitectureTests` (NetArchTest): Domain hiçbir katmana, Application Infrastructure'a bağlanamaz |
 | Testler | Birim, entegrasyon (PostGIS konteyneri), bileşen testleri |
 | Dokunma hedefi ≥ 44 px (NFR-05) | Mobil `src/test/__tests__/touchTargets.test.ts`: her `Pressable`'ın yüksekliği, iç boşluğu ve `hitSlop`'u kaynak koddan hesaplanır |
+| Güvenlik taraması (NFR-02) | [OWASP ZAP](.github/workflows/security.yml): backend değişen her PR'da, oturum açmış kullanıcı olarak tüm API uçlarına pasif + aktif tarama; enjeksiyon, XSS, dizin geçişi bulunursa kırmızı |
 | Docker imajı | API imajı her PR'da derlenir |
 
 ## 5. Klasör yapısı
