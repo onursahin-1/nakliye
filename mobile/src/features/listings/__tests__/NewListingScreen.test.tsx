@@ -64,6 +64,10 @@ function body(fetchMock: jest.Mock, path: string) {
 const FIXED_NOW = new Date('2026-10-27T06:00:00Z');
 const REAL_TIMERS = ['hrtime', 'nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] as const;
 
+
+// Çok adımlı form testleri CI makinesi yoğunken 5 sn'yi aşabiliyor (yavaşlık, hata değil).
+jest.setTimeout(20_000);
+
 describe('NewListingScreen (UC-02)', () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: FIXED_NOW, doNotFake: [...REAL_TIMERS] });

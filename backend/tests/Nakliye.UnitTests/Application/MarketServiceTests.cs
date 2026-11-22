@@ -77,13 +77,26 @@ internal sealed class MarketTestContext
         Users.AddDriverProfile(profile);
     }
 
+    /// <param name="shipper">Verilmezse aktif bir işveren hesabı açılır (askıdaki işverenin ilanı şoföre gösterilmez).</param>
     public Listing Publish(Func<ListingDraft, ListingDraft>? change = null, string company = "Kuzey Lojistik Ltd. Şti.", Guid? shipper = null)
     {
-        var shipperId = shipper ?? Guid.NewGuid();
+        var shipperId = shipper ?? AddShipper().Id;
         Companies.Add(Company.Create(shipperId, company, "1234567890"));
         var listing = Listing.Publish(shipperId, (change ?? (d => d))(TestData.Draft()), TestData.Now);
         Listings.Add(listing);
         return listing;
+    }
+
+    public User AddShipper(bool active = true)
+    {
+        var shipper = User.Register($"+90533{Users.Items.Count:0000000}", UserRole.Shipper, TestData.Now);
+        if (active)
+        {
+            shipper.Activate();
+        }
+
+        Users.Add(shipper);
+        return shipper;
     }
 
     /// <summary>Nilüfer'den 50 km, önümüzdeki 7 gün.</summary>
@@ -351,5 +364,20 @@ public sealed class MarketServiceTests
 
         Assert.Equal(AppErrorCode.NotFound, stranger.Code);
         Assert.Equal(AppErrorCode.Conflict, cancelled.Code);
+    }
+
+    /// <summary>H15: askıya alınan işverenin ilanı şoföre açılmaz ve talep alamaz.</summary>
+    [Fact]
+    public async Task ListingOfASuspendedShipper_IsHiddenFromDrivers()
+    {
+        var context = new MarketTestContext();
+        context.SavePreferences();
+        var shipper = context.AddShipper();
+        var listing = context.Publish(shipper: shipper.Id);
+        shipper.Suspend("Sahte belge şüphesi.");
+
+        var error = await Assert.ThrowsAsync<AppException>(() => context.Service.DetailAsync(context.Driver.Id, listing.Id, null, CancellationToken.None));
+
+        Assert.Equal(AppErrorCode.NotFound, error.Code);
     }
 }

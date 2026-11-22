@@ -42,6 +42,13 @@ public sealed class MarketService(
     private const int SearchLimit = 100;
     private const int ReturnLimit = 3;
 
+    /// <summary>Askıya alınan ya da kapatılan işverenin ilanı şoföre gösterilmez (yanıt veremez).</summary>
+    internal static async Task<bool> ShipperIsActiveAsync(IUserRepository users, Guid shipperId, CancellationToken cancellationToken) =>
+        (await users.FindByIdAsync(shipperId, cancellationToken))?.Status == UserStatus.Active;
+
+    private Task<bool> ShipperIsActiveAsync(Guid shipperId, CancellationToken cancellationToken) =>
+        ShipperIsActiveAsync(users, shipperId, cancellationToken);
+
     public async Task<MarketPage> SearchAsync(Guid driverId, MarketSearchInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -61,7 +68,8 @@ public sealed class MarketService(
     {
         await LoadDriverAsync(driverId, cancellationToken);
         var listing = await listings.FindAsync(listingId, cancellationToken);
-        if (listing is null || listing.Status != ListingStatus.Published || listing.PickupTo <= clock.UtcNow)
+        if (listing is null || listing.Status != ListingStatus.Published || listing.PickupTo <= clock.UtcNow
+            || !await ShipperIsActiveAsync(listing.ShipperId, cancellationToken))
         {
             throw new AppException(AppErrorCode.NotFound, "Bu ilan artık yayında değil.");
         }

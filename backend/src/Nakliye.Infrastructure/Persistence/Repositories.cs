@@ -374,8 +374,10 @@ internal sealed class MarketQuery(AppDbContext db) : IMarketQuery
         ArgumentNullException.ThrowIfNull(criteria);
         var origin = criteria.Origin;
         var meters = criteria.RadiusKm * 1000;
+        // Askıya alınan ya da kapatılan işverenin ilanı pazarda görünmez (yanıt veremez; şoför boşuna talep gönderir).
         var query = db.Listings.Where(listing =>
             listing.Status == ListingStatus.Published &&
+            db.Users.Any(shipper => shipper.Id == listing.ShipperId && shipper.Status == UserStatus.Active) &&
             listing.PickupTo > criteria.Now &&
             listing.PickupTo >= criteria.From &&
             listing.PickupFrom <= criteria.Until &&
@@ -482,9 +484,19 @@ internal sealed class AccountRepository(AppDbContext db) : IAccountRepository
             .Where(r => r.DriverId == user.Id && r.Status == JobRequestStatus.Pending)
             .ToListAsync(cancellationToken));
 
-        foreach (var listing in await db.Listings.Where(l => l.ShipperId == user.Id && l.Status == ListingStatus.Published).ToListAsync(cancellationToken))
+        var published = await db.Listings.Where(l => l.ShipperId == user.Id && l.Status == ListingStatus.Published).ToListAsync(cancellationToken);
+        foreach (var listing in published)
         {
             listing.Cancel();
+        }
+
+        // İptal edilen ilanlardaki bekleyen talepler de kapanır; yoksa şoförün eşzamanlı talep hakkını boşuna işgal eder.
+        var listingIds = published.Select(listing => listing.Id).ToList();
+        foreach (var request in await db.JobRequests
+            .Where(r => listingIds.Contains(r.ListingId) && r.Status == JobRequestStatus.Pending)
+            .ToListAsync(cancellationToken))
+        {
+            request.CloseForCancelledListing();
         }
 
         return fileKeys;
