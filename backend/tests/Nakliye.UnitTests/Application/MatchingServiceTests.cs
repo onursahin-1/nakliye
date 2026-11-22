@@ -28,6 +28,9 @@ internal sealed class FakeJobRequestRepository : IJobRequestRepository
 
     public Task<IReadOnlyList<JobRequest>> ListForDriverAsync(Guid driverId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<JobRequest>>(Items.Where(r => r.DriverId == driverId).OrderByDescending(r => r.CreatedAt).ToList());
+
+    public Task<IReadOnlyList<JobRequest>> ListOverdueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<JobRequest>>(Items.Where(r => r.Status == JobRequestStatus.Pending && r.ExpiresAt < now).OrderBy(r => r.ExpiresAt).Take(limit).ToList());
 }
 
 internal sealed class FakeJobRepository(FakeListingRepository listings) : IJobRepository
@@ -67,6 +70,9 @@ internal sealed class FakeJobRepository(FakeListingRepository listings) : IJobRe
 
     public Task<IReadOnlyList<Job>> ListForUserAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Job>>(Items.Where(j => j.DriverId == userId || j.ShipperId == userId).ToList());
+
+    public Task<IReadOnlyList<Job>> ListAutoConfirmDueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Job>>(Items.Where(j => j.IsAutoConfirmDue(now)).OrderBy(j => j.StatusChangedAt).Take(limit).ToList());
 
     public Task<int> CountCompletedAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(Items.Count(j => j.Status == JobStatus.Completed && (j.DriverId == userId || j.ShipperId == userId)));

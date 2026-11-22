@@ -59,9 +59,18 @@ public sealed class JobService(
             changed |= await settlement.SettleIfOverdueAsync(job, now, cancellationToken);
         }
 
-        if (changed)
+        if (!changed)
+        {
+            return;
+        }
+
+        try
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (AppException error) when (error.Code == AppErrorCode.Conflict)
+        {
+            // Aynı anda arka plan servisi ya da işveren onayladı; ödeme bir kez yazıldı, okuma hata vermez (NFR-04).
         }
     }
 }

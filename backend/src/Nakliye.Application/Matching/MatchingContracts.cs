@@ -95,7 +95,10 @@ public sealed record JobView(
     VehicleView? Vehicle,
     IReadOnlyList<JobEventView> Events,
     DateTimeOffset? AutoConfirmAt,
-    DisputeView? Dispute);
+    DisputeView? Dispute,
+    DateTimeOffset? ArrivedAtPickupAt,
+    DateTimeOffset? EstimatedArrivalAt,
+    string? DelayReason);
 
 /// <summary>
 /// UC-14: işin itirazı. <see cref="Responded"/>: karşı taraf yanıt verdi mi (adım 4).

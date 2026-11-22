@@ -31,7 +31,8 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(payment => payment.Type).HasConversion<string>().HasMaxLength(20);
         builder.Property(payment => payment.Amount).HasPrecision(12, 2);
         builder.Property(payment => payment.Reference).HasMaxLength(100);
-        builder.HasIndex(payment => payment.JobId);
+        // NFR-04: bir işe her türden (emanet, aktarım, iade) tek kayıt. Aynı anda gelen iki onay ikinci ödemeyi yazamaz.
+        builder.HasIndex(payment => new { payment.JobId, payment.Type }).IsUnique();
         builder.HasOne<Job>().WithMany().HasForeignKey(payment => payment.JobId).OnDelete(DeleteBehavior.Restrict);
     }
 }

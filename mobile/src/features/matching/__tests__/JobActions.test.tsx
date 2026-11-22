@@ -30,8 +30,8 @@ describe('UC-05 iş adımları', () => {
     jest.clearAllMocks();
   });
 
-  it('driver is asked for a loading photo first', async () => {
-    mockApi({ 'GET /jobs/job-1': { status: 200, body: asDriver() } });
+  it('driver is asked for a loading photo after reporting arrival', async () => {
+    mockApi({ 'GET /jobs/job-1': { status: 200, body: asDriver({ arrivedAtPickupAt: '2026-11-11T05:10:00Z' }) } });
     await renderWithQuery(<JobDetailScreen id="job-1" />);
 
     expect(await screen.findByText('Yükleme bitince yüklenmiş aracın fotoğrafını ekle.')).toBeTruthy();

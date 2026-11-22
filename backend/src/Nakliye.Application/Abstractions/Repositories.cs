@@ -167,6 +167,9 @@ public interface IJobRequestRepository
 
     /// <summary>Şoförün talepleri, en yenisi önce.</summary>
     Task<IReadOnlyList<JobRequest>> ListForDriverAsync(Guid driverId, CancellationToken cancellationToken);
+
+    /// <summary>Süresi geçmiş ama hâlâ bekleyen talep ve teklifler, en eskisi önce (UC-04 4a, UC-10 6a).</summary>
+    Task<IReadOnlyList<JobRequest>> ListOverdueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken);
 }
 
 /// <summary>Eşleşmiş işler, durum geçmişi ve emanet hareketleri (UC-04, UC-05).</summary>
@@ -196,6 +199,9 @@ public interface IJobRepository
 
     /// <summary>Kullanıcının şoför ya da işveren olduğu işler, en yenisi önce.</summary>
     Task<IReadOnlyList<Job>> ListForUserAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>UC-05 4b: teslim edilmiş ve onay süresi (48 saat) dolmuş işler, en eskisi önce.</summary>
+    Task<IReadOnlyList<Job>> ListAutoConfirmDueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken);
 
     /// <summary>UC-15: kullanıcının şoför ya da işveren olarak tamamladığı iş sayısı.</summary>
     Task<int> CountCompletedAsync(Guid userId, CancellationToken cancellationToken);

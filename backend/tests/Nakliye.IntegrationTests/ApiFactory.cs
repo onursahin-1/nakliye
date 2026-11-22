@@ -82,6 +82,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         // Gönderim kuyruğunu testler kendisi boşaltır (zamanlamaya bağlı kalmasın).
         builder.UseSetting("Notifications:Push:DispatchInBackground", "false");
+        builder.UseSetting("Deadlines:SweepInBackground", "false");
 
         // Test sunucusu HTTP üzerinden çağrılır; HTTPS yönlendirmesi ayrı testte denetlenir (SecurityHeadersTests).
         builder.UseSetting("Security:RequireHttps", "false");

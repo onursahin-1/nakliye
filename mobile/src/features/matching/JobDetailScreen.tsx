@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import { dateTime, km, money, windowText } from '@/features/listings/format';
 import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } from '@/features/listings/ListingUi';
+import { ProgressNotes, ReceiptCard, receiptOf } from '@/features/matching/JobExtras';
 import { PhotoButton } from '@/features/matching/PhotoButton';
 import { cargoLabel } from '@/features/listings/listingModel';
 import { trailerLabel } from '@/features/preferences/texts';
@@ -57,6 +58,8 @@ function Body({ job }: { job: Job }) {
         <Text style={styles.bannerText}>{moneyBannerText(job.status, job.dispute)}</Text>
       </View>
 
+      <ProgressNotes job={job} />
+
       <JobActions job={job} role={role} />
 
       <MessagesEntry jobId={job.id} />
@@ -83,17 +86,26 @@ function Body({ job }: { job: Job }) {
         showRating={role === 'shipper'}
       />
 
-      <Card>
-        <SectionTitle>YÜK VE ÜCRET</SectionTitle>
-        <Row label="Yük" value={`${cargoLabel(job.cargoType)} · ${String(job.weightTons).replace('.', ',')} ton`} />
-        <Row label="Navlun" value={money(job.freight)} />
-        <Row label="Platform payı" value={`−${money(job.platformFee)}`} />
-        <Divider />
-        <Row label="Şoföre geçecek" value={money(job.driverPayout)} strong tone="success" />
-      </Card>
+      <PriceCard job={job} />
 
       <Timeline jobId={job.id} events={job.events} />
     </View>
+  );
+}
+
+/** Tamamlanan işte makbuz (UC-05 adım 5); öncesinde yük ve beklenen ücret. */
+function PriceCard({ job }: { job: Job }) {
+  const receipt = receiptOf(job);
+  if (receipt) return <ReceiptCard receipt={receipt} />;
+  return (
+    <Card>
+      <SectionTitle>YÜK VE ÜCRET</SectionTitle>
+      <Row label="Yük" value={`${cargoLabel(job.cargoType)} · ${String(job.weightTons).replace('.', ',')} ton`} />
+      <Row label="Navlun" value={money(job.freight)} />
+      <Row label="Platform payı" value={`−${money(job.platformFee)}`} />
+      <Divider />
+      <Row label="Şoföre geçecek" value={money(job.driverPayout)} strong tone="success" />
+    </Card>
   );
 }
 

@@ -12,6 +12,15 @@ public sealed class Job : Entity
     /// <summary>Platform payının üst sınırı. Komisyoncunun yaklaşık %10'unun altında kalmak ürünün vaadi.</summary>
     public const decimal MaxPlatformFeeRate = 0.10m;
 
+    public const int MinDelayReasonLength = 5;
+
+    public const int MaxDelayReasonLength = 300;
+
+    /// <summary>UC-12 3a: tahmini varış en fazla bu kadar ileri olabilir.</summary>
+    public static readonly TimeSpan MaxDelayAhead = TimeSpan.FromDays(7);
+
+    private static readonly JobStatus[] BeforeDelivery = [JobStatus.Matched, JobStatus.Loaded, JobStatus.InTransit];
+
     private static readonly Dictionary<JobStatus, JobStatus[]> AllowedTransitions = new()
     {
         [JobStatus.Matched] = [JobStatus.Loaded, JobStatus.Cancelled],
@@ -59,6 +68,14 @@ public sealed class Job : Entity
 
     public DateTimeOffset StatusChangedAt { get; private set; }
 
+    /// <summary>UC-12 adım 1: şoför yükleme noktasına vardığını bildirdi.</summary>
+    public DateTimeOffset? ArrivedAtPickupAt { get; private set; }
+
+    /// <summary>UC-12 3a: şoförün bildirdiği son tahmini varış (gecikme yoksa boş).</summary>
+    public DateTimeOffset? EstimatedArrivalAt { get; private set; }
+
+    public string? DelayReason { get; private set; }
+
     /// <summary>UC-04: işveren şoförü onayladığında iş oluşur.</summary>
     public static Job Match(Guid listingId, Guid driverId, Guid shipperId, decimal freight, decimal platformFeeRate, DateTimeOffset now)
     {
@@ -80,6 +97,29 @@ public sealed class Job : Entity
         var platformFee = decimal.Round(freight * platformFeeRate, 2, MidpointRounding.AwayFromZero);
         return new Job(Guid.NewGuid(), listingId, driverId, shipperId, freight, platformFee, now);
     }
+
+    /// <summary>UC-12 adım 1: "Yükleme noktasındayım". Yüklemeden önce ve bir kez bildirilir.</summary>
+    public void ArriveAtPickup(DateTimeOffset now)
+    {
+        Guard.Against(Status != JobStatus.Matched, "Yükleme noktasına varış yalnızca yüklemeden önce bildirilir.");
+        Guard.Against(ArrivedAtPickupAt is not null, "Yükleme noktasına varış zaten bildirildi.");
+        ArrivedAtPickupAt = now;
+    }
+
+    /// <summary>UC-12 3a: şoför gecikmeyi tahmini varış saati ve nedeniyle bildirir; son bildirim geçerlidir.</summary>
+    public void ReportDelay(DateTimeOffset estimatedArrival, string reason, DateTimeOffset now)
+    {
+        Guard.Against(!BeforeDelivery.Contains(Status), "Gecikme yalnızca teslimden önce bildirilir.");
+        Guard.Against(estimatedArrival <= now, "Tahmini varış ileri bir saat olmalı.");
+        Guard.Against(estimatedArrival > now + MaxDelayAhead, "Tahmini varış en fazla 7 gün sonrası olabilir.");
+        var text = Guard.NotBlank(reason, "Gecikme nedeni", MaxDelayReasonLength);
+        Guard.Against(text.Length < MinDelayReasonLength, $"Gecikme nedeni en az {MinDelayReasonLength} karakter olmalı.");
+        EstimatedArrivalAt = estimatedArrival;
+        DelayReason = text;
+    }
+
+    /// <summary>Teslimden önceki bir durumda mı (gecikme bildirilebilir mi)?</summary>
+    public bool IsBeforeDelivery => BeforeDelivery.Contains(Status);
 
     public void MarkLoaded(DateTimeOffset now) => TransitionTo(JobStatus.Loaded, now);
 

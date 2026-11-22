@@ -4,6 +4,7 @@ using Nakliye.Application.Common;
 using Nakliye.Application.Market;
 using Nakliye.Application.Ratings;
 using Nakliye.Domain.Auth;
+using Nakliye.Domain.Common;
 using Nakliye.Domain.Freight;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
@@ -178,6 +179,13 @@ internal sealed class ListingRepository(AppDbContext db) : IListingRepository
 
 internal sealed class JobRequestRepository(AppDbContext db) : IJobRequestRepository
 {
+    public async Task<IReadOnlyList<JobRequest>> ListOverdueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken) =>
+        await db.JobRequests
+            .Where(request => request.Status == JobRequestStatus.Pending && request.ExpiresAt < now)
+            .OrderBy(request => request.ExpiresAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
     public void Add(JobRequest request) => db.JobRequests.Add(request);
 
     public Task<JobRequest?> FindAsync(Guid id, CancellationToken cancellationToken) =>
@@ -201,6 +209,16 @@ internal sealed class JobRequestRepository(AppDbContext db) : IJobRequestReposit
 
 internal sealed class JobRepository(AppDbContext db) : IJobRepository
 {
+    public async Task<IReadOnlyList<Job>> ListAutoConfirmDueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken)
+    {
+        var dueBefore = now - Deadlines.DeliveryAutoConfirm;
+        return await db.Jobs
+            .Where(job => job.Status == JobStatus.Delivered && job.StatusChangedAt <= dueBefore)
+            .OrderBy(job => job.StatusChangedAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+    }
+
     /// <summary>Şoförün aracını meşgul eden durumlar; teslim edilmiş işte araç artık boştur.</summary>
     private static readonly JobStatus[] BusyStatuses = [JobStatus.Matched, JobStatus.Loaded, JobStatus.InTransit];
 

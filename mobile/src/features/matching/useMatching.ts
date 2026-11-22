@@ -85,31 +85,33 @@ export function useJob(jobId: string) {
 }
 
 export type DeliveryAction =
+  | { kind: 'arrived' }
   | { kind: 'loaded'; photo: PickedFile }
   | { kind: 'inTransit' }
   | { kind: 'delivered'; photo: PickedFile }
+  | { kind: 'delay'; estimatedArrival: string; reason: string }
   | { kind: 'confirm' }
   | { kind: 'dispute'; reason: DisputeReason; description: string }
   | { kind: 'answer'; text: string; photo: PickedFile | null }
   | { kind: 'withdraw' };
 
+type Runner<K extends DeliveryAction['kind']> = (jobId: string, action: Extract<DeliveryAction, { kind: K }>) => Promise<Job>;
+
+/** Adım türü → API çağrısı (switch yerine tablo: her yeni adım karmaşıklığı artırmaz). */
+const RUNNERS: { [K in DeliveryAction['kind']]: Runner<K> } = {
+  arrived: (jobId) => deliveryApi.arrived(jobId),
+  loaded: (jobId, action) => deliveryApi.loaded(jobId, action.photo),
+  inTransit: (jobId) => deliveryApi.inTransit(jobId),
+  delivered: (jobId, action) => deliveryApi.delivered(jobId, action.photo),
+  delay: (jobId, action) => deliveryApi.delay(jobId, action.estimatedArrival, action.reason),
+  confirm: (jobId) => deliveryApi.confirm(jobId),
+  dispute: (jobId, action) => deliveryApi.dispute(jobId, action.reason, action.description),
+  answer: (jobId, action) => deliveryApi.answer(jobId, action.text, action.photo),
+  withdraw: (jobId) => deliveryApi.withdraw(jobId),
+};
+
 function runDelivery(jobId: string, action: DeliveryAction): Promise<Job> {
-  switch (action.kind) {
-    case 'loaded':
-      return deliveryApi.loaded(jobId, action.photo);
-    case 'inTransit':
-      return deliveryApi.inTransit(jobId);
-    case 'delivered':
-      return deliveryApi.delivered(jobId, action.photo);
-    case 'confirm':
-      return deliveryApi.confirm(jobId);
-    case 'answer':
-      return deliveryApi.answer(jobId, action.text, action.photo);
-    case 'withdraw':
-      return deliveryApi.withdraw(jobId);
-    default:
-      return deliveryApi.dispute(jobId, action.reason, action.description);
-  }
+  return (RUNNERS[action.kind] as Runner<DeliveryAction['kind']>)(jobId, action as never);
 }
 
 /** UC-05: her adım sunucunun döndürdüğü güncel işle ekranı yeniler. */

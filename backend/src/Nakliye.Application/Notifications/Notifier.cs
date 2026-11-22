@@ -68,6 +68,23 @@ public sealed class Notifier(INotificationRepository notifications, IClock clock
         Send(request.DriverId, NotificationKind.RequestClosed, title, body, listingId: listing.Id);
     }
 
+    /// <summary>
+    /// UC-04 4a: işveren talebe süresinde yanıt vermedi, şoföre. UC-10 6a: şoför teklife süresinde yanıt vermedi, işverene.
+    /// </summary>
+    public void RequestExpired(JobRequest request, Listing listing)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(listing);
+        if (request.Direction == JobRequestDirection.ShipperOffer)
+        {
+            Send(listing.ShipperId, NotificationKind.OfferDeclined, "Teklifin süresi doldu", $"{Route(listing)} için gönderdiğin teklife şoför süresinde yanıt vermedi. Başka şoförlere teklif gönderebilirsin.", listingId: listing.Id);
+        }
+        else
+        {
+            Send(request.DriverId, NotificationKind.RequestClosed, "Talebin yanıtlanmadı", $"{Route(listing)} ilanının işvereni talebine süresinde yanıt vermedi; talep düştü.", listingId: listing.Id);
+        }
+    }
+
     /// <summary>UC-10 adım 5: şoföre.</summary>
     public void OfferReceived(JobRequest request, Listing listing)
     {
@@ -120,6 +137,21 @@ public sealed class Notifier(INotificationRepository notifications, IClock clock
         {
             Send(job.ShipperId, NotificationKind.JobProgress, title, body!, job.Id);
         }
+    }
+
+    /// <summary>UC-12 adım 1: şoför yükleme noktasına vardı, işverene.</summary>
+    public void ArrivedAtPickup(Job job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        Send(job.ShipperId, NotificationKind.JobProgress, "Şoför yükleme noktasında", "Şoför yükleme noktasına vardığını bildirdi. Yükün hazır olduğundan emin ol.", job.Id);
+    }
+
+    /// <summary>UC-12 3a: şoför gecikme bildirdi, işverene. Neden metni bildirime konmaz; iş ekranında görünür.</summary>
+    public void DelayReported(Job job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        var eta = job.EstimatedArrivalAt is { } at ? TurkeyTime.Format(at) : "belirsiz";
+        Send(job.ShipperId, NotificationKind.JobProgress, "Gecikme bildirildi", $"Şoförün yeni tahmini varışı {eta}. Nedeni iş ekranında.", job.Id);
     }
 
     /// <summary>UC-05 adım 5–6: ödeme şoföre geçti; iki taraf puanlamaya çağrılır (UC-06 adım 1).</summary>

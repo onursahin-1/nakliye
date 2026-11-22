@@ -3,6 +3,8 @@ namespace Nakliye.Application.Abstractions;
 /// <summary>
 /// Emanet (escrow) ödeme servisi. Ders projesinde Infrastructure'daki sahte servis kullanılır;
 /// gerçek sanal POS eklendiğinde yalnızca uygulama sınıfı değişir (NFR-08).
+/// Aktarım ve iade, aynı emanet referansı için idempotenttir: aynı işlem ikinci kez istenirse para hareket etmez
+/// (sağlayıcıda idempotency anahtarı). Eşzamanlı iki onayda ikinci kayıt veritabanında da reddedilir (NFR-04).
 /// </summary>
 public interface IPaymentService
 {

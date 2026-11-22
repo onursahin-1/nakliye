@@ -30,7 +30,7 @@ export function ReturnLoadsScreen({ jobId }: { jobId: string }) {
       {loads.isSuccess && items.length === 0 ? (
         <View style={styles.empty}>
           <Text style={styles.title}>Şu an uygun dönüş yükü yok</Text>
-          <Text style={styles.muted}>Yeni ilan yayınlanınca haber verme özelliği bildirimlerle (FR-16) gelecek. Şimdilik yük pazarında arayabilirsin.</Text>
+          <Text style={styles.muted}>Aracına ve tercihlerine uyan yeni bir ilan yayınlanınca bildirim alırsın. Bildirim izni kapalıysa telefonunun ayarlarından açabilirsin.</Text>
           <SecondaryButton label="Yük pazarına git" onPress={() => router.push('/pazar')} />
         </View>
       ) : null}

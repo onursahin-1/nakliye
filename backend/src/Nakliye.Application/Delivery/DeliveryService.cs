@@ -10,6 +10,9 @@ namespace Nakliye.Application.Delivery;
 
 public sealed record DisputeInput(DisputeReason Reason, string Description);
 
+/// <summary>UC-12 3a: tahmini varış (teslim noktasına) ve gecikme nedeni.</summary>
+public sealed record DelayInput(DateTimeOffset EstimatedArrival, string Reason);
+
 public sealed record JobPhoto(byte[] Content, string ContentType);
 
 /// <summary>
@@ -30,6 +33,8 @@ public sealed class DeliveryService(
 {
     private JobViewFactory Views => new(users, companies, vehicles, listings, jobs);
 
+    public const string ArrivedNote = "Şoför yükleme noktasına vardı.";
+
     private DeliverySettlement Settlement => new(jobs, payments, notifier);
 
     /// <summary>Adım 1: yükleme tamamlandı, fotoğrafla.</summary>
@@ -44,13 +49,68 @@ public sealed class DeliveryService(
     public Task<JobView> MarkDeliveredAsync(Guid driverId, Guid jobId, UploadedFile photo, CancellationToken cancellationToken) =>
         DriverStepAsync(driverId, jobId, photo, (job, now) => job.MarkDelivered(now), cancellationToken);
 
+    /// <summary>UC-12 adım 1: "Yükleme noktasındayım"; işverene bildirilir ve durum geçmişine yazılır.</summary>
+    public async Task<JobView> ArriveAtPickupAsync(Guid driverId, Guid jobId, CancellationToken cancellationToken)
+    {
+        var job = await DriverJobAsync(driverId, jobId, cancellationToken);
+        var now = clock.UtcNow;
+        try
+        {
+            job.ArriveAtPickup(now);
+        }
+        catch (DomainException error)
+        {
+            throw new AppException(AppErrorCode.Conflict, error.Message, innerException: error);
+        }
+
+        jobs.AddEvent(JobStatusEvent.Remark(job, driverId, now, ArrivedNote));
+        notifier.ArrivedAtPickup(job);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return await Views.BuildAsync(job, cancellationToken);
+    }
+
+    /// <summary>UC-12 3a: şoför tahmini varışı ve nedeni girer; işverene bildirilir, durum geçmişine yazılır.</summary>
+    public async Task<JobView> ReportDelayAsync(Guid driverId, Guid jobId, DelayInput input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var job = await DriverJobAsync(driverId, jobId, cancellationToken);
+        if (!job.IsBeforeDelivery)
+        {
+            throw new AppException(AppErrorCode.Conflict, "Gecikme yalnızca teslimden önce bildirilir.");
+        }
+
+        var now = clock.UtcNow;
+        try
+        {
+            job.ReportDelay(input.EstimatedArrival, input.Reason, now);
+        }
+        catch (DomainException error)
+        {
+            throw new AppException(AppErrorCode.Validation, error.Message, innerException: error);
+        }
+
+        jobs.AddEvent(JobStatusEvent.Remark(job, driverId, now, $"Gecikme bildirildi. Tahmini varış: {TurkeyTime.Format(input.EstimatedArrival)}. Neden: {job.DelayReason}"));
+        notifier.DelayReported(job);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return await Views.BuildAsync(job, cancellationToken);
+    }
+
     /// <summary>Adım 4–6: işveren teslimi onaylar; ödeme şoföre geçer, iş tamamlanır.</summary>
     public async Task<JobView> ConfirmAsync(Guid shipperId, Guid jobId, CancellationToken cancellationToken)
     {
         var job = await ShipperJobAsync(shipperId, jobId, cancellationToken);
         EnsureDelivered(job);
         await Settlement.ConfirmAsync(job, shipperId, null, clock.UtcNow, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (AppException error) when (error.Code == AppErrorCode.Conflict)
+        {
+            // NFR-04: aynı anda gelen ikinci onay (çift dokunma ya da 48 saat otomatik onayı) ikinci ödemeyi yazamaz.
+            throw new AppException(AppErrorCode.Conflict, "Bu teslim az önce onaylandı; ödeme bir kez aktarıldı.", innerException: error);
+        }
+
         return await Views.BuildAsync(job, cancellationToken);
     }
 
@@ -94,12 +154,7 @@ public sealed class DeliveryService(
         Action<Job, DateTimeOffset> step,
         CancellationToken cancellationToken)
     {
-        var job = await PartyJobAsync(driverId, jobId, cancellationToken);
-        if (job.DriverId != driverId)
-        {
-            throw new AppException(AppErrorCode.Forbidden, "Bu adımı yalnızca işin şoförü işaretler.");
-        }
-
+        var job = await DriverJobAsync(driverId, jobId, cancellationToken);
         var bytes = photo is null ? null : await JobPhotos.ReadAsync(photo, cancellationToken);
         try
         {
@@ -123,6 +178,14 @@ public sealed class DeliveryService(
         return job is not null && (job.DriverId == userId || job.ShipperId == userId)
             ? job
             : throw new AppException(AppErrorCode.NotFound, "İş bulunamadı.");
+    }
+
+    private async Task<Job> DriverJobAsync(Guid driverId, Guid jobId, CancellationToken cancellationToken)
+    {
+        var job = await PartyJobAsync(driverId, jobId, cancellationToken);
+        return job.DriverId == driverId
+            ? job
+            : throw new AppException(AppErrorCode.Forbidden, "Bu adımı yalnızca işin şoförü işaretler.");
     }
 
     private async Task<Job> ShipperJobAsync(Guid shipperId, Guid jobId, CancellationToken cancellationToken)
