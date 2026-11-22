@@ -35,14 +35,19 @@ internal static class RatingEndpoints
             .WithTags("Puanlama")
             .WithSummary("UC-15: doğrulanmış belgeler, üyelik süresi, tamamlanan iş, puanlar ve yorumlar. Telefon ve plaka gösterilmez.");
 
-        app.MapPost("/admin/ratings/{id:guid}/hide-comment", async (Guid id, RatingService service, CancellationToken ct) =>
-            {
-                await service.HideCommentAsync(id, ct);
-                return Results.NoContent();
-            })
-            .RequireAuthorization(AdminEndpoints.AdminPolicy)
-            .WithTags("Yönetici")
+        var admin = app.MapGroup("/admin").RequireAuthorization(AdminEndpoints.AdminPolicy).WithTags("Yönetici");
+
+        admin.MapGet("/users/{id:guid}/ratings", (Guid id, RatingService service, CancellationToken ct) =>
+                service.ListForModerationAsync(id, ct))
+            .WithSummary("Kullanıcının aldığı puanlar ve yorumlar; gizlenmiş yorumlar da görünür (UC-06 5a).");
+
+        admin.MapPost("/ratings/{id:guid}/hide-comment", (Guid id, RatingService service, CancellationToken ct) =>
+                service.HideCommentAsync(id, ct))
             .WithSummary("Uygunsuz yorumu gizler; puan ortalamada kalır (UC-06 5a).");
+
+        admin.MapPost("/ratings/{id:guid}/show-comment", (Guid id, RatingService service, CancellationToken ct) =>
+                service.ShowCommentAsync(id, ct))
+            .WithSummary("Yanlışlıkla gizlenen yorumu yeniden yayınlar.");
 
         return app;
     }

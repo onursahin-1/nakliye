@@ -47,7 +47,7 @@ describe('UC-13 mesajlaşma', () => {
     await renderWithQuery(<ChatScreen jobId="job-1" />);
 
     expect(await screen.findByText('Rampa 3 boş.')).toBeTruthy();
-    expect(screen.getByText('Fotoğraf eklendi')).toBeTruthy();
+    expect(screen.getByText('Fotoğrafı gör')).toBeTruthy();
     expect(screen.getByText('10 Kas 12:00 · Okundu 12:05')).toBeTruthy();
   });
 

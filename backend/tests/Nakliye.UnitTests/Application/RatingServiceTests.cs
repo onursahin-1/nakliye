@@ -261,6 +261,31 @@ public sealed class RatingServiceTests
         Assert.Equal(AppErrorCode.NotFound, missing.Code);
     }
 
+    /// <summary>UC-06 5a: yönetici gizlenmiş yorumu da görür, puanlayanın adını bilir; yanlış gizlemeyi geri alabilir.</summary>
+    [Fact]
+    public async Task Moderation_ListsHiddenComments_AndCanRestoreThem()
+    {
+        var context = new RatingTestContext();
+        var job = context.Completed();
+        await context.Service.GiveAsync(context.Driver.Id, job.Id, RatingTestContext.Input(1, "Uygunsuz yorum"), CancellationToken.None);
+        var ratingId = context.Ratings.Items.Single().Id;
+
+        var hidden = await context.Service.HideCommentAsync(ratingId, CancellationToken.None);
+        var list = await context.Service.ListForModerationAsync(context.Shipper.Id, CancellationToken.None);
+        var restored = await context.Service.ShowCommentAsync(ratingId, CancellationToken.None);
+        var profile = await context.Service.GetProfileAsync(context.Shipper.Id, CancellationToken.None);
+
+        Assert.True(hidden.CommentHidden);
+        var item = Assert.Single(list);
+        Assert.Equal("Mehmet Demir", item.RaterName);
+        Assert.Equal("Uygunsuz yorum", item.Comment);
+        Assert.True(item.CommentHidden);
+        Assert.Equal(job.Id, item.JobId);
+        Assert.False(restored.CommentHidden);
+        Assert.Equal("Uygunsuz yorum", Assert.Single(profile.Comments).Comment);
+        Assert.Empty(await context.Service.ListForModerationAsync(context.Driver.Id, CancellationToken.None));
+    }
+
     [Fact]
     public async Task ProfileWithoutRatings_HasNoAverage_AndAdminsHaveNoProfile()
     {

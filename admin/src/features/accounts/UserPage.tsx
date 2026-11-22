@@ -10,6 +10,7 @@ import { Modal } from '../../ui/Modal'
 import { formatDate, formatDateTime } from '../review/format'
 import { DOCUMENT_TITLES, ROLE_LABELS } from '../review/texts'
 import { useAccountActions, useUser } from './api'
+import { RatingsSection } from './RatingsSection'
 import { historyText, STATUS_LABELS, STATUS_TONES, TRAILER_LABELS } from './texts'
 
 const MIN_REASON = 5
@@ -80,6 +81,7 @@ function Account({ detail, isSelf }: { detail: UserDetail; isSelf: boolean }) {
               ))}
             </ul>
           </section>
+          {detail.role === 'admin' ? null : <RatingsSection userId={detail.id} />}
         </div>
         <aside aria-label="Hesap işlemleri" className="decision-column">
           <Actions detail={detail} onSuspend={() => setDialog('suspend')} onDelete={() => setDialog('delete')} />

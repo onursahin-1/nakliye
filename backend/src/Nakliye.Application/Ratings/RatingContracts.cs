@@ -32,6 +32,22 @@ public sealed record RatingSummary(Guid UserId, double? Average, int Count);
 /// <summary>Profilde yayınlanan yorum. Puanlayanın kimliği ve telefonu gösterilmez (NFR-03).</summary>
 public sealed record RatingCommentView(int Overall, string Comment, DateTimeOffset CreatedAt);
 
+/// <summary>
+/// UC-06 5a yönetici görünümü: kullanıcının aldığı bir puan, gizlenmiş olsa bile yorumuyla. Puanlayanın adı yalnızca
+/// yöneticiye gösterilir (şikâyeti değerlendirmek için); telefon yine yoktur.
+/// </summary>
+public sealed record AdminRatingView(
+    Guid Id,
+    Guid JobId,
+    string RaterName,
+    int Overall,
+    int Timeliness,
+    int Communication,
+    int Reliability,
+    string? Comment,
+    bool CommentHidden,
+    DateTimeOffset CreatedAt);
+
 /// <summary>UC-06 adım 5 ve UC-15: profilde görünen puan özeti ve yorumlar.</summary>
 public sealed record RatingProfileView(
     Guid UserId,
