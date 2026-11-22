@@ -12,7 +12,7 @@
 
 | Seviye | Araç | Test | Sonuç |
 | --- | --- | ---: | --- |
-| Birim (Domain + Application) | xUnit | 391 | Geçti |
+| Birim (Domain + Application) | xUnit | 395 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
 | Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 96 | Geçti* |
 | Mobil bileşen ve model | Jest + RN Testing Library | 280 | Geçti |
@@ -22,7 +22,7 @@
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
 | Telefonda uçtan uca | Maestro | — | Planlı |
 
-\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 96/96 geçti; birim kapsamı satır %91,4, dal %84,4.
+\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 96/96 geçti; birim kapsamı satır %91,8, dal %85,3.
 
 Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
@@ -162,5 +162,8 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 - **Anlık bildirimin telefonda denenmesi (FR-16):** Sunucu, kuyruk ve uygulama tarafı testli. Gerçek telefona
   gönderim için EAS proje kimliği (`app.json` → `extra.eas.projectId`) ve geliştirme derlemesi gerekiyor; Expo Go
   bunu desteklemiyor. O zamana kadar bildirimler uygulama içindeki kutuda görünüyor.
+- **Kapsam ölçümünde geçici hata:** Bir CI koşusunda testlerin hepsi geçtiği hâlde coverlet kapsamı %0 ölçtü ve K7
+  kapısı düştü; aynı commit yeniden çalıştırılınca %91,8 ölçüldü. Kod değil, ölçüm aracı kaynaklı. Tekrarlarsa
+  `coverlet.msbuild` yerine `coverlet.collector` (VSTest veri toplayıcısı) denenmeli.
 - **Elle sızma testi:** Yapılmadı. Otomatik OWASP ZAP API taraması her backend PR'ında çalışıyor (TC-63); sınırları
   [guvenlik-taramasi.md](guvenlik-taramasi.md) içinde.
