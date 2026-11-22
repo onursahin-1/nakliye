@@ -1,7 +1,7 @@
 # Faz 4 · Sistematik test ve kalite güvencesi raporu
 
 - **Tarih:** 21 Kasım 2026
-- **Ölçülen kod:** `feature/FR-06-osrm-ve-nfr` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05)
+- **Ölçülen kod:** `feature/moderasyon-ve-fotograflar` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05)
 - **Hazırlayan:** Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-test.md`)
 - **İlgili belgeler:**
   - [McCabe raporu](mccabe-raporu.md)
@@ -12,16 +12,17 @@
 
 | Seviye | Araç | Test | Sonuç |
 | --- | --- | ---: | --- |
-| Birim (Domain + Application) | xUnit | 379 | Geçti |
+| Birim (Domain + Application) | xUnit | 380 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
 | Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 90 | Geçti* |
-| Mobil bileşen ve model | Jest + RN Testing Library | 268 | Geçti |
-| Yönetici paneli | Vitest + Testing Library | 70 | Geçti |
+| Mobil bileşen ve model | Jest + RN Testing Library | 270 | Geçti |
+| Yönetici paneli | Vitest + Testing Library | 72 | Geçti |
+| Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | Geçti ([rapor](guvenlik-taramasi.md)) |
 | Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
 | Telefonda uçtan uca | Maestro | — | Planlı |
 
-\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #17 CI'ında 90/90 geçti (commit `415297a`).
+\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #18 CI'ında 90/90 geçti (commit `f2edb3e`).
 
 Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
@@ -74,6 +75,9 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-58 | FR-06, NFR-08 | Denklik ve hata yedeği: OSRM yanıtı ve önbellek, 5 bozuk yanıt türü, ulaşılamayan/yavaş sunucu → kuş uçuşu yedeği; iptal yutulmaz | ✓ | `OsrmRouteDistanceTests` |
 | TC-59 | NFR-05 | Statik denetim: her dokunulabilir öğe ≥ 44 px (yükseklik + iç boşluk + hitSlop) | ✓ | mobil `touchTargets.test.ts` |
 | TC-60 | NFR-02 | Güvenlik: başlıklar her yanıtta; geliştirme dışında HTTP → HTTPS (307) ve HSTS | ✓ | `SecurityHeaders_*`, `OutsideDevelopment_*` |
+| TC-61 | UC-06 5a | Yönetici gizlenmiş yorumu görür, gizler (puan ortalamada kalır) ve geri açar; şoföre 403 | ✓ | `Moderation_ListsHiddenComments_AndCanRestoreThem`, entegrasyon, panel `UserPage.test` |
+| TC-62 | UC-12, UC-13, R2 | Fotoğraf yalnızca oturum token'ıyla açılır; başarısız ilk denemede oturum bir kez yenilenir | ✓ | mobil `PhotoButton.test` |
+| TC-63 | NFR-02, NFR-03 | DAST: oturum açmış kullanıcı olarak tüm uçlara pasif + aktif tarama; enjeksiyon/XSS/dizin geçişi/XXE = FAIL | ✓ | `security.yml` (ZAP 120/120) |
 
 ## 3. Uygulanan teknikler
 
@@ -136,6 +140,7 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H10 | Mobil, NFR-05 | 64 dokunulabilir öğenin 18'i 44 px'in altındaydı (36–40 px çipler ve sekmeler, alanı tanımsız yıldızlar, hitSlop'u küçük bağlantılar) | Yeni statik denetim (TC-59) | 44 px'e çıkarıldı; denetim kalıcı test oldu |
 | H11 | Backend, NFR-02 | HTTPS için vekil başlıklarına koşulsuz güvenilseydi istemci `X-Forwarded-For` ile IP taklit edip OTP sınırını (R7) aşabilirdi | Tasarım incelemesi (kod birleşmeden önce) | Vekil başlıkları yalnızca `Security:TrustForwardedHeaders` ile açılıyor |
 | H12 | Backend, NFR-06 | `Program.cs` üst düzey kodu yeni koşullarla McCabe 11'e çıktı | CA1502 kapısı | Kurulum `TransportSecurity` sınıfına taşındı |
+| H13 | Backend, NFR-02 | `Cross-Origin-Resource-Policy` başlığı `same-site` idi (ZAP 90004, düşük risk) | OWASP ZAP taraması (TC-63) | `same-origin`; entegrasyon testi başlığı denetliyor |
 
 ## 5. Yapılmayanlar ve riskler
 
@@ -145,4 +150,5 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 - **Anlık bildirimin telefonda denenmesi (FR-16):** Sunucu, kuyruk ve uygulama tarafı testli. Gerçek telefona
   gönderim için EAS proje kimliği (`app.json` → `extra.eas.projectId`) ve geliştirme derlemesi gerekiyor; Expo Go
   bunu desteklemiyor. O zamana kadar bildirimler uygulama içindeki kutuda görünüyor.
-- **Sızma testi:** Yapılmadı (Faz 2 risk tablosunda da açık).
+- **Elle sızma testi:** Yapılmadı. Otomatik OWASP ZAP API taraması her backend PR'ında çalışıyor (TC-63); sınırları
+  [guvenlik-taramasi.md](guvenlik-taramasi.md) içinde.
