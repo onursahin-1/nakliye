@@ -130,7 +130,7 @@ function VehicleSection({ view, form, editing, setEditing, update }: VehicleProp
                 {normalizePlate(form.plate)} · {form.capacity} ton
               </Text>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Aracı düzenle" onPress={() => setEditing(true)} hitSlop={8}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Aracı düzenle" onPress={() => setEditing(true)} hitSlop={12}>
               <Text style={styles.link}>Düzenle</Text>
             </Pressable>
           </View>
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   dropNote: { marginTop: 8, fontSize: 13, lineHeight: 18, color: colors.link },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: 14,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -449,6 +449,7 @@ const styles = StyleSheet.create({
   adr: {
     width: '31%',
     flexGrow: 1,
+    minHeight: 52,
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: radius.md,

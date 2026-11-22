@@ -6,7 +6,7 @@ namespace Nakliye.Infrastructure.Routing;
 
 /// <summary>
 /// Yol mesafesi tahmini: kuş uçuşu × 1,25 (ekip kararı, 27 Ekim). Dış servis gerektirmez; ekranda "yaklaşık" yazar.
-/// Gerçek karayolu mesafesi gerekirse OSRM ile aynı arayüzün başka bir uygulaması yazılır.
+/// "Routing:Provider" = "Osrm" ise <see cref="OsrmRouteDistance"/> kullanılır; o da hata olursa bu tahmine döner.
 /// </summary>
 public sealed class StraightLineRouteDistance : IRouteDistance
 {

@@ -172,7 +172,7 @@ function DraftEditor({ slot, draft, state, onChange }: EditorProps) {
         />
       ))}
       {state.canAddPage ? (
-        <Pressable accessibilityRole="button" onPress={() => onChange(draftActions.addPage)} hitSlop={6}>
+        <Pressable accessibilityRole="button" onPress={() => onChange(draftActions.addPage)} hitSlop={12}>
           <Text style={styles.link}>+ İkinci sayfa ekle</Text>
         </Pressable>
       ) : null}
@@ -192,7 +192,7 @@ function EditorFooter({ slot, draft, state, onChange }: EditorProps) {
     <View style={styles.footer}>
       {status ? <Text style={styles.status}>{status}</Text> : <View />}
       {actionLabel ? (
-        <Pressable accessibilityRole="button" onPress={() => onChange(() => draftActions.clear(slot))} hitSlop={8}>
+        <Pressable accessibilityRole="button" onPress={() => onChange(() => draftActions.clear(slot))} hitSlop={12}>
           <Text style={styles.link}>{actionLabel}</Text>
         </Pressable>
       ) : null}
@@ -275,7 +275,7 @@ function FileSlot({ label, showLabel, optional, file, onCamera, onFiles, onRemov
           {showLabel ? `${label} · ` : ''}
           {file.mimeType === 'application/pdf' ? file.name : 'Fotoğraf seçildi'}
         </Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${label} dosyasını kaldır`} onPress={onRemove} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${label} dosyasını kaldır`} onPress={onRemove} hitSlop={13}>
           <CloseIcon size={18} color={colors.textMuted} />
         </Pressable>
       </View>
@@ -288,7 +288,7 @@ function FileSlot({ label, showLabel, optional, file, onCamera, onFiles, onRemov
         <View style={styles.slotHeader}>
           <Text style={styles.fieldLabel}>{label}</Text>
           {optional ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={`${label} sayfasını kaldır`} onPress={onRemove} hitSlop={10}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${label} sayfasını kaldır`} onPress={onRemove} hitSlop={12}>
               <Text style={styles.link}>Kaldır</Text>
             </Pressable>
           ) : null}

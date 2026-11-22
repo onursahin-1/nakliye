@@ -4,7 +4,7 @@ import { ADR, trailerLabel } from '@/features/preferences/texts';
 import { colors } from '@/ui/theme';
 
 import type { District, QuoteView } from './api';
-import { km, money } from './format';
+import { money, routeText } from './format';
 import { Card, Divider, Row, RouteTimeline, SectionTitle } from './ListingUi';
 import { cargoLabel, parseMoney, parseNumber, split, type ListingDraft, type StopDraft } from './listingModel';
 import { windowLine } from './scheduleModel';
@@ -37,7 +37,7 @@ export function ReviewStep({ draft, quote, pickup, delivery, now, onEdit }: Prop
         <RouteTimeline
           pickup={stopSummary('Yükleme', draft.pickup, pickup, now)}
           delivery={stopSummary('Teslim', draft.delivery, delivery, now)}
-          middle={quote ? `≈ ${km(quote.roadKm)} · yaklaşık ${quote.minTransitHours} saat yol` : 'Mesafe hesaplanıyor…'}
+          middle={quote ? routeText(quote) : 'Mesafe hesaplanıyor…'}
         />
         <Pressable accessibilityRole="button" accessibilityLabel="Saatleri düzenle" onPress={() => onEdit(1)} hitSlop={8} style={styles.link}>
           <Text style={styles.linkText}>Saatleri düzenle</Text>

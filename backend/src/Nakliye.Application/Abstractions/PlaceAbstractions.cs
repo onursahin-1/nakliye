@@ -20,8 +20,8 @@ public interface IPlaceDirectory
 public sealed record RouteDistance(decimal StraightKm, decimal RoadKm, string Method);
 
 /// <summary>
-/// Yol mesafesi. Şimdilik kuş uçuşu × katsayı; ileride OSRM gibi bir servisle bu arayüzün başka bir
-/// uygulaması yazılarak değiştirilir, uygulama kodu değişmez (NFR-08).
+/// Yol mesafesi (FR-06). Uygulamalar: kuş uçuşu × katsayı ve OSRM karayolu mesafesi (Infrastructure/Routing).
+/// Sağlayıcı ayarla seçilir; uygulama kodu değişmez (NFR-08).
 /// </summary>
 public interface IRouteDistance
 {

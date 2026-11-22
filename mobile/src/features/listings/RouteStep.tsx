@@ -5,7 +5,7 @@ import { ChevronRightIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
 
 import type { District, Pin, Province, QuoteView } from './api';
-import { decimal, km } from './format';
+import { decimal, km, routeText } from './format';
 import { listingStyles, Mark } from './ListingUi';
 import type { ListingDraft, StopDraft } from './listingModel';
 import { checkPin } from './mapPickerModel';
@@ -136,9 +136,16 @@ function PinRow({ district, pin, onOpen }: { district: District; pin: Pin | null
   );
 }
 
+/** Mesafenin nereden geldiği: OSRM karayolu ölçümü ya da kuş uçuşu tahmini (FR-06). */
+export function distanceNote(quote: QuoteView): string {
+  return quote.distanceMethod === 'road'
+    ? `Karayolu mesafesi (OSRM) · kuş uçuşu ${km(quote.straightKm)}`
+    : `Kuş uçuşu ${km(quote.straightKm)} × 1,25 · gerçek yol biraz farklı olabilir`;
+}
+
 function Connector({ quote, loading }: { quote: QuoteView | undefined; loading: boolean }) {
   const text = quote
-    ? `≈ ${km(quote.roadKm)} · yaklaşık ${quote.minTransitHours} saat yol`
+    ? routeText(quote)
     : loading
       ? 'Mesafe hesaplanıyor…'
       : 'Mesafe iki yer seçilince hesaplanır';
@@ -151,7 +158,7 @@ function Connector({ quote, loading }: { quote: QuoteView | undefined; loading: 
         <Text testID="route-summary" style={styles.chip}>
           {text}
         </Text>
-        {quote ? <Text style={styles.small}>Kuş uçuşu {km(quote.straightKm)} × 1,25 · gerçek yol biraz farklı olabilir</Text> : null}
+        {quote ? <Text style={styles.small}>{distanceNote(quote)}</Text> : null}
       </View>
     </View>
   );

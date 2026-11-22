@@ -63,7 +63,7 @@ public static class DependencyInjection
         services.AddScoped<PreferencesService>();
         services.AddScoped<IListingRepository, ListingRepository>();
         services.AddSingleton<IPlaceDirectory, EmbeddedPlaceDirectory>();
-        services.AddSingleton<IRouteDistance, StraightLineRouteDistance>();
+        AddRouting(services, configuration);
         services.AddSingleton((configuration.GetSection(PricingOptions.SectionName).Get<PricingOptions>() ?? new PricingOptions()).ToSettings());
         services.AddScoped<ListingService>();
         services.AddScoped<IMarketQuery, MarketQuery>();
@@ -103,6 +103,22 @@ public static class DependencyInjection
         var options = configuration.GetSection(AuthOptions.SectionName).Get<AuthOptions>() ?? new AuthOptions();
         options.Validate();
         return options;
+    }
+
+    /// <summary>FR-06: yol mesafesi. "Osrm" seçiliyse karayolu mesafesi, değilse kuş uçuşu × 1,25 (NFR-08).</summary>
+    private static void AddRouting(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = configuration.GetSection(RoutingOptions.SectionName).Get<RoutingOptions>() ?? new RoutingOptions();
+        services.AddSingleton(options);
+        if (options.UsesOsrm)
+        {
+            services.AddMemoryCache();
+            services.AddHttpClient<IRouteDistance, OsrmRouteDistance>(client => client.Timeout = TimeSpan.FromSeconds(10));
+        }
+        else
+        {
+            services.AddSingleton<IRouteDistance, StraightLineRouteDistance>();
+        }
     }
 
     /// <summary>FR-16: bildirim kutusu, gönderim kuyruğu ve sağlayıcı (NFR-08).</summary>

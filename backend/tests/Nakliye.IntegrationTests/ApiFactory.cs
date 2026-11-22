@@ -82,6 +82,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         // Gönderim kuyruğunu testler kendisi boşaltır (zamanlamaya bağlı kalmasın).
         builder.UseSetting("Notifications:Push:DispatchInBackground", "false");
+
+        // Test sunucusu HTTP üzerinden çağrılır; HTTPS yönlendirmesi ayrı testte denetlenir (SecurityHeadersTests).
+        builder.UseSetting("Security:RequireHttps", "false");
+
+        // Testler dış servise (OSRM) bağlı kalmasın; mesafe kuş uçuşu tahminle hesaplanır.
+        builder.UseSetting("Routing:Provider", "StraightLine");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<ISmsSender>(Sms);

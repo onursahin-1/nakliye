@@ -1,5 +1,6 @@
 import type { District } from '@/features/listings/api';
-import { dateTime, km, money, windowText } from '@/features/listings/format';
+import { dateTime, km, money, routeText, windowText } from '@/features/listings/format';
+import { distanceNote } from '@/features/listings/RouteStep';
 import {
   buildInput,
   cargoProblems,
@@ -134,5 +135,20 @@ describe('listingModel (UC-02)', () => {
     expect(km(383.4)).toBe('383 km');
     expect(dateTime('2026-10-29T11:00:00Z')).toBe('29 Eki 14:00');
     expect(windowText('2026-10-29T05:00:00Z', '2026-10-29T09:00:00Z')).toBe('Per 29 Eki 08:00–12:00');
+  });
+});
+
+describe('FR-06 mesafe metni', () => {
+  const quote = { straightKm: 306.4, roadKm: 384.7, minTransitHours: 6, distanceMethod: 'road' };
+
+  it('shows a measured road distance without the "approximately" mark', () => {
+    expect(routeText(quote)).toBe('385 km karayolu · yaklaşık 6 saat yol');
+    expect(distanceNote(quote as never)).toBe('Karayolu mesafesi (OSRM) · kuş uçuşu 306 km');
+  });
+
+  it('marks the straight-line estimate as approximate', () => {
+    const estimate = { ...quote, roadKm: 383, distanceMethod: 'straightLine' };
+    expect(routeText(estimate)).toBe('≈ 383 km · yaklaşık 6 saat yol');
+    expect(distanceNote(estimate as never)).toBe('Kuş uçuşu 306 km × 1,25 · gerçek yol biraz farklı olabilir');
   });
 });

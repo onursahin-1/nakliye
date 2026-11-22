@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', gap: 6 },
   chip: {
     flex: 1,
-    height: 40,
+    height: 44,
     borderRadius: radius.md - 2,
     borderWidth: 1.5,
     borderColor: colors.border,

@@ -25,6 +25,15 @@ export function km(value: number): string {
   return `${group(Math.round(value))} km`;
 }
 
+/**
+ * FR-06: ilan formundaki mesafe satırı. Sunucu OSRM ile karayolu mesafesini ölçtüyse ("road") kesin, kuş uçuşu
+ * tahminiyse ("straightLine") "≈" ile gösterilir.
+ */
+export function routeText(quote: { roadKm: number; minTransitHours: number; distanceMethod: string }): string {
+  const distance = quote.distanceMethod === 'road' ? `${km(quote.roadKm)} karayolu` : `≈ ${km(quote.roadKm)}`;
+  return `${distance} · yaklaşık ${quote.minTransitHours} saat yol`;
+}
+
 /** 306.4 → "306,4" */
 export function decimal(value: number): string {
   return String(Math.round(value * 10) / 10).replace('.', ',');
