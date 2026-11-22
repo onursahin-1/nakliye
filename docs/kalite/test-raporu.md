@@ -150,6 +150,7 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H13 | Backend, NFR-02 | `Cross-Origin-Resource-Policy` başlığı `same-site` idi (ZAP 90004, düşük risk) | OWASP ZAP taraması (TC-63) | `same-origin`; entegrasyon testi başlığı denetliyor |
 | H14 | Backend, NFR-04 | Ödeme kayıtlarında tekil kısıt yoktu: aynı anda iki teslim onayı (çift dokunma ya da 48 saat otomatik onayıyla çakışma) şoföre iki ödeme yazabilirdi | Kod incelemesi (süre servisi tasarlanırken) | (iş, ödeme türü) tekil indeks; ödeme servisi idempotent; eşzamanlılık testi (TC-67) |
 | H15 | Backend, UC-08 | Askıya alınan ya da silinen işverenin açık ilanları pazarda görünmeye ve talep almaya devam ediyordu; hesap silinince ilanı iptal edilse de bekleyen talepler açık kalıyordu | Use case karşılaştırması (UC-08 ↔ UC-03) | Pazar sorgusu ve talep yalnızca aktif işverenin ilanında; silmede bekleyen talepler kapanıyor; birim ve entegrasyon testi |
+| H16 | Backend, UC-12 | İstemciden gelen saat (gecikmede tahmini varış, çevrimdışı adım zamanı) Türkiye ofsetiyle (+03:00) gelirse veritabanına yazılamıyor, 500 dönüyordu; mobil UTC gönderdiği için görünmüyordu | Entegrasyon testi (TC-69 yazılırken CI'da 500) | Alan modelinde UTC'ye çevriliyor; gecikme entegrasyon testi artık +03:00 gönderiyor; birim testi |
 
 ## 5. Yapılmayanlar ve riskler
 

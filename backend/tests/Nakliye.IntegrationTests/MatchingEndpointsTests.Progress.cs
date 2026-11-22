@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +27,8 @@ public sealed partial class MatchingEndpointsTests
         var (shipper, driver, jobId) = await MatchedJobAsync();
         using var _ = shipper;
         using var __ = driver;
-        var eta = DateTimeOffset.UtcNow.AddHours(5).ToString("O", CultureInfo.InvariantCulture);
+        // H16: Türkiye saatiyle (+03:00) gönderilen tahmini varış da kabul edilir.
+        var eta = At(DateTimeOffset.UtcNow.AddHours(5));
 
         var arrived = await driver.PostAsync(Url($"/jobs/{jobId}/arrived"), null);
         var again = await driver.PostAsync(Url($"/jobs/{jobId}/arrived"), null);

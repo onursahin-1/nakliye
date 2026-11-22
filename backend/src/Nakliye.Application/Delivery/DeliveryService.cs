@@ -180,10 +180,13 @@ public sealed class DeliveryService(
     /// </summary>
     private async Task<DateTimeOffset?> OccurredAtAsync(Job job, DateTimeOffset? reported, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        if (reported is not { } at)
+        if (reported is not { } value)
         {
             return null;
         }
+
+        // Npgsql timestamptz'ye yalnızca UTC yazar; cihaz +03:00 gönderebilir.
+        var at = value.ToUniversalTime();
 
         if (at > now + ClockSkew)
         {

@@ -38,6 +38,7 @@ public sealed class JobStatusEvent : Entity
     /// </param>
     public static JobStatusEvent Record(Job job, Guid actorId, string? photoKey = null, string? note = null, DateTimeOffset? occurredAt = null)
     {
+        occurredAt = occurredAt?.ToUniversalTime();
         ArgumentNullException.ThrowIfNull(job);
         Guard.Against(note is { Length: > 500 }, "Not en fazla 500 karakter olabilir.");
         Guard.Against(occurredAt > job.StatusChangedAt, "Adımın zamanı sunucunun aldığı andan sonra olamaz.");
@@ -52,6 +53,6 @@ public sealed class JobStatusEvent : Entity
     {
         ArgumentNullException.ThrowIfNull(job);
         var text = Guard.NotBlank(note, "Not", 500);
-        return new JobStatusEvent(Guid.NewGuid(), job.Id, job.Status, Guard.NotEmpty(actorId, "İşlemi yapan"), at, photoKey, text);
+        return new JobStatusEvent(Guid.NewGuid(), job.Id, job.Status, Guard.NotEmpty(actorId, "İşlemi yapan"), at.ToUniversalTime(), photoKey, text);
     }
 }
