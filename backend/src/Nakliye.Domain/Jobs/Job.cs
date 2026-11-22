@@ -103,7 +103,7 @@ public sealed class Job : Entity
     {
         Guard.Against(Status != JobStatus.Matched, "Yükleme noktasına varış yalnızca yüklemeden önce bildirilir.");
         Guard.Against(ArrivedAtPickupAt is not null, "Yükleme noktasına varış zaten bildirildi.");
-        ArrivedAtPickupAt = now;
+        ArrivedAtPickupAt = now.ToUniversalTime();
     }
 
     /// <summary>UC-12 3a: şoför gecikmeyi tahmini varış saati ve nedeniyle bildirir; son bildirim geçerlidir.</summary>
@@ -114,7 +114,8 @@ public sealed class Job : Entity
         Guard.Against(estimatedArrival > now + MaxDelayAhead, "Tahmini varış en fazla 7 gün sonrası olabilir.");
         var text = Guard.NotBlank(reason, "Gecikme nedeni", MaxDelayReasonLength);
         Guard.Against(text.Length < MinDelayReasonLength, $"Gecikme nedeni en az {MinDelayReasonLength} karakter olmalı.");
-        EstimatedArrivalAt = estimatedArrival;
+        // Npgsql timestamptz'ye yalnızca UTC yazar; istemci +03:00 gönderebilir (H16).
+        EstimatedArrivalAt = estimatedArrival.ToUniversalTime();
         DelayReason = text;
     }
 
