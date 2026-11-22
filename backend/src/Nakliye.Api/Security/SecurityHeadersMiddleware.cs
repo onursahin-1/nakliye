@@ -16,7 +16,7 @@ internal sealed class SecurityHeadersMiddleware(RequestDelegate next)
             headers.XContentTypeOptions = "nosniff";
             headers.XFrameOptions = "DENY";
             headers["Referrer-Policy"] = "no-referrer";
-            headers["Cross-Origin-Resource-Policy"] = "same-site";
+            headers["Cross-Origin-Resource-Policy"] = "same-origin";
             if (!headers.ContainsKey("Cache-Control"))
             {
                 headers.CacheControl = "no-store";
