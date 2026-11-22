@@ -51,6 +51,8 @@ services:
       Admin__Phones__0: ${ADMIN_PHONE:-+905550000000}
       # FR-16: "Expo" ile telefona gerçek anlık bildirim gider; varsayılan "Log" yalnızca log'a yazar.
       Notifications__Push__Provider: ${PUSH_PROVIDER:-Log}
+      # FR-06: "Osrm" ile karayolu mesafesi (OSRM'e ulaşılamazsa kuş uçuşu × 1,25); "StraightLine" yalnızca tahmin.
+      Routing__Provider: ${ROUTING_PROVIDER:-Osrm}
       Notifications__Push__ExpoAccessToken: ${EXPO_ACCESS_TOKEN:-}
     ports:
       - "8080:8080"

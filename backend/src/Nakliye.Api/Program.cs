@@ -3,9 +3,11 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Nakliye.Api.Endpoints;
 using Nakliye.Api.Errors;
+using Nakliye.Api.Security;
 using Nakliye.Infrastructure;
 using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Persistence;
@@ -67,6 +69,24 @@ var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
 
+// NFR-02: geliştirme dışında tüm trafik TLS ile (HTTP → HTTPS yönlendirme ve HSTS).
+var requireHttps = builder.Configuration.GetValue("Security:RequireHttps", !builder.Environment.IsDevelopment());
+
+// TLS'i bir ters vekil (reverse proxy) sonlandırıyorsa vekilin X-Forwarded-* başlıklarına güvenilir. Bu yalnızca ayarla
+// açılır: vekil yokken bu başlıklara güvenmek, istemcinin IP'sini taklit edip kod isteme sınırını (R7) aşmasına izin verir.
+var trustProxy = builder.Configuration.GetValue("Security:TrustForwardedHeaders", false);
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+builder.Services.AddHsts(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+    options.IncludeSubDomains = true;
+});
+
 var app = builder.Build();
 
 if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
@@ -78,7 +98,19 @@ if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
 // Ayardaki numaraları yönetici hesabı olarak oluşturur (UC-08).
 await AdminSeeding.RunAsync(app.Services, app.Configuration, CancellationToken.None);
 
+if (trustProxy)
+{
+    app.UseForwardedHeaders();
+}
+
 app.UseExceptionHandler();
+app.UseMiddleware<SecurityHeadersMiddleware>();
+if (requireHttps)
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

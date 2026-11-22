@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   badge: { fontSize: 15, fontWeight: '600', color: colors.success, paddingVertical: 2 },
   average: { fontSize: 20, fontWeight: '700', color: colors.accent },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
   chipOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
   chipTextOn: { color: colors.accent },

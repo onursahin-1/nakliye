@@ -89,8 +89,8 @@ export function StarInput({ label, value, onChange }: { label: string; value: nu
             accessibilityRole="button"
             accessibilityLabel={`${label}: ${score} yıldız`}
             accessibilityState={{ selected: value === score }}
-            hitSlop={6}
-            onPress={() => onChange(score)}>
+            onPress={() => onChange(score)}
+            style={styles.starButton}>
             <Text style={[styles.star, score <= value && styles.starOn]}>{score <= value ? '★' : '☆'}</Text>
           </Pressable>
         ))}
@@ -122,7 +122,8 @@ const styles = StyleSheet.create({
   muted: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
   starRow: { gap: 6 },
   starLabel: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
-  stars: { flexDirection: 'row', gap: 10 },
+  stars: { flexDirection: 'row', gap: 4 },
+  starButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   star: { fontSize: 30, color: colors.disabledStrong },
   starOn: { color: colors.accent },
   summary: { gap: 6, padding: 12, borderRadius: radius.md, backgroundColor: colors.surfaceRaised },
