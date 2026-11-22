@@ -136,6 +136,9 @@ export function buildPhotoForm(photo: PickedFile): FormData {
 
 const id = (value: string) => encodeURIComponent(value);
 
+/** UC-12 4a: çevrimdışı kaydedilen adımın cihazdaki zamanı (sorgu parametresi). */
+const at = (occurredAt?: string) => (occurredAt ? `?occurredAt=${encodeURIComponent(occurredAt)}` : '');
+
 export const matchingApi = {
   request: (listingId: string) =>
     withAccessToken((token) => apiRequest<MyRequest>(`/market/listings/${id(listingId)}/requests`, { method: 'POST', token })),
@@ -166,14 +169,16 @@ export function buildAnswerForm(text: string, photo: PickedFile | null): FormDat
 
 /** UC-05 ve UC-12: şoförün adımları, işverenin onayı ya da itirazı. */
 export const deliveryApi = {
-  loaded: (jobId: string, photo: PickedFile) =>
-    withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/loaded`, { method: 'POST', form: buildPhotoForm(photo), token })),
-  inTransit: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/in-transit`, { method: 'POST', token })),
-  arrived: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/arrived`, { method: 'POST', token })),
+  loaded: (jobId: string, photo: PickedFile, occurredAt?: string) =>
+    withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/loaded${at(occurredAt)}`, { method: 'POST', form: buildPhotoForm(photo), token })),
+  inTransit: (jobId: string, occurredAt?: string) =>
+    withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/in-transit${at(occurredAt)}`, { method: 'POST', token })),
+  arrived: (jobId: string, occurredAt?: string) =>
+    withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/arrived${at(occurredAt)}`, { method: 'POST', token })),
   delay: (jobId: string, estimatedArrival: string, reason: string) =>
     withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/delay`, { method: 'POST', body: { estimatedArrival, reason }, token })),
-  delivered: (jobId: string, photo: PickedFile) =>
-    withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/delivered`, { method: 'POST', form: buildPhotoForm(photo), token })),
+  delivered: (jobId: string, photo: PickedFile, occurredAt?: string) =>
+    withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/delivered${at(occurredAt)}`, { method: 'POST', form: buildPhotoForm(photo), token })),
   confirm: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/confirm`, { method: 'POST', token })),
   dispute: (jobId: string, reason: DisputeReason, description: string) =>
     withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/dispute`, { method: 'POST', body: { reason, description }, token })),

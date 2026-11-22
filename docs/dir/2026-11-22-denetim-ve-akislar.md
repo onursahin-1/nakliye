@@ -1,0 +1,36 @@
+# DIR kaydı: denetimler, askıdaki işveren, dönüş yükü bildirimi ve çevrimdışı kuyruk
+
+- **Tarih:** 22 Kasım 2026
+- **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
+- **Kullanan:** Berat Kaan TUNALI (inceleme bekliyor)
+- **Dal:** `feature/denetim-ve-akislar` (`feature/uc-akis-tamamlama` üzerine) · PR #20
+
+## Ne için kullanıldı?
+
+Kişi "hataları, gereksinimleri bul, yap" dedi. Claude use case belgesini, güvenlik kurallarını ve kapsam raporunu
+kodla karşılaştırdı:
+
+| Konu | Önce | Şimdi |
+| --- | --- | --- |
+| NFR-02: uçların yetkilendirmesi | Her uç tek tek testliydi; yeni uç yetkisiz kalabilirdi | Bütün uçları tarayan test (TC-70); açık liste dışında yetkisiz uç derlemeyi kırar |
+| K7: kapsam | Rapor artefaktta; indirilemiyordu | CI günlüğünde sınıf bazında özet (`tools/metrics/coverage_summary.py`) |
+| UC-08 ↔ UC-03 (H15) | Askıdaki işverenin ilanı pazarda görünüyordu | Yalnızca aktif işverenin ilanı listelenir ve talep alır |
+| UC-11 1a/2a | Dönüş yükü yalnızca ekran açılınca bulunuyordu | Teslim noktasından çıkan yeni ilan o işin şoförüne "dönüş yükü" bildirimi olur; dokununca liste açılır |
+| UC-12 4a | Bağlantı yokken adım işaretlenemiyordu | Adım cihazda dokunulan anla bekler, bağlantı gelince sırayla gönderilir |
+
+## Kararlar (ekip onayı gerekiyor)
+
+| Konu | Karar | Gerekçe |
+| --- | --- | --- |
+| Dönüş yükü ölçütü | Teslim noktasına 50 km, teslimden sonraki 3 gün; ekrandaki UC-11 listesiyle aynı | Bildirim ile liste aynı ilanları göstermeli |
+| Dönüş yükü ile uygun yük | Aynı ilan için şoföre tek bildirim (dönüş yükü) | Çift bildirim gürültü |
+| Hangi adımlar kuyruğa girer | Varış, yükleme, yola çıkış, teslim | Gecikme ve işveren adımları o anki duruma göre karar verir |
+| İstemci saatine güven | En fazla 24 saat geriye, son kayıttan önce olamaz; 5 dk ileri "şimdi" sayılır | Geçmiş geriye yazılamaz (R9); saat kayması tolere edilir |
+| Süreler | 48 saat onay vb. sunucunun aldığı andan sayılır; olay zamanı yalnızca geçmişe yazılır | İşverenin süresi şoförün bağlantısızlığı yüzünden kısalmaz |
+| Kuyruğun yeri | Güvenli depo (adım listesi) + uygulama klasörü (fotoğraf kopyası) | Kamera dosyaları önbellekte silinebilir; ek paket gerekmiyor |
+| Sunucu adımı reddederse | O işin bekleyen adımları düşer, neden ekranda gösterilir | Sıradaki adımlar da geçersiz olur; şoför yeniden işaretler |
+
+## Doğrulama
+
+- Birim, entegrasyon (gerçek PostGIS), mobil testler; McCabe ≤ 10, lint, 0 uyarı. Ayrıntı: test raporu TC-68–TC-70, H15.
+- Telefonda uçak modunda elle denenmedi; test raporunun "yapılmayanlar" bölümünde.

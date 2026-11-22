@@ -121,6 +121,56 @@ public sealed class DeadlineAndProgressTests
         Assert.DoesNotContain("Gümrük", alert.Body, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// TC-69 (UC-12 4a): bağlantısız kaydedilen adımlar bağlantı gelince cihazdaki zamanlarıyla geçmişe yazılır ve
+    /// "çevrimdışı kaydedildi" notu alır; 48 saatlik onay süresi ise sunucunun teslimi aldığı andan sayılır.
+    /// </summary>
+    [Fact]
+    public async Task OfflineSteps_KeepTheirDeviceTime_ButDeadlinesCountFromArrival()
+    {
+        var (context, jobId) = await MatchedAsync();
+        var start = context.Clock.UtcNow;
+        context.Clock.Advance(TimeSpan.FromHours(3));
+        var sentAt = context.Clock.UtcNow;
+
+        await context.Deliveries.ArriveAtPickupAsync(context.Driver.Id, jobId, start.AddMinutes(20), None);
+        await context.Deliveries.MarkLoadedAsync(context.Driver.Id, jobId, Photo(), start.AddMinutes(50), None);
+        await context.Deliveries.StartTransitAsync(context.Driver.Id, jobId, start.AddHours(1), None);
+        var view = await context.Deliveries.MarkDeliveredAsync(context.Driver.Id, jobId, Photo(), start.AddHours(2), None);
+
+        Assert.Equal(
+            [start.AddMinutes(20), start.AddMinutes(50), start.AddHours(1), start.AddHours(2)],
+            view.Events.Skip(view.Events.Count - 4).Select(e => e.At));
+        Assert.Equal(start.AddMinutes(20), view.ArrivedAtPickupAt);
+        Assert.All(view.Events.Where(e => e.Status != JobStatus.Matched), e => Assert.Contains("Çevrimdışı kaydedildi", e.Note, StringComparison.Ordinal));
+        Assert.Equal(sentAt + Deadlines.DeliveryAutoConfirm, view.AutoConfirmAt);
+    }
+
+    /// <summary>
+    /// Sınır değer (UC-12 4a): cihaz saati 5 dk'ya kadar ileride ise "şimdi" sayılır, 5 dk + 1 sn reddedilir;
+    /// 24 saatten eski ya da son kayıttan önceki zaman reddedilir; reddedilen adım işi değiştirmez.
+    /// </summary>
+    [Fact]
+    public async Task OfflineStepTimes_AreBounded()
+    {
+        var (context, jobId) = await MatchedAsync();
+        var matchedAt = context.Clock.UtcNow;
+        context.Clock.Advance(TimeSpan.FromHours(1));
+        var now = context.Clock.UtcNow;
+        Task<JobView> Load(DateTimeOffset at) => context.Deliveries.MarkLoadedAsync(context.Driver.Id, jobId, Photo(), at, None);
+
+        foreach (var at in new[] { now + DeliveryService.ClockSkew + TimeSpan.FromSeconds(1), now - DeliveryService.MaxOfflineAge - TimeSpan.FromSeconds(1), matchedAt.AddSeconds(-1) })
+        {
+            var error = await Assert.ThrowsAsync<AppException>(() => Load(at));
+            Assert.Equal(AppErrorCode.Validation, error.Code);
+        }
+
+        Assert.Equal(JobStatus.Matched, context.Jobs.Items.Single().Status);
+        var view = await Load(now + DeliveryService.ClockSkew);
+        Assert.Equal(now, view.Events[^1].At);
+        Assert.Null(view.Events[^1].Note);
+    }
+
     /// <summary>Sınır değer: tahmini varış şimdi ya da geçmiş, 7 gün + 1 dk; neden 4 karakter, 301 karakter.</summary>
     [Fact]
     public async Task Delay_RejectsImpossibleEtas_AndShortReasons_AndIsClosedAfterDelivery()
