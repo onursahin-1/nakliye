@@ -187,9 +187,22 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("ArrivedAtPickupAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrived_at_pickup_at");
+
+                    b.Property<string>("DelayReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("delay_reason");
+
                     b.Property<Guid>("DriverId")
                         .HasColumnType("uuid")
                         .HasColumnName("driver_id");
+
+                    b.Property<DateTimeOffset?>("EstimatedArrivalAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("estimated_arrival_at");
 
                     b.Property<decimal>("Freight")
                         .HasPrecision(12, 2)
@@ -354,7 +367,8 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("JobId");
+                    b.HasIndex("JobId", "Type")
+                        .IsUnique();
 
                     b.ToTable("payments", null, t =>
                         {

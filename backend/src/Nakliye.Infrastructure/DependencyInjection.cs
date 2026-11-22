@@ -25,6 +25,7 @@ using Nakliye.Infrastructure.Persistence;
 using Nakliye.Infrastructure.Places;
 using Nakliye.Infrastructure.Pricing;
 using Nakliye.Infrastructure.Routing;
+using Nakliye.Infrastructure.Scheduling;
 using Nakliye.Infrastructure.Time;
 
 namespace Nakliye.Infrastructure;
@@ -85,6 +86,14 @@ public static class DependencyInjection
         services.AddScoped<AdminProvisioning>();
 
         AddNotifications(services, configuration);
+
+        var deadlines = configuration.GetSection(DeadlineOptions.SectionName).Get<DeadlineOptions>() ?? new DeadlineOptions();
+        services.AddSingleton(deadlines);
+        services.AddScoped<DeadlineSweeper>();
+        if (deadlines.SweepInBackground)
+        {
+            services.AddHostedService<DeadlineWorker>();
+        }
 
         AddStorage(services, configuration, environment);
 

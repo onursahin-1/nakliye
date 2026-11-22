@@ -47,7 +47,10 @@ internal sealed class JobViewFactory(
             VehicleOf(vehicle),
             events.Select(item => EventOf(job, item)).ToList(),
             job.AutoConfirmAt,
-            DisputeViews.ViewOf(job, dispute, events));
+            DisputeViews.ViewOf(job, dispute, events),
+            job.ArrivedAtPickupAt,
+            job.EstimatedArrivalAt,
+            job.DelayReason);
     }
 
     private static PartyView ShipperOf(Job job, IReadOnlyList<User> parties, Company? company)

@@ -92,6 +92,11 @@ export type Job = {
   driver: Party;
   vehicle: { plate: string; trailer: TrailerType; capacityTons: number } | null;
   events: JobEvent[];
+  /** UC-12 adım 1: şoför yükleme noktasına vardığını bildirdi. */
+  arrivedAtPickupAt?: string | null;
+  /** UC-12 3a: şoförün bildirdiği son tahmini varış ve nedeni. */
+  estimatedArrivalAt?: string | null;
+  delayReason?: string | null;
   /** Teslim edildiyse işverenin onay süresinin bittiği an (UC-05 4b). */
   autoConfirmAt: string | null;
   /** UC-14: itiraz açıldıysa dolu gelir. */
@@ -164,6 +169,9 @@ export const deliveryApi = {
   loaded: (jobId: string, photo: PickedFile) =>
     withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/loaded`, { method: 'POST', form: buildPhotoForm(photo), token })),
   inTransit: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/in-transit`, { method: 'POST', token })),
+  arrived: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/arrived`, { method: 'POST', token })),
+  delay: (jobId: string, estimatedArrival: string, reason: string) =>
+    withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/delay`, { method: 'POST', body: { estimatedArrival, reason }, token })),
   delivered: (jobId: string, photo: PickedFile) =>
     withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/delivered`, { method: 'POST', form: buildPhotoForm(photo), token })),
   confirm: (jobId: string) => withAccessToken((token) => apiRequest<Job>(`/jobs/${id(jobId)}/confirm`, { method: 'POST', token })),

@@ -10,6 +10,7 @@ import { ErrorNote, PrimaryButton, SecondaryButton, TextField } from '@/ui/compo
 import { colors, radius } from '@/ui/theme';
 
 import type { DisputeReason, Job } from './api';
+import { DelayForm } from './DelayForm';
 import { DisputeStep, DisputeSummary } from './DisputePanel';
 import { type DeliveryAction, useDeliveryStep } from './useMatching';
 
@@ -70,10 +71,37 @@ function PhotoButtons({ kind, label, busy, withPhoto }: { kind: 'loaded' | 'deli
   );
 }
 
-function DriverStep({ job, busy, run, withPhoto }: { job: Job; busy: boolean; run: Run; withPhoto: PhotoStarter }) {
+type StepProps = { job: Job; busy: boolean; run: Run; withPhoto: PhotoStarter };
+
+/** UC-12: teslimden önceki her adımda "Gecikme bildir" de açılır (3a). */
+function DriverStep(props: StepProps) {
+  const [delaying, setDelaying] = useState(false);
+  const { job, busy, run } = props;
+  if (delaying) {
+    return (
+      <DelayForm
+        busy={busy}
+        onCancel={() => setDelaying(false)}
+        onSubmit={(estimatedArrival, reason) => {
+          run({ kind: 'delay', estimatedArrival, reason });
+          setDelaying(false);
+        }}
+      />
+    );
+  }
+  const before = job.status === 'matched' || job.status === 'loaded' || job.status === 'inTransit';
+  return (
+    <View style={styles.gap}>
+      <DriverMainStep {...props} />
+      {before ? <SecondaryButton label="Gecikme bildir" disabled={busy} onPress={() => setDelaying(true)} /> : null}
+    </View>
+  );
+}
+
+function DriverMainStep({ job, busy, run, withPhoto }: StepProps) {
   switch (job.status) {
     case 'matched':
-      return <PhotoButtons kind="loaded" label="Yükleme bitince yüklenmiş aracın fotoğrafını ekle." busy={busy} withPhoto={withPhoto} />;
+      return <BeforeLoading job={job} busy={busy} run={run} withPhoto={withPhoto} />;
     case 'loaded':
       return <PrimaryButton label="Yola çıktım" loading={busy} onPress={() => run({ kind: 'inTransit' })} />;
     case 'inTransit':
@@ -83,6 +111,20 @@ function DriverStep({ job, busy, run, withPhoto }: { job: Job; busy: boolean; ru
     default:
       return <Closed job={job} />;
   }
+}
+
+/** UC-12 adım 1–2: önce "Yükleme noktasındayım", yükleme bitince fotoğraf. */
+function BeforeLoading({ job, busy, run, withPhoto }: StepProps) {
+  if (!job.arrivedAtPickupAt) {
+    return (
+      <View style={styles.gap}>
+        <PrimaryButton label="Yükleme noktasındayım" loading={busy} onPress={() => run({ kind: 'arrived' })} />
+        <Text style={styles.text}>İşverene vardığın bildirilir. Yükleme bitince fotoğrafla işaretleyeceksin.</Text>
+        <SecondaryButton label="Yükleme bitti, fotoğraf ekle" disabled={busy} onPress={withPhoto('loaded', takePhoto)} />
+      </View>
+    );
+  }
+  return <PhotoButtons kind="loaded" label="Yükleme bitince yüklenmiş aracın fotoğrafını ekle." busy={busy} withPhoto={withPhoto} />;
 }
 
 /** UC-14: teslimden sonra şoför de itiraz açabilir (ör. ödeme anlaşmazlığı). */

@@ -241,7 +241,7 @@ function Empty({ search, hidden, onChange }: { search: MarketSearch; hidden: num
     <View style={[styles.block, styles.empty]}>
       <Text style={styles.panelTitle}>Bu güzergahta şu an uygun ilan yok</Text>
       <Text style={styles.panelText}>
-        Yarıçapı büyütebilir, varışı kaldırabilir ya da tarih aralığını uzatabilirsin.
+        Yarıçapı büyütebilir, varışı kaldırabilir ya da tarih aralığını uzatabilirsin. Tercihlerine uyan yeni bir ilan yayınlanınca bildirim alırsın.
         {hidden > 0 ? ` ${hidden} ilan aracına ya da tercihlerine uymadığı için gizlendi.` : ''}
       </Text>
       <View style={styles.emptyActions}>

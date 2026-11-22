@@ -11,6 +11,8 @@ namespace Nakliye.Api.Endpoints;
 
 public sealed record DisputeRequest(DisputeReason Reason, string Description);
 
+public sealed record DelayRequest(DateTimeOffset EstimatedArrival, string Reason);
+
 /// <summary>UC-05 ve UC-12: yükleme, yola çıkış, teslim, teslim onayı ve itiraz.</summary>
 internal static class DeliveryEndpoints
 {
@@ -26,6 +28,14 @@ internal static class DeliveryEndpoints
             .DisableAntiforgery()
             .WithMetadata(new RequestSizeLimitAttribute(MaxPhotoRequestBytes))
             .WithSummary("Şoför yüklemeyi tamamladı (multipart/form-data: photo, JPEG veya PNG).");
+
+        jobs.MapPost("/arrived", (Guid id, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
+                service.ArriveAtPickupAsync(UserId(principal), id, ct))
+            .WithSummary("UC-12 adım 1: şoför yükleme noktasına vardı; işverene bildirilir.");
+
+        jobs.MapPost("/delay", (Guid id, DelayRequest body, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
+                service.ReportDelayAsync(UserId(principal), id, new DelayInput(body.EstimatedArrival, body.Reason), ct))
+            .WithSummary("UC-12 3a: şoför gecikme bildirir (tahmini varış, 5–300 karakter neden); işverene bildirilir.");
 
         jobs.MapPost("/in-transit", (Guid id, ClaimsPrincipal principal, DeliveryService service, CancellationToken ct) =>
                 service.StartTransitAsync(UserId(principal), id, ct))
