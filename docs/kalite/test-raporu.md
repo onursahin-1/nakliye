@@ -1,7 +1,7 @@
 # Faz 4 · Sistematik test ve kalite güvencesi raporu
 
 - **Tarih:** 21 Kasım 2026
-- **Ölçülen kod:** `feature/FR-16-bildirimler` dalı (UC-01 – UC-15, FR-16)
+- **Ölçülen kod:** `feature/FR-06-osrm-ve-nfr` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05)
 - **Hazırlayan:** Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-test.md`)
 - **İlgili belgeler:**
   - [McCabe raporu](mccabe-raporu.md)
@@ -14,14 +14,14 @@
 | --- | --- | ---: | --- |
 | Birim (Domain + Application) | xUnit | 379 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
-| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 80 | Geçti* |
-| Mobil bileşen ve model | Jest + RN Testing Library | 264 | Geçti |
+| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 90 | Geçti* |
+| Mobil bileşen ve model | Jest + RN Testing Library | 268 | Geçti |
 | Yönetici paneli | Vitest + Testing Library | 70 | Geçti |
 | Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
 | Telefonda uçtan uca | Maestro | — | Planlı |
 
-\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10 ve FR-16 (TC-56) ile birlikte. PR #15 CI'ında 80/80 geçti (commit `7fe3b58`).
+\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #17 CI'ında 90/90 geçti (commit `415297a`).
 
 Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
@@ -71,6 +71,9 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-55 | FR-16, UC-14, UC-13 | İtiraz bildirimleri; mesaj bildirimi yığılmaz, içerik bildirime girmez (NFR-03) | ✓ | `Dispute_Notifies*`, `Messages_DoNotPileUp_*` |
 | TC-56 | FR-16, NFR-08 | Uçtan uca (gerçek DB): ilan → talep → onay → kutu + push kuyruğu; R2 sahiplik | ✓ | `Notifications_FollowTheMatch_AndReachThePhone`, `Notifications_AreOwnedByTheirUser` |
 | TC-57 | FR-16 | Gönderim kuyruğu: her cihaza bir kez, hata → yeniden deneme, 1 saatten eski atlanır, kayıtsız token silinir | ✓ | `NotificationServiceTests` (`Dispatch_*`) |
+| TC-58 | FR-06, NFR-08 | Denklik ve hata yedeği: OSRM yanıtı ve önbellek, 5 bozuk yanıt türü, ulaşılamayan/yavaş sunucu → kuş uçuşu yedeği; iptal yutulmaz | ✓ | `OsrmRouteDistanceTests` |
+| TC-59 | NFR-05 | Statik denetim: her dokunulabilir öğe ≥ 44 px (yükseklik + iç boşluk + hitSlop) | ✓ | mobil `touchTargets.test.ts` |
+| TC-60 | NFR-02 | Güvenlik: başlıklar her yanıtta; geliştirme dışında HTTP → HTTPS (307) ve HSTS | ✓ | `SecurityHeaders_*`, `OutsideDevelopment_*` |
 
 ## 3. Uygulanan teknikler
 
@@ -130,6 +133,9 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H7 | Backend | `FirstOrDefault` indekslenebilir listede (CA1826); testte boş olabilecek değer (CS8629); dizi sabiti argüman (CA1861) | Derleme kapısı (0 uyarı) | Düzeltildi (PR #11, #14) |
 | H8 | Mobil ve panel | Üç fonksiyon McCabe 11'e çıktı (`footerKind`, `ChatScreen`, `DecisionFormCard` 10) | ESLint `complexity` kapısı / McCabe ölçümü | Tablo ve alt bileşenlere bölündü |
 | H9 | Mobil test | Dönüş yükü testi yük altında zaman aşımına düşüyordu (yarış durumu) | Tam test koşusu | Veri beklenir (`findBy…`) |
+| H10 | Mobil, NFR-05 | 64 dokunulabilir öğenin 18'i 44 px'in altındaydı (36–40 px çipler ve sekmeler, alanı tanımsız yıldızlar, hitSlop'u küçük bağlantılar) | Yeni statik denetim (TC-59) | 44 px'e çıkarıldı; denetim kalıcı test oldu |
+| H11 | Backend, NFR-02 | HTTPS için vekil başlıklarına koşulsuz güvenilseydi istemci `X-Forwarded-For` ile IP taklit edip OTP sınırını (R7) aşabilirdi | Tasarım incelemesi (kod birleşmeden önce) | Vekil başlıkları yalnızca `Security:TrustForwardedHeaders` ile açılıyor |
+| H12 | Backend, NFR-06 | `Program.cs` üst düzey kodu yeni koşullarla McCabe 11'e çıktı | CA1502 kapısı | Kurulum `TransportSecurity` sınıfına taşındı |
 
 ## 5. Yapılmayanlar ve riskler
 

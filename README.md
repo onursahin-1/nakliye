@@ -89,7 +89,7 @@ Ana ekrandan:
 
 - **Yük tercihlerim** (şoför; onay beklerken de): araç (plaka, dorse, kapasite), taşınan yük türleri, ADR sınıfları, tek seferde en fazla mesafe ve bölgeler. Dorse değişince o dorseyle taşınamayan yükler çıkarılır; ADR sınıfları ancak onaylı ve süresi geçmemiş ADR belgesiyle açılır.
 - **Belgelerim** (aktif hesap): eksik, reddedilmiş ya da süresi dolmuş belge tek tek yüklenir; hesap açık kalır, belge yönetici onayına gider.
-- **Yeni ilan oluştur** (onaylı işveren, UC-02): 5 adım. Güzergah (tek kutudan il/ilçe araması, açık adres, isteğe bağlı haritada iğne), zaman (kaydırmalı saat çarkı), yük, navlun ve kontrol. İlanlarım'daki karta dokununca ilan detayı açılır. Mesafe kuş uçuşu × 1,25 ile yaklaşık hesaplanır; önerilen fiyat aralığı ve %3 platform payı gösterilir. Km başı ücretler `backend/src/Nakliye.Api/appsettings.json` → `Pricing` bölümünden değiştirilir.
+- **Yeni ilan oluştur** (onaylı işveren, UC-02): 5 adım. Güzergah (tek kutudan il/ilçe araması, açık adres, isteğe bağlı haritada iğne), zaman (kaydırmalı saat çarkı), yük, navlun ve kontrol. İlanlarım'daki karta dokununca ilan detayı açılır. Mesafe OSRM ile karayolu üzerinden ölçülür (`.env` → `ROUTING_PROVIDER=Osrm`, varsayılan); OSRM'e ulaşılamazsa kuş uçuşu × 1,25 ile yaklaşık hesaplanır ve "≈" ile gösterilir; önerilen fiyat aralığı ve %3 platform payı gösterilir. Km başı ücretler `backend/src/Nakliye.Api/appsettings.json` → `Pricing` bölümünden değiştirilir.
 
 - **Yük ara** (onaylı şoför, UC-03): başlangıç telefonun konumundan (izin yoksa il/ilçe seçilir), isteğe bağlı varış, yarıçap ve yükleme tarihiyle yayındaki ilanlar aranır; liste ya da harita. "Tercihlerime uygun" açıkken yalnızca aracına ve tercihlerine uyan ilanlar görünür; kapatılınca uymayanlar nedeniyle birlikte listelenir. İlan detayında şoföre geçecek tutar, uygunluk maddeleri ve dönüş yükleri var; açık adres eşleşmeden önce gösterilmez. "İşi al" UC-04 ile açılacak.
 
@@ -161,6 +161,7 @@ Her pull request'te ve `main`'e her push'ta [GitHub Actions](.github/workflows/c
 | McCabe karmaşıklığı ≤ 10 (NFR-06) | Backend: CA1502 kuralı · Mobil ve panel: ESLint `complexity` kuralı |
 | Katman kuralı | `Nakliye.ArchitectureTests` (NetArchTest): Domain hiçbir katmana, Application Infrastructure'a bağlanamaz |
 | Testler | Birim, entegrasyon (PostGIS konteyneri), bileşen testleri |
+| Dokunma hedefi ≥ 44 px (NFR-05) | Mobil `src/test/__tests__/touchTargets.test.ts`: her `Pressable`'ın yüksekliği, iç boşluğu ve `hitSlop`'u kaynak koddan hesaplanır |
 | Docker imajı | API imajı her PR'da derlenir |
 
 ## 5. Klasör yapısı
