@@ -30,8 +30,13 @@ function Requests({ listingId }: { listingId: string }) {
   const items = list.data ?? [];
   const busy = approve.isPending || reject.isPending;
 
+  // H23: onaydan sonra ilan "eşleşti" olur ve bu liste ekrandan kalkar; mutate'in onSuccess'i o zaman çağrılmaz,
+  // işveren ilan sayfasında kalırdı. mutateAsync'in sonucu bileşen kalksa da gelir. Hata approve.error ile gösterilir.
   const onApprove = (requestId: string) =>
-    approve.mutate(requestId, { onSuccess: (job) => router.push({ pathname: '/is/[id]', params: { id: job.id } }) });
+    approve
+      .mutateAsync(requestId)
+      .then((job) => router.push({ pathname: '/is/[id]', params: { id: job.id } }))
+      .catch(() => undefined);
 
   return (
     <View style={styles.section}>
