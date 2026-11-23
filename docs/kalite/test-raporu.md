@@ -14,17 +14,18 @@
 | --- | --- | ---: | --- |
 | Birim (Domain + Application) | xUnit | 395 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
-| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 98 | Geçti* |
-| Mobil bileşen ve model | Jest + RN Testing Library | 280 | Geçti |
+| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 99 | Geçti* |
+| Mobil bileşen ve model | Jest + RN Testing Library | 307 | Geçti |
 | Yönetici paneli | Vitest + Testing Library | 72 | Geçti |
 | Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | Geçti ([rapor](guvenlik-taramasi.md)) |
 | Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
-| Telefonda uçtan uca | Maestro | — | Planlı |
+| Uçtan uca (TC-50) | Playwright · mobilin web derlemesi + Docker Compose ile gerçek sunucu | 1 senaryo, 20+ adım | Geçti (≈ 1,3 dk) |
+| Telefonda uçtan uca | Elle protokol | — | Planlı ([protokol](uctan-uca-testi.md)) |
 
-\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 98/98 geçti; 76 ucun hepsi en az bir testte çağrılıyor (TC-71); birim kapsamı satır %91,8, dal %85,3.
+\* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 99/99 geçti; 76 ucun hepsi en az bir testte çağrılıyor (TC-71); birim kapsamı satır %91,8, dal %85,3.
 
-Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), her ucun entegrasyon testi (TC-71), bağımlılık güvenliği (K8),
+Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), her ucun entegrasyon testi (TC-71), uçtan uca test (TC-50), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
 
 ## 2. İzlenebilirlik matrisi
@@ -64,7 +65,7 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-47 | UC-14 | Çift karar ve çift ödeme yok | ✓ | `SecondDecision_IsConflict_AndPaysNothingMore` |
 | TC-48 | UC-15, NFR-03 | Profilde telefon ve plaka yok (sözleşme testi) | ✓ | `ProfileContract_HasNoContactFields` |
 | TC-49 | NFR-05 | Kullanılabilirlik: 3 dk içinde iş bulma | ◐ | `kullanilabilirlik-testi.md` |
-| TC-50 | Uçtan uca | Telefonda kayıt → ilan → eşleşme → teslim → puan; uçak modunda adım (TC-69 elle) | ○ | [`uctan-uca-testi.md`](uctan-uca-testi.md) protokolü hazır, yürütülmedi |
+| TC-50 | Uçtan uca | Şoför ekrandan: kayıt (kod, rol, ad, ehliyet + SRC fotoğrafı) → yönetici onayı → uygulama öne gelince hesap yenilenir → konumla yük pazarı → ilan detayı → "İşi al" → işveren onayı → Taleplerim → iş → varış, yükleme fotoğrafı, yola çıkış, teslim fotoğrafı → işveren onayı → makbuz → 5 yıldız + yorum. İşveren ve yönetici API'den; gerçek sunucu, veritabanı, dosya deposu | ✓ | `e2e/tests/tc50-sofor-yolculugu.spec.ts` (CI: `e2e.yml`); telefona özgü kısımlar (kamera, anlık bildirim, uçak modu) [elle protokol](uctan-uca-testi.md) |
 | TC-51 | FR-16, UC-02 adım 9 | Denklik: uygun / pasif / dorsesi uymayan şoför → yalnız uygun olana bildirim | ✓ | `NewListing_NotifiesOnlyFittingDrivers` |
 | TC-52 | FR-16, UC-04 | Talep işverene, onay şoföre, diğer talep sahibine "başka şoförle eşleşti" | ✓ | `RequestAndApproval_NotifyTheRightParties` |
 | TC-53 | FR-16, UC-10 | Teklif şoföre; ret ve kabul işverene | ✓ | `Offers_NotifyDriver_ThenShipper` |
@@ -152,13 +153,18 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H14 | Backend, NFR-04 | Ödeme kayıtlarında tekil kısıt yoktu: aynı anda iki teslim onayı (çift dokunma ya da 48 saat otomatik onayıyla çakışma) şoföre iki ödeme yazabilirdi | Kod incelemesi (süre servisi tasarlanırken) | (iş, ödeme türü) tekil indeks; ödeme servisi idempotent; eşzamanlılık testi (TC-67) |
 | H15 | Backend, UC-08 | Askıya alınan ya da silinen işverenin açık ilanları pazarda görünmeye ve talep almaya devam ediyordu; hesap silinince ilanı iptal edilse de bekleyen talepler açık kalıyordu | Use case karşılaştırması (UC-08 ↔ UC-03) | Pazar sorgusu ve talep yalnızca aktif işverenin ilanında; silmede bekleyen talepler kapanıyor; birim ve entegrasyon testi |
 | H16 | Backend, UC-12 | İstemciden gelen saat (gecikmede tahmini varış, çevrimdışı adım zamanı) Türkiye ofsetiyle (+03:00) gelirse veritabanına yazılamıyor, 500 dönüyordu; mobil UTC gönderdiği için görünmüyordu | Entegrasyon testi (TC-69 yazılırken CI'da 500) | Alan modelinde UTC'ye çevriliyor; gecikme entegrasyon testi artık +03:00 gönderiyor; birim testi |
-| H17 | Mobil, yapılandırma | Web derlemesi (`npm run web`, `expo export --platform web`) açılmıyor: `react-native-web` paketi bağımlılıklarda yok. Harita ve oturum için web'e özel kod var ama derleme hiç denenmemiş | Web üzerinde uçtan uca test kurulurken | **Açık.** Paketin eklenmesi ekip kararı (`npx expo install react-native-web`); eklenirse TC-50 CI'da Playwright ile otomatikleşebilir |
+| H17 | Mobil, yapılandırma | Web derlemesi (`npm run web`, `expo export --platform web`) açılmıyordu: `react-native-web` bağımlılıklarda yoktu | Web üzerinde uçtan uca test kurulurken | Paket eklendi (Expo SDK 58 uyumlu ~0.21.4); TC-50 her PR'da web derlemesiyle koşuyor |
+| H18 | Mobil, web | Web'de üç kırık: (1) bildirim kancası web'de olmayan API'yi çağırıp uygulamayı açılışta çökertiyordu; (2) "Dosya seç" Alert menüsü açıyordu, web'de Alert boş olduğu için hiçbir şey olmuyordu; (3) seçilen dosya expo-file-system `File` ile ekleniyordu, web'deki `blob:` adresini okuyamıyordu | TC-50 web derlemesinde | Bildirim yalnızca telefonda bağlanıyor; web'de dosya penceresi doğrudan açılıyor; içerik seçilirken okunup Blob olarak ekleniyor; birim testi |
+| H19 | Backend, UC-08 | Yönetici aramasında Türkçe harf: Postgres ILIKE "I"yı "i"ye çevirir, "ı"ya değil; "ışık" yazan "Işık"ı, "sahin" yazan "Şahin"i bulamıyordu | Kod incelemesi (Türkçe harf işlemleri taraması) | Ad ve unvan `translate()` ile, aranan metin aynı tabloyla katlanıyor (ı/İ/I→i, ş→s, ğ→g, ü→u, ö→o, ç→c); entegrasyon testi |
+| H20 | Geliştirme ortamı | `docker compose up`: PostGIS imajı ilk açılışta sunucuyu yerel sokette geçici başlatıp yeniden başlatıyor; soket denetimi o arada "hazır" deyip API'yi kapanan sunucuya bağlatıyor, API çöküp kalıyordu | TC-50 CI'da sunucu açılmadı | Sağlık denetimi TCP üzerinden; API `restart: on-failure` |
+| H21 | Mobil, dil | Kesme işaretinden sonraki ekler sabitti: "Sincan'e 50 km içinde", "14:30'den sonra", "2027'e kadar"; eski test hatalı biçimi bekliyordu | TC-50 ekran dökümünde | `ui/turkishSuffix.ts`: ünlü uyumu, kaynaştırma ve sayıların okunuşuna göre ek (Sincan'a, 14:30'dan, 14:00'ten, 2027'ye); 24 durumlu birim testi |
+| H22 | Mobil, UC-04 | Talep gönderildikten hemen sonra işveren onaylarsa "Taleplerim" 30 sn'lik önbellekten eski hâliyle açılıyor; onaylı talebe dokunan şoför işi değil, "artık yayında değil" diyen ilanı görüyordu | TC-50 | Liste her açılışta yeniden soruluyor; uygulamanın gerçek önbellek ayarlarıyla birim testi (düzeltme olmadan kırıldığı doğrulandı) |
 
 ## 5. Yapılmayanlar ve riskler
 
 - **TC-49 / NFR-05:** Gerçek kullanıcıyla gözlem yapılmadı. Protokol ve sonuç tablosu hazır; 5 katılımcıyla
   uygulanmalı.
-- **TC-50:** Otomatik uçtan uca test yok. Telefonda elle yürütülecek protokol: [`uctan-uca-testi.md`](uctan-uca-testi.md) (≈ 40 dk). Web derlemesi düzelirse (H17) CI'da otomatikleşebilir.
+- **TC-50:** Otomatik uçtan uca test web derlemesinde koşar; kamera, anlık bildirim, uçak modu ve iOS/Android farkları telefonda denenmeli: [`uctan-uca-testi.md`](uctan-uca-testi.md) (≈ 40 dk).
 - **UC-12 4a (çevrimdışı durum kuyruğu):** Kuyruk cihazın güvenli deposunda, fotoğraflar uygulama klasöründe tutuluyor.
   24 saatten eski adım sunucuda reddediliyor. Uçak modunda telefonda elle denenmedi (TC-50 ile birlikte).
 - **Anlık bildirimin telefonda denenmesi (FR-16):** Sunucu, kuyruk ve uygulama tarafı testli. Gerçek telefona

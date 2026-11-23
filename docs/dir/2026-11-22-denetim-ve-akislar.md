@@ -34,3 +34,24 @@ kodla karşılaştırdı:
 
 - Birim, entegrasyon (gerçek PostGIS), mobil testler; McCabe ≤ 10, lint, 0 uyarı. Ayrıntı: test raporu TC-68–TC-70, H15.
 - Telefonda uçak modunda elle denenmedi; test raporunun "yapılmayanlar" bölümünde.
+
+## Ek: 23 Kasım 2026 — uçtan uca test (TC-50) ve bulduğu hatalar
+
+Kişi `react-native-web` paketinin eklenmesini açıkça onayladı ("tamam kur"). Claude mobilin web derlemesini
+çalışır hâle getirdi ve şoförün kayıttan puana yolculuğunu Playwright ile, Docker Compose'daki gerçek sunucuya karşı
+her PR'da koşan bir teste çevirdi (`e2e/`, `.github/workflows/e2e.yml`). Test yazılırken bulunan hatalar:
+
+| Hata | Özet | Nasıl bulundu |
+| --- | --- | --- |
+| H17 | Web derlemesi açılmıyordu (`react-native-web` yoktu) | Derleme denemesi |
+| H18 | Web'de bildirim kancası çökertiyor, "Dosya seç" ölü, yükleme `blob:` adresini okuyamıyor | Tarayıcıda açılış ve belge yükleme |
+| H19 | Yönetici aramasında "ışık" → "Işık", "sahin" → "Şahin" bulunmuyordu | Türkçe harf işlemleri taraması |
+| H20 | `docker compose up` ilk açılışta API'yi çökertebiliyordu (PostGIS başlatma yarışı) | E2E CI'da sunucu açılmadı |
+| H21 | "Sincan'e", "14:30'den", "2027'e" gibi yanlış ekler | E2E ekran dökümü |
+| H22 | Onaydan hemen sonra "Taleplerim" eski listeyle açılıp şoförü kalkmış ilana götürüyordu | E2E |
+| — | İş geçmişinde varış notu ikinci bir "Eşleşti" başlığıyla görünüyordu | E2E ekran dökümü |
+
+Kararlar: işveren ve yönetici adımları API'den (şoför yolculuğuna odak, test süresi ≈ 1,3 dk); oturum web'de
+bellekte durduğu için test sayfayı yenilemeden ilerler; yönetici onayından sonra uygulamanın öne gelmesi
+(`visibilitychange`) taklit edilir. Kamera, anlık bildirim ve uçak modu telefonda elle denenmeli
+([protokol](../kalite/uctan-uca-testi.md)).
