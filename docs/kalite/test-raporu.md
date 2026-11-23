@@ -158,7 +158,7 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 
 - **TC-49 / NFR-05:** Gerçek kullanıcıyla gözlem yapılmadı. Protokol ve sonuç tablosu hazır; 5 katılımcıyla
   uygulanmalı.
-- **TC-50:** Telefonda uçtan uca otomatik test (Maestro) yok. Elle deneme senaryosu durum raporlarında var.
+- **TC-50:** Otomatik uçtan uca test yok. Telefonda elle yürütülecek protokol: [`uctan-uca-testi.md`](uctan-uca-testi.md) (≈ 40 dk). Web derlemesi düzelirse (H17) CI'da otomatikleşebilir.
 - **UC-12 4a (çevrimdışı durum kuyruğu):** Kuyruk cihazın güvenli deposunda, fotoğraflar uygulama klasöründe tutuluyor.
   24 saatten eski adım sunucuda reddediliyor. Uçak modunda telefonda elle denenmedi (TC-50 ile birlikte).
 - **Anlık bildirimin telefonda denenmesi (FR-16):** Sunucu, kuyruk ve uygulama tarafı testli. Gerçek telefona
