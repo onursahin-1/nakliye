@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 import { Api, json, randomPhone } from './api';
-import { choosePhoto, comeBackToTheApp, shown, watchFailures, widenSearchUntilVisible } from './ui';
+import { choosePhoto, comeBackToTheApp, dumpScreenOnFailure, shown, watchFailures, widenSearchUntilVisible } from './ui';
+
+
+dumpScreenOnFailure();
 
 /**
  * TC-50 (uçtan uca): şoför uygulamayı ekrandan kullanır; işveren ve yönetici adımları API'den atılır.
@@ -34,8 +37,12 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   // Kayıt 4/4: ad soyad, ehliyet (geçerlilik + ön/arka), SRC; fotoğraflar ekrandan seçilir.
   await page.getByLabel('Ad soyad').fill('Mehmet Demir');
   const validUntil = `1208${new Date().getFullYear() + 3}`;
-  await page.getByLabel('Sürücü belgesi (ehliyet) geçerlilik tarihi').pressSequentially(validUntil);
-  await page.getByLabel('SRC belgesi geçerlilik tarihi').pressSequentially(validUntil);
+  // Maske her rakamda alanı yeniden yazar; hızlı yazımda rakam kaybolabiliyor. İnsan hızında yazılır ve doğrulanır.
+  for (const document of ['Sürücü belgesi (ehliyet)', 'SRC belgesi']) {
+    const field = page.getByLabel(`${document} geçerlilik tarihi`);
+    await field.pressSequentially(validUntil, { delay: 80 });
+    await expect(field).toHaveValue(`${validUntil.slice(0, 2)}.${validUntil.slice(2, 4)}.${validUntil.slice(4)}`);
+  }
   for (let slot = 0; slot < 3; slot++) {
     await choosePhoto(page, page.getByRole('button', { name: 'Fotoğraf çek' }).first(), 'belge.jpg');
     await expect(page.getByRole('button', { name: 'Fotoğraf çek' })).toHaveCount(3 - slot, { timeout: 30_000 });

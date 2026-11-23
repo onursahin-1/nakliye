@@ -15,12 +15,12 @@
 | Birim (Domain + Application) | xUnit | 395 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
 | Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 99 | Geçti* |
-| Mobil bileşen ve model | Jest + RN Testing Library | 307 | Geçti |
-| Yönetici paneli | Vitest + Testing Library | 72 | Geçti |
+| Mobil bileşen ve model | Jest + RN Testing Library | 309 | Geçti |
+| Yönetici paneli | Vitest + Testing Library | 73 | Geçti |
 | Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | Geçti ([rapor](guvenlik-taramasi.md)) |
 | Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
-| Uçtan uca (TC-50) | Playwright · mobilin web derlemesi + Docker Compose ile gerçek sunucu | 2 senaryo (şoför, işveren) | Geçti (≈ 2,5 dk) |
+| Uçtan uca (TC-50) | Playwright · mobilin ve yönetici panelinin web derlemesi + Docker Compose ile gerçek sunucu | 7 senaryo, 3 ekrana kadar aynı anda | Geçti (≈ 7 dk) |
 | Telefonda uçtan uca | Elle protokol | — | Planlı ([protokol](uctan-uca-testi.md)) |
 
 \* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 99/99 geçti; 76 ucun hepsi en az bir testte çağrılıyor (TC-71); birim kapsamı satır %91,8, dal %85,3.
@@ -65,7 +65,7 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-47 | UC-14 | Çift karar ve çift ödeme yok | ✓ | `SecondDecision_IsConflict_AndPaysNothingMore` |
 | TC-48 | UC-15, NFR-03 | Profilde telefon ve plaka yok (sözleşme testi) | ✓ | `ProfileContract_HasNoContactFields` |
 | TC-49 | NFR-05 | Kullanılabilirlik: 3 dk içinde iş bulma | ◐ | `kullanilabilirlik-testi.md` |
-| TC-50 | Uçtan uca | Şoför ekrandan: kayıt (kod, rol, ad, ehliyet + SRC fotoğrafı) → yönetici onayı → uygulama öne gelince hesap yenilenir → konumla yük pazarı → ilan detayı → "İşi al" → işveren onayı → Taleplerim → iş → varış, yükleme fotoğrafı, yola çıkış, teslim fotoğrafı → işveren onayı → makbuz → 5 yıldız + yorum. İşveren ve yönetici API'den; gerçek sunucu, veritabanı, dosya deposu | ✓ | `e2e/tests/tc50-sofor-yolculugu.spec.ts`, `tc50-isveren-yolculugu.spec.ts` (işveren: kayıt, vergi levhası PDF, ilan sihirbazı 5 adım, talep onayı, teslim onayı, puan; şoföre "uygun yük" bildirimi) (CI: `e2e.yml`); telefona özgü kısımlar (kamera, anlık bildirim, uçak modu) [elle protokol](uctan-uca-testi.md) |
+| TC-50 | Uçtan uca | Yedi senaryo, gerçek sunucu, veritabanı ve dosya deposuyla; ekranlar web derlemesinde: (1) şoför kayıttan puana; (2) işveren kayıt, vergi levhası PDF, 5 adımlı ilan sihirbazı, talep onayı, teslim onayı, puan; (3) iki telefon aynı anda: iki yönlü mesaj, varış, bağlantısızken "Yola çıktım" ve bağlantı gelince cihaz saatiyle gönderim, gecikme, teslim, onay, bildirimler; (4) itiraz: işveren itiraz eder, şoför yanıtlar, yönetici panelde yazışma ve fotoğrafı görüp kısmi ödeme kararı verir; (5) panelden başvuru reddi, şoförün telefonda gerekçeyi görüp düzeltmesi, onay ve hesabın açılması; (6) teklif: işveren uygun şoföre teklif gönderir, şoför kabul eder; (7) ilan düzenleme (talep yenilenmeye düşer, şoföre bildirim) ve iptal | ✓ | `e2e/tests/*.spec.ts` (CI: `e2e.yml`); telefona özgü kısımlar (gerçek kamera, anlık bildirim, iOS/Android) [elle protokol](uctan-uca-testi.md) |
 | TC-51 | FR-16, UC-02 adım 9 | Denklik: uygun / pasif / dorsesi uymayan şoför → yalnız uygun olana bildirim | ✓ | `NewListing_NotifiesOnlyFittingDrivers` |
 | TC-52 | FR-16, UC-04 | Talep işverene, onay şoföre, diğer talep sahibine "başka şoförle eşleşti" | ✓ | `RequestAndApproval_NotifyTheRightParties` |
 | TC-53 | FR-16, UC-10 | Teklif şoföre; ret ve kabul işverene | ✓ | `Offers_NotifyDriver_ThenShipper` |
@@ -160,12 +160,15 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H21 | Mobil, dil | Kesme işaretinden sonraki ekler sabitti: "Sincan'e 50 km içinde", "14:30'den sonra", "2027'e kadar"; eski test hatalı biçimi bekliyordu | TC-50 ekran dökümünde | `ui/turkishSuffix.ts`: ünlü uyumu, kaynaştırma ve sayıların okunuşuna göre ek (Sincan'a, 14:30'dan, 14:00'ten, 2027'ye); 24 durumlu birim testi |
 | H22 | Mobil, UC-04 | Talep gönderildikten hemen sonra işveren onaylarsa "Taleplerim" 30 sn'lik önbellekten eski hâliyle açılıyor; onaylı talebe dokunan şoför işi değil, "artık yayında değil" diyen ilanı görüyordu | TC-50 | Liste her açılışta yeniden soruluyor; uygulamanın gerçek önbellek ayarlarıyla birim testi (düzeltme olmadan kırıldığı doğrulandı) |
 | H23 | Mobil, UC-04, UC-10 | İşveren "Evet, bu şoförle eşleş"e bastıktan sonra iş ekranı zamanlamaya bağlı olarak açılmıyor, ilan sayfasında kalıyordu: ilan "eşleşti" olunca talep listesi ekrandan kalkıyor, TanStack Query o zaman `mutate`'in `onSuccess`'ini çağırmıyor. Şoförün teklif kabulünde de aynı kalıp | TC-50 işveren senaryosu (bir koşuda 4 dk ilan sayfasında kaldı) | Yönlendirme `mutateAsync` sonucuna bağlı; işveren senaryosu art arda geçiyor |
+| H24 | Mobil, UC-12 4a | Bağlantı yokken "Yola çıktım" sonsuza dek yükleniyordu: TanStack Query, uygulama çevrimdışı olduğunu bilince işlemi duraklatıyor, çevrimdışı kuyruk hiç devreye girmiyordu (web'de; telefonda ağ durumu dinlenmeye başlansa orada da) | TC-50 iki telefon senaryosu | Teslimat adımları ve genel olarak işlemler bağlantıdan bağımsız çalışır (`networkMode: 'always'`); birim testi düzeltme olmadan kırılıyor |
+| H25 | Mobil, UC-12 4a | Çevrimdışı kaydedilen adımlar **hiç gönderilmiyordu**: gönderim kilidi, uygulama açılışındaki boş kuyruk gönderiminden sonra kapalı kalıyordu (async gövdenin `finally`'si atamadan önce çalışıyor, kilit bitmiş bir sözle kapanıyordu). Birim testleri ilk gönderimi hep dolu kuyrukla yaptığı için görmemişti | TC-50 iki telefon senaryosu | Kilit atamadan sonra `.finally` ile açılıyor; açılıştaki boş gönderimi taklit eden birim testi |
+| H26 | Yönetici paneli, UC-08, UC-14 | Kullanıcı reddedilen belgeyi düzeltip yeniden gönderdikten sonraki 30 sn içinde yönetici başvuruyu açarsa "inceleme beklemiyor" diyen eski hâli görüyordu (kuyrukta bekliyordu); itiraz ekranında da karşı tarafın yanıtı aynı şekilde görünmeyebilirdi | TC-50 panel senaryosu | Karar ekranları (başvuru, itiraz, itiraz yazışması) her açılışta sunucudan okunur; Vitest testi düzeltme olmadan kırılıyor |
 
 ## 5. Yapılmayanlar ve riskler
 
 - **TC-49 / NFR-05:** Gerçek kullanıcıyla gözlem yapılmadı. Protokol ve sonuç tablosu hazır; 5 katılımcıyla
   uygulanmalı.
-- **TC-50:** Otomatik uçtan uca test web derlemesinde koşar; kamera, anlık bildirim, uçak modu ve iOS/Android farkları telefonda denenmeli: [`uctan-uca-testi.md`](uctan-uca-testi.md) (≈ 40 dk).
+- **TC-50:** Elle protokolün adımlarının çoğu otomatik (7 senaryo). Telefonda denenmesi gerekenler: gerçek kamera, anlık bildirim (Expo proje kimliği gerekli), telefonda uçak modu ve iOS/Android farkları (NFR-07): [`uctan-uca-testi.md`](uctan-uca-testi.md).
 - **UC-12 4a (çevrimdışı durum kuyruğu):** Kuyruk cihazın güvenli deposunda, fotoğraflar uygulama klasöründe tutuluyor.
   24 saatten eski adım sunucuda reddediliyor. Uçak modunda telefonda elle denenmedi (TC-50 ile birlikte).
 - **Anlık bildirimin telefonda denenmesi (FR-16):** Sunucu, kuyruk ve uygulama tarafı testli. Gerçek telefona

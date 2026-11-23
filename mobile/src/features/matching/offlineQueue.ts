@@ -147,18 +147,21 @@ let flushing: Promise<void> | null = null;
  * bekleyen adımları düşer ve neden şoföre gösterilir. Aynı anda tek gönderim çalışır.
  */
 export function flushOfflineSteps(userId: string, send: SendStep, onSent: (job: Job) => void): Promise<void> {
-  flushing ??= (async () => {
-    try {
-      for (;;) {
-        const step = useOfflineQueue.getState().items.find((item) => item.userId === userId);
-        if (!step) return;
-        const ok = await sendOne(step, send, onSent);
-        if (!ok) return;
-      }
-    } finally {
-      flushing = null;
+  if (flushing) return flushing;
+  const run = (async () => {
+    for (;;) {
+      const step = useOfflineQueue.getState().items.find((item) => item.userId === userId);
+      if (!step) return;
+      const ok = await sendOne(step, send, onSent);
+      if (!ok) return;
     }
   })();
+  // H25: kilit, atamadan sonra çalışan .finally ile açılır. Önceden async gövdenin kendi finally'si vardı; kuyruk
+  // boşken gövde ilk await'ten önce bitiyor, kilit atamadan önce açılıp ardından bitmiş sözle kapanıyordu.
+  // Uygulama açılışındaki boş gönderimden sonra kuyruk bir daha hiç gönderilmiyordu.
+  flushing = run.finally(() => {
+    flushing = null;
+  });
   return flushing;
 }
 

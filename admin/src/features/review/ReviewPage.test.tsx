@@ -1,4 +1,5 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import type { ApplicationDetail } from '../../api/types'
@@ -165,6 +166,24 @@ describe('ReviewPage', () => {
     expect(within(card('Sürücü belgesi')).getByText(/yeniden incelenmez/)).toBeInTheDocument()
     expect(screen.getByText(/SRC belgesi reddedildi: "Fotoğraf bulanık."/)).toBeInTheDocument()
     expect(screen.getByText('0 / 1 belge için karar verildi')).toBeInTheDocument()
+  })
+
+  it('H26: reopening an application asks the server again, even if a fresh copy is cached', async () => {
+    // Yönetici reddetti; kullanıcı 30 sn içinde düzeltip yeniden gönderdi. Önbellekte "inceleme beklemiyor" duruyor.
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: false } } })
+    const pending = sampleDetail()
+    client.setQueryData(['admin', 'applications', pending.userId], { ...pending, underReview: false })
+    setSession(sampleSession())
+    mockApi({ [`GET /admin/applications/${pending.userId}`]: { body: pending }, ...fileRoutes(pending) })
+
+    render(
+      <QueryClientProvider client={client}>
+        <ReviewPage userId={pending.userId} />
+      </QueryClientProvider>,
+    )
+
+    expect((await screen.findAllByRole('button', { name: 'Onayla' })).length).toBeGreaterThan(0)
+    client.clear()
   })
 
   it('shows a closed application without decision buttons', async () => {

@@ -33,28 +33,30 @@ export class Api {
   private constructor(
     readonly http: APIRequestContext,
     readonly userId: string | null,
+    /** Ulusal biçim (532…); ekrandan giriş için. */
+    readonly phone: string | null = null,
   ) {}
 
   static async anonymous(): Promise<APIRequestContext> {
     return request.newContext({ baseURL: API_URL });
   }
 
-  static async withToken(token: string, userId: string | null = null): Promise<Api> {
+  static async withToken(token: string, userId: string | null = null, phone: string | null = null): Promise<Api> {
     const http = await request.newContext({ baseURL: API_URL, extraHTTPHeaders: { Authorization: `Bearer ${token}` } });
-    return new Api(http, userId);
+    return new Api(http, userId, phone);
   }
 
   /** UC-07: kod iste, doğrula, rolle kaydol. */
   static async signUp(role: 'shipper' | 'driver'): Promise<Api> {
     const http = await Api.anonymous();
-    const { e164: phone } = randomPhone();
+    const { e164: phone, national } = randomPhone();
     const otp = await json<{ devCode: string }>(await http.post('/auth/otp', { data: { phone } }));
     const verified = await json<{ registrationToken: string }>(await http.post('/auth/otp/verify', { data: { phone, code: otp.devCode } }));
     const session = await json<{ accessToken: string; user: { id: string } }>(
       await http.post('/auth/register', { data: { registrationToken: verified.registrationToken, role } }),
     );
     await http.dispose();
-    return Api.withToken(session.accessToken, session.user.id);
+    return Api.withToken(session.accessToken, session.user.id, national);
   }
 
   static async signInAdmin(): Promise<Api> {
@@ -81,6 +83,14 @@ export class Api {
 
   /** UC-07 + UC-08 + FR-05: onaylı şoför; tenteli dorse, kuru gıda ve paletli yük, Marmara ve İç Anadolu. */
   static async activeDriver(admin: Api, fullName = 'Mehmet Demir'): Promise<Api> {
+    const driver = await Api.submittedDriver(fullName);
+    await admin.decide(driver.userId!, ['driverLicense', 'src']);
+    await driver.setPreferences();
+    return driver;
+  }
+
+  /** UC-07: başvurusu gönderilmiş, yönetici kararı bekleyen şoför. */
+  static async submittedDriver(fullName: string): Promise<Api> {
     const driver = await Api.signUp('driver');
     await json(await driver.http.put('/me/profile', { data: { fullName } }));
     const nextYear = `${new Date().getFullYear() + 1}-08-12`;
@@ -93,8 +103,6 @@ export class Api {
     await json(await driver.http.post('/me/documents/driverLicense', { multipart: documentForm('on.jpg', 'arka.jpg') }));
     await json(await driver.http.post('/me/documents/src', { multipart: documentForm('src.jpg') }));
     await json(await driver.http.post('/me/submit'));
-    await admin.decide(driver.userId!, ['driverLicense', 'src']);
-    await driver.setPreferences();
     return driver;
   }
 
