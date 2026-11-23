@@ -64,7 +64,7 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-47 | UC-14 | Çift karar ve çift ödeme yok | ✓ | `SecondDecision_IsConflict_AndPaysNothingMore` |
 | TC-48 | UC-15, NFR-03 | Profilde telefon ve plaka yok (sözleşme testi) | ✓ | `ProfileContract_HasNoContactFields` |
 | TC-49 | NFR-05 | Kullanılabilirlik: 3 dk içinde iş bulma | ◐ | `kullanilabilirlik-testi.md` |
-| TC-50 | Uçtan uca | Telefonda kayıt → ilan → eşleşme → teslim → puan | ○ | Maestro (planlı) |
+| TC-50 | Uçtan uca | Telefonda kayıt → ilan → eşleşme → teslim → puan; uçak modunda adım (TC-69 elle) | ○ | [`uctan-uca-testi.md`](uctan-uca-testi.md) protokolü hazır, yürütülmedi |
 | TC-51 | FR-16, UC-02 adım 9 | Denklik: uygun / pasif / dorsesi uymayan şoför → yalnız uygun olana bildirim | ✓ | `NewListing_NotifiesOnlyFittingDrivers` |
 | TC-52 | FR-16, UC-04 | Talep işverene, onay şoföre, diğer talep sahibine "başka şoförle eşleşti" | ✓ | `RequestAndApproval_NotifyTheRightParties` |
 | TC-53 | FR-16, UC-10 | Teklif şoföre; ret ve kabul işverene | ✓ | `Offers_NotifyDriver_ThenShipper` |
@@ -152,6 +152,7 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H14 | Backend, NFR-04 | Ödeme kayıtlarında tekil kısıt yoktu: aynı anda iki teslim onayı (çift dokunma ya da 48 saat otomatik onayıyla çakışma) şoföre iki ödeme yazabilirdi | Kod incelemesi (süre servisi tasarlanırken) | (iş, ödeme türü) tekil indeks; ödeme servisi idempotent; eşzamanlılık testi (TC-67) |
 | H15 | Backend, UC-08 | Askıya alınan ya da silinen işverenin açık ilanları pazarda görünmeye ve talep almaya devam ediyordu; hesap silinince ilanı iptal edilse de bekleyen talepler açık kalıyordu | Use case karşılaştırması (UC-08 ↔ UC-03) | Pazar sorgusu ve talep yalnızca aktif işverenin ilanında; silmede bekleyen talepler kapanıyor; birim ve entegrasyon testi |
 | H16 | Backend, UC-12 | İstemciden gelen saat (gecikmede tahmini varış, çevrimdışı adım zamanı) Türkiye ofsetiyle (+03:00) gelirse veritabanına yazılamıyor, 500 dönüyordu; mobil UTC gönderdiği için görünmüyordu | Entegrasyon testi (TC-69 yazılırken CI'da 500) | Alan modelinde UTC'ye çevriliyor; gecikme entegrasyon testi artık +03:00 gönderiyor; birim testi |
+| H17 | Mobil, yapılandırma | Web derlemesi (`npm run web`, `expo export --platform web`) açılmıyor: `react-native-web` paketi bağımlılıklarda yok. Harita ve oturum için web'e özel kod var ama derleme hiç denenmemiş | Web üzerinde uçtan uca test kurulurken | **Açık.** Paketin eklenmesi ekip kararı (`npx expo install react-native-web`); eklenirse TC-50 CI'da Playwright ile otomatikleşebilir |
 
 ## 5. Yapılmayanlar ve riskler
 
