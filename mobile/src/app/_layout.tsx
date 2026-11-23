@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import type { QueryClient } from '@tanstack/react-query';
 
@@ -32,7 +32,8 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
-      <PushNotifications />
+      {/* FR-16: anlık bildirim yalnızca telefonda; web'de expo-notifications'ın bu API'leri yok (H18). */}
+      {Platform.OS === 'web' ? null : <PushNotifications />}
       <OfflineSteps />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={signedIn}>

@@ -1,6 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import { Platform } from 'react-native';
 
 import type { PickedFile } from './api';
 
@@ -10,6 +11,13 @@ const JPEG_QUALITY = 0.8;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export class PickError extends Error {}
+
+/** Web'de seçilen dosyanın blob: adresi okunup içerik dosyayla taşınır; forma o eklenir (H18). */
+async function withContent(file: PickedFile): Promise<PickedFile> {
+  if (Platform.OS !== 'web') return file;
+  const blob = await (await fetch(file.uri)).blob();
+  return { ...file, blob };
+}
 
 /**
  * Fotoğrafı küçültüp JPEG'e çevirir (iPhone'un HEIC biçimi dahil). Belge okunur kalır,
@@ -25,7 +33,7 @@ async function prepareImage(uri: string): Promise<PickedFile> {
           .renderAsync()
       : original;
   const saved = await image.saveAsync({ compress: JPEG_QUALITY, format: SaveFormat.JPEG });
-  return { uri: saved.uri, name: 'belge.jpg', mimeType: 'image/jpeg' };
+  return withContent({ uri: saved.uri, name: 'belge.jpg', mimeType: 'image/jpeg' });
 }
 
 export async function takePhoto(): Promise<PickedFile | null> {
@@ -51,7 +59,7 @@ export async function pickFile(): Promise<PickedFile | null> {
     throw new PickError('Dosya en fazla 10 MB olabilir.');
   }
   if (asset.mimeType === 'application/pdf') {
-    return { uri: asset.uri, name: asset.name || 'belge.pdf', mimeType: 'application/pdf' };
+    return withContent({ uri: asset.uri, name: asset.name || 'belge.pdf', mimeType: 'application/pdf' });
   }
   return prepareImage(asset.uri);
 }

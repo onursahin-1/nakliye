@@ -1,7 +1,6 @@
-import { File } from 'expo-file-system';
 
 import { apiRequest } from '@/api/client';
-import type { PickedFile } from '@/features/onboarding/api';
+import { filePart, type PickedFile } from '@/features/onboarding/api';
 import type { AdrClass, CargoType, TrailerType } from '@/features/preferences/api';
 import { withAccessToken } from '@/stores/authStore';
 
@@ -130,7 +129,7 @@ export type DisputeReason = 'missingOrDamaged' | 'delay' | 'paymentDisagreement'
 /** Yükleme ve teslim fotoğrafı; onboarding'deki gibi expo-file-system File nesnesiyle gönderilir. */
 export function buildPhotoForm(photo: PickedFile): FormData {
   const form = new FormData();
-  form.append('photo', new File(photo.uri) as unknown as Blob, photo.name);
+  form.append('photo', filePart(photo), photo.name);
   return form;
 }
 
