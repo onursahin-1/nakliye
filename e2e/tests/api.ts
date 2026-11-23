@@ -79,6 +79,58 @@ export class Api {
     return shipper;
   }
 
+  /** UC-07 + UC-08 + FR-05: onaylı şoför; tenteli dorse, kuru gıda ve paletli yük, Marmara ve İç Anadolu. */
+  static async activeDriver(admin: Api, fullName = 'Mehmet Demir'): Promise<Api> {
+    const driver = await Api.signUp('driver');
+    await json(await driver.http.put('/me/profile', { data: { fullName } }));
+    const nextYear = `${new Date().getFullYear() + 1}-08-12`;
+    const documentForm = (...names: string[]) => {
+      const form = new FormData();
+      form.append('validUntil', nextYear);
+      for (const name of names) form.append('files', new Blob([new Uint8Array(fixture('belge.jpg'))], { type: 'image/jpeg' }), name);
+      return form;
+    };
+    await json(await driver.http.post('/me/documents/driverLicense', { multipart: documentForm('on.jpg', 'arka.jpg') }));
+    await json(await driver.http.post('/me/documents/src', { multipart: documentForm('src.jpg') }));
+    await json(await driver.http.post('/me/submit'));
+    await admin.decide(driver.userId!, ['driverLicense', 'src']);
+    await driver.setPreferences();
+    return driver;
+  }
+
+  async setPreferences(): Promise<void> {
+    await json(
+      await this.http.put('/me/preferences', {
+        data: {
+          vehicle: { plate: `16 MK ${1000 + Math.floor(Math.random() * 8999)}`, trailerType: 'curtainsider', capacityTons: 26 },
+          adrClasses: [],
+          cargoTypes: ['dryFood', 'generalPallet'],
+          regions: ['marmara', 'centralAnatolia'],
+          maxDistanceKm: 1000,
+        },
+      }),
+    );
+  }
+
+  async requestListing(listingId: string): Promise<string> {
+    return (await json<{ id: string }>(await this.http.post(`/market/listings/${listingId}/requests`))).id;
+  }
+
+  /** UC-05/UC-12: şoförün teslimat adımları API'den. */
+  async drive(jobId: string, until: 'arrived' | 'loaded' | 'inTransit' | 'delivered'): Promise<void> {
+    const photo = { photo: { name: 'yuk.jpg', mimeType: 'image/jpeg', buffer: fixture('yuk.jpg') } };
+    const steps: [string, () => Promise<unknown>][] = [
+      ['arrived', async () => json(await this.http.post(`/jobs/${jobId}/arrived`))],
+      ['loaded', async () => json(await this.http.post(`/jobs/${jobId}/loaded`, { multipart: photo }))],
+      ['inTransit', async () => json(await this.http.post(`/jobs/${jobId}/in-transit`))],
+      ['delivered', async () => json(await this.http.post(`/jobs/${jobId}/delivered`, { multipart: photo }))],
+    ];
+    for (const [name, step] of steps) {
+      await step();
+      if (name === until) return;
+    }
+  }
+
   async decide(userId: string, approve: string[]): Promise<void> {
     await json(await this.http.post(`/admin/applications/${userId}/decision`, { data: { decisions: approve.map((type) => ({ type, approve: true })) } }));
   }

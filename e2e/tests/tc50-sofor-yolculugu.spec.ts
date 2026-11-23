@@ -1,24 +1,15 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { Api, fixture, json, randomPhone } from './api';
+import { Api, json, randomPhone } from './api';
+import { choosePhoto, comeBackToTheApp, shown, watchFailures, widenSearchUntilVisible } from './ui';
 
 /**
  * TC-50 (uçtan uca): şoför uygulamayı ekrandan kullanır; işveren ve yönetici adımları API'den atılır.
  * Kayıt (UC-07) → yönetici onayı (UC-08) → yük pazarı (UC-03) → talep (UC-04) → eşleşme → varış, yükleme,
  * yola çıkış, teslim (UC-05, UC-12) → işveren onayı → puan (UC-06). Gerçek sunucu, veritabanı ve dosya deposu.
  */
-let current: { page: Page; failures: string[] } | null = null;
-
-test.afterEach(async ({}, info) => {
-  if (!current || info.status === info.expectedStatus) return;
-  // CI'da artefakt indirilemiyor; hata olursa ekrandaki metin ve hatalı istekler günlüğe yazılır.
-  console.log('--- URL:', current.page.url());
-  console.log('--- Ekrandaki metin:\n' + (await current.page.innerText('body').catch(() => '(okunamadı)')).slice(0, 3000));
-  console.log('--- Hatalı istekler ve sayfa hataları:\n' + current.failures.slice(-20).join('\n'));
-});
-
 test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async ({ page, context }) => {
-  current = watch(page);
+  watchFailures(page);
   const admin = await Api.signInAdmin();
   const shipper = await Api.activeShipper(admin);
   const listing = await shipper.publishListing();
@@ -120,51 +111,3 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   expect(rating.given?.overall).toBe(5);
   expect(rating.given?.comment).toBe('Yük hazırdı, ödeme hızlı geldi.');
 });
-
-/** Gezinme yığınındaki önceki ekranlar DOM'da gizli kalır; yalnızca görünen metin aranır. */
-function shown(locator: ReturnType<Page['getByText']>) {
-  return locator.filter({ visible: true }).first();
-}
-
-/** Kamera/galeri düğmesi web'de dosya penceresi açar; test fotoğrafı seçilir. */
-async function choosePhoto(page: Page, button: ReturnType<Page['getByRole']>, name: string) {
-  const chooser = page.waitForEvent('filechooser');
-  await button.click();
-  await (await chooser).setFiles({ name, mimeType: 'image/jpeg', buffer: fixture(name) });
-}
-
-/**
- * Telefonda uygulamayı arka plana atıp geri açmak: önbellek 30 sn taze sayılır, sonra uygulama öne gelince
- * sorgular yenilenir (api/queryClient.ts). Web'de bu, sayfanın gizlenip görünür olmasıdır.
- */
-async function comeBackToTheApp(page: Page) {
-  await page.waitForTimeout(31_000);
-  await page.evaluate(() => {
-    const set = (state: 'hidden' | 'visible') => {
-      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
-      document.dispatchEvent(new Event('visibilitychange'));
-    };
-    set('hidden');
-    set('visible');
-  });
-}
-
-/** Varsayılan arama aralığı dar ise "7 güne uzat" / "Yine de tüm ilanları göster" ile genişletilir. */
-async function widenSearchUntilVisible(page: Page, card: ReturnType<Page['getByRole']>) {
-  for (const link of ['7 güne uzat', 'Yine de tüm ilanları göster', 'Uymayanları da göster']) {
-    if (await card.first().isVisible({ timeout: 10_000 }).catch(() => false)) return;
-    const widen = page.getByRole('button', { name: link });
-    if (await widen.isVisible().catch(() => false)) await widen.click();
-  }
-  await expect(card.first()).toBeVisible();
-}
-
-/** Sunucunun 4xx/5xx yanıtları ve sayfa hataları; test düşerse yazdırılır. */
-function watch(page: Page): { page: Page; failures: string[] } {
-  const failures: string[] = [];
-  page.on('response', (r) => {
-    if (r.status() >= 400) failures.push(`${r.status()} ${r.request().method()} ${r.url()}`);
-  });
-  page.on('pageerror', (e) => failures.push(`pageerror: ${e.message}`));
-  return { page, failures };
-}
