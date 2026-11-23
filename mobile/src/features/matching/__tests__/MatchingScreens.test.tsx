@@ -104,6 +104,21 @@ describe('UC-04 ekranları', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/is/[id]', params: { id: 'job-1' } });
   });
 
+  it('history titles a remark by its note instead of repeating the status', async () => {
+    const events = [
+      { id: 'event-1', status: 'matched' as const, at: '2026-11-10T09:30:00Z', actor: 'shipper' as const, hasPhoto: false, note: null },
+      { id: 'event-2', status: 'matched' as const, at: '2026-11-11T05:00:00Z', actor: 'driver' as const, hasPhoto: false, note: 'Şoför yükleme noktasına vardı.' },
+      { id: 'event-3', status: 'loaded' as const, at: '2026-11-11T06:00:00Z', actor: 'driver' as const, hasPhoto: false, note: 'Çevrimdışı kaydedildi; sunucuya 11 Kas 09:30 ulaştı.' },
+    ];
+    mockApi({ 'GET /jobs/job-1': { status: 200, body: sampleJob({ status: 'loaded', events }) } });
+    await renderWithQuery(<JobDetailScreen id="job-1" />);
+
+    expect(await screen.findByText('Şoför yükleme noktasına vardı.')).toBeTruthy();
+    expect(screen.getAllByText('Eşleşti')).toHaveLength(1);
+    // Durumu değiştiren adımın notu başlığın altında kalır.
+    expect(screen.getByText('Çevrimdışı kaydedildi; sunucuya 11 Kas 09:30 ulaştı.')).toBeTruthy();
+  });
+
   it('job screen shows both contacts and the full address', async () => {
     mockApi({ 'GET /jobs/job-1': { status: 200, body: sampleJob() } });
     await renderWithQuery(<JobDetailScreen id="job-1" />);

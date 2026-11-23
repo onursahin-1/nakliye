@@ -117,21 +117,25 @@ function Timeline({ jobId, events }: { jobId: string; events: JobEvent[] }) {
   return (
     <Card>
       <SectionTitle>İŞİN GEÇMİŞİ</SectionTitle>
-      {events.map((event) => (
-        <View key={event.id} style={styles.event}>
-          <Text style={styles.name}>{JOB_STATUS[event.status]}</Text>
-          <Text style={styles.muted}>
-            {dateTime(event.at)} · {ACTOR[event.actor]}
-          </Text>
-          {event.note ? <Text style={styles.muted}>{event.note}</Text> : null}
-          {event.hasPhoto ? (
-            <PhotoButton
-              path={`/jobs/${encodeURIComponent(jobId)}/events/${encodeURIComponent(event.id)}/photo`}
-              label={`${JOB_STATUS[event.status]} fotoğrafı, ${dateTime(event.at)}`}
-            />
-          ) : null}
-        </View>
-      ))}
+      {events.map((event, index) => {
+        // Varış ve gecikme gibi açıklama kayıtları durumu değiştirmez; başlıkları kendi notudur, durum adı tekrar edilmez.
+        const remark = index > 0 && events[index - 1].status === event.status && event.note !== null;
+        return (
+          <View key={event.id} style={styles.event}>
+            <Text style={styles.name}>{remark ? event.note : JOB_STATUS[event.status]}</Text>
+            <Text style={styles.muted}>
+              {dateTime(event.at)} · {ACTOR[event.actor]}
+            </Text>
+            {event.note && !remark ? <Text style={styles.muted}>{event.note}</Text> : null}
+            {event.hasPhoto ? (
+              <PhotoButton
+                path={`/jobs/${encodeURIComponent(jobId)}/events/${encodeURIComponent(event.id)}/photo`}
+                label={`${JOB_STATUS[event.status]} fotoğrafı, ${dateTime(event.at)}`}
+              />
+            ) : null}
+          </View>
+        );
+      })}
     </Card>
   );
 }
