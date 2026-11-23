@@ -25,6 +25,8 @@ jobs:
         run: |
           cp .env.example .env
           echo "ROUTING_PROVIDER=StraightLine" >> .env
+          # Bütün test kullanıcıları aynı IP'den kod ister; sınır yalnızca bu ortamda yükseltilir.
+          echo "OTP_REQUESTS_PER_MINUTE=1000" >> .env
           docker compose up -d --build db storage api
 
       - uses: actions/setup-node@v7

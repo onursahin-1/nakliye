@@ -75,9 +75,9 @@ test('TC-50: işveren kayıttan puana kadar bir ilanı uygulamadan yönetir', as
   await page.getByRole('button', { name: 'Bursa → Ankara ilanını aç' }).click();
   await shown(page.getByRole('button', { name: 'Onayla' })).click();
   await page.getByRole('button', { name: 'Evet, bu şoförle eşleş' }).click();
+  await page.waitForURL(/\/is\/[0-9a-f-]+/);
   await expect(shown(page.getByText('Mehmet Demir'))).toBeVisible();
   const jobId = /\/is\/([0-9a-f-]+)/.exec(page.url())?.[1];
-  expect(jobId).toBeTruthy();
 
   // Şoför teslim eder (API); işveren onaylar ve puanlar (UC-05, UC-06).
   await driver.drive(jobId!, 'delivered');
