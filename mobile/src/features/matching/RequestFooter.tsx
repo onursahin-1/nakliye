@@ -77,7 +77,12 @@ function Offer({ request }: { request: MyRequest }) {
   const [confirming, setConfirming] = useState(false);
   const busy = accept.isPending || decline.isPending;
   const error = accept.error ?? decline.error;
-  const onAccept = () => accept.mutate(request.id, { onSuccess: (job) => router.push({ pathname: '/is/[id]', params: { id: job.id } }) });
+  // H23: kabulden sonra talep "kabul edildi" olur ve bu bölüm ekrandan kalkabilir; yönlendirme mutateAsync'in sonucuna bağlı.
+  const onAccept = () =>
+    accept
+      .mutateAsync(request.id)
+      .then((job) => router.push({ pathname: '/is/[id]', params: { id: job.id } }))
+      .catch(() => undefined);
   return (
     <View>
       {error ? <ErrorNote>{errorText(error)}</ErrorNote> : null}
