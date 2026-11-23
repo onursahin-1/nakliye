@@ -90,7 +90,10 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
 
   // UC-12 + UC-05: varış, yükleme fotoğrafı, yola çıkış, teslim fotoğrafı.
   await page.getByRole('button', { name: 'Yükleme noktasındayım' }).click();
-  await choosePhoto(page, page.getByRole('button', { name: 'Yükleme bitti, fotoğraf ekle' }), 'yuk.jpg');
+  // Varıştan sonra ekran yükleme fotoğrafını ister ("Fotoğraf çek / Galeriden seç").
+  await expect(shown(page.getByText('Yükleme bitince yüklenmiş aracın fotoğrafını ekle.'))).toBeVisible();
+  await choosePhoto(page, page.getByRole('button', { name: 'Fotoğraf çek' }), 'yuk.jpg');
+  await expect(page.getByRole('button', { name: 'Yola çıktım' })).toBeVisible();
   await page.getByRole('button', { name: 'Yola çıktım' }).click();
   await choosePhoto(page, page.getByRole('button', { name: 'Fotoğraf çek' }), 'yuk.jpg');
   await expect(shown(page.getByText(/onay/i))).toBeVisible();
