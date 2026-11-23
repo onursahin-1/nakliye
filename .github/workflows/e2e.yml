@@ -49,7 +49,9 @@ jobs:
         working-directory: e2e
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          # Sistem paketleri apt dizinine bağlı; dizin eskiyse kurulum düşüyordu. Önce güncellenir, bir kez yeniden denenir.
+          sudo apt-get update -qq
+          npx playwright install --with-deps chromium || (sleep 20 && sudo apt-get update -qq && npx playwright install --with-deps chromium)
 
       - name: Sunucu hazır mı
         run: |
