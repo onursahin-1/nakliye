@@ -4,6 +4,10 @@ Telefonda, gerçek sunucuyla, tek bir yük ilanının kayıttan puana kadar büt
 ayrı ayrı deniyor (birim, entegrasyon, bileşen); bu protokol parçaların telefonda birlikte çalıştığını gösterir.
 Yaklaşık 40 dakika sürer. Bir kişi yürütür, sonucu en alttaki tabloya yazar.
 
+Şoförün yolculuğu (B, C, D2–D3, D7, E1–E2) her PR'da otomatik olarak da koşar: `e2e/` (Playwright, mobilin web
+derlemesi + gerçek sunucu). Bu protokolün asıl amacı web'de denenemeyenler: **kamera, anlık bildirim, uçak modu
+(D4–D5), iki telefonda eşzamanlı kullanım ve iOS/Android farkları.**
+
 ## Hazırlık
 
 | Gerekli | Nasıl |
