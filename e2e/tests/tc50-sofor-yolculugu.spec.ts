@@ -96,9 +96,9 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   await expect(page.getByRole('button', { name: 'Yola çıktım' })).toBeVisible();
   await page.getByRole('button', { name: 'Yola çıktım' }).click();
   await choosePhoto(page, page.getByRole('button', { name: 'Fotoğraf çek' }), 'yuk.jpg');
-  await expect(shown(page.getByText(/onay/i))).toBeVisible();
-  const delivered = await json<{ status: string; events: { status: string }[] }>(await shipper.http.get(`/jobs/${job.id}`));
-  expect(delivered.status).toBe('delivered');
+  await expect(shown(page.getByText('Teslim edildi', { exact: true }))).toBeVisible();
+  const statusOf = async () => (await json<{ status: string }>(await shipper.http.get(`/jobs/${job.id}`))).status;
+  await expect.poll(statusOf).toBe('delivered');
 
   // İşveren teslimi onaylar; şoför iş ekranında makbuzu ve puanlama kartını görür (UC-06).
   await json(await shipper.http.post(`/jobs/${job.id}/confirm`));
