@@ -39,8 +39,15 @@ jobs:
       # Birim, mimari ve entegrasyon testleri. Entegrasyon testleri Docker ile PostGIS başlatır.
       # K7: birim testleri Domain + Application satır kapsamı %70'in altındaysa kırmızı olur.
       # K8: paket geri yüklemede yüksek/kritik güvenlik açığı varsa derleme zaten kırılmıştır.
-      - name: Test ve kapsam (K5, K7)
-        run: dotnet test --no-build -c Release
+      # Kapsam yalnızca birim testlerinde ölçülür ve ayrı adımda koşar: üç proje birlikte koşunca coverlet iki kez
+      # kapsamı %0 ölçüp K7'yi testler geçtiği hâlde kırmıştı.
+      - name: Birim testleri ve kapsam (K5, K7)
+        run: dotnet test tests/Nakliye.UnitTests --no-build -c Release
+
+      - name: Mimari ve entegrasyon testleri (K5)
+        run: |
+          dotnet test tests/Nakliye.ArchitectureTests --no-build -c Release
+          dotnet test tests/Nakliye.IntegrationTests --no-build -c Release
 
       - name: Kapsam özeti (K7)
         if: always()

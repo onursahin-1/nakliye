@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 import { Api, json, randomPhone } from './api';
-import { choosePhoto, comeBackToTheApp, shown, watchFailures } from './ui';
+import { choosePhoto, comeBackToTheApp, dumpScreenOnFailure, shown, watchFailures } from './ui';
 
 const PDF = Buffer.from('%PDF-1.7 vergi levhası');
+
+
+dumpScreenOnFailure();
 
 /**
  * TC-50 işveren tarafı (protokol A, C1, C4, E1–E2): işveren ekrandan kaydolur, vergi levhasını yükler, ilan
