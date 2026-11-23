@@ -1,6 +1,10 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { createQueryClient } from '@/api/queryClient';
 
 import { JobDetailScreen } from '@/features/matching/JobDetailScreen';
+import { MyRequestsScreen } from '@/features/matching/MyRequestsScreen';
 import { ListingRequests } from '@/features/matching/ListingRequests';
 import { RequestFooter } from '@/features/matching/RequestFooter';
 import { useAuthStore } from '@/stores/authStore';
@@ -50,6 +54,26 @@ describe('UC-04 ekranları', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'İşi al' }));
 
     expect(await screen.findByText('Bu tarihlerde başka bir işin var.')).toBeTruthy();
+  });
+
+  it('H22: "Taleplerim" opens with the current list even if a fresh copy is cached', async () => {
+    // Talep gönderilirken çekilen liste önbellekte (30 sn taze); işveren hemen onayladı.
+    const client = createQueryClient();
+    client.setQueryData(['matching', 'myRequests'], [sampleMyRequest({ status: 'pending', jobId: null })]);
+    mockApi({ 'GET /me/requests': { status: 200, body: [sampleMyRequest({ status: 'accepted', jobId: 'job-1' })] } });
+    try {
+      await render(
+        <QueryClientProvider client={client}>
+          <MyRequestsScreen />
+        </QueryClientProvider>,
+      );
+
+      expect(await screen.findByText('İşi açmak için dokun')).toBeTruthy();
+    } finally {
+      // Uygulamanın gerçek istemcisi 30 sn'lik yenileme zamanlayıcısı kurar; test düşse de Jest açık kalmasın.
+      await cleanup();
+      client.clear();
+    }
   });
 
   it('opens the job once the shipper approved', async () => {
