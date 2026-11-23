@@ -20,7 +20,7 @@
 | Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | Geçti ([rapor](guvenlik-taramasi.md)) |
 | Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
-| Uçtan uca (TC-50) | Playwright · mobilin web derlemesi + Docker Compose ile gerçek sunucu | 1 senaryo, 20+ adım | Geçti (≈ 1,3 dk) |
+| Uçtan uca (TC-50) | Playwright · mobilin web derlemesi + Docker Compose ile gerçek sunucu | 2 senaryo (şoför, işveren) | Geçti (≈ 2,5 dk) |
 | Telefonda uçtan uca | Elle protokol | — | Planlı ([protokol](uctan-uca-testi.md)) |
 
 \* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 99/99 geçti; 76 ucun hepsi en az bir testte çağrılıyor (TC-71); birim kapsamı satır %91,8, dal %85,3.
@@ -65,7 +65,7 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-47 | UC-14 | Çift karar ve çift ödeme yok | ✓ | `SecondDecision_IsConflict_AndPaysNothingMore` |
 | TC-48 | UC-15, NFR-03 | Profilde telefon ve plaka yok (sözleşme testi) | ✓ | `ProfileContract_HasNoContactFields` |
 | TC-49 | NFR-05 | Kullanılabilirlik: 3 dk içinde iş bulma | ◐ | `kullanilabilirlik-testi.md` |
-| TC-50 | Uçtan uca | Şoför ekrandan: kayıt (kod, rol, ad, ehliyet + SRC fotoğrafı) → yönetici onayı → uygulama öne gelince hesap yenilenir → konumla yük pazarı → ilan detayı → "İşi al" → işveren onayı → Taleplerim → iş → varış, yükleme fotoğrafı, yola çıkış, teslim fotoğrafı → işveren onayı → makbuz → 5 yıldız + yorum. İşveren ve yönetici API'den; gerçek sunucu, veritabanı, dosya deposu | ✓ | `e2e/tests/tc50-sofor-yolculugu.spec.ts` (CI: `e2e.yml`); telefona özgü kısımlar (kamera, anlık bildirim, uçak modu) [elle protokol](uctan-uca-testi.md) |
+| TC-50 | Uçtan uca | Şoför ekrandan: kayıt (kod, rol, ad, ehliyet + SRC fotoğrafı) → yönetici onayı → uygulama öne gelince hesap yenilenir → konumla yük pazarı → ilan detayı → "İşi al" → işveren onayı → Taleplerim → iş → varış, yükleme fotoğrafı, yola çıkış, teslim fotoğrafı → işveren onayı → makbuz → 5 yıldız + yorum. İşveren ve yönetici API'den; gerçek sunucu, veritabanı, dosya deposu | ✓ | `e2e/tests/tc50-sofor-yolculugu.spec.ts`, `tc50-isveren-yolculugu.spec.ts` (işveren: kayıt, vergi levhası PDF, ilan sihirbazı 5 adım, talep onayı, teslim onayı, puan; şoföre "uygun yük" bildirimi) (CI: `e2e.yml`); telefona özgü kısımlar (kamera, anlık bildirim, uçak modu) [elle protokol](uctan-uca-testi.md) |
 | TC-51 | FR-16, UC-02 adım 9 | Denklik: uygun / pasif / dorsesi uymayan şoför → yalnız uygun olana bildirim | ✓ | `NewListing_NotifiesOnlyFittingDrivers` |
 | TC-52 | FR-16, UC-04 | Talep işverene, onay şoföre, diğer talep sahibine "başka şoförle eşleşti" | ✓ | `RequestAndApproval_NotifyTheRightParties` |
 | TC-53 | FR-16, UC-10 | Teklif şoföre; ret ve kabul işverene | ✓ | `Offers_NotifyDriver_ThenShipper` |
@@ -159,6 +159,7 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H20 | Geliştirme ortamı | `docker compose up`: PostGIS imajı ilk açılışta sunucuyu yerel sokette geçici başlatıp yeniden başlatıyor; soket denetimi o arada "hazır" deyip API'yi kapanan sunucuya bağlatıyor, API çöküp kalıyordu | TC-50 CI'da sunucu açılmadı | Sağlık denetimi TCP üzerinden; API `restart: on-failure` |
 | H21 | Mobil, dil | Kesme işaretinden sonraki ekler sabitti: "Sincan'e 50 km içinde", "14:30'den sonra", "2027'e kadar"; eski test hatalı biçimi bekliyordu | TC-50 ekran dökümünde | `ui/turkishSuffix.ts`: ünlü uyumu, kaynaştırma ve sayıların okunuşuna göre ek (Sincan'a, 14:30'dan, 14:00'ten, 2027'ye); 24 durumlu birim testi |
 | H22 | Mobil, UC-04 | Talep gönderildikten hemen sonra işveren onaylarsa "Taleplerim" 30 sn'lik önbellekten eski hâliyle açılıyor; onaylı talebe dokunan şoför işi değil, "artık yayında değil" diyen ilanı görüyordu | TC-50 | Liste her açılışta yeniden soruluyor; uygulamanın gerçek önbellek ayarlarıyla birim testi (düzeltme olmadan kırıldığı doğrulandı) |
+| H23 | Mobil, UC-04, UC-10 | İşveren "Evet, bu şoförle eşleş"e bastıktan sonra iş ekranı zamanlamaya bağlı olarak açılmıyor, ilan sayfasında kalıyordu: ilan "eşleşti" olunca talep listesi ekrandan kalkıyor, TanStack Query o zaman `mutate`'in `onSuccess`'ini çağırmıyor. Şoförün teklif kabulünde de aynı kalıp | TC-50 işveren senaryosu (bir koşuda 4 dk ilan sayfasında kaldı) | Yönlendirme `mutateAsync` sonucuna bağlı; işveren senaryosu art arda geçiyor |
 
 ## 5. Yapılmayanlar ve riskler
 
