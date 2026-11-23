@@ -104,7 +104,10 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   await json(await shipper.http.post(`/jobs/${job.id}/confirm`));
   await comeBackToTheApp(page);
   await expect(shown(page.getByText('Makbuz no'))).toBeVisible();
-  for (const star of await page.getByRole('button', { name: /: 5 yıldız$/ }).all()) await star.click();
+  // Dört başlık (genel, zamanında hazır, iletişim, ödeme hızı) çizilmeden sayılırsa bazıları atlanır.
+  const fiveStars = page.getByRole('button', { name: /: 5 yıldız$/ }).filter({ visible: true });
+  await expect(fiveStars).toHaveCount(4);
+  for (let i = 0; i < 4; i++) await fiveStars.nth(i).click();
   await page.getByLabel('Yorum (isteğe bağlı)').fill('Yük hazırdı, ödeme hızlı geldi.');
   await page.getByRole('button', { name: 'Gönder' }).click();
 
