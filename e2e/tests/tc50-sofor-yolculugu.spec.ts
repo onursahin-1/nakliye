@@ -42,7 +42,9 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
 
   // Kayıt 4/4: ad soyad, ehliyet (geçerlilik + ön/arka), SRC; fotoğraflar ekrandan seçilir.
   await page.getByLabel('Ad soyad').fill('Mehmet Demir');
-  await page.getByLabel('Sürücü belgesi (ehliyet) geçerlilik tarihi').pressSequentially(`1208${new Date().getFullYear() + 3}`);
+  const validUntil = `1208${new Date().getFullYear() + 3}`;
+  await page.getByLabel('Sürücü belgesi (ehliyet) geçerlilik tarihi').pressSequentially(validUntil);
+  await page.getByLabel('SRC belgesi geçerlilik tarihi').pressSequentially(validUntil);
   for (let slot = 0; slot < 3; slot++) {
     await choosePhoto(page, page.getByRole('button', { name: 'Fotoğraf çek' }).first(), 'belge.jpg');
     await expect(page.getByRole('button', { name: 'Fotoğraf çek' })).toHaveCount(3 - slot, { timeout: 30_000 });
