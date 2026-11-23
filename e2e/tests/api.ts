@@ -33,28 +33,30 @@ export class Api {
   private constructor(
     readonly http: APIRequestContext,
     readonly userId: string | null,
+    /** Ulusal biçim (532…); ekrandan giriş için. */
+    readonly phone: string | null = null,
   ) {}
 
   static async anonymous(): Promise<APIRequestContext> {
     return request.newContext({ baseURL: API_URL });
   }
 
-  static async withToken(token: string, userId: string | null = null): Promise<Api> {
+  static async withToken(token: string, userId: string | null = null, phone: string | null = null): Promise<Api> {
     const http = await request.newContext({ baseURL: API_URL, extraHTTPHeaders: { Authorization: `Bearer ${token}` } });
-    return new Api(http, userId);
+    return new Api(http, userId, phone);
   }
 
   /** UC-07: kod iste, doğrula, rolle kaydol. */
   static async signUp(role: 'shipper' | 'driver'): Promise<Api> {
     const http = await Api.anonymous();
-    const { e164: phone } = randomPhone();
+    const { e164: phone, national } = randomPhone();
     const otp = await json<{ devCode: string }>(await http.post('/auth/otp', { data: { phone } }));
     const verified = await json<{ registrationToken: string }>(await http.post('/auth/otp/verify', { data: { phone, code: otp.devCode } }));
     const session = await json<{ accessToken: string; user: { id: string } }>(
       await http.post('/auth/register', { data: { registrationToken: verified.registrationToken, role } }),
     );
     await http.dispose();
-    return Api.withToken(session.accessToken, session.user.id);
+    return Api.withToken(session.accessToken, session.user.id, national);
   }
 
   static async signInAdmin(): Promise<Api> {
