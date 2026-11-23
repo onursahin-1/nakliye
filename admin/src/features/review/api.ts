@@ -15,10 +15,15 @@ export function useQueue() {
   })
 }
 
+/**
+ * H26: başvuru her açılışta sunucudan yeniden okunur. Yönetici kararı kendi gördüğü belgelere göre verir; önbellek
+ * 30 sn taze sayıldığı için kullanıcı düzeltip yeniden gönderdiyse sayfa "inceleme beklemiyor" diye eski hâliyle açılıyordu.
+ */
 export function useApplication(userId: string) {
   return useQuery({
     queryKey: [...QUEUE_KEY, userId],
     queryFn: ({ signal }) => apiRequest<ApplicationDetail>(`/admin/applications/${userId}`, { signal }),
+    refetchOnMount: 'always',
   })
 }
 
