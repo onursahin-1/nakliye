@@ -103,7 +103,8 @@ test('TC-50: işveren kayıttan puana kadar bir ilanı uygulamadan yönetir', as
 /** Yer seçimi: arama kutusuna yazılır, sonuçtan ilçe seçilir. */
 async function pickPlace(page: import('@playwright/test').Page, stop: string, query: string, option: string) {
   await page.getByRole('button', { name: `${stop}: İl ya da ilçe seç` }).click();
-  await page.getByLabel('İl ya da ilçe ara').fill(query);
+  // Önceki pencere kapanırken DOM'da kalabilir; görünen arama kutusu kullanılır.
+  await shown(page.getByLabel('İl ya da ilçe ara')).fill(query);
   await shown(page.getByRole('button', { name: option })).click();
 }
 
