@@ -55,3 +55,22 @@ Kararlar: işveren ve yönetici adımları API'den (şoför yolculuğuna odak, t
 bellekte durduğu için test sayfayı yenilemeden ilerler; yönetici onayından sonra uygulamanın öne gelmesi
 (`visibilitychange`) taklit edilir. Kamera, anlık bildirim ve uçak modu telefonda elle denenmeli
 ([protokol](../kalite/uctan-uca-testi.md)).
+
+## Ek: 23 Kasım 2026 (öğleden sonra) — bütün protokol senaryoları otomatik
+
+Kişi "yapacağımız senaryoların hepsini yap" dedi. Claude elle protokolün A–E adımlarını ve itiraz bölümünü yedi
+Playwright senaryosuna çevirdi; iki telefon ve yönetici paneli aynı testte ayrı tarayıcı oturumlarıyla, bağlantısızlık
+tarayıcının çevrimdışı kipiyle taklit edildi. Panel CI'da derlenip sunuluyor. Senaryoların bulduğu hatalar:
+
+| Hata | Özet |
+| --- | --- |
+| H23 | Talep onayı ve teklif kabulünden sonra iş ekranı zamanlamaya bağlı açılmıyordu |
+| H24 | Bağlantısızken şoför adımı sonsuza dek yükleniyordu (TanStack Query duraklatması) |
+| H25 | Çevrimdışı kaydedilen adımlar hiç gönderilmiyordu (gönderim kilidi açılışta kapalı kalıyordu) — UC-12 4a'yı yazan Claude'un kendi hatası; ilk birim testleri yakalamamıştı |
+| H26 | Panelde karar ekranları kullanıcının yeniden gönderdiği belgeyi 30 sn boyunca eski hâliyle gösterebiliyordu |
+
+Ders: dolu kuyrukla başlayan birim testleri, uygulamanın gerçek açılış sırasını (boş kuyrukla ilk gönderim) taklit
+etmiyordu. H25 ancak bütün uygulama gerçek sunucuyla birlikte koşunca göründü.
+
+Main'e birleştirme: kişi "şimdi main'e birleştir" seçeneğini onayladı; #17–#20 ileri sarmayla, #16 birleştirme
+commit'iyle alındı. Sonraki düzeltmeler (#21, #22) ekip incelemesine bırakıldı.
