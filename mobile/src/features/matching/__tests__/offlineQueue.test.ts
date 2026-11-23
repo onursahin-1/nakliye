@@ -27,6 +27,17 @@ describe('UC-12 4a çevrimdışı adım kuyruğu', () => {
     expect(isOfflineKind('inTransit')).toBe(true);
   });
 
+  it('H25: a flush with an empty queue (as on app start) does not block later flushes', async () => {
+    const send = jest.fn((step: QueuedStep) => Promise.resolve(sampleJob({ id: step.jobId }) as Job));
+
+    await flushOfflineSteps(ME, send, jest.fn());
+    queue('job-1', 'inTransit', '2026-11-22T07:30:00.000Z');
+    await flushOfflineSteps(ME, send, jest.fn());
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(useOfflineQueue.getState().items).toEqual([]);
+  });
+
   it('sends the steps in order with their device time, and keeps them while there is still no connection', async () => {
     queue('job-1', 'loaded', '2026-11-22T07:00:00.000Z');
     queue('job-1', 'inTransit', '2026-11-22T07:30:00.000Z');
