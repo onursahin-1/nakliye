@@ -103,7 +103,8 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   await page.getByRole('button', { name: 'Gönder' }).click();
 
   // Karşı tarafın puanı işveren kendi puanını verene kadar gizlidir; şoförün verdiği puan kendi görünümünde.
-  await expect(page.getByRole('button', { name: 'Gönder' })).toBeHidden();
+  // "Gönder" yüklenirken de etiketini gizler; puanın kaydedildiği "Verdiğin puan" ile anlaşılır.
+  await expect(shown(page.getByText('Verdiğin puan'))).toBeVisible();
   const rating = await json<{ canRate: boolean; given: { overall: number; comment: string } | null }>(await driver.http.get(`/jobs/${job.id}/rating`));
   const done = await json<{ status: string }>(await shipper.http.get(`/jobs/${job.id}`));
   expect(done.status).toBe('completed');

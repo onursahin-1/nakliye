@@ -95,7 +95,7 @@ test('TC-50: işveren kayıttan puana kadar bir ilanı uygulamadan yönetir', as
   for (let i = 0; i < 4; i++) await fiveStars.nth(i).click();
   await page.getByLabel('Yorum (isteğe bağlı)').fill('Zamanında teslim etti, yük sağlam.');
   await page.getByRole('button', { name: 'Gönder' }).click();
-  await expect(page.getByRole('button', { name: 'Gönder' })).toBeHidden();
+  await expect(shown(page.getByText('Verdiğin puan'))).toBeVisible();
 
   // E3: şoförün profilinde ortalama ve yorum; telefon görünmez.
   const ratings = await json<{ average: number; count: number; comments: { comment: string }[] }>(
@@ -109,9 +109,12 @@ test('TC-50: işveren kayıttan puana kadar bir ilanı uygulamadan yönetir', as
 /** Yer seçimi: arama kutusuna yazılır, sonuçtan ilçe seçilir. */
 async function pickPlace(page: import('@playwright/test').Page, stop: string, query: string, option: string) {
   await page.getByRole('button', { name: `${stop}: İl ya da ilçe seç` }).click();
-  // Önceki pencere kapanırken DOM'da kalabilir; görünen arama kutusu kullanılır.
-  await shown(page.getByLabel('İl ya da ilçe ara')).fill(query);
-  await shown(page.getByRole('button', { name: option })).click();
+  // Yer penceresi kayarak açılır; önceki pencere kapanırken DOM'da kalabilir. Arama ve seçim açık pencerede yapılır,
+  // pencere kapanınca sıradaki adıma geçilir.
+  const sheet = page.getByRole('dialog').filter({ visible: true }).last();
+  await sheet.getByLabel('İl ya da ilçe ara').fill(query);
+  await sheet.getByRole('button', { name: option }).click();
+  await expect(page.getByRole('dialog').filter({ visible: true })).toHaveCount(0);
 }
 
 /** Geçerli 10 haneli VKN (son hane kontrol basamağı; sunucudaki Vkn.CheckDigit ile aynı). */
