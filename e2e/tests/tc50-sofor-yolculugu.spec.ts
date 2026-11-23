@@ -77,7 +77,6 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   await card.first().click();
   await expect(shown(page.getByText('Sana geçecek'))).toBeVisible();
   await page.getByRole('button', { name: 'İşi al' }).click();
-  await page.getByRole('button', { name: 'Evet, işi alıyorum' }).click();
   await expect(page.getByRole('button', { name: 'Talebi geri çek' })).toBeVisible();
 
   // İşveren talebi onaylar; şoför "Taleplerim"den işi açar.

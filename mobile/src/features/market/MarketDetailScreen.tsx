@@ -10,6 +10,7 @@ import { RequestFooter } from '@/features/matching/RequestFooter';
 import { ProfileLink } from '@/features/profiles/ProfileLink';
 import { ErrorNote } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
+import { withSuffix } from '@/ui/turkishSuffix';
 
 import type { Coordinates, MarketDetail, MarketListing } from './api';
 import { fitLine, nearText } from './searchModel';
@@ -148,7 +149,7 @@ function ReturnLoads({ data, onOpen }: { data: MarketDetail; onOpen: (listing: M
       <View style={styles.returnsHead}>
         <Text style={styles.section}>DÖNÜŞ YÜKLERİ</Text>
         <Text style={styles.muted}>
-          {data.listing.delivery.district}&apos;e 50 km içinde
+          {withSuffix(data.listing.delivery.district, 'dative')} 50 km içinde
         </Text>
       </View>
       {data.returnLoads.length === 0 ? <Text style={styles.muted}>Teslimden sonraki 3 gün için şimdilik uygun dönüş yükü yok.</Text> : null}
