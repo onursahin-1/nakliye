@@ -83,6 +83,14 @@ export class Api {
 
   /** UC-07 + UC-08 + FR-05: onaylı şoför; tenteli dorse, kuru gıda ve paletli yük, Marmara ve İç Anadolu. */
   static async activeDriver(admin: Api, fullName = 'Mehmet Demir'): Promise<Api> {
+    const driver = await Api.submittedDriver(fullName);
+    await admin.decide(driver.userId!, ['driverLicense', 'src']);
+    await driver.setPreferences();
+    return driver;
+  }
+
+  /** UC-07: başvurusu gönderilmiş, yönetici kararı bekleyen şoför. */
+  static async submittedDriver(fullName: string): Promise<Api> {
     const driver = await Api.signUp('driver');
     await json(await driver.http.put('/me/profile', { data: { fullName } }));
     const nextYear = `${new Date().getFullYear() + 1}-08-12`;
@@ -95,8 +103,6 @@ export class Api {
     await json(await driver.http.post('/me/documents/driverLicense', { multipart: documentForm('on.jpg', 'arka.jpg') }));
     await json(await driver.http.post('/me/documents/src', { multipart: documentForm('src.jpg') }));
     await json(await driver.http.post('/me/submit'));
-    await admin.decide(driver.userId!, ['driverLicense', 'src']);
-    await driver.setPreferences();
     return driver;
   }
 
