@@ -93,3 +93,14 @@ export function dumpScreenOnFailure() {
     }
   });
 }
+
+/** Yönetici paneline giriş (UC-08): telefon, kod (geliştirme modunda yanıttan). */
+export async function signInAdminPanel(page: Page, adminUrl: string, e164Phone: string) {
+  await page.goto(adminUrl);
+  await page.getByLabel('Telefon numarası').fill(e164Phone.slice(3));
+  const otp = page.waitForResponse((r) => r.url().endsWith('/auth/otp') && r.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Kod gönder' }).click();
+  await page.getByLabel('Doğrulama kodu').fill(((await (await otp).json()) as { devCode: string }).devCode);
+  await page.getByRole('button', { name: 'Giriş yap' }).click();
+  await expect(page.getByRole('heading', { name: 'Onay bekleyen başvurular' })).toBeVisible();
+}

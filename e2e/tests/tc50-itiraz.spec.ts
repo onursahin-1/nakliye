@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { ADMIN_PHONE, Api, fixture, json } from './api';
-import { comeBackToTheApp, dumpScreenOnFailure, shown, signIn, watchFailures } from './ui';
+import { comeBackToTheApp, dumpScreenOnFailure, shown, signIn, signInAdminPanel, watchFailures } from './ui';
 
 dumpScreenOnFailure();
 
@@ -57,12 +57,7 @@ test('TC-50: itiraz — işveren itiraz eder, şoför yanıtlar, yönetici panel
   await expect(shown(driverPage.getByText('Yükleme fotoğrafında paletler sağlam; ıslaklık boşaltmada olmuş olabilir.'))).toBeVisible();
 
   // Adım 5–6: yönetici panelde girer, yazışmayı ve fotoğrafı görür, kısmi ödeme kararı verir.
-  await adminPage.goto(ADMIN_URL);
-  await adminPage.getByLabel('Telefon numarası').fill(ADMIN_PHONE.slice(3));
-  const otp = adminPage.waitForResponse((r) => r.url().endsWith('/auth/otp') && r.request().method() === 'POST');
-  await adminPage.getByRole('button', { name: 'Kod gönder' }).click();
-  await adminPage.getByLabel('Doğrulama kodu').fill(((await (await otp).json()) as { devCode: string }).devCode);
-  await adminPage.getByRole('button', { name: 'Giriş yap' }).click();
+  await signInAdminPanel(adminPage, ADMIN_URL, ADMIN_PHONE);
   await adminPage.getByRole('link', { name: /İtirazlar/ }).click();
   await adminPage.goto(`${ADMIN_URL}/#/itiraz/${job.id}`);
   await expect(adminPage.getByText('İki palet ezik geldi, koliler ıslak.')).toBeVisible();
