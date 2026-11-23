@@ -18,6 +18,9 @@ export function createQueryClient(): QueryClient {
         staleTime: 30_000,
         retry: 1,
       },
+      // H24: bağlantı yokken işlemler duraklatılıp sonsuza dek "yükleniyor"da kalmasın; denenir ve
+      // "sunucuya ulaşılamıyor" hatası gösterilir (şoför adımları ayrıca çevrimdışı kuyruğa girer).
+      mutations: { networkMode: 'always' },
     },
   });
 }

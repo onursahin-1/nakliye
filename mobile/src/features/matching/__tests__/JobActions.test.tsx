@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen } from '@testing-library/react-native';
 
 import { JobDetailScreen } from '@/features/matching/JobDetailScreen';
@@ -31,6 +32,21 @@ describe('UC-05 iş adımları', () => {
     useAuthStore.setState(initial, true);
     useOfflineQueue.setState({ items: [], failures: [], loaded: true });
     jest.clearAllMocks();
+  });
+
+  it('H24: the step is queued even when the app knows it is offline (it must not wait for the network)', async () => {
+    // Web'de tarayıcı "çevrimdışı" deyince TanStack Query istekleri duraklatıyordu; kuyruk hiç devreye girmiyordu.
+    mockApi({ 'GET /jobs/job-1': { status: 200, body: asDriver({ status: 'loaded' }) } });
+    await renderWithQuery(<JobDetailScreen id="job-1" />);
+    const button = await screen.findByRole('button', { name: 'Yola çıktım' });
+    onlineManager.setOnline(false);
+    try {
+      await fireEvent.press(button);
+
+      expect(await screen.findByText(/Bağlantı yok\. Cihazda bekleyen adımlar: Yola çıktım/)).toBeTruthy();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it('UC-12 4a: without a connection the step waits on the phone and is sent later with its time', async () => {
