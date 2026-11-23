@@ -96,7 +96,7 @@ public sealed class AdminAccountEndpointsTests(ApiFactory factory) : IClassFixtu
         await ReadAsync(await shipper.PutAsJsonAsync(Url("/me/profile"), new { fullName = "Işıl Şahin", companyName = company, taxNumber = Seed.RandomTaxNumber() }));
         using var admin = await SignInAdminAsync(factory);
 
-        foreach (var query in new[] { $"ışık çağlar gıda {suffix}", $"isik caglar gida {suffix}", $"Işık Çağlar {suffix}".ToUpperInvariant(), $"ışık ÇAĞLAR GIDA {suffix}" })
+        foreach (var query in new[] { $"ışık çağlar gıda {suffix}", $"isik caglar gida {suffix}", $"IŞIK ÇAĞLAR GIDA {suffix.ToUpperInvariant()}", $"ışık ÇAĞLAR GIDA {suffix}" })
         {
             var found = await ReadAsync(await admin.GetAsync(Url($"/admin/users?q={Uri.EscapeDataString(query)}&role=shipper")));
             Assert.True(found.GetProperty("total").GetInt32() == 1, $"\"{query}\" bulunamadı");
