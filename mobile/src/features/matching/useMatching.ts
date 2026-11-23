@@ -199,6 +199,9 @@ export function useDeliveryStep(jobId: string) {
   const userId = useAuthStore((state) => state.user?.id ?? '');
   const flush = useFlushOfflineSteps();
   return useMutation({
+    // H24: bağlantı yokken de çalışır; çevrimdışı kuyruk bu durumu kendisi yönetir. Varsayılan "online" kipinde
+    // TanStack Query, tarayıcı çevrimdışı deyince isteği duraklatıyor, adım sonsuza dek "yükleniyor"da kalıyordu.
+    networkMode: 'always',
     mutationFn: (action: DeliveryAction) => runOrQueue(jobId, userId, action, flush),
     onSuccess: (job) => {
       if (!job) return;
