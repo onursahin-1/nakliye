@@ -52,12 +52,18 @@ export function watchFailures(page: Page) {
   watched = { page, failures };
 }
 
-test.afterEach(async ({}, info) => {
-  const current = watched;
-  watched = null;
-  if (!current || info.status === info.expectedStatus) return;
-  // CI'da artefakt indirilemiyor; ekrandaki metin ve hatalı istekler günlükten okunur.
-  console.log('--- URL:', current.page.url());
-  console.log('--- Ekrandaki metin:\n' + (await current.page.innerText('body').catch(() => '(okunamadı)')).slice(0, 3000));
-  console.log('--- Hatalı istekler ve sayfa hataları:\n' + current.failures.slice(-20).join('\n'));
-});
+/**
+ * Test düşerse ekrandaki metin ve hatalı istekler günlüğe yazılır. Her test dosyası en üstte bir kez çağırır:
+ * ortak modüldeki bir kanca yalnızca onu ilk yükleyen dosyaya bağlanıyordu.
+ */
+export function dumpScreenOnFailure() {
+  test.afterEach(async ({}, info) => {
+    const current = watched;
+    watched = null;
+    if (!current || info.status === info.expectedStatus) return;
+    // CI'da artefakt indirilemiyor; ekrandaki metin ve hatalı istekler günlükten okunur.
+    console.log('--- URL:', current.page.url());
+    console.log('--- Ekrandaki metin:\n' + (await current.page.innerText('body').catch(() => '(okunamadı)')).slice(0, 3000));
+    console.log('--- Hatalı istekler ve sayfa hataları:\n' + current.failures.slice(-20).join('\n'));
+  });
+}
