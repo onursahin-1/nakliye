@@ -17,8 +17,12 @@ const listingRequestsKey = (listingId: string) => ['matching', 'listingRequests'
 /** Bildirimler (FR-16) gelene kadar listeler kısa aralıklarla yenilenir. */
 const REFRESH_MS = 30_000;
 
+/**
+ * H22: ekran her açılışta güncel listeyi sorar. Önbellek 30 sn taze sayıldığı için talep gönderildikten hemen sonra
+ * onaylanırsa liste eski (işsiz) hâliyle açılıyor, onaylı talebe dokunan şoför yayından kalkmış ilana gidiyordu.
+ */
 export function useMyRequests(enabled = true) {
-  return useQuery({ queryKey: MY_REQUESTS_KEY, queryFn: matchingApi.myRequests, enabled, refetchInterval: REFRESH_MS });
+  return useQuery({ queryKey: MY_REQUESTS_KEY, queryFn: matchingApi.myRequests, enabled, refetchInterval: REFRESH_MS, refetchOnMount: 'always' });
 }
 
 export function useSendRequest() {
