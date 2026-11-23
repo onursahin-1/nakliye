@@ -24,7 +24,9 @@ test('TC-50: işveren kayıttan puana kadar bir ilanı uygulamadan yönetir', as
   if (await verifyButton.isEnabled().catch(() => false)) await verifyButton.click().catch(() => undefined);
   const registered = page.waitForResponse((r) => r.url().endsWith('/auth/register'));
   await page.getByRole('button', { name: /İşverenim/ }).click();
-  const shipperId = ((await (await registered).json()) as { user: { id: string } }).user.id;
+  const session = (await (await registered).json()) as { accessToken: string; user: { id: string } };
+  const shipperId = session.user.id;
+  const shipper = await Api.withToken(session.accessToken, shipperId);
 
   // Kayıt 4/4: firma bilgileri ve vergi levhası (PDF, "Dosya seç").
   await page.getByLabel('Firma unvanı').fill('Kuzey Lojistik Ltd. Şti.');
@@ -74,8 +76,12 @@ test('TC-50: işveren kayıttan puana kadar bir ilanı uygulamadan yönetir', as
   // İşveren ilanı açar, talebi onaylar; iş ekranı açılır.
   await page.getByRole('button', { name: 'Bursa → Ankara ilanını aç' }).click();
   await shown(page.getByRole('button', { name: 'Onayla' })).click();
+  const approved = page.waitForResponse((r) => r.url().includes('/approve'));
   await page.getByRole('button', { name: 'Evet, bu şoförle eşleş' }).click();
-  await page.waitForURL(/\/is\/[0-9a-f-]+/);
+  console.log('onay yanıtı:', (await approved).status());
+  const jobs = await json<{ id: string; listingId: string }[]>(await shipper.http.get('/me/jobs'));
+  expect(jobs.map((j) => j.listingId)).toContain(listingId);
+  await expect(page).toHaveURL(/\/is\/[0-9a-f-]+/);
   await expect(shown(page.getByText('Mehmet Demir'))).toBeVisible();
   const jobId = /\/is\/([0-9a-f-]+)/.exec(page.url())?.[1];
 
