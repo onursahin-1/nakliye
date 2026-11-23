@@ -1,5 +1,6 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
+using Nakliye.Application.Notifications;
 using Nakliye.Domain.Users;
 
 namespace Nakliye.Application.Admin;
@@ -14,15 +15,18 @@ public sealed class AdminReviewService(
     IDocumentRepository documents,
     IDocumentReviewRepository reviews,
     IFileStorage storage,
+    Notifier notifier,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
     private const string AlreadyDecided = "Bu başvuru başka bir yönetici tarafından sonuçlandırıldı ya da artık inceleme beklemiyor.";
 
-    /// <summary>Karar bekleyen başvurular, en uzun bekleyen önce.</summary>
+    /// <summary>Karar bekleyen başvurular ve belge güncellemeleri, en uzun bekleyen önce.</summary>
     public async Task<IReadOnlyList<ApplicationSummary>> ListPendingAsync(CancellationToken cancellationToken)
     {
-        var applicants = await users.ListUnderReviewAsync(cancellationToken);
+        var applicants = (await users.ListUnderReviewAsync(cancellationToken))
+            .Concat(await users.ListActiveWithPendingDocumentsAsync(cancellationToken))
+            .ToList();
         if (applicants.Count == 0)
         {
             return [];
@@ -37,10 +41,15 @@ public sealed class AdminReviewService(
             .Select(user =>
             {
                 var company = firms.GetValueOrDefault(user.Id);
-                var pending = docs.Where(d => d.UserId == user.Id && d.Status == DocumentStatus.Pending).Select(d => d.Type).Order().ToList();
+                var pending = docs.Where(d => d.UserId == user.Id && d.Status == DocumentStatus.Pending).ToList();
+                var isUpdate = ApplicationReview.IsDocumentUpdate(user, pending.Count);
+                var waitingSince = isUpdate ? pending.Min(d => d.UploadedAt) : user.SubmittedAt!.Value;
                 return new ApplicationSummary(
-                    user.Id, user.Role, user.Phone, user.FullName, company?.Name, company?.TaxNumber, user.SubmittedAt!.Value, pending, reviewed.Contains(user.Id));
+                    user.Id, user.Role, user.Phone, user.FullName, company?.Name, company?.TaxNumber, waitingSince,
+                    pending.Select(d => d.Type).Order().ToList(), !isUpdate && reviewed.Contains(user.Id),
+                    isUpdate ? ReviewKind.DocumentUpdate : ReviewKind.Application);
             })
+            .OrderBy(summary => summary.SubmittedAt)
             .ToList();
     }
 
@@ -53,14 +62,17 @@ public sealed class AdminReviewService(
         var adminIds = history.Select(r => r.AdminId).Distinct().ToList();
         var admins = adminIds.Count == 0 ? [] : (await users.ListByIdsAsync(adminIds, cancellationToken)).ToDictionary(u => u.Id, u => u.Phone);
 
+        var pendingCount = docs.Count(d => d.Status == DocumentStatus.Pending);
+        var isUpdate = ApplicationReview.IsDocumentUpdate(user, pendingCount);
         return new ApplicationDetail(
             user.Id,
             user.Role,
             user.Status,
             user.Phone,
             user.FullName,
-            user.SubmittedAt,
-            user.IsUnderReview,
+            isUpdate ? docs.Where(d => d.Status == DocumentStatus.Pending).Min(d => d.UploadedAt) : user.SubmittedAt,
+            user.IsUnderReview || isUpdate,
+            isUpdate ? ReviewKind.DocumentUpdate : ReviewKind.Application,
             company is null ? null : new ReviewCompany(company.Name, company.TaxNumber, Vkn.IsValid(company.TaxNumber)),
             docs.OrderBy(d => d.Type).Select(ToReviewDocument).ToList(),
             history.Select(r => new ReviewHistoryItem(r.DocumentType, r.Approved, r.Reason, r.ReviewedAt, admins.GetValueOrDefault(r.AdminId, "?"))).ToList());
@@ -88,16 +100,20 @@ public sealed class AdminReviewService(
         ArgumentNullException.ThrowIfNull(decisions);
         await EnsureAdminAsync(adminId, cancellationToken);
         var user = await LoadApplicantAsync(userId, cancellationToken);
-        if (!user.IsUnderReview)
+        var docs = await documents.ListForUserAsync(user.Id, cancellationToken);
+        var pendingCount = docs.Count(d => d.Status == DocumentStatus.Pending);
+        var documentUpdate = !user.IsUnderReview && ApplicationReview.IsDocumentUpdate(user, pendingCount);
+        if (!user.IsUnderReview && !documentUpdate)
         {
             throw new AppException(AppErrorCode.Conflict, AlreadyDecided);
         }
 
-        var docs = await documents.ListForUserAsync(user.Id, cancellationToken);
         foreach (var review in ApplicationReview.Decide(user, docs, decisions, adminId, clock.UtcNow))
         {
             reviews.Add(review);
         }
+
+        notifier.AccountReviewed(user, documentUpdate);
 
         try
         {
@@ -133,7 +149,7 @@ public sealed class AdminReviewService(
     private async Task<User> LoadApplicantAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await users.FindByIdAsync(userId, cancellationToken);
-        return user is null || user.Role == UserRole.Admin
+        return user is null || user.Role == UserRole.Admin || user.IsDeleted
             ? throw new AppException(AppErrorCode.NotFound, "Başvuru bulunamadı.")
             : user;
     }

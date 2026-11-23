@@ -18,7 +18,9 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d nakliye"]
+      # TCP üzerinden (-h 127.0.0.1): imaj ilk açılışta PostGIS'i kurmak için sunucuyu yalnızca yerel sokette geçici
+      # başlatıp yeniden başlatır; soket denetimi o arada "hazır" deyip API'yi kapanan sunucuya bağlatıyordu (H20).
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d nakliye"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -44,11 +46,20 @@ services:
 
   api:
     build: ./backend
+    # Veritabanı ya da dosya deposu geç açılırsa API bir kez çöküp kalmasın; yeniden dener (H20).
+    restart: on-failure
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Database: Host=db;Port=5432;Database=nakliye;Username=${POSTGRES_USER:-nakliye};Password=${POSTGRES_PASSWORD:-nakliye_dev}
       Storage__ServiceUrl: http://storage:8333
       Admin__Phones__0: ${ADMIN_PHONE:-+905550000000}
+      # R7: IP başına dakikalık kod isteği sınırı; uçtan uca testte bütün kullanıcılar aynı IP'den gelir.
+      Auth__OtpRequestsPerMinute: ${OTP_REQUESTS_PER_MINUTE:-10}
+      # FR-16: "Expo" ile telefona gerçek anlık bildirim gider; varsayılan "Log" yalnızca log'a yazar.
+      Notifications__Push__Provider: ${PUSH_PROVIDER:-Log}
+      # FR-06: "Osrm" ile karayolu mesafesi (OSRM'e ulaşılamazsa kuş uçuşu × 1,25); "StraightLine" yalnızca tahmin.
+      Routing__Provider: ${ROUTING_PROVIDER:-Osrm}
+      Notifications__Push__ExpoAccessToken: ${EXPO_ACCESS_TOKEN:-}
     ports:
       - "8080:8080"
     depends_on:

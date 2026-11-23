@@ -81,4 +81,31 @@ describe('oturuma göre yönlendirme', () => {
     expect(screen).toHavePathname('/belgeler');
     expect(useAuthStore.getState().justRegistered).toBe(false);
   });
+
+  it('does not show the previous account after switching from a driver to a shipper', async () => {
+    const driver = { ...sampleUser, status: 'active' as const, fullName: 'Ali Şoför' };
+    const shipper = { ...sampleUser, id: '6f1c2c1e-0000-4000-8000-000000000002', role: 'shipper' as const, status: 'active' as const, fullName: 'Ayşe İşveren' };
+    mockApi({
+      'GET /me': [
+        { status: 200, body: driver },
+        { status: 200, body: shipper },
+      ],
+      'GET /health/ready': { status: 200, body: 'Healthy' },
+      'GET /me/listings': { status: 200, body: [] },
+      'POST /auth/logout': { status: 204 },
+    });
+    await renderRouter(routes, { initialUrl: '/giris' });
+    await screen.findByText('Telefon numaran');
+
+    await act(() => useAuthStore.getState().setSession({ ...sampleSession('d'), user: driver }));
+    expect(await screen.findByText('Yük tercihlerim')).toBeTruthy();
+
+    await act(() => useAuthStore.getState().signOut());
+    await screen.findByText('Telefon numaran');
+    await act(() => useAuthStore.getState().setSession({ ...sampleSession('s'), user: shipper }));
+
+    expect(await screen.findByText('İLANLARIM')).toBeTruthy();
+    expect(screen.queryByText('Yük tercihlerim')).toBeNull();
+    expect(useAuthStore.getState().user?.role).toBe('shipper');
+  });
 });

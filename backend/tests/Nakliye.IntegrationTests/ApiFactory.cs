@@ -42,6 +42,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>SMS yerine kodları burada toplar; testler kodu buradan okur.</summary>
     public CapturingSmsSender Sms { get; } = new();
 
+    /// <summary>Telefona gidecek anlık bildirimleri toplar (FR-16).</summary>
+    public CapturingPushSender Push { get; } = new();
+
     public string StorageUrl => $"http://{_storage.Hostname}:{_storage.GetMappedPublicPort(S3Port)}";
 
     public async Task InitializeAsync() => await Task.WhenAll(_database.StartAsync(), _storage.StartAsync());
@@ -76,7 +79,39 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Storage:ServiceUrl", StorageUrl);
         builder.UseSetting("Storage:EncryptionKey", TestEncryptionKey);
         builder.UseSetting("Admin:Phones:0", AdminPhone);
-        builder.ConfigureTestServices(services => services.AddSingleton<ISmsSender>(Sms));
+
+        // Gönderim kuyruğunu testler kendisi boşaltır (zamanlamaya bağlı kalmasın).
+        builder.UseSetting("Notifications:Push:DispatchInBackground", "false");
+        builder.UseSetting("Deadlines:SweepInBackground", "false");
+
+        // Test sunucusu HTTP üzerinden çağrılır; HTTPS yönlendirmesi ayrı testte denetlenir (SecurityHeadersTests).
+        builder.UseSetting("Security:RequireHttps", "false");
+
+        // Testler dış servise (OSRM) bağlı kalmasın; mesafe kuş uçuşu tahminle hesaplanır.
+        builder.UseSetting("Routing:Provider", "StraightLine");
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<ISmsSender>(Sms);
+            services.AddSingleton<IPushSender>(Push);
+        });
+    }
+}
+
+public sealed class CapturingPushSender : IPushSender
+{
+    private readonly ConcurrentQueue<PushMessage> _sent = new();
+
+    public IReadOnlyList<PushMessage> Sent => [.. _sent];
+
+    public Task<PushSendResult> SendAsync(IReadOnlyList<PushMessage> messages, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(messages);
+        foreach (var message in messages)
+        {
+            _sent.Enqueue(message);
+        }
+
+        return Task.FromResult(new PushSendResult([]));
     }
 }
 

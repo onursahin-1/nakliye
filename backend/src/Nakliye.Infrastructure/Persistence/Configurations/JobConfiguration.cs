@@ -25,7 +25,9 @@ internal sealed class JobConfiguration : IEntityTypeConfiguration<Job>
         builder.Property(job => job.PlatformFee).HasColumnName("platform_fee").HasPrecision(12, 2);
         builder.Property(job => job.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
         builder.Property(job => job.StatusChangedAt).HasColumnName("status_changed_at");
+        builder.Property(job => job.DelayReason).HasMaxLength(Job.MaxDelayReasonLength);
         builder.Ignore(job => job.DriverPayout);
+        builder.Ignore(job => job.IsBeforeDelivery);
 
         // Aynı ilan için iki eşleşme oluşamaz (UC-04, alternatif akış 5a; NFR-04).
         builder.HasIndex(job => job.ListingId).IsUnique();

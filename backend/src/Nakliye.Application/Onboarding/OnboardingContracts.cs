@@ -30,6 +30,10 @@ public sealed record DocumentInfo(
 }
 
 /// <summary>Bir belge türünün kuralı ve (varsa) yüklenmiş güncel belge.</summary>
+/// <param name="CanUpload">
+/// Bu türde şimdi belge yüklenebilir mi. Başvuru düzenlenirken her tür; aktif hesapta yalnızca eksik,
+/// reddedilmiş ya da süresi dolmuş belge (UC-01 4a). İncelemedeki ve geçerli onaylı belge değiştirilemez.
+/// </param>
 public sealed record DocumentSlot(
     DocumentType Type,
     bool Required,
@@ -37,7 +41,8 @@ public sealed record DocumentSlot(
     int MaxFiles,
     bool AsksValidity,
     bool ValidityRequired,
-    DocumentInfo? Current);
+    DocumentInfo? Current,
+    bool CanUpload);
 
 /// <summary>
 /// Belge ekranının tüm durumu (UC-07 adım 5–7).

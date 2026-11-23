@@ -72,10 +72,10 @@ public static class ApplicationReview
         ArgumentNullException.ThrowIfNull(applicant);
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(decisions);
-        Guard.Against(!applicant.IsUnderReview, "Bu başvuru inceleme beklemiyor.");
         Guard.Against(documents.Any(d => d.UserId != applicant.Id), "Belgeler başvuru sahibine ait değil.");
-
         var pending = documents.Where(d => d.Status == DocumentStatus.Pending).ToDictionary(d => d.Type);
+        var isUpdate = IsDocumentUpdate(applicant, pending.Count);
+        Guard.Against(!applicant.IsUnderReview && !isUpdate, "Bu başvuru inceleme beklemiyor.");
         CheckCoverage(pending, decisions);
 
         var reviews = new List<DocumentReview>();
@@ -94,6 +94,12 @@ public static class ApplicationReview
             reviews.Add(DocumentReview.For(document, adminId, now));
         }
 
+        if (isUpdate)
+        {
+            // UC-01 4a: aktif hesabın sonradan yüklediği belge; karar hesabın durumunu değiştirmez.
+            return reviews;
+        }
+
         if (decisions.Any(d => !d.Approve))
         {
             applicant.Reject();
@@ -105,6 +111,13 @@ public static class ApplicationReview
         }
 
         return reviews;
+    }
+
+    /// <summary>Aktif hesabın sonradan yüklediği (eksik, reddedilmiş ya da süresi dolmuş) belgelerin incelenmesi.</summary>
+    public static bool IsDocumentUpdate(User applicant, int pendingCount)
+    {
+        ArgumentNullException.ThrowIfNull(applicant);
+        return applicant.Status == UserStatus.Active && pendingCount > 0;
     }
 
     /// <summary>Her bekleyen belge için tam olarak bir karar olmalı; başka belgeye karar verilemez.</summary>

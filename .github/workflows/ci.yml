@@ -32,11 +32,19 @@ jobs:
       - name: Derle
         run: dotnet build --no-restore -c Release
 
+      # TC-71: her API ucu entegrasyon testinde en az bir kez çağrılmalı; testsiz yeni uç birleşemez.
+      - name: Uç kapsamı (TC-71)
+        run: python3 ../tools/metrics/endpoint_coverage.py .
+
       # Birim, mimari ve entegrasyon testleri. Entegrasyon testleri Docker ile PostGIS başlatır.
       # K7: birim testleri Domain + Application satır kapsamı %70'in altındaysa kırmızı olur.
       # K8: paket geri yüklemede yüksek/kritik güvenlik açığı varsa derleme zaten kırılmıştır.
       - name: Test ve kapsam (K5, K7)
         run: dotnet test --no-build -c Release
+
+      - name: Kapsam özeti (K7)
+        if: always()
+        run: python3 ../tools/metrics/coverage_summary.py tests/Nakliye.UnitTests/TestResults/coverage/coverage.cobertura.xml || true
 
       - name: Kapsam raporunu sakla
         if: always()

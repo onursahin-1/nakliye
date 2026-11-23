@@ -82,12 +82,23 @@ internal sealed class FakeUserRepository : IUserRepository
     public Task<IReadOnlyList<User>> ListUnderReviewAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<User>>(Items.Where(user => user.IsUnderReview).OrderBy(user => user.SubmittedAt).ToList());
 
+    /// <summary>Belge deposuna bakan testler bunu bağlar (aktif hesabın bekleyen belgesi var mı).</summary>
+    public Func<Guid, bool> HasPendingDocuments { get; set; } = _ => false;
+
+    public Task<IReadOnlyList<User>> ListActiveWithPendingDocumentsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<User>>(Items
+            .Where(user => user.Status == UserStatus.Active && user.Role != UserRole.Admin && HasPendingDocuments(user.Id))
+            .ToList());
+
     public Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<User>>(Items.Where(user => ids.Contains(user.Id)).ToList());
 
     public void Add(User user) => Items.Add(user);
 
     public void AddDriverProfile(DriverProfile profile) => Profiles.Add(profile);
+
+    public Task<DriverProfile?> FindDriverProfileAsync(Guid driverId, CancellationToken cancellationToken) =>
+        Task.FromResult(Profiles.SingleOrDefault(profile => profile.UserId == driverId));
 }
 
 internal sealed class FakeOtpRepository : IOtpChallengeRepository

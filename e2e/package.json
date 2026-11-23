@@ -1,0 +1,14 @@
+{
+  "name": "nakliye-e2e",
+  "private": true,
+  "description": "TC-50: mobil uygulamanın web derlemesi + gerçek sunucu üzerinde uçtan uca test (Playwright).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "serve": "^14.2.8",
+    "typescript": "^7.0.2"
+  }
+}

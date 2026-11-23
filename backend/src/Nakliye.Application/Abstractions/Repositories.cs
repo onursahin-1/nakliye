@@ -1,5 +1,11 @@
+using Nakliye.Application.Market;
+using Nakliye.Application.Ratings;
 using Nakliye.Domain.Auth;
+using Nakliye.Domain.Freight;
+using Nakliye.Domain.Jobs;
+using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
+using NetTopologySuite.Geometries;
 
 namespace Nakliye.Application.Abstractions;
 
@@ -12,11 +18,16 @@ public interface IUserRepository
     /// <summary>UC-08: incelemeye gönderilmiş ve karar bekleyen başvurular, en eskisi önce.</summary>
     Task<IReadOnlyList<User>> ListUnderReviewAsync(CancellationToken cancellationToken);
 
+    /// <summary>UC-01 4a: sonradan belge yükleyip incelemesini bekleyen aktif hesaplar.</summary>
+    Task<IReadOnlyList<User>> ListActiveWithPendingDocumentsAsync(CancellationToken cancellationToken);
+
     Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
 
     void Add(User user);
 
     void AddDriverProfile(DriverProfile profile);
+
+    Task<DriverProfile?> FindDriverProfileAsync(Guid driverId, CancellationToken cancellationToken);
 }
 
 public interface IOtpChallengeRepository
@@ -78,4 +89,176 @@ public interface IDocumentReviewRepository
     Task<IReadOnlyList<Guid>> ListReviewedUserIdsAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 
     void Add(DocumentReview review);
+}
+
+/// <summary>Yönetici hesap işlemleri için sorgular ve kişisel verinin silinmesi.</summary>
+public interface IAccountRepository
+{
+    Task<UserPage> SearchAsync(UserSearch search, CancellationToken cancellationToken);
+
+    Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken);
+
+    /// <summary>Eşleşmiş ama tamamlanmamış (veya iptal edilmemiş) işi var mı?</summary>
+    Task<bool> HasOpenJobsAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Kullanıcının kişisel verilerini silinmek üzere işaretler: belgeler, araçlar, firma, tercih profili,
+    /// oturumlar ve telefonuna gönderilmiş kodlar; yayındaki ilanları iptal edilir. Silinecek dosya anahtarlarını döner.
+    /// Değişiklikler <see cref="IUnitOfWork"/> ile kaydedilir.
+    /// </summary>
+    Task<IReadOnlyList<string>> RemovePersonalDataAsync(User user, CancellationToken cancellationToken);
+
+    /// <summary>Kullanıcının tüm oturumlarını kapatır (askıya almada).</summary>
+    Task RevokeSessionsAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<AccountEvent>> ListEventsAsync(Guid userId, CancellationToken cancellationToken);
+
+    void AddEvent(AccountEvent accountEvent);
+}
+
+/// <param name="Query">Ad, firma unvanı, telefon veya VKN içinde geçen metin.</param>
+public sealed record UserSearch(UserRole? Role, UserStatus? Status, string? Query, int Page, int PageSize);
+
+/// <summary>Listede bir kullanıcı; işverende firma bilgisiyle.</summary>
+public sealed record UserRow(User User, string? CompanyName, string? TaxNumber);
+
+public sealed record UserPage(IReadOnlyList<UserRow> Items, int Total);
+
+/// <summary>Şoför araçları (UC-01). Şoför başına tek araç tutulur.</summary>
+public interface IVehicleRepository
+{
+    Task<Vehicle?> FindForDriverAsync(Guid driverId, CancellationToken cancellationToken);
+
+    /// <summary>UC-10: bu dorse tipinde aracı olan, aktif hesaplı şoförler.</summary>
+    Task<IReadOnlyList<Guid>> ListActiveDriverIdsWithTrailerAsync(TrailerType trailer, CancellationToken cancellationToken);
+
+    /// <summary>Plaka başka bir şoförün aracında kayıtlı mı?</summary>
+    Task<bool> IsPlateTakenAsync(string plate, Guid exceptDriverId, CancellationToken cancellationToken);
+
+    void Add(Vehicle vehicle);
+
+    void Remove(Vehicle vehicle);
+}
+
+/// <summary>Yük ilanları (UC-02).</summary>
+public interface IListingRepository
+{
+    void Add(Listing listing);
+
+    /// <summary>İşverenin ilanları, en yenisi üstte.</summary>
+    Task<IReadOnlyList<Listing>> ListByShipperAsync(Guid shipperId, CancellationToken cancellationToken);
+
+    Task<Listing?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Listing>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+}
+
+/// <summary>UC-04 şoför talepleri (ileride UC-10 işveren teklifleri).</summary>
+public interface IJobRequestRepository
+{
+    void Add(JobRequest request);
+
+    Task<JobRequest?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Şoförün bu ilan için talebi (her şoför bir ilana tek kayıt alır).</summary>
+    Task<JobRequest?> FindAsync(Guid listingId, Guid driverId, CancellationToken cancellationToken);
+
+    /// <summary>İlana gelen talepler, en eskisi önce.</summary>
+    Task<IReadOnlyList<JobRequest>> ListForListingAsync(Guid listingId, CancellationToken cancellationToken);
+
+    /// <summary>Şoförün talepleri, en yenisi önce.</summary>
+    Task<IReadOnlyList<JobRequest>> ListForDriverAsync(Guid driverId, CancellationToken cancellationToken);
+
+    /// <summary>Süresi geçmiş ama hâlâ bekleyen talep ve teklifler, en eskisi önce (UC-04 4a, UC-10 6a).</summary>
+    Task<IReadOnlyList<JobRequest>> ListOverdueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken);
+}
+
+/// <summary>Eşleşmiş işler, durum geçmişi ve emanet hareketleri (UC-04, UC-05).</summary>
+public interface IJobRepository
+{
+    void Add(Job job);
+
+    void AddEvent(JobStatusEvent statusEvent);
+
+    void AddPayment(Payment payment);
+
+    void AddDispute(Dispute dispute);
+
+    /// <summary>İşin itirazı (bir işe en fazla bir itiraz açılır).</summary>
+    Task<Dispute?> FindDisputeAsync(Guid jobId, CancellationToken cancellationToken);
+
+    /// <summary>UC-14: yönetici kararı bekleyen itirazlar, en eskisi önce.</summary>
+    Task<IReadOnlyList<Dispute>> ListOpenDisputesAsync(CancellationToken cancellationToken);
+
+    Task<Job?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>İşin durum geçmişi, en eskisi önce (UC-12).</summary>
+    Task<IReadOnlyList<JobStatusEvent>> ListEventsAsync(Guid jobId, CancellationToken cancellationToken);
+
+    /// <summary>İşin bu türdeki ilk para hareketi (ör. emanete alma kaydı).</summary>
+    Task<Payment?> FindPaymentAsync(Guid jobId, PaymentType type, CancellationToken cancellationToken);
+
+    /// <summary>Kullanıcının şoför ya da işveren olduğu işler, en yenisi önce.</summary>
+    Task<IReadOnlyList<Job>> ListForUserAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// UC-11 2a (ters yön): devam eden (eşleşmiş, yüklenmiş, yoldaki) ve teslim noktası <paramref name="pickup"/> noktasının
+    /// <paramref name="radiusKm"/> çevresinde olan işler; yeni ilanın yükleme aralığı, teslimin başlangıcından teslim
+    /// bitişinden <paramref name="window"/> sonrasına kadar olan aralıkla kesişmeli.
+    /// </summary>
+    Task<IReadOnlyList<Job>> ListReturnLoadCandidatesAsync(
+        Point pickup,
+        double radiusKm,
+        DateTimeOffset pickupFrom,
+        DateTimeOffset pickupTo,
+        TimeSpan window,
+        int limit,
+        CancellationToken cancellationToken);
+
+    /// <summary>UC-05 4b: teslim edilmiş ve onay süresi (48 saat) dolmuş işler, en eskisi önce.</summary>
+    Task<IReadOnlyList<Job>> ListAutoConfirmDueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken);
+
+    /// <summary>UC-15: kullanıcının şoför ya da işveren olarak tamamladığı iş sayısı.</summary>
+    Task<int> CountCompletedAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// UC-04 2a: şoförün yüklenmemiş, yüklenmiş ya da yoldaki bir işinin yüklemeden teslime kadar olan zamanı
+    /// [<paramref name="windowStart"/>, <paramref name="windowEnd"/>) aralığıyla çakışıyor mu?
+    /// </summary>
+    Task<bool> DriverIsBusyAsync(Guid driverId, DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken);
+}
+
+/// <summary>UC-06 puanları. Her taraf bir işe bir kez puan verir; (iş, puanlayan) tekil indekslidir.</summary>
+public interface IRatingRepository
+{
+    void Add(Rating rating);
+
+    Task<Rating?> FindAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>İşe verilmiş puanlar (en fazla iki: şoförün ve işverenin).</summary>
+    Task<IReadOnlyList<Rating>> ListForJobAsync(Guid jobId, CancellationToken cancellationToken);
+
+    /// <summary>Kullanıcının aldığı puanlar, en yenisi önce.</summary>
+    Task<IReadOnlyList<Rating>> ListForRateeAsync(Guid rateeId, CancellationToken cancellationToken);
+
+    /// <summary>Verilen kullanıcıların ortalama genel puanı ve puan sayısı; puanı olmayanlar listede yer almaz.</summary>
+    Task<IReadOnlyList<RatingSummary>> SummarizeAsync(IReadOnlyCollection<Guid> rateeIds, CancellationToken cancellationToken);
+}
+
+/// <summary>UC-13 iş yazışmaları.</summary>
+public interface IMessageRepository
+{
+    void Add(Message message);
+
+    /// <summary>İşin mesajları, en eskisi önce.</summary>
+    Task<IReadOnlyList<Message>> ListForJobAsync(Guid jobId, CancellationToken cancellationToken);
+}
+
+/// <summary>UC-03 yük pazarı sorgusu (PostGIS ST_DWithin).</summary>
+public interface IMarketQuery
+{
+    /// <summary>
+    /// Yayındaki, yükleme aralığı kriterle kesişen ve henüz geçmemiş ilanlar; yükleme yeri başlangıca yakın olan önce.
+    /// </summary>
+    Task<IReadOnlyList<MarketHit>> SearchAsync(MarketCriteria criteria, CancellationToken cancellationToken);
 }

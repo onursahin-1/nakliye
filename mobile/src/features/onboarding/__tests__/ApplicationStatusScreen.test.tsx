@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react-native';
 
 import { ApplicationStatusScreen } from '@/features/onboarding/ApplicationStatusScreen';
 import { useAuthStore } from '@/stores/authStore';
@@ -53,6 +53,24 @@ describe('ApplicationStatusScreen (UC-07 adım 6–7)', () => {
     expect(screen.getByText('Gerekçe: Fotoğraf bulanık, belge numarası okunmuyor.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Belgeleri düzelt' }));
     expect(router.replace).toHaveBeenCalledWith('/belgeler');
+  });
+
+  it('pulling down fetches the admin decision', async () => {
+    await useAuthStore.getState().setSession(sampleSession());
+    mockApi({
+      'GET /me/onboarding': [
+        { status: 200, body: view({}) },
+        { status: 200, body: view({ status: 'active' }, { status: 'approved' }) },
+      ],
+    });
+    await renderWithQuery(<ApplicationStatusScreen />);
+    expect(await screen.findByText('Belgelerin inceleniyor')).toBeTruthy();
+
+    await act(async () => {
+      screen.getByTestId('screen-scroll').props.refreshControl.props.onRefresh();
+    });
+
+    expect(await screen.findByText('Hesabın aktif')).toBeTruthy();
   });
 
   it('shows an approved account', async () => {

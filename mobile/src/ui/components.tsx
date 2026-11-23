@@ -6,6 +6,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -23,7 +24,14 @@ import { colors, radius } from './theme';
  *   (iOS'un sayı klavyesinde "Bitti" tuşu olmadığı için gerekli).
  * - Küçük ekranlarda içerik kaydırılabilir.
  */
-export function Screen({ children }: { children: ReactNode }) {
+type ScreenProps = {
+  children: ReactNode;
+  /** Verilirse ekran aşağı çekilerek yenilenebilir. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+};
+
+export function Screen({ children, onRefresh, refreshing = false }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -33,7 +41,10 @@ export function Screen({ children }: { children: ReactNode }) {
           contentContainerStyle={styles.screen}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined
+          }>
           {children}
         </ScrollView>
       </KeyboardAvoidingView>

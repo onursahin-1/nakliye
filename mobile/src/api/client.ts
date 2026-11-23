@@ -51,6 +51,8 @@ type Problem = { detail?: string; title?: string; code?: ApiErrorCode; retryAt?:
 
 const FALLBACK_MESSAGES: Record<number, string> = {
   401: 'Oturumun sona erdi. Yeniden giriş yap.',
+  // Gövdesiz 404: istenen uç sunucuda yok; çoğunlukla sunucu eski sürümde kalmıştır.
+  404: 'Sunucu bu isteği tanımıyor; sunucu güncel olmayabilir.',
   429: 'Çok fazla deneme yaptın. Biraz sonra tekrar dene.',
 };
 
