@@ -51,7 +51,8 @@ test('TC-50: işveren kayıttan puana kadar bir ilanı uygulamadan yönetir', as
   // 2/5: varsayılan zaman (yarın 08–12 yükleme, ertesi gün teslim).
   await page.getByRole('button', { name: 'Devam: Yük bilgileri' }).click();
   // 3/5: yük.
-  await page.getByRole('button', { name: 'Gıda (kuru)' }).first().click();
+  await page.getByRole('radio', { name: 'Gıda (kuru)' }).click();
+  await page.getByRole('radio', { name: 'Tenteli dorse' }).click();
   await page.getByLabel('Ağırlık').fill('18');
   await page.getByLabel('Palet sayısı').fill('33');
   await page.getByRole('button', { name: 'Devam: Navlun' }).click();
