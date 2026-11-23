@@ -77,6 +77,8 @@ export function useDispute(jobId: string) {
   return useQuery({
     queryKey: [...DISPUTES_KEY, jobId],
     queryFn: ({ signal }) => apiRequest<DisputedJob>(`/admin/disputes/${jobId}`, { signal }),
+    // H26: karar ekranı her açılışta güncel; karşı tarafın yanıtı ya da yeni kanıt önbellekte kaybolmasın.
+    refetchOnMount: 'always',
   })
 }
 
@@ -131,5 +133,6 @@ export function useDisputeMessages(jobId: string) {
   return useQuery({
     queryKey: [...DISPUTES_KEY, jobId, 'messages'],
     queryFn: ({ signal }) => apiRequest<{ jobId: string; readOnly: boolean; messages: Message[] }>(`/admin/disputes/${jobId}/messages`, { signal }),
+    refetchOnMount: 'always',
   })
 }
