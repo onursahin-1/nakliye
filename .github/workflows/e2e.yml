@@ -9,6 +9,7 @@ on:
       - 'backend/**'
       - 'mobile/**'
       - 'e2e/**'
+      - 'docker-compose.yml'
       - '.github/workflows/e2e.yml'
   workflow_dispatch:
 

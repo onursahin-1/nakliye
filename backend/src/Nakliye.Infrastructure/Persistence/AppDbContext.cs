@@ -58,6 +58,9 @@ public sealed partial class AppDbContext(DbContextOptions<AppDbContext> options)
 
         // Yarıçap ve güzergah sorguları (FR-07) için PostGIS eklentisi.
         modelBuilder.HasPostgresExtension("postgis");
+
+        // H19: Türkçe harf katlama için PostgreSQL'in yerleşik translate() fonksiyonu.
+        modelBuilder.HasDbFunction(typeof(SqlText).GetMethod(nameof(SqlText.Translate))!).HasName("translate").IsBuiltIn();
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         UseSnakeCaseColumns(modelBuilder);
     }

@@ -83,6 +83,29 @@ public sealed class AdminAccountEndpointsTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(HttpStatusCode.OK, session.StatusCode);
     }
 
+    /// <summary>
+    /// H19: Türkçe harfler. Postgres ILIKE "I"yı "i"ye çevirir, "ı"ya değil; "ışık" yazan yönetici "Işık"ı bulamıyordu.
+    /// Arama artık ı/İ/I, ş, ğ, ü, ö, ç harflerini katlar: Türkçe klavyesiz yazım ("isik caglar") da bulur.
+    /// </summary>
+    [Fact]
+    public async Task UserList_Search_FoldsTurkishLetters()
+    {
+        using var shipper = await SignUpAsync(factory, "shipper");
+        var suffix = string.Concat(Guid.NewGuid().ToString("N").Where(char.IsAsciiLetter).Take(5)).PadRight(5, 'k');
+        var company = $"IŞIK ÇAĞLAR Gıda {suffix}";
+        await ReadAsync(await shipper.PutAsJsonAsync(Url("/me/profile"), new { fullName = "Işıl Şahin", companyName = company, taxNumber = Seed.RandomTaxNumber() }));
+        using var admin = await SignInAdminAsync(factory);
+
+        foreach (var query in new[] { $"ışık çağlar gıda {suffix}", $"isik caglar gida {suffix}", $"Işık Çağlar {suffix}".ToUpperInvariant(), $"ışık ÇAĞLAR GIDA {suffix}" })
+        {
+            var found = await ReadAsync(await admin.GetAsync(Url($"/admin/users?q={Uri.EscapeDataString(query)}&role=shipper")));
+            Assert.True(found.GetProperty("total").GetInt32() == 1, $"\"{query}\" bulunamadı");
+        }
+
+        var byName = await ReadAsync(await admin.GetAsync(Url($"/admin/users?q={Uri.EscapeDataString("işıl sahin")}&role=shipper")));
+        Assert.Contains(byName.GetProperty("items").EnumerateArray(), item => item.GetProperty("companyName").GetString() == company);
+    }
+
     [Fact]
     public async Task UserList_SearchesAndFilters_AndIsClosedToOthers()
     {
