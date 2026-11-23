@@ -465,16 +465,19 @@ internal sealed class AccountRepository(AppDbContext db) : IAccountRepository
         return search.Query is { } text ? Search(query, text) : query;
     }
 
-    /// <summary>Ad ve firma unvanında harf duyarsız; telefon ve VKN'de yalnızca rakamlarla arar.</summary>
+    /// <summary>
+    /// Ad ve firma unvanında harf duyarsız ve Türkçe harfleri katlayarak (H19: ı/İ/I → i, ş → s, ğ → g, ü → u,
+    /// ö → o, ç → c); telefon ve VKN'de yalnızca rakamlarla arar.
+    /// </summary>
     private static IQueryable<UserWithCompany> Search(IQueryable<UserWithCompany> query, string text)
     {
-        var pattern = "%" + EscapeLike(text) + "%";
+        var pattern = "%" + EscapeLike(SqlText.FoldTurkish(text)) + "%";
         var digitsOnly = string.Concat(text.Where(char.IsAsciiDigit));
         var digits = "%" + digitsOnly + "%";
         var hasDigits = digitsOnly.Length > 0;
         return query.Where(row =>
-            EF.Functions.ILike(row.User.FullName ?? string.Empty, pattern, "\\")
-            || (row.Company != null && EF.Functions.ILike(row.Company.Name, pattern, "\\"))
+            EF.Functions.ILike(SqlText.Translate(row.User.FullName ?? string.Empty, SqlText.TurkishLetters, SqlText.AsciiLetters), pattern, "\\")
+            || (row.Company != null && EF.Functions.ILike(SqlText.Translate(row.Company.Name, SqlText.TurkishLetters, SqlText.AsciiLetters), pattern, "\\"))
             || (hasDigits && (EF.Functions.Like(row.User.Phone, digits) || (row.Company != null && EF.Functions.Like(row.Company.TaxNumber, digits)))));
     }
 
