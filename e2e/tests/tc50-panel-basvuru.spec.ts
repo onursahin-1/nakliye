@@ -38,10 +38,12 @@ test('TC-50: yönetici panelden reddeder, şoför düzeltir, yönetici onaylayı
   await shown(driverPage.getByRole('button', { name: 'Belgeleri düzelt' })).click();
   const change = shown(driverPage.getByRole('button', { name: 'Değiştir' }));
   if (await change.isVisible().catch(() => false)) await change.click();
-  const date = driverPage.getByLabel('SRC belgesi geçerlilik tarihi');
-  const validUntil = `1208${new Date().getFullYear() + 3}`;
-  if (await date.isVisible().catch(() => false)) await date.pressSequentially(validUntil, { delay: 80 });
   await choosePhoto(driverPage, shown(driverPage.getByRole('button', { name: 'Fotoğraf çek' })), 'belge.jpg');
+  // Reddedilen belgenin eski tarihi taşınmaz; yeni belge için tarih yazılır.
+  const date = shown(driverPage.getByLabel('SRC belgesi geçerlilik tarihi'));
+  const validUntil = `1208${new Date().getFullYear() + 3}`;
+  await date.pressSequentially(validUntil, { delay: 80 });
+  await expect(date).toHaveValue(`12.08.${validUntil.slice(4)}`);
   await shown(driverPage.getByRole('button', { name: 'Onaya gönder' })).click();
   await expect(shown(driverPage.getByText(/inceleniyor/i))).toBeVisible();
 
