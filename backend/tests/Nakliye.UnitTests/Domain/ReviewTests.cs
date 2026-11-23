@@ -201,3 +201,59 @@ public sealed class ApplicationReviewTests
             ApplicationReview.Decide(user, documents, [Ok(DocumentType.DriverLicense), Ok(DocumentType.Src)], AdminId, TestData.Now));
     }
 }
+
+/// <summary>UC-01 4a: aktif hesabın sonradan yüklediği belgenin incelenmesi.</summary>
+public sealed class DocumentUpdateReviewTests
+{
+    private static readonly Guid AdminId = Guid.NewGuid();
+    private static readonly DateOnly NextYear = DateOnly.FromDateTime(TestData.Now.UtcDateTime).AddYears(1);
+
+    private static Document Upload(User user, DocumentType type, int files) =>
+        Document.Upload(
+            user, type, NextYear,
+            Enumerable.Range(0, files).Select(i => new StoredFile($"documents/{type}-{i}-{Guid.NewGuid():N}.jpg", "image/jpeg", 10)).ToList(),
+            TestData.Now);
+
+    private static (User User, List<Document> Documents) ActiveDriver()
+    {
+        var user = User.Register("+905321234567", UserRole.Driver, TestData.Now);
+        var license = Upload(user, DocumentType.DriverLicense, 2);
+        license.Approve(AdminId, TestData.Now);
+        user.Activate();
+        return (user, [license]);
+    }
+
+    [Fact]
+    public void Approving_LaterDocument_KeepsAccountActive()
+    {
+        var (user, documents) = ActiveDriver();
+        documents.Add(Upload(user, DocumentType.Adr, 1));
+
+        var reviews = ApplicationReview.Decide(user, documents, [new DocumentDecision(DocumentType.Adr, true, null)], AdminId, TestData.Now);
+
+        Assert.Equal(UserStatus.Active, user.Status);
+        Assert.Equal(DocumentStatus.Approved, documents[1].Status);
+        Assert.Single(reviews);
+    }
+
+    [Fact]
+    public void Rejecting_LaterDocument_KeepsAccountActive()
+    {
+        var (user, documents) = ActiveDriver();
+        documents.Add(Upload(user, DocumentType.Adr, 1));
+
+        ApplicationReview.Decide(user, documents, [new DocumentDecision(DocumentType.Adr, false, "Belge okunmuyor.")], AdminId, TestData.Now);
+
+        Assert.Equal(UserStatus.Active, user.Status);
+        Assert.Equal(DocumentStatus.Rejected, documents[1].Status);
+    }
+
+    [Fact]
+    public void ActiveAccount_WithoutPendingDocument_HasNothingToDecide()
+    {
+        var (user, documents) = ActiveDriver();
+
+        Assert.Throws<DomainException>(() =>
+            ApplicationReview.Decide(user, documents, [new DocumentDecision(DocumentType.Adr, true, null)], AdminId, TestData.Now));
+    }
+}

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Nakliye.Domain.Auth;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
+using Nakliye.Domain.Notifications;
 using Nakliye.Domain.Users;
 
 namespace Nakliye.Infrastructure.Persistence;
@@ -22,6 +23,8 @@ public sealed partial class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Document> Documents => Set<Document>();
 
     public DbSet<DocumentReview> DocumentReviews => Set<DocumentReview>();
+
+    public DbSet<AccountEvent> AccountEvents => Set<AccountEvent>();
 
     public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
 
@@ -45,12 +48,19 @@ public sealed partial class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Message> Messages => Set<Message>();
 
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<PushDevice> PushDevices => Set<PushDevice>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
         // Yarıçap ve güzergah sorguları (FR-07) için PostGIS eklentisi.
         modelBuilder.HasPostgresExtension("postgis");
+
+        // H19: Türkçe harf katlama için PostgreSQL'in yerleşik translate() fonksiyonu.
+        modelBuilder.HasDbFunction(typeof(SqlText).GetMethod(nameof(SqlText.Translate))!).HasName("translate").IsBuiltIn();
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         UseSnakeCaseColumns(modelBuilder);
     }

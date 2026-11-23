@@ -119,4 +119,30 @@ public sealed class JobTests
             Assert.False(job.CanTransitionTo(next));
         }
     }
+
+    /// <summary>
+    /// H16: istemci saati Türkiye ofsetiyle (+03:00) gelebilir; Npgsql timestamptz'ye yalnızca UTC yazar. Varış,
+    /// tahmini varış ve geçmiş kaydı aynı anı UTC olarak saklar.
+    /// </summary>
+    [Fact]
+    public void ClientTimes_AreStoredAsUtc()
+    {
+        var job = NewJob();
+        var turkey = TimeSpan.FromHours(3);
+        var arrived = Now.AddMinutes(10).ToOffset(turkey);
+        var eta = Now.AddHours(4).ToOffset(turkey);
+
+        job.ArriveAtPickup(arrived);
+        job.ReportDelay(eta, "Gümrük kuyruğu uzun.", Now);
+        job.MarkLoaded(Now.AddHours(1));
+        var loaded = JobStatusEvent.Record(job, Guid.NewGuid(), occurredAt: Now.AddMinutes(30).ToOffset(turkey));
+        var remark = JobStatusEvent.Remark(job, Guid.NewGuid(), arrived, "Not");
+
+        Assert.Equal(TimeSpan.Zero, job.ArrivedAtPickupAt!.Value.Offset);
+        Assert.Equal(TimeSpan.Zero, job.EstimatedArrivalAt!.Value.Offset);
+        Assert.Equal(TimeSpan.Zero, loaded.OccurredAt.Offset);
+        Assert.Equal(TimeSpan.Zero, remark.OccurredAt.Offset);
+        Assert.Equal(eta, job.EstimatedArrivalAt);
+        Assert.Equal(Now.AddMinutes(30), loaded.OccurredAt);
+    }
 }

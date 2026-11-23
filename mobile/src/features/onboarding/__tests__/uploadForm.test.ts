@@ -36,4 +36,14 @@ describe('upload form (Expo fetch uyumluluğu)', () => {
     expect(text).not.toContain('validUntil');
     expect(text).toContain('content-type: application/pdf');
   });
+
+  it('H18: on the web the content read at pick time is sent, not a file path', () => {
+    const blob = new Blob(['%PDF-1.7'], { type: 'application/pdf' });
+
+    const form = buildUploadForm(null, [{ uri: 'blob:http://localhost:8081/abc', name: 'src.pdf', mimeType: 'application/pdf', blob }]);
+
+    const part = form.get('files') as Blob;
+    expect(part.size).toBe(blob.size);
+    expect(part.type).toBe('application/pdf');
+  });
 });

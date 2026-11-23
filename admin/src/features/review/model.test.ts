@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { hrefFor, parseRoute } from '../../app/router'
+import { hrefFor, parseRoute, sectionOf } from '../../app/router'
 import { DRIVER_ID, sampleDetail, sampleDocument } from '../../test/helpers'
 import { decisionActions, emptyDecision, evaluate, expiryOf, isResubmission, toRequest } from './decisions'
 import { daysUntil, formatDate, formatSize, formatWait, isLate } from './format'
@@ -77,5 +77,11 @@ describe('texts and routes', () => {
     expect(parseRoute('#/basvuru/zararli')).toEqual({ name: 'queue' })
     expect(parseRoute('')).toEqual({ name: 'queue' })
     expect(hrefFor({ name: 'review', userId: DRIVER_ID })).toBe(`#/basvuru/${DRIVER_ID}`)
+    expect(parseRoute('#/kullanicilar')).toEqual({ name: 'users' })
+    expect(parseRoute(`#/kullanici/${DRIVER_ID}`)).toEqual({ name: 'user', userId: DRIVER_ID })
+    expect(hrefFor({ name: 'user', userId: DRIVER_ID })).toBe(`#/kullanici/${DRIVER_ID}`)
+    expect(hrefFor({ name: 'users' })).toBe('#/kullanicilar')
+    expect(sectionOf({ name: 'user', userId: DRIVER_ID })).toBe('users')
+    expect(sectionOf({ name: 'review', userId: DRIVER_ID })).toBe('applications')
   })
 })

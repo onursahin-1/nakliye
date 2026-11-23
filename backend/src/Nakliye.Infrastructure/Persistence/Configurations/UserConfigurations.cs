@@ -12,9 +12,12 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.ToTable("users");
         builder.HasKey(user => user.Id);
         builder.Property(user => user.Id).ValueGeneratedNever();
-        builder.Property(user => user.Phone).HasMaxLength(13);
+        // 13: +905XXXXXXXXX; silinmiş hesapta "deleted:" + kimlik (40 karakter).
+        builder.Property(user => user.Phone).HasMaxLength(40);
         builder.Property(user => user.Role).HasConversion<string>().HasMaxLength(20);
         builder.Property(user => user.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(user => user.StatusBeforeSuspension).HasConversion<string>().HasMaxLength(20);
+        builder.Property(user => user.SuspensionReason).HasMaxLength(User.MaxReasonLength);
         builder.Property(user => user.FullName).HasMaxLength(100);
         builder.HasIndex(user => user.Phone).IsUnique();
 
@@ -51,6 +54,9 @@ internal sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(vehicle => vehicle.TrailerType).HasConversion<string>().HasMaxLength(20);
         builder.Property(vehicle => vehicle.CapacityTons).HasPrecision(5, 2);
         builder.HasIndex(vehicle => vehicle.Plate).IsUnique();
+
+        // UC-01 kararı: şoför başına tek araç.
+        builder.HasIndex(vehicle => vehicle.DriverId).IsUnique();
         builder.HasOne<User>().WithMany().HasForeignKey(vehicle => vehicle.DriverId).OnDelete(DeleteBehavior.Cascade);
     }
 }
@@ -86,6 +92,9 @@ internal sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
         builder.HasIndex(document => document.Status);
         builder.HasOne<User>().WithMany().HasForeignKey(document => document.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<User>().WithMany().HasForeignKey(document => document.ReviewedBy).OnDelete(DeleteBehavior.Restrict);
+
+        // Aktif hesabın belge güncellemesine iki yönetici aynı anda karar verirse ikincisi kaydedilmez (UC-01 4a).
+        builder.Property<uint>("Version").HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
     }
 }
 
@@ -145,5 +154,20 @@ internal sealed class DocumentReviewConfiguration : IEntityTypeConfiguration<Doc
         // Belge silinse de kayıt kalır: documents tablosuna yabancı anahtar yok (R8 denetim kaydı).
         builder.HasOne<User>().WithMany().HasForeignKey(review => review.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<User>().WithMany().HasForeignKey(review => review.AdminId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AccountEventConfiguration : IEntityTypeConfiguration<AccountEvent>
+{
+    public void Configure(EntityTypeBuilder<AccountEvent> builder)
+    {
+        builder.ToTable("account_events");
+        builder.HasKey(item => item.Id);
+        builder.Property(item => item.Id).ValueGeneratedNever();
+        builder.Property(item => item.Type).HasConversion<string>().HasMaxLength(20);
+        builder.Property(item => item.Reason).HasMaxLength(User.MaxReasonLength);
+        builder.HasIndex(item => new { item.UserId, item.OccurredAt });
+        builder.HasOne<User>().WithMany().HasForeignKey(item => item.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<User>().WithMany().HasForeignKey(item => item.ActorId).OnDelete(DeleteBehavior.Restrict);
     }
 }

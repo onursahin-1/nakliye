@@ -65,12 +65,8 @@ public sealed class OnboardingService(
     {
         ArgumentNullException.ThrowIfNull(files);
         var user = await LoadUserAsync(userId, cancellationToken);
-        EnsureEditable(user);
         var previous = (await documents.ListForUserAsync(userId, cancellationToken)).SingleOrDefault(d => d.Type == type);
-        if (previous?.Status == DocumentStatus.Approved)
-        {
-            throw new AppException(AppErrorCode.Conflict, "Onaylanmış belge değiştirilemez.");
-        }
+        EnsureCanUpload(user, previous);
 
         var contents = new List<(byte[] Bytes, StoredFile File)>();
         foreach (var file in files)
@@ -131,6 +127,46 @@ public sealed class OnboardingService(
                 : "Hesabın bu durumda bilgi ve belge değiştirilemez.";
             throw new AppException(AppErrorCode.Conflict, message);
         }
+    }
+
+    /// <summary>
+    /// Başvuru düzenlenirken her belge yüklenebilir (onaylı olan hariç). Aktif hesap yalnızca eksik, reddedilmiş
+    /// ya da süresi dolmuş belgesini yükler (UC-01 4a); belge incelemeye düşer, hesap açık kalır.
+    /// </summary>
+    private bool CanUpload(User user, Document? current)
+    {
+        var canChange = CanEdit(user) || (user.Status == UserStatus.Active && user.Role != UserRole.Admin);
+        if (!canChange)
+        {
+            return false;
+        }
+
+        return current?.Status switch
+        {
+            null or DocumentStatus.Rejected => true,
+            DocumentStatus.Pending => CanEdit(user),
+            _ => current.ValidUntil < DateOnly.FromDateTime(clock.UtcNow.UtcDateTime),
+        };
+    }
+
+    private void EnsureCanUpload(User user, Document? current)
+    {
+        if (CanUpload(user, current))
+        {
+            return;
+        }
+
+        if (current?.Status == DocumentStatus.Approved)
+        {
+            throw new AppException(AppErrorCode.Conflict, "Onaylanmış ve süresi geçmemiş belge değiştirilemez.");
+        }
+
+        if (current?.Status == DocumentStatus.Pending && user.Status == UserStatus.Active)
+        {
+            throw new AppException(AppErrorCode.Conflict, "Bu belge zaten inceleniyor.");
+        }
+
+        EnsureEditable(user);
     }
 
     private static bool CanEdit(User user) =>
@@ -240,7 +276,8 @@ public sealed class OnboardingService(
                 var current = uploaded.SingleOrDefault(d => d.Type == rule.Type);
                 return new DocumentSlot(
                     rule.Type, rule.Required, rule.MinFiles, rule.MaxFiles, rule.AsksValidity, rule.ValidityRequired,
-                    current is null ? null : DocumentInfo.From(current));
+                    current is null ? null : DocumentInfo.From(current),
+                    CanUpload(user, current));
             })
             .ToList();
 

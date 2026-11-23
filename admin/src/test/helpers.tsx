@@ -68,6 +68,7 @@ export function sampleSummary(overrides: Partial<ApplicationSummary> = {}): Appl
     submittedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
     pendingDocuments: ['driverLicense', 'src'],
     resubmitted: false,
+    kind: 'application',
     ...overrides,
   }
 }
@@ -99,6 +100,7 @@ export function sampleDetail(overrides: Partial<ApplicationDetail> = {}): Applic
     fullName: 'Mehmet Demir',
     submittedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
     underReview: true,
+    kind: 'application',
     company: null,
     documents: [
       sampleDocument(),

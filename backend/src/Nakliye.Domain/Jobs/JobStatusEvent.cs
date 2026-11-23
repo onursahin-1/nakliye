@@ -32,10 +32,27 @@ public sealed class JobStatusEvent : Entity
 
     public string? Note { get; private set; }
 
-    public static JobStatusEvent Record(Job job, Guid actorId, string? photoKey = null, string? note = null)
+    /// <param name="occurredAt">
+    /// UC-12 4a: çevrimdışı kuyruğa alınıp sonradan gönderilen adımın cihazdaki zamanı. Verilmezse durumun değiştiği
+    /// (sunucu) an yazılır. Süreler (ör. 48 saatlik onay) her zaman sunucunun aldığı andan sayılır.
+    /// </param>
+    public static JobStatusEvent Record(Job job, Guid actorId, string? photoKey = null, string? note = null, DateTimeOffset? occurredAt = null)
     {
+        occurredAt = occurredAt?.ToUniversalTime();
         ArgumentNullException.ThrowIfNull(job);
         Guard.Against(note is { Length: > 500 }, "Not en fazla 500 karakter olabilir.");
-        return new JobStatusEvent(Guid.NewGuid(), job.Id, job.Status, Guard.NotEmpty(actorId, "İşlemi yapan"), job.StatusChangedAt, photoKey, note);
+        Guard.Against(occurredAt > job.StatusChangedAt, "Adımın zamanı sunucunun aldığı andan sonra olamaz.");
+        return new JobStatusEvent(Guid.NewGuid(), job.Id, job.Status, Guard.NotEmpty(actorId, "İşlemi yapan"), occurredAt ?? job.StatusChangedAt, photoKey, note);
+    }
+
+    /// <summary>
+    /// Durum değiştirmeyen bir kayıt; ör. UC-14 adım 4'te karşı tarafın itiraza yanıtı.
+    /// İşin o anki durumuyla ve verilen anla yazılır.
+    /// </summary>
+    public static JobStatusEvent Remark(Job job, Guid actorId, DateTimeOffset at, string note, string? photoKey = null)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        var text = Guard.NotBlank(note, "Not", 500);
+        return new JobStatusEvent(Guid.NewGuid(), job.Id, job.Status, Guard.NotEmpty(actorId, "İşlemi yapan"), at.ToUniversalTime(), photoKey, text);
     }
 }

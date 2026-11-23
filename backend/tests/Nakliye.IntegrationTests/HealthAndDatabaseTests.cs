@@ -1,4 +1,8 @@
 using System.Net;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Nakliye.Domain.Jobs;
@@ -9,6 +13,66 @@ namespace Nakliye.IntegrationTests;
 
 public sealed class HealthAndDatabaseTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
+    /// <summary>
+    /// NFR-02 ve R2: oturum açmadan çağrılabilen uçlar yalnızca izin listesindekiler (giriş, sağlık, il/ilçe listesi).
+    /// Yeni bir uç `RequireAuthorization` olmadan eklenirse bu test kırılır.
+    /// </summary>
+    [Fact]
+    public void EveryEndpoint_RequiresAuthorization_ExceptTheAllowList()
+    {
+        string[] anonymous = ["/auth/", "/admin/auth/", "/health/", "/places", "/openapi/", "/scalar"];
+        var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToList();
+
+        var open = endpoints
+            .Where(endpoint => endpoint.Metadata.GetMetadata<IAuthorizeData>() is null || endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            .Select(endpoint => "/" + (endpoint.RoutePattern.RawText ?? string.Empty).TrimStart('/'))
+            .Where(route => !anonymous.Any(prefix => route.StartsWith(prefix, StringComparison.Ordinal)))
+            .ToList();
+
+        Assert.True(endpoints.Count > 60, $"Beklenenden az uç bulundu: {endpoints.Count}");
+        Assert.Empty(open);
+    }
+
+    /// <summary>NFR-02: her yanıtta temel güvenlik başlıkları; kişisel veri içerebilecek yanıtlar önbelleğe alınmaz.</summary>
+    [Fact]
+    public async Task SecurityHeaders_AreSentOnEveryResponse()
+    {
+        using var client = factory.CreateClient();
+
+        var ok = await client.GetAsync(new Uri("/health/live", UriKind.Relative));
+        var unauthorized = await client.GetAsync(new Uri("/me", UriKind.Relative));
+
+        foreach (var response in new[] { ok, unauthorized })
+        {
+            Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+            Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+            Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
+            Assert.Equal("same-origin", response.Headers.GetValues("Cross-Origin-Resource-Policy").Single());
+            Assert.True(response.Headers.CacheControl?.NoStore);
+        }
+    }
+
+    /// <summary>NFR-02: geliştirme dışı ortamda HTTP isteği HTTPS'e yönlendirilir; HTTPS yanıtında HSTS vardır.</summary>
+    [Fact]
+    public async Task OutsideDevelopment_HttpIsRedirected_AndHttpsGetsHsts()
+    {
+        using var secure = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Security:RequireHttps", "true");
+            builder.UseSetting("https_port", "443");
+        });
+        using var http = secure.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("http://api.nakliye.test") });
+        using var https = secure.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://api.nakliye.test") });
+
+        var redirected = await http.GetAsync(new Uri("/health/live", UriKind.Relative));
+        var served = await https.GetAsync(new Uri("/health/live", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.TemporaryRedirect, redirected.StatusCode);
+        Assert.Equal(new Uri("https://api.nakliye.test/health/live"), redirected.Headers.Location);
+        Assert.Equal(HttpStatusCode.OK, served.StatusCode);
+        Assert.Equal("max-age=31536000; includeSubDomains", served.Headers.GetValues("Strict-Transport-Security").Single());
+    }
+
     [Fact]
     public async Task Live_ReturnsOk()
     {

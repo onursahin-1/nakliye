@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { ApiError } from '../../api/client'
-import type { ApplicationDetail, DecisionResult } from '../../api/types'
+import type { ApplicationDetail, DecisionResult, ReviewKind } from '../../api/types'
 import { hrefFor } from '../../app/router'
 import { useNow } from '../../app/useNow'
 import { formatPhone, maskPhone } from '../../auth/authApi'
@@ -44,6 +44,8 @@ function Review({ detail }: { detail: ApplicationDetail }) {
   const [selected, setSelected] = useState(0)
   const [decisions, setDecisions] = useState<Decisions>({})
   const [tried, setTried] = useState(false)
+  // Gönderilen kararın özeti: başvuru yeniden okununca bekleyen belge kalmadığı için o anki hâli saklanır.
+  const [sentOutcome, setSentOutcome] = useState<Outcome | null>(null)
   const decide = useDecision(detail.userId)
   const pending = pendingDocuments(detail.documents)
   const outcome = evaluate(pending, decisions)
@@ -52,7 +54,9 @@ function Review({ detail }: { detail: ApplicationDetail }) {
 
   const send = () => {
     setTried(true)
-    if (outcome.ready) decide.mutate(toRequest(pending, decisions))
+    if (!outcome.ready) return
+    setSentOutcome(outcome)
+    decide.mutate(toRequest(pending, decisions))
   }
 
   return (
@@ -84,7 +88,7 @@ function Review({ detail }: { detail: ApplicationDetail }) {
             ))}
           </section>
           {detail.history.length > 0 ? <History detail={detail} /> : null}
-          <Footer detail={detail} outcome={outcome} result={decide.data} sending={decide.isPending} onSend={send} />
+          <Footer detail={detail} outcome={sentOutcome ?? outcome} result={decide.data} sending={decide.isPending} onSend={send} />
         </aside>
       </div>
     </div>
@@ -93,7 +97,7 @@ function Review({ detail }: { detail: ApplicationDetail }) {
 
 function sentText(detail: ApplicationDetail, now: number): string {
   if (!detail.submittedAt) return ''
-  const label = isResubmission(detail) ? 'Yeniden gönderildi' : 'Gönderildi'
+  const label = detail.kind === 'documentUpdate' ? 'Belge yüklendi' : isResubmission(detail) ? 'Yeniden gönderildi' : 'Gönderildi'
   const wait = detail.underReview ? ` · ${formatWait(detail.submittedAt, now)} bekliyor` : ''
   return ` · ${label} ${formatDateTime(detail.submittedAt)}${wait}`
 }
@@ -107,6 +111,7 @@ function ReviewHeader({ detail, decidedCount, pendingCount, now }: { detail: App
           <h1>{applicantName({ role: detail.role, fullName: detail.fullName, companyName: detail.company?.name })}</h1>
           <span className={`pill pill-${detail.role}`}>{ROLE_LABELS[detail.role]}</span>
           {isResubmission(detail) ? <span className="pill pill-info">Yeniden gönderim</span> : null}
+          {detail.kind === 'documentUpdate' ? <span className="pill pill-info">Belge güncelleme</span> : null}
         </div>
         <p className="lead">
           {detail.role === 'shipper' && detail.fullName ? `Yetkili: ${detail.fullName} · ` : ''}
@@ -165,10 +170,18 @@ function History({ detail }: { detail: ApplicationDetail }) {
   )
 }
 
-function summaryOf(outcome: Outcome, name: string): { text: string; label: string } {
+function updateSummary(outcome: Outcome): { text: string; label: string } {
+  if (outcome.rejectCount === 0) {
+    return { text: 'Onaylanan belge hemen geçerli olur. Hesap zaten açık; durumu değişmez.', label: 'Belgeyi onayla' }
+  }
+  return { text: 'Belge reddedilir; hesap açık kalır. Kullanıcı belgeyi yeniden yükleyince bu listeye döner.', label: 'Reddet ve gerekçeyi gönder' }
+}
+
+function summaryOf(outcome: Outcome, name: string, kind: ReviewKind): { text: string; label: string } {
   if (outcome.left > 0) {
     return { text: `Karar vermek için ${outcome.left} belge kaldı. Her belgeyi onayla ya da gerekçeyle reddet.`, label: 'Kararı gönder' }
   }
+  if (kind === 'documentUpdate') return updateSummary(outcome)
   if (outcome.rejectCount === 0) {
     return { text: `Tüm belgeler onaylanınca hesap aktif olur; ${name} hemen iş almaya başlayabilir.`, label: 'Onayla ve hesabı aç' }
   }
@@ -182,9 +195,9 @@ type FooterProps = { detail: ApplicationDetail; outcome: Outcome; result: Decisi
 
 function Footer({ detail, outcome, result, sending, onSend }: FooterProps) {
   const name = applicantName({ role: detail.role, fullName: detail.fullName, companyName: detail.company?.name })
-  if (result) return <ResultBox result={result} name={name} currentId={detail.userId} />
+  if (result) return <ResultBox texts={resultTexts(detail.kind, result, outcome, name)} currentId={detail.userId} />
   if (!detail.underReview) return <ClosedNote detail={detail} />
-  const summary = summaryOf(outcome, name)
+  const summary = summaryOf(outcome, name, detail.kind)
   return (
     <section className="submit-box">
       <p>{summary.text}</p>
@@ -200,18 +213,34 @@ function ClosedNote({ detail }: { detail: ApplicationDetail }) {
   return <p className="secondary">{text}</p>
 }
 
-function ResultBox({ result, name, currentId }: { result: DecisionResult; name: string; currentId: string }) {
+type ResultTexts = { good: boolean; title: string; body: string }
+
+function resultTexts(kind: ReviewKind, result: DecisionResult, outcome: Outcome, name: string): ResultTexts {
+  if (kind === 'documentUpdate') {
+    const approved = outcome.rejectCount === 0
+    return {
+      good: approved,
+      title: approved ? 'Belge onaylandı' : 'Belge reddedildi',
+      body: approved ? 'Belge hemen geçerli; hesap açık kalır.' : 'Gerekçe kullanıcıya iletildi; hesap açık kalır.',
+    }
+  }
+  const approved = result.status === 'active'
+  return {
+    good: approved,
+    title: approved ? `${name} artık aktif` : 'Başvuru reddedildi',
+    body: approved
+      ? 'Hesap açıldı. Karar, senin numaranla kayıt altına alındı.'
+      : 'Gerekçeler kullanıcının başvuru ekranında görünüyor. Belgeyi yeniden yüklediğinde başvuru bu listeye geri gelir.',
+  }
+}
+
+function ResultBox({ texts, currentId }: { texts: ResultTexts; currentId: string }) {
   const queue = useQueue()
   const next = queue.data?.find((a) => a.userId !== currentId)
-  const approved = result.status === 'active'
   return (
-    <section role="status" className={approved ? 'result result-good' : 'result result-bad'}>
-      <strong>{approved ? `${name} artık aktif` : 'Başvuru reddedildi'}</strong>
-      <span>
-        {approved
-          ? 'Hesap açıldı. Karar, senin numaranla kayıt altına alındı.'
-          : 'Gerekçeler kullanıcının başvuru ekranında görünüyor. Belgeyi yeniden yüklediğinde başvuru bu listeye geri gelir.'}
-      </span>
+    <section role="status" className={texts.good ? 'result result-good' : 'result result-bad'}>
+      <strong>{texts.title}</strong>
+      <span>{texts.body}</span>
       <div className="row">
         {next ? (
           <a className="button-primary" href={hrefFor({ name: 'review', userId: next.userId })}>

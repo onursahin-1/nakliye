@@ -181,4 +181,36 @@ describe('ReviewPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Başvuru bulunamadı.')
   })
+
+  it('reviews a later document of an active account without changing the account', async () => {
+    let current = sampleDetail({
+      status: 'active',
+      kind: 'documentUpdate',
+      documents: [
+        sampleDocument({ status: 'approved', reviewedAt: '2026-10-22T08:20:00Z' }),
+        sampleDocument({ id: 'f0000000-0000-0000-0000-000000000003', type: 'adr', files: [{ index: 0, contentType: 'image/jpeg', sizeBytes: 9_000 }] }),
+      ],
+    })
+    const after = { ...current, underReview: false, documents: current.documents.map((d) => ({ ...d, status: 'rejected' as const })) }
+    setSession(sampleSession())
+    mockApi({
+      [`GET /admin/applications/${DRIVER_ID}`]: () => ({ body: current }),
+      'GET /admin/applications': { body: [] },
+      ...fileRoutes(current),
+      [`POST /admin/applications/${DRIVER_ID}/decision`]: () => {
+        current = after
+        return { body: { userId: DRIVER_ID, status: 'active' } }
+      },
+    })
+    renderWithQuery(<ReviewPage userId={DRIVER_ID} />)
+
+    expect(await screen.findByText('Belge güncelleme')).toBeInTheDocument()
+    fireEvent.click(within(card('ADR belgesi')).getByRole('button', { name: 'Reddet' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fotoğraf okunmuyor' }))
+    expect(screen.getByText(/hesap açık kalır/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Reddet ve gerekçeyi gönder' }))
+
+    expect(await screen.findByText('Belge reddedildi')).toBeInTheDocument()
+    expect(screen.getByText('Gerekçe kullanıcıya iletildi; hesap açık kalır.')).toBeInTheDocument()
+  })
 })

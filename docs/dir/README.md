@@ -9,3 +9,20 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-10-25 | Repo iskeleti, CI ve mimari | Claude (Anthropic) | Onur ŞAHİN | [2026-10-25-repo-iskeleti.md](2026-10-25-repo-iskeleti.md) |
 | 2026-10-25 | UC-07 giriş ve kayıt (backend + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-25-uc07-giris.md](2026-10-25-uc07-giris.md) |
 | 2026-10-26 | UC-08 yönetici onayı (backend + panel) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-26-uc08-yonetici-onayi.md](2026-10-26-uc08-yonetici-onayi.md) |
+| 2026-10-26 | Hesap yönetimi ve UC-01 yük tercihleri (backend + panel + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-26-hesap-yonetimi-uc01.md](2026-10-26-hesap-yonetimi-uc01.md) |
+| 2026-10-27 | UC-02 yük ilanı oluşturma (backend + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-27-uc02-ilan-olusturma.md](2026-10-27-uc02-ilan-olusturma.md) |
+| 2026-10-27 | UC-03 güzergaha göre yük arama (backend + mobil) | Claude (Anthropic) | Onur ŞAHİN | [2026-10-27-uc03-yuk-arama.md](2026-10-27-uc03-yuk-arama.md) |
+| 2026-11-21 | UC-06 karşılıklı puanlama (backend + mobil), eksik iş rotaları | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc06-puanlama.md](2026-11-21-uc06-puanlama.md) |
+| 2026-11-21 | UC-14 itiraz yanıtı, geri çekme ve yönetici kararı (backend + mobil + panel) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc14-itiraz.md](2026-11-21-uc14-itiraz.md) |
+| 2026-11-21 | Faz 4 McCabe ölçüm betiği ve raporu | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-faz4-mccabe.md](2026-11-21-faz4-mccabe.md) |
+| 2026-11-21 | UC-09 ilan düzenle/iptal (backend + mobil + migration); UC-04 ekran bağlantıları | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc09-ilan-duzenle.md](2026-11-21-uc09-ilan-duzenle.md) |
+| 2026-11-21 | UC-15 profil ve değerlendirmeler (backend + mobil) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc15-profil.md](2026-11-21-uc15-profil.md) |
+| 2026-11-21 | UC-10 uygun şoförlere teklif (backend + mobil) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc10-teklif.md](2026-11-21-uc10-teklif.md) |
+| 2026-11-21 | UC-13 mesajlaşma (backend + mobil + panel) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc13-mesajlasma.md](2026-11-21-uc13-mesajlasma.md) |
+| 2026-11-21 | UC-11 dönüş yükleri; UC-14 şoför itirazı | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-uc11-donus-ve-sofor-itirazi.md](2026-11-21-uc11-donus-ve-sofor-itirazi.md) |
+| 2026-11-21 | Faz 4 test planı (TC-07/08/10/11), test raporu, NFR-05 protokolü | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-faz4-test.md](2026-11-21-faz4-test.md) |
+| 2026-11-21 | FR-16 bildirimler (backend + mobil), McCabe ölçümü yenilendi | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-21-fr16-bildirimler.md](2026-11-21-fr16-bildirimler.md) |
+| 2026-11-22 | FR-06 OSRM yol mesafesi, NFR-05 44 px dokunma hedefleri, NFR-02 HTTPS/HSTS | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-fr06-nfr02-nfr05.md](2026-11-22-fr06-nfr02-nfr05.md) |
+| 2026-11-22 | UC-06 5a yorum moderasyonu (panel), mobilde fotoğraf görüntüleme, OWASP ZAP taraması | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-moderasyon-fotograf-zap.md](2026-11-22-moderasyon-fotograf-zap.md) |
+| 2026-11-22 | Use case akışlarını tamamlama (süre servisi, varış/gecikme, makbuz), çift ödeme düzeltmesi | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-uc-akis-tamamlama.md](2026-11-22-uc-akis-tamamlama.md) |
+| 2026-11-22 | Uç yetki denetimi, askıdaki işveren (H15), UC-11 dönüş yükü bildirimi, UC-12 4a çevrimdışı kuyruk | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-denetim-ve-akislar.md](2026-11-22-denetim-ve-akislar.md) |

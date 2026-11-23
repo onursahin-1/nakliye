@@ -85,6 +85,18 @@ Ders projesinde gerçek SMS gönderilmez. Development ortamında 6 haneli kod ik
 Herhangi bir `5XX XXX XX XX` numarası yazılabilir. İlk girişte rol seçilir ve hesap **onay bekliyor** durumunda açılır.
 Aynı numaraya 60 saniye içinde ikinci kod istenemez; 3 hatalı denemede numara 10 dakika kilitlenir.
 
+Ana ekrandan:
+
+- **Yük tercihlerim** (şoför; onay beklerken de): araç (plaka, dorse, kapasite), taşınan yük türleri, ADR sınıfları, tek seferde en fazla mesafe ve bölgeler. Dorse değişince o dorseyle taşınamayan yükler çıkarılır; ADR sınıfları ancak onaylı ve süresi geçmemiş ADR belgesiyle açılır.
+- **Belgelerim** (aktif hesap): eksik, reddedilmiş ya da süresi dolmuş belge tek tek yüklenir; hesap açık kalır, belge yönetici onayına gider.
+- **Yeni ilan oluştur** (onaylı işveren, UC-02): 5 adım. Güzergah (tek kutudan il/ilçe araması, açık adres, isteğe bağlı haritada iğne), zaman (kaydırmalı saat çarkı), yük, navlun ve kontrol. İlanlarım'daki karta dokununca ilan detayı açılır. Mesafe OSRM ile karayolu üzerinden ölçülür (`.env` → `ROUTING_PROVIDER=Osrm`, varsayılan); OSRM'e ulaşılamazsa kuş uçuşu × 1,25 ile yaklaşık hesaplanır ve "≈" ile gösterilir; önerilen fiyat aralığı ve %3 platform payı gösterilir. Km başı ücretler `backend/src/Nakliye.Api/appsettings.json` → `Pricing` bölümünden değiştirilir.
+
+- **Yük ara** (onaylı şoför, UC-03): başlangıç telefonun konumundan (izin yoksa il/ilçe seçilir), isteğe bağlı varış, yarıçap ve yükleme tarihiyle yayındaki ilanlar aranır; liste ya da harita. "Tercihlerime uygun" açıkken yalnızca aracına ve tercihlerine uyan ilanlar görünür; kapatılınca uymayanlar nedeniyle birlikte listelenir. İlan detayında şoföre geçecek tutar, uygunluk maddeleri ve dönüş yükleri var; açık adres eşleşmeden önce gösterilmez. "İşi al" UC-04 ile açılacak.
+
+- **Bildirimler** (FR-16): ana ekrandaki zilde okunmamış sayısı görünür. Yeni uygun ilan, talep, onay, teklif, yükleme/teslim, ödeme, puanlama, mesaj, itiraz ve başvuru kararı bildirim kutusuna düşer; dokununca ilgili ekran açılır. Telefona **anlık bildirim** için EAS proje kimliği (`app.json` → `expo.extra.eas.projectId`) ve geliştirme derlemesi gerekir; Expo Go'da yalnızca uygulama içi kutu çalışır. Sunucuda `.env` → `PUSH_PROVIDER=Expo` ile Expo Push Service'e gönderilir; varsayılan `Log` bildirimleri API log'una yazar (`Sahte push → …`).
+
+Harita (react-native-maps) Expo Go'da ek ayar gerektirmez. Uygulama mağazaya derlenirken Android için Google Maps API anahtarı eklenmelidir.
+
 ### Yönetici paneli
 
 ```bash
@@ -101,6 +113,14 @@ Panelde başvurular incelenir ve belgeler onaylanır/reddedilir (UC-08). Yöneti
 
 Girişte numarayı yazıp kodu iste; Development ortamında kod ekranda da görünür. Yönetici oturumu 12 saat sonra kapanır, yenilemeyle uzamaz.
 Yönetici numarası mobil uygulamaya giremez; şoför veya işveren olarak kayıtlı bir numara da yönetici yapılmaz (log'a uyarı düşer).
+
+**Kullanıcılar** sekmesinde hesaplar aranır ve yönetilir:
+
+- **Askıya al / yeniden aç:** gerekçe zorunlu. Askıya alınan kişinin açık oturumu hemen kapanır, girişte gerekçeyi görür; yeniden açılınca önceki durumuna döner.
+- **Hesabı kapat:** gerekçe ve telefonun son 4 hanesi istenir. Ad, numara, belgeler ve dosyalar silinir; iş ve ödeme kayıtları kalır. Aynı numara yeniden kayıt olabilir. Açık işi olan hesap kapatılamaz.
+- **Yönetici ekle:** yeni yönetici yalnızca panelden eklenir. Kişi kendini, son aktif yönetici de kendini askıya alamaz/kapatamaz.
+
+Aktif bir hesabın sonradan yüklediği belge (ör. yeni ADR belgesi) kuyruğa **"Belge güncelleme"** olarak düşer; karar hesabın durumunu değiştirmez.
 
 ### API'yi Docker yerine Visual Studio / `dotnet run` ile çalıştırmak
 
@@ -141,6 +161,8 @@ Her pull request'te ve `main`'e her push'ta [GitHub Actions](.github/workflows/c
 | McCabe karmaşıklığı ≤ 10 (NFR-06) | Backend: CA1502 kuralı · Mobil ve panel: ESLint `complexity` kuralı |
 | Katman kuralı | `Nakliye.ArchitectureTests` (NetArchTest): Domain hiçbir katmana, Application Infrastructure'a bağlanamaz |
 | Testler | Birim, entegrasyon (PostGIS konteyneri), bileşen testleri |
+| Dokunma hedefi ≥ 44 px (NFR-05) | Mobil `src/test/__tests__/touchTargets.test.ts`: her `Pressable`'ın yüksekliği, iç boşluğu ve `hitSlop`'u kaynak koddan hesaplanır |
+| Güvenlik taraması (NFR-02) | [OWASP ZAP](.github/workflows/security.yml): backend değişen her PR'da, oturum açmış kullanıcı olarak tüm API uçlarına pasif + aktif tarama; enjeksiyon, XSS, dizin geçişi bulunursa kırmızı |
 | Docker imajı | API imajı her PR'da derlenir |
 
 ## 5. Klasör yapısı
@@ -173,11 +195,11 @@ nakliye/
 
 ## 6. Ekip
 
-| Üye | Rol |
-| --- | --- |
-| Meryem CAN | Proje Yöneticisi ve Scrum Master |
-| Batuhan KÖKSAL | Ürün Sahibi ve Gereksinim Analisti |
-| Onur ŞAHİN | Mobil Geliştirici |
-| Ebubekir ÇAVDAR | Mobil Geliştirici |
-| Berat Kaan TUNALI | Backend ve Veritabanı Geliştirici |
-| Mert GÜVENDİK | Test, Kalite Güvence ve DevOps |
+| Üye | Öğrenci no | Rol |
+| --- | --- | --- |
+| Meryem CAN | 230609010 | Proje Yöneticisi ve Scrum Master |
+| Batuhan KÖKSAL | 230609036 | Ürün Sahibi ve Gereksinim Analisti |
+| Onur ŞAHİN | 230609029 | Mobil Geliştirici |
+| Ebubekir ÇAVDAR | 230609032 | Mobil Geliştirici |
+| Berat Kaan TUNALI | 230609031 | Backend ve Veritabanı Geliştirici |
+| Mert GÜVENDİK | 230609046 | Test, Kalite Güvence ve DevOps |

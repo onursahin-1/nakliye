@@ -68,6 +68,9 @@ public sealed class Rating : Entity
 
     public void HideComment() => IsCommentHidden = true;
 
+    /// <summary>Yanlışlıkla gizlenen yorum yeniden yayınlanır.</summary>
+    public void ShowComment() => IsCommentHidden = false;
+
     private static Guid RateeOf(Job job, Guid raterId)
     {
         if (raterId == job.DriverId)

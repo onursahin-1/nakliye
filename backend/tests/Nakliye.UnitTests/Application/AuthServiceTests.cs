@@ -193,12 +193,13 @@ public sealed class AuthServiceTests
         var ctx = new AuthTestContext();
         var user = ctx.AddUser();
         user.Activate();
-        user.Suspend();
+        user.Suspend("Sahte belge şüphesi.");
         var code = await ctx.RequestCodeAsync();
 
         var ex = await Assert.ThrowsAsync<AppException>(() => ctx.Service.VerifyOtpAsync(AuthTestContext.Phone, code, None));
 
         Assert.Equal(AppErrorCode.Forbidden, ex.Code);
+        Assert.Contains("Sahte belge şüphesi.", ex.Message, StringComparison.Ordinal);
         Assert.Empty(ctx.RefreshTokens.Items);
     }
 
@@ -324,7 +325,7 @@ public sealed class AuthServiceTests
         var user = ctx.AddUser();
         user.Activate();
         var session = await ctx.LoginAsync();
-        user.Suspend();
+        user.Suspend("Şikâyet inceleniyor.");
 
         var ex = await Assert.ThrowsAsync<AppException>(() => ctx.Service.RefreshAsync(session.RefreshToken, None));
 

@@ -256,6 +256,7 @@ public sealed class ProfileTests
         var profile = DriverProfile.CreateFor(Guid.NewGuid());
 
         profile.UpdatePreferences(
+            TrailerType.Curtainsider,
             [AdrClass.Gases, AdrClass.Gases, AdrClass.FlammableLiquids],
             [CargoType.DryFood],
             [Region.Marmara, Region.Marmara],
@@ -263,7 +264,7 @@ public sealed class ProfileTests
 
         Assert.Equal([AdrClass.Gases, AdrClass.FlammableLiquids], profile.AdrClasses);
         Assert.Equal([Region.Marmara], profile.Regions);
-        Assert.Throws<DomainException>(() => profile.UpdatePreferences([], [CargoType.DryFood], [], 500));
+        Assert.Throws<DomainException>(() => profile.UpdatePreferences(TrailerType.Curtainsider, [], [CargoType.DryFood], [], 500));
     }
 
     [Theory]

@@ -107,8 +107,16 @@ internal sealed class FakeFileStorage : IFileStorage
     public Task<byte[]> ReadAsync(string key, CancellationToken cancellationToken) =>
         Files.TryGetValue(key, out var file) ? Task.FromResult(file.Content) : throw new FileNotFoundException(key);
 
+    /// <summary>true ise silme başarısız olur (depo kesintisi); dosya yerinde kalır.</summary>
+    public bool FailDeletes { get; set; }
+
     public Task DeleteAsync(string key, CancellationToken cancellationToken)
     {
+        if (FailDeletes)
+        {
+            throw new IOException("Depoya ulaşılamadı.");
+        }
+
         Files.Remove(key);
         return Task.CompletedTask;
     }

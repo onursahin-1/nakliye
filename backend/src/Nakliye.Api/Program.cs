@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Nakliye.Api.Endpoints;
 using Nakliye.Api.Errors;
+using Nakliye.Api.Security;
 using Nakliye.Infrastructure;
 using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Persistence;
@@ -29,6 +30,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         options.MapInboundClaims = false;
         options.TokenValidationParameters = JwtTokenIssuer.CreateValidationParameters(authOptions, authOptions.Audience);
+
+        // Askıya alınan veya silinen hesabın token'ı süresi dolmadan da reddedilir.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var userId = context.Principal is null ? null : JwtTokenIssuer.ReadUserId(context.Principal);
+                var check = context.HttpContext.RequestServices.GetRequiredService<AccountStatusCheck>();
+                if (userId is null || !await check.CanUseApiAsync(userId.Value, context.HttpContext.RequestAborted))
+                {
+                    context.Fail("Hesap kullanıma kapalı.");
+                }
+            },
+        };
     });
 builder.Services.AddAuthorization(options =>
     options.AddPolicy(AdminEndpoints.AdminPolicy, policy => policy.RequireAuthenticatedUser().RequireRole("admin")));
@@ -53,6 +68,9 @@ var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
 
+// NFR-02: geliştirme dışında HTTPS yönlendirme ve HSTS; vekil başlıkları yalnızca ayarla (Security/TransportSecurity.cs).
+var transport = builder.AddTransportSecurity();
+
 var app = builder.Build();
 
 if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
@@ -64,7 +82,9 @@ if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
 // Ayardaki numaraları yönetici hesabı olarak oluşturur (UC-08).
 await AdminSeeding.RunAsync(app.Services, app.Configuration, CancellationToken.None);
 
+app.UseTransportSecurity(transport);
 app.UseExceptionHandler();
+
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -89,6 +109,16 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 app.MapAuthEndpoints();
 app.MapOnboardingEndpoints();
 app.MapAdminEndpoints();
+app.MapAdminAccountEndpoints();
+app.MapPreferencesEndpoints();
+app.MapListingEndpoints();
+app.MapMarketEndpoints();
+app.MapMatchingEndpoints();
+app.MapDeliveryEndpoints();
+app.MapRatingEndpoints();
+app.MapDisputeEndpoints();
+app.MapMessageEndpoints();
+app.MapNotificationEndpoints();
 
 await app.RunAsync();
 
