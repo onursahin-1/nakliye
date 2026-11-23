@@ -44,8 +44,16 @@ export type OnboardingView = {
 
 export type ProfileInput = { fullName: string; companyName?: string; taxNumber?: string };
 
-/** Telefonda seçilmiş, yüklenmeye hazır dosya. */
-export type PickedFile = { uri: string; name: string; mimeType: string };
+/**
+ * Telefonda seçilmiş, yüklenmeye hazır dosya. Web'de seçiciler geçici bir blob: adresi verir; içerik seçilirken
+ * okunur ve `blob` olarak taşınır (H18).
+ */
+export type PickedFile = { uri: string; name: string; mimeType: string; blob?: Blob };
+
+/** Forma eklenecek dosya: web'de okunmuş içerik, telefonda dosya yolunu saran expo-file-system File nesnesi. */
+export function filePart(file: PickedFile): Blob {
+  return file.blob ?? (new File(file.uri) as unknown as Blob);
+}
 
 /**
  * Yükleme formu. Dosya, expo-file-system'in File nesnesi olarak eklenir: Expo'nun fetch'i
@@ -55,7 +63,7 @@ export function buildUploadForm(validUntil: string | null, files: PickedFile[]):
   const form = new FormData();
   if (validUntil) form.append('validUntil', validUntil);
   for (const file of files) {
-    form.append('files', new File(file.uri) as unknown as Blob, file.name);
+    form.append('files', filePart(file), file.name);
   }
   return form;
 }
