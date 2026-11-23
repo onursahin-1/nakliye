@@ -50,7 +50,7 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
     await expect(page.getByRole('button', { name: 'Fotoğraf çek' })).toHaveCount(3 - slot, { timeout: 30_000 });
   }
   await page.getByRole('button', { name: 'Onaya gönder' }).click();
-  await expect(page.getByText(/inceleniyor/i).first()).toBeVisible();
+  await expect(shown(page.getByText(/inceleniyor/i))).toBeVisible();
 
   // UC-08: yönetici belgeleri onaylar; şoför tercihlerini kaydeder (FR-05).
   await admin.decide(driver.userId!, ['driverLicense', 'src']);
@@ -75,7 +75,7 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   const card = page.getByRole('button', { name: /Nilüfer → Sincan/ });
   await widenSearchUntilVisible(page, card);
   await card.first().click();
-  await expect(page.getByText('Sana geçecek')).toBeVisible();
+  await expect(shown(page.getByText('Sana geçecek'))).toBeVisible();
   await page.getByRole('button', { name: 'İşi al' }).click();
   await page.getByRole('button', { name: 'Evet, işi alıyorum' }).click();
   await expect(page.getByRole('button', { name: 'Talebi geri çek' })).toBeVisible();
@@ -87,21 +87,21 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   await page.goBack();
   await page.getByRole('button', { name: 'Taleplerim' }).click();
   await page.getByRole('button', { name: 'Bursa → Ankara' }).click();
-  await expect(page.getByText('SIRADAKİ ADIM')).toBeVisible();
+  await expect(shown(page.getByText('SIRADAKİ ADIM'))).toBeVisible();
 
   // UC-12 + UC-05: varış, yükleme fotoğrafı, yola çıkış, teslim fotoğrafı.
   await page.getByRole('button', { name: 'Yükleme noktasındayım' }).click();
   await choosePhoto(page, page.getByRole('button', { name: 'Yükleme bitti, fotoğraf ekle' }), 'yuk.jpg');
   await page.getByRole('button', { name: 'Yola çıktım' }).click();
   await choosePhoto(page, page.getByRole('button', { name: 'Fotoğraf çek' }), 'yuk.jpg');
-  await expect(page.getByText(/onay/i).first()).toBeVisible();
+  await expect(shown(page.getByText(/onay/i))).toBeVisible();
   const delivered = await json<{ status: string; events: { status: string }[] }>(await shipper.http.get(`/jobs/${job.id}`));
   expect(delivered.status).toBe('delivered');
 
   // İşveren teslimi onaylar; şoför iş ekranında makbuzu ve puanlama kartını görür (UC-06).
   await json(await shipper.http.post(`/jobs/${job.id}/confirm`));
   await comeBackToTheApp(page);
-  await expect(page.getByText('Makbuz no')).toBeVisible();
+  await expect(shown(page.getByText('Makbuz no'))).toBeVisible();
   for (const star of await page.getByRole('button', { name: /: 5 yıldız$/ }).all()) await star.click();
   await page.getByLabel('Yorum (isteğe bağlı)').fill('Yük hazırdı, ödeme hızlı geldi.');
   await page.getByRole('button', { name: 'Gönder' }).click();
@@ -115,6 +115,11 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   expect(rating.given?.overall).toBe(5);
   expect(rating.given?.comment).toBe('Yük hazırdı, ödeme hızlı geldi.');
 });
+
+/** Gezinme yığınındaki önceki ekranlar DOM'da gizli kalır; yalnızca görünen metin aranır. */
+function shown(locator: ReturnType<Page['getByText']>) {
+  return locator.filter({ visible: true }).first();
+}
 
 /** Kamera/galeri düğmesi web'de dosya penceresi açar; test fotoğrafı seçilir. */
 async function choosePhoto(page: Page, button: ReturnType<Page['getByRole']>, name: string) {
