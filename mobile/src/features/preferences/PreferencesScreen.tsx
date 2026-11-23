@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { BackButton, ErrorNote, PrimaryButton, Screen, TextField, textStyles } from '@/ui/components';
 import { CheckIcon, ClockIcon, LockIcon, TruckIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
+import { withSuffix } from '@/ui/turkishSuffix';
 
 import type { AdrDocumentState, PreferencesView } from './api';
 import { allowedCargo, evaluateForm, formActions, fromView, normalizePlate, type PreferencesForm } from './preferencesModel';
@@ -248,7 +249,7 @@ function AdrSection({ state, validUntil, form, update }: AdrProps) {
           <View style={styles.inline}>
             <CheckIcon size={16} color={colors.success} />
             <Text style={styles.cardMeta}>
-              ADR belgen onaylı{validUntil ? ` · ${fromIsoDate(validUntil)}'e kadar geçerli` : ''}
+              ADR belgen onaylı{validUntil ? ` · ${withSuffix(fromIsoDate(validUntil), 'dative')} kadar geçerli` : ''}
             </Text>
           </View>
         ) : (

@@ -90,7 +90,7 @@ describe('PreferencesScreen (UC-01)', () => {
   it('allows ADR classes with a valid ADR document', async () => {
     const fetchMock = await open(samplePreferences({ adrDocument: { state: 'valid', validUntil: '2027-02-03' } }));
 
-    expect(screen.getByText("ADR belgen onaylı · 03.02.2027'e kadar geçerli")).toBeTruthy();
+    expect(screen.getByText("ADR belgen onaylı · 03.02.2027'ye kadar geçerli")).toBeTruthy();
     await fireEvent.press(screen.getByRole('checkbox', { name: 'ADR sınıf 3 Yanıcı sıvı' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Tercihleri kaydet' }));
 

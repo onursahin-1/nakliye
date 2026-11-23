@@ -10,6 +10,7 @@ import { formatClock, formatSeconds, useCountdown } from '@/features/auth/useCou
 import { useAuthStore } from '@/stores/authStore';
 import { BackButton, ErrorNote, PrimaryButton, ProgressSteps, Screen, textStyles } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
+import { withSuffix } from '@/ui/turkishSuffix';
 
 type Problem = { message: string; locked: boolean };
 
@@ -18,7 +19,7 @@ export function toProblem(error: unknown): Problem {
   if (!(error instanceof ApiError)) return { message: 'Bir şeyler ters gitti. Tekrar dene.', locked: false };
   if (error.code !== 'locked') return { message: error.message, locked: false };
 
-  const until = error.retryAt ? ` ${formatClock(error.retryAt)}'den sonra yeni kod isteyebilirsin.` : '';
+  const until = error.retryAt ? ` ${withSuffix(formatClock(error.retryAt), 'ablative')} sonra yeni kod isteyebilirsin.` : '';
   return { message: `${error.message}${until}`, locked: true };
 }
 
