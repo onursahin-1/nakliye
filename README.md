@@ -147,6 +147,8 @@ Depo erişim bilgisi `tools/seaweedfs/s3.json` dosyasındadır (yalnızca geliş
 | Backend (birim + mimari + entegrasyon) | `cd backend && dotnet test` | Entegrasyon testleri gerçek PostGIS ve dosya deposu (SeaweedFS) konteynerleriyle çalışır; **Docker açık olmalı** |
 | Mobil | `cd mobile && npm test` | Jest + React Native Testing Library |
 | Yönetici paneli | `cd admin && npm test` | Vitest + Testing Library |
+| Uçtan uca (TC-50) | `cd e2e && npx playwright test` | 7 senaryo; mobil ve panelin web derlemesi + gerçek sunucu. Kurulum: [e2e/README.md](e2e/README.md) |
+| Yük testi (TC-11) | `.github/workflows/perf.yml` (elle başlatılır) | k6, 50 kullanıcı, 10.000 ilan |
 | Lint ve tip kontrolü | `npm run lint`, `npm run typecheck` (mobile ve admin içinde) | |
 
 Kapsam (coverage) raporu: `dotnet test --collect:"XPlat Code Coverage"`, `npm run test:ci` (mobile).
@@ -161,6 +163,10 @@ Her pull request'te ve `main`'e her push'ta [GitHub Actions](.github/workflows/c
 | McCabe karmaşıklığı ≤ 10 (NFR-06) | Backend: CA1502 kuralı · Mobil ve panel: ESLint `complexity` kuralı |
 | Katman kuralı | `Nakliye.ArchitectureTests` (NetArchTest): Domain hiçbir katmana, Application Infrastructure'a bağlanamaz |
 | Testler | Birim, entegrasyon (PostGIS konteyneri), bileşen testleri |
+| Kapsam ≥ %70 (K7) | Backend birim testlerinde coverlet eşiği; CI günlüğü en zayıf sınıfları ve testsiz servis satırlarını yazar |
+| Her API ucu testli (TC-71) | [`tools/metrics/endpoint_coverage.py`](tools/metrics/endpoint_coverage.py): entegrasyon testinde hiç çağrılmayan uç varsa kırmızı |
+| Bağımlılık güvenliği (K8) | `audit-ci` (mobil ve panel); izin listesi gerekçeli |
+| Uçtan uca (TC-50) | [Playwright](.github/workflows/e2e.yml): backend, mobil, panel ya da e2e değişen her PR'da 7 senaryo |
 | Dokunma hedefi ≥ 44 px (NFR-05) | Mobil `src/test/__tests__/touchTargets.test.ts`: her `Pressable`'ın yüksekliği, iç boşluğu ve `hitSlop`'u kaynak koddan hesaplanır |
 | Güvenlik taraması (NFR-02) | [OWASP ZAP](.github/workflows/security.yml): backend değişen her PR'da, oturum açmış kullanıcı olarak tüm API uçlarına pasif + aktif tarama; enjeksiyon, XSS, dizin geçişi bulunursa kırmızı |
 | Docker imajı | API imajı her PR'da derlenir |
@@ -186,12 +192,16 @@ nakliye/
 │     ├─ api/        HTTP istemcisi, TanStack Query ayarları
 │     └─ stores/     Zustand (oturum, rol, filtreler)
 ├─ admin/            Yönetici paneli
+├─ e2e/              Uçtan uca testler (Playwright)
+├─ docs/kalite/      Test raporu, McCabe, güvenlik taraması, test protokolleri
 ├─ docs/dir/         Yapay zekâ kullanım beyanları (DIR)
-├─ tools/            pgAdmin bağlantı ayarı
+├─ tools/            pgAdmin ayarı, k6 yük testi, ZAP kuralları, kalite ölçüm betikleri
 └─ docker-compose.yml
 ```
 
 Çalışma kuralları, dal ve commit biçimi: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Faz 4 sonundaki durum, önemli tasarım kararları ve sıradaki işler: [docs/DEVIR-NOTU.md](docs/DEVIR-NOTU.md).
 
 ## 6. Ekip
 

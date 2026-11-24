@@ -74,3 +74,10 @@ etmiyordu. H25 ancak bütün uygulama gerçek sunucuyla birlikte koşunca görü
 
 Main'e birleştirme: kişi "şimdi main'e birleştir" seçeneğini onayladı; #17–#20 ileri sarmayla, #16 birleştirme
 commit'iyle alındı. Sonraki düzeltmeler (#21, #22) ekip incelemesine bırakıldı.
+
+## Ek: 24 Kasım 2026 — devir notu
+
+Kişi, yapılanların ve devralacak kişinin yapabileceklerinin yazılmasını istedi. Claude
+[`docs/DEVIR-NOTU.md`](../DEVIR-NOTU.md) notunu depodaki kod, test raporu, iş akışları ve PR geçmişinden derledi.
+Sayılar son CI koşularından alındı; tasarım kararları kodla karşılaştırıldı. Kişi, sonraki adımların öncelik sırasını
+ekiple birlikte gözden geçirmeli.
