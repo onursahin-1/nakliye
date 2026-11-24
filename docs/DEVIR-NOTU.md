@@ -111,6 +111,12 @@ Ayrıntılı sonuçlar, izlenebilirlik ve hata kayıtları: [`docs/kalite/test-r
 
 ## 4. Çalışma notları
 
+- **24 Kasım'da `main`'in geçmişi yeniden yazıldı:** 21–23 Kasım commit'lerinde yazar e-postası yanlışlıkla
+  `kaan@users.noreply.github.com` girilmişti; GitHub bunları başka bir kullanıcıya bağlıyordu. E-posta düzeltilip
+  `main` zorla gönderildi; kod ve commit mesajları aynı, yalnızca commit kimlikleri değişti. Eski bir yerel kopyanız
+  varsa bir kez `git fetch origin && git checkout main && git reset --hard origin/main` çalıştırın; eski dallarınızı
+  `main`'in üstüne yeniden kurun.
+
 - **Uçtan uca testi yerelde çalıştırmak:** [`e2e/README.md`](../e2e/README.md).
 - **CI'da bir iş kırmızıysa:** Artefakt indirmeden günlükten okunur. Kapsam özeti testsiz satır numaralarını,
   uçtan uca test de düşen ekranın metnini ve hatalı istekleri yazdırır.

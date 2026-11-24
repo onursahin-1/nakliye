@@ -81,3 +81,13 @@ Kişi, yapılanların ve devralacak kişinin yapabileceklerinin yazılmasını i
 [`docs/DEVIR-NOTU.md`](../DEVIR-NOTU.md) notunu depodaki kod, test raporu, iş akışları ve PR geçmişinden derledi.
 Sayılar son CI koşularından alındı; tasarım kararları kodla karşılaştırıldı. Kişi, sonraki adımların öncelik sırasını
 ekiple birlikte gözden geçirmeli.
+
+## Ek: 24 Kasım 2026 — commit yazarı düzeltmesi
+
+Claude, 21–23 Kasım commit'lerinde yazar e-postası olarak kişinin gerçek adresi yerine
+`kaan@users.noreply.github.com` uydurmuştu. GitHub bu biçimdeki adresi "kaan" kullanıcı adının sahibine bağladığı için
+81 commit başka bir kişinin hesabında görünüyordu; kişi bunu GitHub'da fark etti. Kişinin onayıyla `main` ve
+`docs/devir-notu` geçmişi `git filter-repo` ile doğru e-postaya çevrildi ve `--force-with-lease` ile gönderildi.
+Önce tam yedek (ayna klon) alındı; her commit'in dosya ağacı, tarihi ve mesajı eskisiyle karşılaştırıldı, fark yok.
+Ekip commit'lerine dokunulmadı. #23 bu yüzden GitHub tarafından kapatıldı, yerine #24 açıldı.
+Ders: commit kimliği tahmin edilmez; kişinin GitHub'da kayıtlı adresi sorulur ya da depodaki mevcut commit'lerden alınır.
