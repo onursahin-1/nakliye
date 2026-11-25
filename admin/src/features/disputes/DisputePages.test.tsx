@@ -178,4 +178,28 @@ describe('UC-14 itiraz kararı', () => {
     expect(within(section).getByText('Şoför')).toBeInTheDocument()
     expect(within(section).getByRole('button', { name: 'Fotoğrafı göster' })).toBeInTheDocument()
   })
+  it('names what happened at each history step, so the admin can tell loading from delivery evidence', async () => {
+    setSession(sampleSession())
+    mockApi({
+      [`GET /admin/disputes/${JOB_ID}`]: {
+        body: job({
+          events: [
+            { id: 'e1', status: 'loaded', at: hoursAgo(30), actor: 'driver', hasPhoto: true, note: null },
+            { id: 'e2', status: 'delivered', at: hoursAgo(10), actor: 'driver', hasPhoto: true, note: null },
+            { id: 'e3', status: 'disputed', at: hoursAgo(5), actor: 'shipper', hasPhoto: false, note: null },
+          ],
+        }),
+      },
+      [`GET /admin/disputes/${JOB_ID}/messages`]: { body: { jobId: JOB_ID, readOnly: true, messages: [] } },
+    })
+    renderWithQuery(<DisputePage jobId={JOB_ID} />)
+
+    const section = await screen.findByRole('region', { name: 'Durum geçmişi' })
+    const steps = within(section).getAllByRole('listitem')
+    expect(steps[0]).toHaveTextContent('Yüklendi')
+    expect(steps[1]).toHaveTextContent('Teslim edildi')
+    expect(steps[2]).toHaveTextContent('İtiraz açıldı')
+    expect(within(steps[0]).getByRole('button', { name: 'Yükleme fotoğrafını göster' })).toBeInTheDocument()
+    expect(within(steps[1]).getByRole('button', { name: 'Teslim fotoğrafını göster' })).toBeInTheDocument()
+  })
 })
