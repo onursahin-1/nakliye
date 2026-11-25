@@ -42,5 +42,5 @@ D ve I'nın tanımı dersteki resmi DIR formuna göre yeniden kontrol edilmeli. 
 | 2026-11-22-denetim-ve-akislar | Denetimler, H15–H26, çevrimdışı kuyruk, uçtan uca test | 4 | 4 | 4 | 51 (Bant 3) | 7 uçtan uca senaryo CI'da 3 kez üst üste yeşil; her bulguya kırılan test | |
 | 2026-11-22-fr06-nfr02-nfr05, 2026-11-22-moderasyon-fotograf-zap | OSRM, 44 px, HTTPS/HSTS; moderasyon, fotoğraf, ZAP | 4 | 4 | 3 | 38 (Bant 3) | Entegrasyon testleri, statik 44 px denetimi, ZAP raporu | |
 | 2026-11-22-uc-akis-tamamlama | Süre servisi, varış/gecikme, makbuz, çift ödeme | 4 | 4 | 3 | 38 (Bant 3) | Tekil kısıtı deneyen entegrasyon testi | |
-| 2026-11-21-* (9 kayıt) | UC-06, 09, 10, 11, 13, 14, 15, FR-16; test planı, McCabe | 4 | 4 | 3 | 38 (Bant 3) | Birim + entegrasyon + mimari testleri CI'da yeşil | |
+| 2026-11-21-* (10 kayıt) | UC-06, 09, 10, 11, 13, 14, 15, FR-16; test planı, McCabe | 4 | 4 | 3 | 38 (Bant 3) | Birim + entegrasyon + mimari testleri CI'da yeşil | |
 | 2026-10-25 – 2026-10-27 (6 kayıt) | Repo iskeleti, CI; UC-07, 08, 01, 02, 03 | 4 | 4 | 3 | 38 (Bant 3) | Testler yerelde ve CI'da; ekranlar gerçek API ile denendi | |
