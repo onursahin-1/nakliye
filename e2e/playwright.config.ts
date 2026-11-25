@@ -5,9 +5,12 @@ import { defineConfig } from '@playwright/test';
  * (http://localhost:8080). CI'da `.github/workflows/e2e.yml` ikisini de ayağa kaldırır.
  * Yerelde: `docker compose up -d`, mobilde `npx expo export --platform web`, `npx serve -s dist -l 8081`.
  */
+/** DEMO_VIDEO=1: her senaryo ağır çekimde kaydedilir (sunum için ekran videosu); testler aynı kalır. */
+const demoVideo = Boolean(process.env.DEMO_VIDEO);
+
 export default defineConfig({
   testDir: './tests',
-  timeout: 240_000,
+  timeout: demoVideo ? 900_000 : 240_000,
   expect: { timeout: 20_000 },
   retries: 0,
   workers: 1,
@@ -23,5 +26,7 @@ export default defineConfig({
     channel: process.env.PW_CHANNEL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    video: demoVideo ? { mode: 'on', size: { width: 400, height: 860 } } : 'off',
+    launchOptions: { slowMo: demoVideo ? 450 : 0 },
   },
 });

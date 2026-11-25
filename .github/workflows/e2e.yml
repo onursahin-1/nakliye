@@ -13,6 +13,11 @@ on:
       - 'docker-compose.yml'
       - '.github/workflows/e2e.yml'
   workflow_dispatch:
+    inputs:
+      video:
+        description: Senaryoları ağır çekimde video olarak kaydet (sunum için)
+        type: boolean
+        default: false
 
 jobs:
   e2e:
@@ -75,6 +80,8 @@ jobs:
           npx serve -s ../admin/dist -l 5173 > /tmp/serve-admin.log 2>&1 &
           for i in $(seq 1 30); do curl -fs http://localhost:8081 > /dev/null && curl -fs http://localhost:5173 > /dev/null && break; sleep 1; done
           npx playwright test
+        env:
+          DEMO_VIDEO: ${{ inputs.video && '1' || '' }}
 
       - name: Sunucu günlüğü
         if: failure()
@@ -85,4 +92,11 @@ jobs:
         with:
           name: playwright-report
           path: e2e/playwright-report/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.video
+        with:
+          name: demo-videolari
+          path: e2e/test-results/**/*.webm
           if-no-files-found: ignore
