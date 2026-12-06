@@ -52,6 +52,13 @@ public interface IUnitOfWork
 {
     /// <summary>Tekil kısıt ihlalinde <see cref="Common.AppException"/> (Conflict) fırlatır.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// <paramref name="work"/> içindeki bütün kayıtlar tek veritabanı işleminde yapılır; hata olursa hepsi geri alınır.
+    /// Para hareketi gibi geri alınamayan bir adım varsa önce durum değişikliği kaydedilir (satır kilitlenir, eşzamanlı
+    /// değişiklik çakışma verir), sonra o adım atılır. Böylece çakışan istek para hareket ettirmeden düşer.
+    /// </summary>
+    Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken);
 }
 
 public interface IDocumentRepository
@@ -128,6 +135,9 @@ public sealed record UserPage(IReadOnlyList<UserRow> Items, int Total);
 public interface IVehicleRepository
 {
     Task<Vehicle?> FindForDriverAsync(Guid driverId, CancellationToken cancellationToken);
+
+    /// <summary>Birden çok şoförün araçları tek sorguda (aracı olmayan şoför listede yer almaz).</summary>
+    Task<IReadOnlyList<Vehicle>> ListForDriversAsync(IReadOnlyCollection<Guid> driverIds, CancellationToken cancellationToken);
 
     /// <summary>UC-10: bu dorse tipinde aracı olan, aktif hesaplı şoförler.</summary>
     Task<IReadOnlyList<Guid>> ListActiveDriverIdsWithTrailerAsync(TrailerType trailer, CancellationToken cancellationToken);
@@ -226,6 +236,13 @@ public interface IJobRepository
     /// [<paramref name="windowStart"/>, <paramref name="windowEnd"/>) aralığıyla çakışıyor mu?
     /// </summary>
     Task<bool> DriverIsBusyAsync(Guid driverId, DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// UC-04 2a, NFR-04: şoför için işlem sonuna kadar süren kilit. Aynı şoförü eşleştiren ikinci istek ilki bitene
+    /// kadar bekler, sonra <see cref="DriverIsBusyAsync"/> ilkinin işini görür. Yalnızca
+    /// <see cref="IUnitOfWork.ExecuteInTransactionAsync"/> içinde çağrılır.
+    /// </summary>
+    Task LockDriverAsync(Guid driverId, CancellationToken cancellationToken);
 }
 
 /// <summary>UC-06 puanları. Her taraf bir işe bir kez puan verir; (iş, puanlayan) tekil indekslidir.</summary>

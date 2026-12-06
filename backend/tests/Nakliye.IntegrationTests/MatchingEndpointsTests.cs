@@ -171,6 +171,31 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         Assert.Single(jobs.EnumerateArray(), j => j.GetProperty("listingId").GetString() == listingId);
     }
 
+    /// <summary>
+    /// UC-04 2a, NFR-04: iki işveren aynı şoförü aynı saatlerdeki iki ilana aynı anda onaylarsa yalnızca biri eşleşir.
+    /// Şoför kilidi olmadan ikisi de "şoför boş" görüp iki iş açıyordu.
+    /// </summary>
+    [Fact]
+    public async Task TwoShippers_ApproveTheSameDriverAtTheSameTime_OnlyOneJobIsCreated()
+    {
+        using var firstShipper = await ActiveShipperAsync();
+        using var secondShipper = await ActiveShipperAsync();
+        var firstListing = await PublishAsync(firstShipper);
+        var secondListing = await PublishAsync(secondShipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var firstRequest = await RequestAsync(driver, firstListing);
+        var secondRequest = await RequestAsync(driver, secondListing);
+
+        var responses = await Task.WhenAll(
+            firstShipper.PostAsync(Url($"/listings/{firstListing}/requests/{firstRequest}/approve"), null),
+            secondShipper.PostAsync(Url($"/listings/{secondListing}/requests/{secondRequest}/approve"), null));
+        var jobs = await ReadAsync(await driver.GetAsync(Url("/me/jobs")));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Conflict);
+        Assert.Single(jobs.EnumerateArray());
+    }
+
     [Fact]
     public async Task Strangers_CannotSeeOrAnswerTheRequests_OrTheJob()
     {

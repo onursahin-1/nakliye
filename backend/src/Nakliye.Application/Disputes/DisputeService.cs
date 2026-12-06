@@ -74,8 +74,7 @@ public sealed class DisputeService(
 
         var now = clock.UtcNow;
         dispute.Withdraw(userId, now);
-        await new DeliverySettlement(jobs, payments, notifier).ConfirmAsync(job, userId, WithdrawNote, now, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await new DeliverySettlement(jobs, payments, notifier, unitOfWork).ConfirmAsync(job, userId, WithdrawNote, now, cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
     }
 
@@ -129,14 +128,37 @@ public sealed class DisputeService(
         await EnsureDecidableAsync(job, dispute, now, cancellationToken);
         var reason = ValidateDecision(job, input);
 
+        var hold = await jobs.FindPaymentAsync(job.Id, PaymentType.Hold, cancellationToken)
+            ?? throw new AppException(AppErrorCode.Conflict, "Bu işin emanet kaydı bulunamadı.");
         Resolve(dispute, input, adminId, now);
         var split = DisputeViews.Split(job, input.Decision, dispute.DriverAmount);
-        await MovePaymentAsync(job, split, now, cancellationToken);
         job.ResolveDispute(now);
         jobs.AddEvent(JobStatusEvent.Record(job, adminId, note: DecisionNote(input.Decision, reason)));
-        notifier.DisputeDecided(job, split);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // TC-47, NFR-04: önce karar kaydedilir; aynı anda karar veren ikinci yönetici iş satırında çakışır ve para
+        // hareket ettirmeden düşer. Ödeme ancak bundan sonra, aynı veritabanı işleminde yapılır.
+        await unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                await SaveDecisionAsync(token);
+                await MovePaymentAsync(job, hold, split, now, token);
+                notifier.DisputeDecided(job, split);
+                await unitOfWork.SaveChangesAsync(token);
+            },
+            cancellationToken);
         return await Views.BuildAsync(job, cancellationToken);
+    }
+
+    private async Task SaveDecisionAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (AppException error) when (error.Code == AppErrorCode.Conflict)
+        {
+            throw new AppException(AppErrorCode.Conflict, "İtiraz zaten sonuçlandı.", innerException: error);
+        }
     }
 
     public static string DecisionNote(DisputeDecision decision, string reason)
@@ -186,10 +208,8 @@ public sealed class DisputeService(
         }
     }
 
-    private async Task MovePaymentAsync(Job job, DisputeSplit split, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task MovePaymentAsync(Job job, Payment hold, DisputeSplit split, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var hold = await jobs.FindPaymentAsync(job.Id, PaymentType.Hold, cancellationToken)
-            ?? throw new AppException(AppErrorCode.Conflict, "Bu işin emanet kaydı bulunamadı.");
         if (split.DriverAmount > 0)
         {
             await payments.ReleaseAsync(hold.Reference, split.DriverAmount, cancellationToken);

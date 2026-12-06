@@ -102,6 +102,15 @@ internal sealed class FakeJobRepository(FakeListingRepository listings) : IJobRe
             .Where(j => j.DriverId == driverId && Busy.Contains(j.Status))
             .Select(j => listings.Items.Single(l => l.Id == j.ListingId))
             .Any(l => l.PickupFrom < windowEnd && windowStart < l.DeliveryTo));
+
+    /// <summary>Kilitlenen şoförler, sırasıyla (gerçek kilit entegrasyon testinde denenir).</summary>
+    public List<Guid> LockedDrivers { get; } = [];
+
+    public Task LockDriverAsync(Guid driverId, CancellationToken cancellationToken)
+    {
+        LockedDrivers.Add(driverId);
+        return Task.CompletedTask;
+    }
 }
 
 internal sealed class CapturingPaymentService : IPaymentService
@@ -131,10 +140,18 @@ internal sealed class CapturingPaymentService : IPaymentService
     }
 }
 
-/// <summary>İstenirse bir sonraki kayıtta veritabanının tekil indeks çakışmasını taklit eder (UC-04 5a).</summary>
+/// <summary>
+/// İstenirse bir sonraki kayıtta veritabanının çakışmasını taklit eder (UC-04 5a: tekil indeks; NFR-04: iş satırının
+/// xmin kilidi). <see cref="SucceedFirst"/> kadar kayıt önce başarıyla geçer. İşlem içindeki çağrılar sayılır.
+/// </summary>
 internal sealed class SwitchableUnitOfWork : IUnitOfWork
 {
     public bool FailNext { get; set; }
+
+    /// <summary><see cref="FailNext"/> açıkken çakışmadan önce başarıyla geçecek kayıt sayısı.</summary>
+    public int SucceedFirst { get; set; }
+
+    public int Transactions { get; private set; }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
@@ -143,8 +160,20 @@ internal sealed class SwitchableUnitOfWork : IUnitOfWork
             return Task.CompletedTask;
         }
 
+        if (SucceedFirst > 0)
+        {
+            SucceedFirst--;
+            return Task.CompletedTask;
+        }
+
         FailNext = false;
         throw new AppException(AppErrorCode.Conflict, "Bu kayıt zaten var.");
+    }
+
+    public Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken)
+    {
+        Transactions++;
+        return work(cancellationToken);
     }
 }
 
@@ -532,12 +561,43 @@ public sealed class MatchServiceTests
     }
 
     [Fact]
-    public async Task WhenTheDatabaseRefusesASecondMatch_TheHoldIsRefunded()
+    public async Task WhenTheDatabaseRefusesASecondMatch_NoMoneyIsHeld()
     {
         var context = new MatchingTestContext();
         var listing = context.Publish();
         var request = await context.RequestAsync(listing);
         context.UnitOfWork.FailNext = true;
+
+        var error = await Assert.ThrowsAsync<AppException>(() => context.ApproveAsync(listing, request.Id));
+
+        // İş önce kaydedilir; tekil indeks ikinci eşleşmeyi reddederse emanete hiç gidilmez.
+        Assert.Equal(AppErrorCode.Conflict, error.Code);
+        Assert.Equal("Bu ilan az önce başka bir şoförle eşleşti.", error.Message);
+        Assert.Empty(context.Payments.Holds);
+        Assert.Empty(context.Payments.Refunds);
+    }
+
+    [Fact]
+    public async Task Approve_LocksTheDriver_InsideOneTransaction()
+    {
+        var context = new MatchingTestContext();
+        var listing = context.Publish();
+        var request = await context.RequestAsync(listing);
+
+        await context.ApproveAsync(listing, request.Id);
+
+        Assert.Equal([context.Driver.Id], context.Jobs.LockedDrivers);
+        Assert.Equal(1, context.UnitOfWork.Transactions);
+    }
+
+    [Fact]
+    public async Task WhenTheHoldCannotBeRecorded_TheHoldIsRefunded()
+    {
+        var context = new MatchingTestContext();
+        var listing = context.Publish();
+        var request = await context.RequestAsync(listing);
+        context.UnitOfWork.FailNext = true;
+        context.UnitOfWork.SucceedFirst = 1;
 
         var error = await Assert.ThrowsAsync<AppException>(() => context.ApproveAsync(listing, request.Id));
 
