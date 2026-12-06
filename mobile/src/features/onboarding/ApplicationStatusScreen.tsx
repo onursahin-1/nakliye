@@ -1,6 +1,7 @@
 import { Redirect, useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { ErrorNote, Pill, PrimaryButton, Screen, textStyles } from '@/ui/components';
 import { AlertIcon, CheckIcon, ClockIcon } from '@/ui/icons';

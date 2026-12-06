@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { FormLayout, TopBar } from '@/features/listings/ListingUi';
 import { trailerLabel } from '@/features/preferences/texts';

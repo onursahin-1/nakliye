@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { cityCode, whenText } from '@/features/home/homeModel';
 import { km, money } from '@/features/listings/format';
 import { cargoLabel } from '@/features/listings/listingModel';

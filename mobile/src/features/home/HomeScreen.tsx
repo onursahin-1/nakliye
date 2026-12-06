@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import type { UserInfo } from '@/features/auth/api';
 import { authApi } from '@/features/auth/api';
@@ -220,7 +221,7 @@ function Hero({ user, stage, near, listingCount, onGo, onMap }: HeroProps) {
     const items = near.results.data?.items;
     const title = items ? `${items.length} yeni yük` : 'Yakındaki yükler';
     const where = near.origin
-      ? `${near.origin.province} çevresinde · ${HOME_RADIUS_KM} km`
+      ? `${near.origin.province} · ${HOME_RADIUS_KM} km içinde`
       : near.start.status === 'denied'
         ? 'Konum izni yok'
         : 'Konumun alınıyor…';

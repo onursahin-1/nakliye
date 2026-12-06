@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { API_URL } from '@/api/client';
 import { useAuthStore } from '@/stores/authStore';
 import { CloseIcon } from '@/ui/icons';

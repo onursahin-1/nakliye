@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { dateTime, money } from '@/features/listings/format';
 import { Card, Divider, Row, SectionTitle } from '@/features/listings/ListingUi';
 import { colors, radius } from '@/ui/theme';

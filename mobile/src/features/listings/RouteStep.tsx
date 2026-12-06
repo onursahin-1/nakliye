@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text, TextInput } from '@/ui/Text';
 import { ChevronRightIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
 

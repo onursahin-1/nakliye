@@ -100,3 +100,72 @@ Yerel API'ye (Docker) bir işveren (Kuzey Lojistik) ve onaylı bir şoför (Mehm
 - iOS'ta denenmedi; harita koyu stili iOS'ta `userInterfaceStyle="dark"` ile sağlanıyor.
 - Ekranın sağ üstündeki gri dişli simgesi Expo Go'nun geliştirici menüsü, uygulamanın parçası değil.
 - Daha önceki backend düzeltmeleri de commitlenmedi; backend entegrasyon testleri çalıştırılmadı.
+
+---
+
+# Ek: ekip yorumlarına göre logo, açılış ekranı, yazı tipi ve web paneli
+
+Videodan sonra gelen üç istek: tasarlanmış logolu bir açılış ekranı, "Arial Black gibi" kalın ve klasik bir yazı tipi, yönetim panelinin de yeni tasarıma geçmesi.
+
+## Logo
+
+- Sarı kare içinde koyu bir kamyon; kasasında "N" harfi, altında kesik çizgili bir yol.
+- Tek kaynak `tools/logo/make_logo.py` (Pillow). Uygulama simgesi, Android adaptif simge katmanları (ön, arka, tek renk), açılış görseli, favicon ve panelin `favicon.svg` dosyası bu betikle üretilir. Logo değişirse betiği bir kez çalıştırmak yeterli.
+- Ekranda çizilen sürümler `mobile/src/ui/Logo.tsx` ve `admin/src/ui/Logo.tsx` (SVG). İkisi de betikle aynı çizimi kullanır.
+
+## Açılış ekranı
+
+- Sistemin açılış ekranı (`app.json`, expo-splash-screen) artık sarı zeminde koyu kamyon.
+- Ardından `LaunchScreen` aynı yerde devam eder. Yazı tipleri gelince altında "Nakliye" ve "Yük ilanları ve şoförler tek yerde" yazıları belirir. Uygulama hazır olunca ekran solarak kaybolur ve en az 1,2 sn görünür, böylece bir an yanıp sönmez.
+- Videonun başındaki sarı kapağın uygulamadaki karşılığı bu ekran.
+
+## Yazı tipi
+
+- Başlıklar, tutarlar ve düğmeler **Archivo Black**, gövde metni **Archivo**.
+- Arial Black, Microsoft'un lisanslı yazı tipi; uygulamaya gömülüp dağıtılamaz. Archivo Black ona çok yakın görünür ve açık lisanslıdır (SIL OFL). Dosyalar uygulamayla birlikte gelir, ağdan indirilmez.
+- Kalınlık eşlemesi `mobile/src/ui/Text.tsx` içinde yapılır. Bütün ekranlar `Text`/`TextInput`'u artık buradan alıyor (54 dosyada içe aktarma değişti). Stildeki kalınlık kendi kesimine gider:
+  - 800 ve üstü → Archivo Black
+  - 700 → Bold
+  - 600 → SemiBold
+  - 500 → Medium
+  - diğerleri → Regular
+- Ekranlar yazı tipi yüklenmeden çizilmiyor. Android, sonradan yüklenen yazı tipiyle yazıyı yeniden ölçmediği için önce her şey ince sistem yazısıyla kalıyordu; emülatörde görülüp düzeltildi.
+- Archivo Black geniş bir yazı tipi. Taşan iki yer kısaltıldı:
+  - Ana ekrandaki konum satırı: "İstanbul · 100 km içinde".
+  - Bilet kartının üst satırı biraz küçültüldü.
+
+## Yönetim paneli
+
+- Yeni görünüm:
+  - açık zemin, beyaz kartlar;
+  - koyu üst çubuk, logo ve sarı seçili sekme;
+  - başlıklarda ve tablo başlıklarında Archivo Black;
+  - sarı ana düğmeler;
+  - yuvarlak köşeli kartlar ve pencereler;
+  - giriş sayfası sarı zeminde beyaz kart.
+- Değişen dosyalar: `admin/src/index.css`, `admin/index.html`, `Layout.tsx` ve yeni `Logo.tsx`.
+- Tarayıcıda bakılan sayfalar: giriş, Başvurular, Kullanıcılar, İtirazlar ve bir kullanıcı sayfası. Üst çubuktaki "Çıkış" düğmesi koyu zeminde okunmuyordu; düzeltildi.
+
+## Yeni paketler (mobil)
+
+`@expo-google-fonts/archivo`, `@expo-google-fonts/archivo-black`, `expo-font`, `expo-splash-screen`, `expo-asset`.
+
+## Testler
+
+| Bölüm | Sonuç |
+| --- | --- |
+| Mobil | 318 test geçti (yeni: yazı tipi eşlemesi, `Text` sarmalayıcısı, açılış ekranı süresi). `tsc` ve `expo lint` temiz. |
+| Panel | 73 test geçti. `tsc`, `eslint` ve `vite build` temiz. |
+
+## Emülatörde bakılanlar
+
+- Açılış ekranı ve giriş ekranları.
+- Şoförün Ana sayfa, Yük panosu, Taleplerim ve Hesabım sekmeleri.
+
+Hepsinde yeni yazı tipi uygulanıyor; taşan yazı kalmadı.
+
+## Bakılmayanlar
+
+- Gerçek bir derlemede (Expo Go dışında) sistem açılış ekranı denenmedi. Expo Go kendi yükleme ekranını gösteriyor.
+- İşveren ekranları bu turda emülatörde tek tek açılmadı.
+- Hiçbir şey commitlenmedi.

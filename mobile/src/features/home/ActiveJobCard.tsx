@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { clock, km, money } from '@/features/listings/format';
 import type { Job } from '@/features/matching/api';
 import { ArrowUpRightIcon, TruckSolidIcon } from '@/ui/icons';

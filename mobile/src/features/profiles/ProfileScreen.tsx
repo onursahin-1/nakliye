@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { dateTime } from '@/features/listings/format';
 import { Card, FormLayout, Row, SectionTitle, TopBar } from '@/features/listings/ListingUi';

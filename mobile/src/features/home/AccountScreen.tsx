@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/ui/Text';
 import type { UserInfo } from '@/features/auth/api';
 import { formatPhone } from '@/features/auth/phone';
 import { TAB_BAR_SPACE, TabBar } from '@/features/navigation/TabBar';

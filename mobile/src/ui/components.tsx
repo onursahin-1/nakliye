@@ -1,17 +1,6 @@
 import type { ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  TextInput,
-  type TextInputProps,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, type TextInputProps, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { TextInput, Text } from '@/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AlertIcon, ChevronLeftIcon, LockIcon } from './icons';

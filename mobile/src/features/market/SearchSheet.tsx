@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/ui/Text';
 import type { Province } from '@/features/listings/api';
 import { PlaceSheet } from '@/features/listings/PlaceSheet';
 import { PrimaryButton } from '@/ui/components';

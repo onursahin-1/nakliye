@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import MapView, { type Region as MapRegion } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/ui/Text';
 import { BackButton, PrimaryButton, SecondaryButton } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
 

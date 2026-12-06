@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { money } from '@/features/listings/format';
 import { cargoLabel } from '@/features/listings/listingModel';
 import type { MarketListing } from '@/features/market/api';

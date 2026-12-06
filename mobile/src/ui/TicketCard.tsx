@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/Text';
 
 import { TruckSolidIcon } from './icons';
 import { colors, radius } from './theme';
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
   main: { flex: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 6, backgroundColor: colors.surface },
   mainDark: { backgroundColor: colors.ink },
   top: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  note: { flexShrink: 1, fontSize: 13, fontWeight: '700', color: colors.link },
+  note: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.link },
   noteDark: { color: colors.accent, letterSpacing: 1.2 },
   badge: {
     paddingHorizontal: 6,
@@ -153,7 +154,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.6,
   },
-  when: { fontSize: 13 },
+  when: { fontSize: 12 },
   codes: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   code: { fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
   dash: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },

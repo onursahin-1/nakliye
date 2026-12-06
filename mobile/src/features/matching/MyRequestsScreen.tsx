@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { cityCode, upper, weekSummary, whenText } from '@/features/home/homeModel';
 import { km, longDayLabel, money } from '@/features/listings/format';

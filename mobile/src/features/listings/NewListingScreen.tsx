@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { trailerLabel } from '@/features/preferences/texts';
 import { ErrorNote, PrimaryButton, Screen, textStyles } from '@/ui/components';

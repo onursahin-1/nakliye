@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import MapView, { Circle, Marker, Polyline } from 'react-native-maps';
 
+import { Text } from '@/ui/Text';
 import { money } from '@/features/listings/format';
 import { colors } from '@/ui/theme';
 

@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text, TextInput } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { authApi, type VerifyResult } from '@/features/auth/api';
 import { formatPhone } from '@/features/auth/phone';

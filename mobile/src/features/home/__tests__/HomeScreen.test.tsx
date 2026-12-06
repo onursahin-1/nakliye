@@ -49,7 +49,7 @@ describe('HomeScreen', () => {
     await renderWithQuery(<HomeScreen />);
 
     expect(await screen.findByText('1 yeni yük')).toBeTruthy();
-    expect(screen.getByText('Bursa çevresinde · 100 km')).toBeTruthy();
+    expect(screen.getByText('Bursa · 100 km içinde')).toBeTruthy();
     expect(screen.getByText('6,2 km yakında')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Bursa → Ankara/ }));
     expect(router.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/pazar/[id]' }));

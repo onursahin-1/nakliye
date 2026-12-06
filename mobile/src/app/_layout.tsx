@@ -1,8 +1,10 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform } from 'react-native';
 
 import type { QueryClient } from '@tanstack/react-query';
 
@@ -10,7 +12,12 @@ import { createQueryClient } from '@/api/queryClient';
 import { useOfflineSync } from '@/features/matching/useMatching';
 import { usePushNotifications } from '@/features/notifications/push';
 import { useAuthStore } from '@/stores/authStore';
+import { FONT_FILES } from '@/ui/fontFiles';
+import { LaunchScreen } from '@/ui/LaunchScreen';
 import { colors } from '@/ui/theme';
+
+// Sistemin sarı açılış ekranı, aynı görünen LaunchScreen çizilene kadar kalır.
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 /**
  * Oturuma göre hangi ekranların açılabileceği burada belirlenir (Stack.Protected).
@@ -28,6 +35,14 @@ export default function RootLayout() {
   }, [restore]);
 
   const signedIn = status === 'signedIn';
+  // Yazı tipi yüklenemezse (ör. bozuk paket) uygulama sistem yazı tipiyle açılır, bekleyip kalmaz.
+  // Ekranlar yazı tipi gelmeden çizilmez: Android, sonradan yüklenen yazı tipiyle yazıyı yeniden ölçmez.
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  const fontsReady = fontsLoaded || !!fontError;
+
+  useEffect(() => {
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -35,39 +50,47 @@ export default function RootLayout() {
       {/* FR-16: anlık bildirim yalnızca telefonda; web'de expo-notifications'ın bu API'leri yok (H18). */}
       {Platform.OS === 'web' ? null : <PushNotifications />}
       <OfflineSteps />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="belgeler" />
-          <Stack.Screen name="basvuru" />
-          <Stack.Screen name="tercihler" />
-          <Stack.Screen name="belgelerim" />
-          <Stack.Screen name="yeni-ilan" />
-          <Stack.Screen name="ilan/[id]" />
-          <Stack.Screen name="ilan/duzenle/[id]" />
-          <Stack.Screen name="ilan/soforler/[id]" />
-          <Stack.Screen name="pazar/index" />
-          <Stack.Screen name="pazar/[id]" />
-          <Stack.Screen name="taleplerim" />
-          <Stack.Screen name="is/[id]" />
-          <Stack.Screen name="profil/[id]" />
-          <Stack.Screen name="mesajlar/[id]" />
-          <Stack.Screen name="donus/[id]" />
-          <Stack.Screen name="bildirimler" />
-          <Stack.Screen name="hesap" />
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="giris" />
-          <Stack.Screen name="kod" />
-          <Stack.Screen name="rol" />
-        </Stack.Protected>
-      </Stack>
-      {status === 'loading' ? (
-        <View style={styles.splash}>
-          <ActivityIndicator color={colors.accent} />
-        </View>
-      ) : null}
+      {fontsReady ? <RootStack signedIn={signedIn} /> : null}
+      <LaunchScreen ready={fontsReady && status !== 'loading'} fontsReady={fontsReady} />
     </QueryClientProvider>
+  );
+}
+
+/** Ekranlar; oturuma göre açılabilecekler Stack.Protected ile ayrılır. */
+function RootStack({ signedIn }: { signedIn: boolean }) {
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="belgeler" />
+        <Stack.Screen name="basvuru" />
+        <Stack.Screen name="tercihler" />
+        <Stack.Screen name="belgelerim" />
+        <Stack.Screen name="yeni-ilan" />
+        <Stack.Screen name="ilan/[id]" />
+        <Stack.Screen name="ilan/duzenle/[id]" />
+        <Stack.Screen name="ilan/soforler/[id]" />
+        <Stack.Screen name="pazar/index" />
+        <Stack.Screen name="pazar/[id]" />
+        <Stack.Screen name="taleplerim" />
+        <Stack.Screen name="is/[id]" />
+        <Stack.Screen name="profil/[id]" />
+        <Stack.Screen name="mesajlar/[id]" />
+        <Stack.Screen name="donus/[id]" />
+        <Stack.Screen name="bildirimler" />
+        <Stack.Screen name="hesap" />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="giris" />
+        <Stack.Screen name="kod" />
+        <Stack.Screen name="rol" />
+      </Stack.Protected>
+    </Stack>
   );
 }
 
@@ -95,12 +118,3 @@ function useClearCacheOnUserChange(queryClient: QueryClient) {
     previous.current = userId;
   }, [userId, queryClient]);
 }
-
-const styles = StyleSheet.create({
-  splash: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.background,
-  },
-});

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { dateTime } from '@/features/listings/format';
 import { PickError, pickPhoto, takePhoto } from '@/features/onboarding/filePicker';
 import type { PickedFile } from '@/features/onboarding/api';

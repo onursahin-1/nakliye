@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Alert, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text, TextInput } from '@/ui/Text';
 import { ErrorNote, Pill, SecondaryButton } from '@/ui/components';
 import { CameraIcon, CheckIcon, CloseIcon, FileIcon, FolderIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';

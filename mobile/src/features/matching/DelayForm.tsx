@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { dateTime } from '@/features/listings/format';
 import { PrimaryButton, SecondaryButton, TextField } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
