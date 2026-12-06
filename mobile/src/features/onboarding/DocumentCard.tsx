@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   cardDone: { borderColor: colors.successBorder },
-  cardReady: { borderColor: 'rgba(140,198,243,0.45)' },
+  cardReady: { borderColor: 'rgba(47,111,176,0.45)' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   iconBox: {
     width: 36,

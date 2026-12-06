@@ -105,5 +105,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, fontWeight: '700', color: colors.text },
   text: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
   muted: { fontSize: 13, color: colors.textMuted },
-  result: { marginTop: 4, fontSize: 14, fontWeight: '700', color: colors.accent },
+  result: { marginTop: 4, fontSize: 14, fontWeight: '700', color: colors.link },
 });

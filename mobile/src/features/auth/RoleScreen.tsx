@@ -27,7 +27,7 @@ const OPTIONS: RoleOption[] = [
     title: 'Şoförüm',
     description: 'Güzergahıma uygun yük bul, işi al, kazancını komisyoncuya bölüşmeden al.',
     requirements: 'Gerekenler: ehliyet, SRC belgesi, varsa ADR belgesi',
-    icon: <TruckIcon size={28} color={colors.accent} />,
+    icon: <TruckIcon size={28} color={colors.link} />,
     iconBackground: colors.accentSoft,
   },
   {

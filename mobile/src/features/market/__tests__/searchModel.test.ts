@@ -1,6 +1,6 @@
 import type { Province } from '@/features/listings/api';
 import type { DriverFitView, MarketListing } from '@/features/market/api';
-import { defaultSearch, fitLine, nearestDistrict, nearText, placeOf, rangeOf, toParams, unmetText } from '@/features/market/searchModel';
+import { defaultSearch, fitLine, nearestDistrict, nearText, placeOf, rangeOf, searchFromParams, toParams, unmetText } from '@/features/market/searchModel';
 import { sampleMarketDetail, sampleMarketListing, samplePlaces } from '@/test/fetchMock';
 
 // 27 Ekim 2026 Salı 10:00 TSİ
@@ -10,6 +10,12 @@ const listing = (overrides: Record<string, unknown> = {}) => sampleMarketListing
 const driver = sampleMarketDetail().driver as DriverFitView;
 
 describe('yük pazarı arama modeli (UC-03)', () => {
+  it('ana ekrandan gelen yarıçap ve tarih aralığı aramaya taşınır; geçersiz değer varsayılanı bozmaz', () => {
+    expect(searchFromParams({ radius: '100', range: 'today' })).toMatchObject({ radiusKm: 100, range: 'today' });
+    expect(searchFromParams({ radius: '77', range: 'yarın' })).toEqual(defaultSearch());
+    expect(searchFromParams({})).toEqual(defaultSearch());
+  });
+
   it('names the start after the nearest district', () => {
     const district = nearestDistrict(places, { latitude: 40.23, longitude: 28.9 });
 

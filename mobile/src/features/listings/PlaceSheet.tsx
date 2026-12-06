@@ -135,7 +135,7 @@ function PlaceRow({ row, selectedId, onBack, onBrowse, onPick }: RowProps) {
     <Pressable accessibilityRole="button" accessibilityLabel={`${d.name}, ${d.provinceName}`} accessibilityState={{ selected: on }} onPress={() => onPick(d)} style={styles.row}>
       <Text style={[styles.name, on && styles.on]}>{d.name}</Text>
       <Text style={styles.side}>{d.provinceName}</Text>
-      {on ? <CheckIcon size={18} color={colors.accent} /> : null}
+      {on ? <CheckIcon size={18} color={colors.link} /> : null}
     </Pressable>
   );
 }

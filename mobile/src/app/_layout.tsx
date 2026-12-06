@@ -31,7 +31,7 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       {/* FR-16: anlık bildirim yalnızca telefonda; web'de expo-notifications'ın bu API'leri yok (H18). */}
       {Platform.OS === 'web' ? null : <PushNotifications />}
       <OfflineSteps />
@@ -54,6 +54,7 @@ export default function RootLayout() {
           <Stack.Screen name="mesajlar/[id]" />
           <Stack.Screen name="donus/[id]" />
           <Stack.Screen name="bildirimler" />
+          <Stack.Screen name="hesap" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="giris" />

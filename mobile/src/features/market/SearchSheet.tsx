@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   choiceTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
-  on: { borderColor: colors.accent, backgroundColor: 'rgba(245,165,36,0.12)' },
+  on: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   onText: { color: colors.link },
   off: { opacity: 0.5 },
   chips: { flexDirection: 'row', gap: 6 },

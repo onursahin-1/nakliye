@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     gap: 10,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
-    backgroundColor: '#16191E',
+    backgroundColor: colors.surfaceRaised,
   },
   sheetTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   sheetText: { fontSize: 14, lineHeight: 20, color: colors.textMuted },

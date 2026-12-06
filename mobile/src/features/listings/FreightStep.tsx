@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   bar: { gap: 8 },
   track: { height: 22 },
   rail: { position: 'absolute', left: 0, right: 0, top: 7, height: 8, borderRadius: 4, backgroundColor: colors.surfaceRaised },
-  range: { position: 'absolute', left: '25%', width: '50%', top: 7, height: 8, borderRadius: 4, backgroundColor: 'rgba(92,201,138,0.5)' },
+  range: { position: 'absolute', left: '25%', width: '50%', top: 7, height: 8, borderRadius: 4, backgroundColor: colors.successBorder },
   marker: { position: 'absolute', top: 0, width: 4, height: 22, marginLeft: -2, borderRadius: 2, backgroundColor: colors.accent },
   barLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   verdict: { fontSize: 13, fontWeight: '600' },

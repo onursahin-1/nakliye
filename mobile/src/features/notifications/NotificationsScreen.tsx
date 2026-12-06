@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   empty: { marginTop: 32, alignItems: 'center', gap: 12, paddingHorizontal: 12 },
   muted: { fontSize: 15, lineHeight: 21, color: colors.textMuted, textAlign: 'center' },
   readAll: { alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center' },
-  readAllText: { fontSize: 14, fontWeight: '600', color: colors.accent },
+  readAllText: { fontSize: 14, fontWeight: '600', color: colors.link },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

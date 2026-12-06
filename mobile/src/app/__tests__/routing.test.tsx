@@ -92,20 +92,21 @@ describe('oturuma göre yönlendirme', () => {
       ],
       'GET /health/ready': { status: 200, body: 'Healthy' },
       'GET /me/listings': { status: 200, body: [] },
+      'GET /me/jobs': { status: 200, body: [] },
       'POST /auth/logout': { status: 204 },
     });
     await renderRouter(routes, { initialUrl: '/giris' });
     await screen.findByText('Telefon numaran');
 
     await act(() => useAuthStore.getState().setSession({ ...sampleSession('d'), user: driver }));
-    expect(await screen.findByText('Yük tercihlerim')).toBeTruthy();
+    expect(await screen.findByText('Sana yakın')).toBeTruthy();
 
     await act(() => useAuthStore.getState().signOut());
     await screen.findByText('Telefon numaran');
     await act(() => useAuthStore.getState().setSession({ ...sampleSession('s'), user: shipper }));
 
     expect(await screen.findByText('İLANLARIM')).toBeTruthy();
-    expect(screen.queryByText('Yük tercihlerim')).toBeNull();
+    expect(screen.queryByText('Sana yakın')).toBeNull();
     expect(useAuthStore.getState().user?.role).toBe('shipper');
   });
 });
