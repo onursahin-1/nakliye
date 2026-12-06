@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nakliye — tasarım önerileri 1, 2, 5</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#f2f1ed}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;padding:8px;background:#111}
+nav button{flex:1;min-height:44px;border:0;border-radius:10px;background:#2a2a2a;color:#ddd;font-weight:600;font-size:15px;font-family:inherit}
+nav button.on{background:#F5A524;color:#111}
+.frame{display:none;width:100%;height:100vh;border:0}
+.frame.on{display:block}
+</style>
+</head>
+<body>
+<nav><button data-i="0" class="on">1 · Sade</button><button data-i="1">2 · Harita</button><button data-i="2">5 · Sıcak</button></nav>
+<iframe id="d0" class="frame on" title="1 · Sade" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;tr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Nakliye — Sade İsviçre maketi&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --paper:#FAFAF7; --ink:#111111; --ink2:#4A4A46; --line:#D9D8D2; --line2:#111111;
+  --accent:#F5A524; --muted:#EFEEE8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9E8E2;color:var(--ink);font-family:-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.4}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:&quot;tnum&quot;}
+a{color:inherit}
+button,input,label{font:inherit;color:inherit}
+
+/* Sayfa üstü */
+.intro{max-width:880px;margin:0 auto;padding:56px 24px 8px}
+.intro .tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);border-top:3px solid var(--accent);padding-top:10px;display:inline-block}
+.intro h1{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:14px 0 18px}
+.intro p{font-size:16px;color:var(--ink2);max-width:62ch;margin-bottom:12px}
+.intro p.why{color:var(--ink);border-left:3px solid var(--accent);padding-left:14px;margin-top:18px}
+.stage{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start;padding:40px 16px 72px}
+.cap{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:10px}
+
+/* Telefon */
+.phone{width:390px;height:844px;background:var(--paper);border:1px solid var(--ink);border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;flex:none}
+.status{height:44px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 24px 6px;font-size:13px;font-weight:600}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.scroll::-webkit-scrollbar{width:0}
+
+/* Ekran 1 */
+.s1{padding:8px 24px 24px;display:flex;flex-direction:column;min-height:100%}
+.brand{display:flex;align-items:center;gap:10px;height:44px}
+.brand svg{width:34px;height:34px}
+.brand b{font-size:22px;letter-spacing:-.03em;font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:28px}
+.steps i{height:4px;background:var(--line);display:block}
+.steps i.on{background:var(--accent)}
+.stepl{font-size:12px;color:var(--ink2);margin-top:8px;display:flex;justify-content:space-between}
+.stepl b{color:var(--ink)}
+h2.title{font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:800;margin-top:44px}
+.lead{font-size:16px;color:var(--ink2);margin-top:14px}
+.field{margin-top:36px}
+.field label.l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:6px}
+.phone-in{display:flex;align-items:stretch;border-bottom:2px solid var(--ink);min-height:56px}
+.phone-in .pre{display:flex;align-items:center;padding-right:14px;margin-right:14px;border-right:1px solid var(--line);font-size:22px;font-weight:600}
+.phone-in input{flex:1;min-width:0;border:0;background:transparent;font-size:22px;font-weight:600;letter-spacing:.02em;outline:0;min-height:44px}
+.phone-in input::placeholder{color:#8A8984;font-weight:400}
+.phone-in:focus-within{border-bottom-color:var(--accent);box-shadow:0 2px 0 var(--accent)}
+.help{font-size:13px;color:var(--ink2);margin-top:8px}
+.trust{display:flex;gap:12px;align-items:flex-start;margin-top:28px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}
+.trust svg{flex:none;width:20px;height:20px;margin-top:1px}
+.spacer{flex:1;min-height:20px}
+.btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;padding:0 20px;background:var(--accent);color:var(--ink);border:0;font-size:17px;font-weight:700;cursor:pointer;border-radius:0}
+.btn:focus-visible,.seg label:focus-within,a:focus-visible,.tab:focus-visible,.edit:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn svg{width:22px;height:22px}
+.legal{font-size:12px;color:var(--ink2);margin-top:14px;text-align:left}
+.legal a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px;display:inline-block;min-height:24px}
+
+/* Ekran 2 */
+.top{padding:4px 24px 0}
+.top .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.sum{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:6px}
+.sum h3{font-size:22px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+.sum small{display:block;font-size:14px;color:var(--ink2);font-weight:400;letter-spacing:0;margin-top:4px}
+.edit{flex:none;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 10px;border:1px solid var(--ink);background:transparent;font-size:14px;font-weight:600;cursor:pointer}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--ink)}
+.seg{display:flex;border:1px solid var(--ink)}
+.seg label{min-width:64px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--ink);color:var(--paper)}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:44px;height:44px}
+.sw .t{width:44px;height:24px;border:2px solid var(--ink);position:relative;flex:none;background:transparent}
+.sw .t::after{content:&quot;&quot;;position:absolute;top:2px;left:2px;width:16px;height:16px;background:var(--ink)}
+.sw input:checked + .t{background:var(--accent)}
+.sw input:checked + .t::after{left:22px}
+.sw input:focus-visible + .t{outline:3px solid var(--ink);outline-offset:2px}
+.sw span.lbl{line-height:1.15}
+.count{display:flex;justify-content:space-between;align-items:baseline;padding:12px 24px 8px;font-size:13px;color:var(--ink2)}
+.count b{font-size:13px;color:var(--ink)}
+.list{padding:0 24px 16px;list-style:none}
+.job{padding:18px 0 18px;border-top:1px solid var(--ink);display:grid;grid-template-columns:1fr auto;column-gap:12px}
+.job .idx{grid-column:1/-1;font-size:12px;color:var(--ink2);display:flex;justify-content:space-between;margin-bottom:6px}
+.job .idx em{font-style:normal;background:var(--accent);color:var(--ink);padding:1px 6px;font-weight:600}
+.route{font-size:21px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.route .ar{font-weight:400;padding:0 3px}
+.dist{font-size:13px;color:var(--ink2);margin-top:3px}
+.pay{text-align:right}
+.pay .amt{font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.pay .per{font-size:13px;color:var(--ink2);margin-top:3px}
+.pay .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-bottom:2px}
+.meta{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border-top:1px solid var(--line)}
+.meta div{padding:8px 0 0}
+.meta dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.meta dd{font-size:14px;font-weight:600;margin-top:1px}
+.firm{grid-column:1/-1;margin-top:12px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.firm b{color:var(--ink);font-weight:600}
+.job.off{opacity:1}
+.job.off .route,.job.off .amt,.job.off .meta dd,.job.off .dist,.job.off .per{color:#6E6D68}
+.job.off .route,.job.off .amt{font-weight:600}
+.job.off .meta dd{font-weight:500}
+.job.off .idx em{background:transparent;border:1px solid var(--ink2);color:var(--ink2)}
+.job.off .why{grid-column:1/-1;margin-top:12px;padding:10px 12px;background:var(--muted);border-left:3px solid var(--ink);font-size:13px;color:var(--ink)}
+.job.off .why b{font-weight:700}
+.job a.hit{grid-column:1/-1;display:none}
+
+/* Alt gezinme */
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--ink);background:var(--paper);padding-bottom:14px}
+.tab{min-height:56px;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--ink2);text-decoration:none;position:relative}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--ink);font-weight:700}
+.tab.on::before{content:&quot;&quot;;position:absolute;top:-1px;left:18%;right:18%;height:4px;background:var(--accent)}
+
+/* Ekran 3 ve 4 */
+.stage{max-width:900px;margin:0 auto}
+.scroll &gt; *{flex-shrink:0}
+.bar{display:flex;align-items:center;gap:8px;padding:0 12px 0 12px;min-height:52px;flex:none}
+.back{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer}
+.back svg{width:24px;height:24px}
+.bar .bt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.d{padding:0 24px 20px}
+.d h3.big{font-size:32px;line-height:1.05;letter-spacing:-.03em;font-weight:800}
+.d .sub{font-size:15px;color:var(--ink2);margin-top:6px}
+.sec{margin-top:22px;border-top:1px solid var(--ink);padding-top:10px}
+.sec h4{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:78px 1fr;gap:4px 12px;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kv:last-of-type{border-bottom:0}
+.kv span:first-child{color:var(--ink2);font-size:13px;padding-top:2px}
+.kv b{font-weight:600}
+.note{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;background:var(--muted);font-size:13px}
+.note svg{flex:none;width:18px;height:18px;margin-top:1px}
+.money{display:grid;grid-template-columns:1fr auto;font-size:15px}
+.money &gt; *{padding:8px 0;border-bottom:1px solid var(--line)}
+.money .r{text-align:right}
+.money .tot{border-bottom:0;border-top:2px solid var(--ink);padding-top:12px}
+.money .tot.l{font-weight:700;align-self:end}
+.money .tot.r{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.money .tot.r small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--ink2);margin-top:4px}
+.chk{list-style:none}
+.chk li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.chk li:last-child{border-bottom:0}
+.chk svg{flex:none;width:18px;height:18px;margin-top:1px}
+.ret{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-height:56px;text-decoration:none}
+.ret:last-child{border-bottom:0}
+.ret b{font-size:16px;font-weight:700}
+.ret span{font-size:13px;color:var(--ink2)}
+.ret .p{grid-row:1/3;grid-column:2;font-size:18px;font-weight:800;color:var(--ink)}
+.cta{flex:none;border-top:1px solid var(--ink);padding:12px 24px 22px;background:var(--paper)}
+.cta p{font-size:12px;color:var(--ink2);margin-top:8px;text-align:center}
+.btn2{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:8px;background:transparent;border:1px solid var(--ink);font-size:15px;font-weight:600;cursor:pointer;border-radius:0}
+.tl{list-style:none;position:relative}
+.tl li{display:grid;grid-template-columns:28px 1fr auto;gap:0 10px;align-items:start;padding:0 0 14px;position:relative;font-size:15px;min-height:36px}
+.tl li::before{content:&quot;&quot;;position:absolute;left:11px;top:24px;bottom:-2px;width:2px;background:var(--line)}
+.tl li.done::before{background:var(--ink)}
+.tl li:last-child::before{display:none}
+.tl .dot{width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--paper)}
+.tl .done .dot{background:var(--ink)}
+.tl .now .dot{background:var(--accent);box-shadow:0 0 0 4px var(--paper),0 0 0 6px var(--accent)}
+.tl .now .dot i{width:8px;height:8px;border-radius:50%;background:var(--ink);display:block}
+.tl .next{color:var(--ink2)}
+.tl .next .dot{border-color:#8A8984}
+.tl .dot svg{width:12px;height:12px}
+.tl .t{font-size:13px;color:var(--ink2)}
+.tl .now b{font-weight:800}
+.tl .ph{font-size:12px;color:var(--ink2);display:block}
+.addr{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.addr small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);grid-column:1/-1}
+.addr b{font-size:15px;font-weight:600}
+.ic{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);background:transparent;font-size:13px;font-weight:600;gap:6px;padding:0 10px;cursor:pointer;text-decoration:none}
+.ic svg{width:18px;height:18px}
+.contact{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.contact b{font-size:16px;display:block}
+.contact span{font-size:13px;color:var(--ink2)}
+.escrow{margin-top:22px;padding:14px;border:2px solid var(--accent);display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.escrow .a{font-size:26px;font-weight:800;letter-spacing:-.03em;grid-row:1/3;grid-column:2}
+.escrow b{font-size:14px}
+.escrow span{font-size:13px;color:var(--ink2)}
+
+@media (max-width:480px){
+  .phone{width:100%;max-width:390px;border-radius:28px}
+  .intro h1{font-size:30px}
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;header class=&quot;intro&quot;&gt;
+  &lt;span class=&quot;tag&quot;&gt;Tasarım önerisi 01&lt;/span&gt;
+  &lt;h1&gt;Sade İsviçre — tipografi öncelikli&lt;/h1&gt;
+  &lt;p&gt;Süs yok: gölge, gradyan ve dolgu kartlar yerine ince çizgiler, ızgara ve büyük, kararlı bir yazı hiyerarşisi var. Siyah metin, tek vurgu rengi olan turuncu; turuncu yalnızca “şu an buradasın” ve “buna bas” anlarında kullanılır.&lt;/p&gt;
+  &lt;p&gt;Rakamlar tabular hizalıdır; tutarlar ve kilometreler alt alta okunduğunda kendiliğinden bir tablo gibi karşılaştırılır.&lt;/p&gt;
+  &lt;p class=&quot;why&quot;&gt;&lt;b&gt;Şoför için neden işe yarar:&lt;/b&gt; Direksiyon molasında, güneş altında, tek elle bakılan bir ekranda en önemli iki bilgi — güzergah ve cebe geçecek tutar — kartın en büyük iki öğesi. Gerisi küçük ve sütunlu, bu yüzden dört ilanı gözle taramak saniyeler sürer.&lt;/p&gt;
+&lt;/header&gt;
+
+&lt;main class=&quot;stage&quot;&gt;
+
+&lt;!-- EKRAN 1 --&gt;
+&lt;section aria-label=&quot;Ekran 1: Giriş, telefon numarası&quot;&gt;
+  &lt;div class=&quot;cap&quot;&gt;Ekran 1 — Giriş&lt;/div&gt;
+  &lt;div class=&quot;phone&quot;&gt;
+    &lt;div class=&quot;status num&quot;&gt;&lt;span&gt;09:41&lt;/span&gt;&lt;span&gt;5G ▪▪▪&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;scroll&quot;&gt;
+      &lt;form class=&quot;s1&quot; onsubmit=&quot;return false&quot;&gt;
+        &lt;div class=&quot;brand&quot;&gt;
+          &lt;svg viewBox=&quot;0 0 34 34&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;rect x=&quot;2&quot; y=&quot;8&quot; width=&quot;17&quot; height=&quot;14&quot; fill=&quot;#F5A524&quot;/&gt;
+            &lt;path d=&quot;M19 12h7l5 5v5H19z&quot;/&gt;
+            &lt;circle cx=&quot;9&quot; cy=&quot;25&quot; r=&quot;3&quot; fill=&quot;#FAFAF7&quot;/&gt;&lt;circle cx=&quot;25&quot; cy=&quot;25&quot; r=&quot;3&quot; fill=&quot;#FAFAF7&quot;/&gt;
+          &lt;/svg&gt;
+          &lt;b&gt;Nakliye&lt;/b&gt;
+        &lt;/div&gt;
+
+        &lt;div role=&quot;progressbar&quot; aria-valuemin=&quot;1&quot; aria-valuemax=&quot;4&quot; aria-valuenow=&quot;1&quot; aria-label=&quot;Adım 1 / 4&quot;&gt;
+          &lt;div class=&quot;steps&quot;&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+          &lt;div class=&quot;stepl num&quot;&gt;&lt;b&gt;1 / 4&lt;/b&gt;&lt;span&gt;Telefon&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;h2 class=&quot;title&quot;&gt;Telefon numaran&lt;/h2&gt;
+        &lt;p class=&quot;lead&quot;&gt;Bu numaraya tek kullanımlık bir kod göndereceğiz. Şifre yok; her girişte yeni kod gelir.&lt;/p&gt;
+
+        &lt;div class=&quot;field&quot;&gt;
+          &lt;label class=&quot;l&quot; for=&quot;tel&quot;&gt;Cep telefonu&lt;/label&gt;
+          &lt;div class=&quot;phone-in&quot;&gt;
+            &lt;span class=&quot;pre num&quot;&gt;+90&lt;/span&gt;
+            &lt;input id=&quot;tel&quot; class=&quot;num&quot; type=&quot;tel&quot; inputmode=&quot;numeric&quot; autocomplete=&quot;tel-national&quot; placeholder=&quot;5XX XXX XX XX&quot; aria-describedby=&quot;h1&quot;&gt;
+          &lt;/div&gt;
+          &lt;p class=&quot;help&quot; id=&quot;h1&quot;&gt;Başında 0 olmadan yaz, ör. 532 123 45 67.&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;trust&quot;&gt;
+          &lt;svg viewBox=&quot;0 0 20 20&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;9&quot; width=&quot;12&quot; height=&quot;9&quot;/&gt;&lt;path d=&quot;M6.5 9V6a3.5 3.5 0 017 0v3&quot;/&gt;&lt;/svg&gt;
+          &lt;span&gt;Numaran, bir işte eşleşene kadar karşı tarafa gösterilmez.&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;spacer&quot;&gt;&lt;/div&gt;
+
+        &lt;button class=&quot;btn&quot; type=&quot;submit&quot;&gt;Kodu gönder
+          &lt;svg viewBox=&quot;0 0 22 22&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 11h15M12 5l6 6-6 6&quot;/&gt;&lt;/svg&gt;
+        &lt;/button&gt;
+        &lt;p class=&quot;legal&quot;&gt;Devam ederek &lt;a href=&quot;#&quot;&gt;Kullanım Koşulları&lt;/a&gt;&#x27;nı ve &lt;a href=&quot;#&quot;&gt;KVKK Aydınlatma Metni&lt;/a&gt;&#x27;ni kabul etmiş olursun.&lt;/p&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- EKRAN 2 --&gt;
+&lt;section aria-label=&quot;Ekran 2: Şoför, yük ara sonuçları&quot;&gt;
+  &lt;div class=&quot;cap&quot;&gt;Ekran 2 — Şoför · Yük ara&lt;/div&gt;
+  &lt;div class=&quot;phone&quot;&gt;
+    &lt;div class=&quot;status num&quot;&gt;&lt;span&gt;09:41&lt;/span&gt;&lt;span&gt;5G ▪▪▪&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;scroll&quot;&gt;
+      &lt;div class=&quot;top&quot;&gt;
+        &lt;div class=&quot;eyebrow&quot;&gt;Yük ara&lt;/div&gt;
+        &lt;div class=&quot;sum&quot;&gt;
+          &lt;h3&gt;Bursa, Nilüfer çevresi&lt;small class=&quot;num&quot;&gt;100 km · Yarın&lt;/small&gt;&lt;/h3&gt;
+          &lt;button class=&quot;edit&quot; type=&quot;button&quot; aria-label=&quot;Aramayı düzenle&quot;&gt;Düzenle&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;ctl&quot;&gt;
+          &lt;div class=&quot;seg&quot; role=&quot;radiogroup&quot; aria-label=&quot;Görünüm&quot;&gt;
+            &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;v&quot; checked&gt;Liste&lt;/label&gt;
+            &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;v&quot;&gt;Harita&lt;/label&gt;
+          &lt;/div&gt;
+          &lt;label class=&quot;sw&quot;&gt;&lt;input type=&quot;checkbox&quot; checked&gt;&lt;span class=&quot;t&quot;&gt;&lt;/span&gt;&lt;span class=&quot;lbl&quot;&gt;Tercihlerime&lt;br&gt;uygun&lt;/span&gt;&lt;/label&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;count num&quot;&gt;&lt;b&gt;4 ilan&lt;/b&gt;&lt;span&gt;En yakın önce&lt;/span&gt;&lt;/div&gt;
+
+      &lt;ul class=&quot;list&quot;&gt;
+        &lt;li class=&quot;job&quot;&gt;
+          &lt;div class=&quot;idx num&quot;&gt;&lt;span&gt;01 · &lt;em&gt;12 km yakında&lt;/em&gt;&lt;/span&gt;&lt;span&gt;Yarın 08:00–12:00&lt;/span&gt;&lt;/div&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;route&quot;&gt;Bursa&lt;span class=&quot;ar&quot;&gt;→&lt;/span&gt;Ankara&lt;/div&gt;
+            &lt;div class=&quot;dist&quot;&gt;Nilüfer → Sincan&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;pay&quot;&gt;&lt;div class=&quot;lbl&quot;&gt;Sana geçecek&lt;/div&gt;&lt;div class=&quot;amt num&quot;&gt;17.945 ₺&lt;/div&gt;&lt;div class=&quot;per num&quot;&gt;47 ₺/km&lt;/div&gt;&lt;/div&gt;
+          &lt;dl class=&quot;meta&quot;&gt;
+            &lt;div&gt;&lt;dt&gt;Mesafe&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;382 km&lt;/dd&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Yük&lt;/dt&gt;&lt;dd&gt;Kuru gıda&lt;/dd&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Tonaj · Dorse&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;18 t · Tenteli&lt;/dd&gt;&lt;/div&gt;
+          &lt;/dl&gt;
+          &lt;div class=&quot;firm&quot;&gt;&lt;b&gt;Kuzey Lojistik Ltd. Şti.&lt;/b&gt;&lt;span class=&quot;num&quot;&gt;★ 4,8 (23)&lt;/span&gt;&lt;/div&gt;
+        &lt;/li&gt;
+
+        &lt;li class=&quot;job&quot;&gt;
+          &lt;div class=&quot;idx num&quot;&gt;&lt;span&gt;02 · &lt;em&gt;28 km yakında&lt;/em&gt;&lt;/span&gt;&lt;span&gt;Bugün 14:00–18:00&lt;/span&gt;&lt;/div&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;route&quot;&gt;Kocaeli&lt;span class=&quot;ar&quot;&gt;→&lt;/span&gt;Eskişehir&lt;/div&gt;
+            &lt;div class=&quot;dist&quot;&gt;Gebze → Tepebaşı&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;pay&quot;&gt;&lt;div class=&quot;lbl&quot;&gt;Sana geçecek&lt;/div&gt;&lt;div class=&quot;amt num&quot;&gt;12.610 ₺&lt;/div&gt;&lt;div class=&quot;per num&quot;&gt;52 ₺/km&lt;/div&gt;&lt;/div&gt;
+          &lt;dl class=&quot;meta&quot;&gt;
+            &lt;div&gt;&lt;dt&gt;Mesafe&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;243 km&lt;/dd&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Yük&lt;/dt&gt;&lt;dd&gt;Paletli yük&lt;/dd&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Tonaj · Dorse&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;22 t · Tenteli&lt;/dd&gt;&lt;/div&gt;
+          &lt;/dl&gt;
+          &lt;div class=&quot;firm&quot;&gt;&lt;b&gt;Marmara Ambalaj A.Ş.&lt;/b&gt;&lt;span class=&quot;num&quot;&gt;★ 4,6 (9)&lt;/span&gt;&lt;/div&gt;
+        &lt;/li&gt;
+
+        &lt;li class=&quot;job&quot;&gt;
+          &lt;div class=&quot;idx num&quot;&gt;&lt;span&gt;03 · &lt;em&gt;41 km yakında&lt;/em&gt;&lt;/span&gt;&lt;span&gt;Cuma 07:00–11:00&lt;/span&gt;&lt;/div&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;route&quot;&gt;Bursa&lt;span class=&quot;ar&quot;&gt;→&lt;/span&gt;Konya&lt;/div&gt;
+            &lt;div class=&quot;dist&quot;&gt;İnegöl → Selçuklu&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;pay&quot;&gt;&lt;div class=&quot;lbl&quot;&gt;Sana geçecek&lt;/div&gt;&lt;div class=&quot;amt num&quot;&gt;21.300 ₺&lt;/div&gt;&lt;div class=&quot;per num&quot;&gt;45 ₺/km&lt;/div&gt;&lt;/div&gt;
+          &lt;dl class=&quot;meta&quot;&gt;
+            &lt;div&gt;&lt;dt&gt;Mesafe&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;473 km&lt;/dd&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Yük&lt;/dt&gt;&lt;dd&gt;Mobilya&lt;/dd&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Tonaj · Dorse&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;12 t · Kapalı kasa&lt;/dd&gt;&lt;/div&gt;
+          &lt;/dl&gt;
+          &lt;div class=&quot;firm&quot;&gt;&lt;b&gt;Anadolu Mobilya&lt;/b&gt;&lt;span&gt;Henüz puan yok&lt;/span&gt;&lt;/div&gt;
+        &lt;/li&gt;
+
+        &lt;li class=&quot;job off&quot; aria-label=&quot;Sana uymayan ilan&quot;&gt;
+          &lt;div class=&quot;idx num&quot;&gt;&lt;span&gt;04 · &lt;em&gt;64 km yakında&lt;/em&gt;&lt;/span&gt;&lt;span&gt;Perşembe 06:00–10:00&lt;/span&gt;&lt;/div&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;route&quot;&gt;İstanbul&lt;span class=&quot;ar&quot;&gt;→&lt;/span&gt;İzmir&lt;/div&gt;
+            &lt;div class=&quot;dist&quot;&gt;Tuzla → Kemalpaşa&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;pay&quot;&gt;&lt;div class=&quot;lbl&quot;&gt;Sana geçecek&lt;/div&gt;&lt;div class=&quot;amt num&quot;&gt;24.150 ₺&lt;/div&gt;&lt;div class=&quot;per num&quot;&gt;42 ₺/km&lt;/div&gt;&lt;/div&gt;
+          &lt;dl class=&quot;meta&quot;&gt;
+            &lt;div&gt;&lt;dt&gt;Mesafe&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;575 km&lt;/dd&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Yük&lt;/dt&gt;&lt;dd&gt;Soğuk zincir&lt;/dd&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Tonaj · Dorse&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;20 t · Frigorifik&lt;/dd&gt;&lt;/div&gt;
+          &lt;/dl&gt;
+          &lt;div class=&quot;firm&quot;&gt;&lt;b&gt;Ege Gıda&lt;/b&gt;&lt;span&gt;Puan bilgisi yok&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;why&quot;&gt;&lt;b&gt;Uymuyor:&lt;/b&gt; Frigorifik dorse gerekiyor (sende Tenteli)&lt;/div&gt;
+        &lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+
+    &lt;nav class=&quot;nav&quot; aria-label=&quot;Ana gezinme&quot;&gt;
+      &lt;a class=&quot;tab&quot; href=&quot;#&quot;&gt;&lt;svg viewBox=&quot;0 0 22 22&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 10l8-6 8 6v8H3z&quot;/&gt;&lt;/svg&gt;Ana sayfa&lt;/a&gt;
+      &lt;a class=&quot;tab on&quot; href=&quot;#&quot; aria-current=&quot;page&quot;&gt;&lt;svg viewBox=&quot;0 0 22 22&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;9.5&quot; cy=&quot;9.5&quot; r=&quot;5.5&quot;/&gt;&lt;path d=&quot;M14 14l5 5&quot;/&gt;&lt;/svg&gt;Yük ara&lt;/a&gt;
+      &lt;a class=&quot;tab&quot; href=&quot;#&quot;&gt;&lt;svg viewBox=&quot;0 0 22 22&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;4&quot; width=&quot;14&quot; height=&quot;15&quot;/&gt;&lt;path d=&quot;M8 9h6M8 13h6&quot;/&gt;&lt;/svg&gt;İşlerim&lt;/a&gt;
+      &lt;a class=&quot;tab&quot; href=&quot;#&quot;&gt;&lt;svg viewBox=&quot;0 0 22 22&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 17V10a6 6 0 0112 0v7zM9 19h4&quot;/&gt;&lt;/svg&gt;Bildirimler&lt;/a&gt;
+      &lt;a class=&quot;tab&quot; href=&quot;#&quot;&gt;&lt;svg viewBox=&quot;0 0 22 22&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;8&quot; r=&quot;3.5&quot;/&gt;&lt;path d=&quot;M4 19c1-4 4-5 7-5s6 1 7 5&quot;/&gt;&lt;/svg&gt;Profil&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- EKRAN 3 --&gt;
+&lt;section aria-label=&quot;Ekran 3: Şoför, ilan detayı&quot;&gt;
+  &lt;div class=&quot;cap&quot;&gt;Ekran 3 — Şoför · İlan detayı&lt;/div&gt;
+  &lt;div class=&quot;phone&quot;&gt;
+    &lt;div class=&quot;status num&quot;&gt;&lt;span&gt;09:41&lt;/span&gt;&lt;span&gt;5G ▪▪▪&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bar&quot;&gt;
+      &lt;button class=&quot;back&quot; type=&quot;button&quot; aria-label=&quot;Geri&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M20 12H5M11 6l-6 6 6 6&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class=&quot;bt&quot;&gt;İlan detayı&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;scroll&quot;&gt;&lt;div class=&quot;d&quot;&gt;
+      &lt;h3 class=&quot;big&quot;&gt;Bursa&lt;br&gt;→ Ankara&lt;/h3&gt;
+      &lt;p class=&quot;sub num&quot;&gt;Nilüfer → Sincan · 382 km (karayolu)&lt;/p&gt;
+
+      &lt;div class=&quot;sec&quot;&gt;&lt;h4&gt;Program ve adres&lt;/h4&gt;
+        &lt;div class=&quot;kv&quot;&gt;&lt;span&gt;Yükleme&lt;/span&gt;&lt;b class=&quot;num&quot;&gt;Yarın 08:00–12:00&lt;br&gt;&lt;span style=&quot;font-weight:400;color:var(--ink2);font-size:14px&quot;&gt;Nilüfer, Bursa&lt;/span&gt;&lt;/b&gt;&lt;/div&gt;
+        &lt;div class=&quot;kv&quot;&gt;&lt;span&gt;Teslim&lt;/span&gt;&lt;b class=&quot;num&quot;&gt;Cuma 05:00–14:00&lt;br&gt;&lt;span style=&quot;font-weight:400;color:var(--ink2);font-size:14px&quot;&gt;Sincan, Ankara&lt;/span&gt;&lt;/b&gt;&lt;/div&gt;
+        &lt;div class=&quot;note&quot;&gt;&lt;svg viewBox=&quot;0 0 20 20&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;9&quot; width=&quot;12&quot; height=&quot;9&quot;/&gt;&lt;path d=&quot;M6.5 9V6a3.5 3.5 0 017 0v3&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Açık adres ve işverenin telefonu işi aldıktan sonra açılır.&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;sec&quot;&gt;&lt;h4&gt;Para dökümü&lt;/h4&gt;
+        &lt;div class=&quot;money num&quot;&gt;
+          &lt;span&gt;Navlun&lt;/span&gt;&lt;span class=&quot;r&quot;&gt;18.500 ₺&lt;/span&gt;
+          &lt;span&gt;Platform payı (%3)&lt;/span&gt;&lt;span class=&quot;r&quot;&gt;−555 ₺&lt;/span&gt;
+          &lt;span class=&quot;tot l&quot;&gt;Sana geçecek&lt;/span&gt;&lt;span class=&quot;tot r&quot;&gt;17.945 ₺&lt;small&gt;47 ₺/km&lt;/small&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;note&quot;&gt;&lt;svg viewBox=&quot;0 0 20 20&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M10 2l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V5z&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Ödeme teslim onayına kadar emanette tutulur.&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;sec&quot;&gt;&lt;h4&gt;Yük&lt;/h4&gt;
+        &lt;div class=&quot;kv&quot;&gt;&lt;span&gt;Cins&lt;/span&gt;&lt;b&gt;Kuru gıda&lt;/b&gt;&lt;/div&gt;
+        &lt;div class=&quot;kv&quot;&gt;&lt;span&gt;Ağırlık&lt;/span&gt;&lt;b class=&quot;num&quot;&gt;18 t · 33 palet&lt;/b&gt;&lt;/div&gt;
+        &lt;div class=&quot;kv&quot;&gt;&lt;span&gt;Dorse&lt;/span&gt;&lt;b&gt;Tenteli&lt;/b&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;sec&quot;&gt;&lt;h4&gt;Sana uygun mu?&lt;/h4&gt;
+        &lt;ul class=&quot;chk&quot;&gt;
+          &lt;li&gt;&lt;svg viewBox=&quot;0 0 18 18&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2.2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 9.5l4 4 8-9&quot;/&gt;&lt;/svg&gt;Dorse uyuyor (Tenteli)&lt;/li&gt;
+          &lt;li&gt;&lt;svg viewBox=&quot;0 0 18 18&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2.2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 9.5l4 4 8-9&quot;/&gt;&lt;/svg&gt;Yük türü tercihlerinde&lt;/li&gt;
+          &lt;li&gt;&lt;svg viewBox=&quot;0 0 18 18&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2.2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 9.5l4 4 8-9&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;num&quot;&gt;18 t ≤ aracının 26 t kapasitesi&lt;/span&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;svg viewBox=&quot;0 0 18 18&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2.2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 9.5l4 4 8-9&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;num&quot;&gt;382 km ≤ en fazla 1.000 km&lt;/span&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;svg viewBox=&quot;0 0 18 18&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2.2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 9.5l4 4 8-9&quot;/&gt;&lt;/svg&gt;Bölge: Marmara → İç Anadolu&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;sec&quot;&gt;&lt;h4&gt;İşveren&lt;/h4&gt;
+        &lt;div style=&quot;font-size:18px;font-weight:700&quot;&gt;Kuzey Lojistik Ltd. Şti.&lt;/div&gt;
+        &lt;div class=&quot;num&quot; style=&quot;font-size:14px;color:var(--ink2);margin-top:3px&quot;&gt;★ 4,8 (23 değerlendirme) · 41 tamamlanan iş&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;sec&quot;&gt;&lt;h4&gt;Ankara&#x27;dan dönüşte 2 yük var&lt;/h4&gt;
+        &lt;a class=&quot;ret&quot; href=&quot;#&quot;&gt;&lt;b&gt;Ankara → Bursa&lt;/b&gt;&lt;span&gt;Cumartesi&lt;/span&gt;&lt;span class=&quot;p num&quot;&gt;15.200 ₺&lt;/span&gt;&lt;/a&gt;
+        &lt;a class=&quot;ret&quot; href=&quot;#&quot;&gt;&lt;b&gt;Ankara → Kocaeli&lt;/b&gt;&lt;span&gt;Cumartesi&lt;/span&gt;&lt;span class=&quot;p num&quot;&gt;16.800 ₺&lt;/span&gt;&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;cta&quot;&gt;
+      &lt;button class=&quot;btn&quot; type=&quot;button&quot;&gt;İşi al
+        &lt;svg viewBox=&quot;0 0 22 22&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 11h15M12 5l6 6-6 6&quot;/&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;p&gt;Talebin işverene gider; 2 saat içinde yanıtlanır.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- EKRAN 4 --&gt;
+&lt;section aria-label=&quot;Ekran 4: Şoför, aktif iş&quot;&gt;
+  &lt;div class=&quot;cap&quot;&gt;Ekran 4 — Şoför · Aktif iş&lt;/div&gt;
+  &lt;div class=&quot;phone&quot;&gt;
+    &lt;div class=&quot;status num&quot;&gt;&lt;span&gt;09:41&lt;/span&gt;&lt;span&gt;5G ▪▪▪&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bar&quot;&gt;
+      &lt;button class=&quot;back&quot; type=&quot;button&quot; aria-label=&quot;Geri&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M20 12H5M11 6l-6 6 6 6&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class=&quot;bt&quot;&gt;Aktif iş&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;scroll&quot;&gt;&lt;div class=&quot;d&quot;&gt;
+      &lt;h3 class=&quot;big&quot;&gt;Bursa&lt;br&gt;→ Ankara&lt;/h3&gt;
+      &lt;p class=&quot;sub&quot;&gt;&lt;b style=&quot;background:var(--accent);color:var(--ink);padding:1px 8px;font-weight:700&quot;&gt;Yolda&lt;/b&gt; &lt;span class=&quot;num&quot;&gt;· Nilüfer → Sincan · 382 km&lt;/span&gt;&lt;/p&gt;
+
+      &lt;div class=&quot;sec&quot;&gt;&lt;h4&gt;Durum&lt;/h4&gt;
+        &lt;ol class=&quot;tl num&quot;&gt;
+          &lt;li class=&quot;done&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;svg viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 6.5l3 3 5-6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;Eşleşti&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;Dün 16:20&lt;/span&gt;&lt;/li&gt;
+          &lt;li class=&quot;done&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;svg viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 6.5l3 3 5-6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;Yükleme noktasına vardın&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;08:15&lt;/span&gt;&lt;/li&gt;
+          &lt;li class=&quot;done&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;svg viewBox=&quot;0 0 12 12&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 6.5l3 3 5-6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;Yüklendi&lt;span class=&quot;ph&quot;&gt;Fotoğraflı&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;09:02&lt;/span&gt;&lt;/li&gt;
+          &lt;li class=&quot;now&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Yolda&lt;/b&gt;&lt;span class=&quot;ph&quot;&gt;Şu an&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;09:10&lt;/span&gt;&lt;/li&gt;
+          &lt;li class=&quot;next&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span&gt;Teslim&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/li&gt;
+          &lt;li class=&quot;next&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span&gt;Onay ve ödeme&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/li&gt;
+        &lt;/ol&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;sec&quot;&gt;&lt;h4&gt;Adresler&lt;/h4&gt;
+        &lt;div class=&quot;addr&quot;&gt;&lt;small&gt;Yükleme&lt;/small&gt;&lt;b&gt;Nilüfer OSB, Kayapa Cd. 12, Bursa&lt;/b&gt;&lt;/div&gt;
+        &lt;div class=&quot;addr&quot;&gt;&lt;small&gt;Teslim&lt;/small&gt;&lt;b&gt;Sincan 1. OSB, Ahi Evran Cd. 5, Ankara&lt;/b&gt;
+          &lt;a class=&quot;ic&quot; href=&quot;#&quot; aria-label=&quot;Teslim noktası için yol tarifi&quot;&gt;&lt;svg viewBox=&quot;0 0 18 18&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 1l7 8-7 8-7-8z&quot;/&gt;&lt;path d=&quot;M6 9h6M10 7l2 2-2 2&quot;/&gt;&lt;/svg&gt;Yol tarifi&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;sec&quot;&gt;&lt;h4&gt;İşveren&lt;/h4&gt;
+        &lt;div class=&quot;contact&quot;&gt;
+          &lt;div&gt;&lt;b&gt;Elif Arslan&lt;/b&gt;&lt;span&gt;Kuzey Lojistik&lt;/span&gt;&lt;br&gt;&lt;span class=&quot;num&quot; style=&quot;color:var(--ink);font-weight:600&quot;&gt;+90 532 456 78 90&lt;/span&gt;&lt;/div&gt;
+          &lt;a class=&quot;ic&quot; href=&quot;#&quot; aria-label=&quot;Ara&quot;&gt;&lt;svg viewBox=&quot;0 0 18 18&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 2h3l1 4-2 1.5a9 9 0 004.500 4.500L12 10l4 1v3a2 2 0 01-2 2A12 12 0 012 4a2 2 0 012-2z&quot;/&gt;&lt;/svg&gt;Ara&lt;/a&gt;
+          &lt;a class=&quot;ic&quot; href=&quot;#&quot; aria-label=&quot;Mesaj gönder&quot;&gt;&lt;svg viewBox=&quot;0 0 18 18&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 3h14v10H7l-4 3v-3H2z&quot;/&gt;&lt;/svg&gt;Mesaj&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;escrow&quot;&gt;&lt;b&gt;Emanette&lt;/b&gt;&lt;span&gt;Teslim onayında hesabına geçer&lt;/span&gt;&lt;span class=&quot;a num&quot;&gt;17.945 ₺&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;cta&quot;&gt;
+      &lt;button class=&quot;btn&quot; type=&quot;button&quot;&gt;Teslim ettim · fotoğraf çek
+        &lt;svg viewBox=&quot;0 0 22 22&quot; fill=&quot;none&quot; stroke=&quot;#111&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 7h4l1.500-2h7L16 7h4v11H2z&quot;/&gt;&lt;circle cx=&quot;11&quot; cy=&quot;12&quot; r=&quot;3.500&quot;/&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;button class=&quot;btn2&quot; type=&quot;button&quot;&gt;Gecikme bildir&lt;/button&gt;
+      &lt;p&gt;Bağlantı yoksa adım kaydedilir, bağlantı gelince gönderilir.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;/main&gt;
+&lt;script&gt;(function(){function s(){parent.postMessage({h:document.documentElement.scrollHeight,id:&#x27;d0&#x27;},&#x27;*&#x27;)}
+addEventListener(&#x27;load&#x27;,s);addEventListener(&#x27;resize&#x27;,s);setTimeout(s,300);setTimeout(s,1200)})();&lt;/script&gt;&lt;/body&gt;
+&lt;/html&gt;
+"></iframe><iframe id="d1" class="frame" title="2 · Harita" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;tr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Nakliye – Öneri 02: Harita öncelikli&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;background:#e9e8e4;color:#0b0b0b;line-height:1.45}
+header.intro{max-width:860px;margin:0 auto;padding:40px 24px 8px}
+header.intro .tag{display:inline-block;background:#0b0b0b;color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.3px}
+header.intro h1{font-size:34px;font-weight:900;letter-spacing:-.8px;margin:12px 0 10px}
+header.intro p{font-size:16px;color:#2b2b2b;margin-bottom:10px}
+header.intro .why{background:#fff;border-left:5px solid #F5A524;padding:12px 16px;border-radius:0 10px 10px 0}
+header.intro .ref{font-size:14px;color:#4a4a4a}
+.stage{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;padding:28px 16px 56px}
+figure{display:flex;flex-direction:column;align-items:center;gap:12px}
+figcaption{font-size:14px;font-weight:700;color:#2b2b2b}
+.phone{position:relative;width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #111,0 24px 60px rgba(0,0,0,.35);flex:none}
+.map{position:absolute;left:0;top:0;width:390px;height:520px}
+.status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:14px;font-weight:700;z-index:5}
+.status.light{color:#fff}
+.status .ic{display:flex;gap:6px;align-items:center}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid #0b0b0b;outline-offset:2px}
+/* ---- Ekran 1 ---- */
+.dim{position:absolute;left:0;top:0;width:390px;height:380px;background:linear-gradient(180deg,rgba(8,8,8,.78),rgba(8,8,8,.62))}
+.brand{position:absolute;top:58px;left:24px;display:flex;align-items:center;gap:10px;color:#fff;z-index:4}
+.brand span{font-size:28px;font-weight:900;letter-spacing:-1px}
+.tagline{position:absolute;top:104px;left:24px;color:#fff;font-size:16px;font-weight:600;z-index:4;max-width:260px}
+.sheet1{position:absolute;left:0;right:0;top:318px;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:14px 24px 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);z-index:4}
+.grab{width:44px;height:5px;border-radius:3px;background:#c9c9c9;margin:0 auto 14px}
+.steps{display:flex;align-items:center;gap:6px}
+.steps i{flex:1;height:6px;border-radius:3px;background:#dcdcdc}
+.steps i.on{background:#F5A524}
+.stepn{font-size:13px;font-weight:700;color:#4a4a4a;margin:6px 0 8px}
+h1.t{font-size:30px;font-weight:900;letter-spacing:-.8px;line-height:1.1}
+.desc{font-size:15px;color:#3b3b3b;margin:8px 0 14px}
+label.l{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.field{display:flex;height:56px;border:2px solid #0b0b0b;border-radius:14px;overflow:hidden}
+.field .pre{display:flex;align-items:center;padding:0 14px;background:#f1f1f1;font-weight:800;font-size:17px;border-right:2px solid #0b0b0b}
+.field input{flex:1;min-width:0;border:0;padding:0 14px;font:inherit;font-size:19px;font-weight:700;letter-spacing:.5px;outline:0}
+.field input::placeholder{color:#6b6b6b;font-weight:500}
+.field:focus-within{box-shadow:0 0 0 3px rgba(245,165,36,.55)}
+.help{font-size:13.5px;color:#4a4a4a;margin:6px 0 12px}
+.trust{display:flex;gap:10px;align-items:flex-start;background:#f5f5f3;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#222;margin-bottom:14px}
+.trust svg{flex:none;margin-top:1px}
+.cta{width:100%;height:56px;border-radius:14px;background:#0b0b0b;color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.legal{font-size:13px;color:#4a4a4a;text-align:center;margin-top:12px;line-height:1.4}
+.legal a{color:#0b0b0b;font-weight:700;text-decoration:underline;display:inline-block;padding:2px 0}
+/* ---- Ekran 2 ---- */
+.search{position:absolute;top:48px;left:12px;right:12px;background:#fff;border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.22);padding:4px 6px 4px 14px;z-index:6}
+.search .r1{display:flex;align-items:center;gap:10px;min-height:46px;font-size:14.5px;font-weight:800}
+.search .r1 svg{flex:none}
+.search .r2{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e6e6e6;min-height:48px}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:700;padding-right:6px}
+.sw .tr{width:46px;height:28px;border-radius:14px;background:#0b0b0b;position:relative;flex:none}
+.sw .tr::after{content:&quot;&quot;;position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.count{font-size:14px;font-weight:900;background:#0b0b0b;color:#fff;border-radius:10px;padding:6px 12px;margin-right:2px}
+.recenter{position:absolute;right:14px;top:332px;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:5}
+.sheet2{position:absolute;left:0;right:0;top:384px;bottom:0;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);z-index:5;display:flex;flex-direction:column}
+.sheet2 .head{padding:10px 18px 8px;display:flex;flex-direction:column}
+.sheet2 .head .grab{margin-bottom:8px}
+.sheet2 .head .row{display:flex;justify-content:space-between;align-items:baseline}
+.sheet2 .head h2{font-size:20px;font-weight:900;letter-spacing:-.4px}
+.sheet2 .head small{font-size:13px;color:#4a4a4a;font-weight:600}
+.list{flex:1;overflow-y:auto;padding:4px 14px 84px;display:flex;flex-direction:column;gap:10px}
+.card{flex-shrink:0;position:relative;border:1.5px solid #dadad6;border-radius:18px;padding:13px 14px;background:#fff;min-height:44px}
+.card.sel{border:2.5px solid #F5A524;background:#fffaf0}
+.card .top{display:flex;justify-content:space-between;gap:10px}
+.card .rt{font-size:21px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+.card .sub{font-size:13.5px;color:#3b3b3b;margin-top:2px}
+.card .pr{text-align:right;flex:none}
+.card .pr b{display:block;font-size:24px;font-weight:900;letter-spacing:-.6px;line-height:1.1}
+.card .pr em{display:block;font-style:normal;font-size:12px;color:#4a4a4a;font-weight:600}
+.card .pr span{display:inline-block;font-size:12.5px;font-weight:800;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 7px}
+.chip{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:8px;background:#f0f0ed;color:#1a1a1a}
+.chip.near{background:#0b0b0b;color:#fff}
+.meta{font-size:13px;color:#2b2b2b;font-weight:600}
+.emp{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#3b3b3b;margin-top:6px;border-top:1px solid #e8e8e4;padding-top:6px}
+.emp b{color:#0b0b0b}
+.btn2{margin-top:10px;width:100%;height:48px;border-radius:12px;background:#0b0b0b;color:#fff;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:6px}
+.card.no{background:#f1f1ef;border-color:#e0e0dc}
+.card.no .rt,.card.no .pr b{color:#5a5a5a}
+.card.no .chip{background:#e4e4e0;color:#4a4a4a}
+.why-no{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:13px;font-weight:700;color:#8a2412;background:#fbe9e5;border-radius:10px;padding:8px 10px}
+.why-no svg{flex:none;margin-top:1px}
+nav.bar{position:absolute;left:0;right:0;bottom:0;height:72px;background:#0b0b0b;display:flex;z-index:8;padding-bottom:6px}
+nav.bar a{flex:1;min-width:44px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#c4c4c0;font-size:11.5px;font-weight:700;text-decoration:none;position:relative}
+nav.bar a.act{color:#fff}
+nav.bar a.act::before{content:&quot;&quot;;position:absolute;top:0;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:#F5A524}
+nav.bar .dot{position:absolute;top:8px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #0b0b0b}
+@media(max-width:480px){.phone{transform-origin:top center}}
+/* ---- Ekran 3 &amp; 4 ---- */
+.stage{max-width:920px;margin:0 auto}
+.back{position:absolute;top:48px;left:12px;width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;z-index:6}
+.sheetx{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);z-index:5;display:flex;flex-direction:column}
+.sheetx .grab{flex-shrink:0;margin:10px auto 6px}
+.body{flex:1;min-height:0;overflow-y:auto;padding:4px 18px 24px;display:flex;flex-direction:column;gap:12px}
+.body&gt;*{flex-shrink:0}
+.sheetx.s3{top:214px}
+.sheetx.s3 .body{padding-bottom:136px}
+.sheetx.s4{top:342px}
+.sheetx.s4 .body{padding-bottom:158px}
+.fixed{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3e3df;padding:10px 16px 16px;z-index:9;display:flex;flex-direction:column;gap:6px}
+.fixed .cta{height:56px}
+.fixed .note{font-size:13px;color:#3b3b3b;text-align:center;font-weight:600}
+.big{font-size:27px;font-weight:900;letter-spacing:-.7px;line-height:1.1}
+.sub2{font-size:14px;color:#3b3b3b;font-weight:600;margin-top:3px}
+.blk{border:1.5px solid #dadad6;border-radius:16px;padding:12px 14px}
+.blk h3{font-size:13px;font-weight:800;color:#4a4a4a;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.pt{display:flex;gap:12px;align-items:flex-start}
+.pt+.pt{margin-top:10px}
+.pt .pin{flex:none;width:26px;height:26px;border-radius:50%;background:#0b0b0b;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.pt b{display:block;font-size:15.5px;font-weight:800}
+.pt span{font-size:14px;color:#3b3b3b}
+.lock{display:flex;gap:10px;align-items:flex-start;background:#f1f1ef;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;color:#1f1f1f;margin-top:12px}
+.lock svg{flex:none;margin-top:1px}
+.money .r{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:15px}
+.money .r span:last-child{font-weight:800}
+.money .tot{border-top:2px solid #0b0b0b;margin-top:6px;padding-top:10px;align-items:center}
+.money .tot span:first-child{font-weight:900;font-size:16px}
+.money .tot span:last-child{font-size:28px;font-weight:900;letter-spacing:-.7px}
+.money .km{font-size:12.5px;color:#4a4a4a;font-weight:600;text-align:right}
+.escrow{font-size:13.5px;font-weight:600;color:#1f1f1f;margin-top:8px;display:flex;gap:8px;align-items:flex-start}
+.ok{list-style:none;display:flex;flex-direction:column;gap:2px}
+.ok li{display:flex;gap:10px;align-items:center;min-height:36px;font-size:14.5px;font-weight:600}
+.ok .c{flex:none;width:22px;height:22px;border-radius:50%;background:#0b0b0b;display:flex;align-items:center;justify-content:center}
+.emp2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.emp2 b{font-size:16px;font-weight:800;display:block}
+.emp2 small{font-size:13.5px;color:#3b3b3b;font-weight:600}
+.rate{background:#0b0b0b;color:#fff;border-radius:10px;padding:6px 10px;font-weight:900;font-size:15px;flex:none}
+.ret{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:6px 0}
+.ret+.ret{border-top:1px solid #e8e8e4}
+.ret b{font-size:15px;font-weight:800;display:block}
+.ret small{font-size:13px;color:#4a4a4a;font-weight:600}
+.ret .p{font-size:17px;font-weight:900;flex:none}
+.eta{position:absolute;left:12px;right:12px;top:268px;background:#0b0b0b;color:#fff;border-radius:16px;padding:10px 16px;z-index:6;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.eta b{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.eta span{font-size:14px;font-weight:700;color:#e6e6e2}
+.tl{list-style:none}
+.tl li{position:relative;padding:0 0 14px 38px;min-height:44px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:&quot;&quot;;position:absolute;left:11px;top:24px;bottom:-2px;width:3px;background:#0b0b0b}
+.tl li.todo::before,.tl li.now::before{background:repeating-linear-gradient(#bdbdb8 0 4px,transparent 4px 8px)}
+.tl li:last-child::before{display:none}
+.tl .n{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#0b0b0b;display:flex;align-items:center;justify-content:center}
+.tl li.now .n{background:#F5A524;border:3px solid #0b0b0b}
+.tl li.now .n::after{content:&quot;&quot;;width:8px;height:8px;border-radius:50%;background:#0b0b0b}
+.tl li.todo .n{background:#fff;border:2.5px solid #9a9a95}
+.tl b{display:block;font-size:15.5px;font-weight:800;line-height:1.25}
+.tl small{font-size:13.5px;color:#3b3b3b;font-weight:600}
+.tl li.todo b{color:#4a4a4a}
+.tl li.now b{font-size:17px}
+.contact{display:flex;align-items:center;gap:12px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;background:#0b0b0b;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center}
+.contact b{display:block;font-size:16px;font-weight:800}
+.contact small{font-size:13.5px;color:#3b3b3b;font-weight:600}
+.contact .tel{font-size:15px;font-weight:800;color:#0b0b0b}
+.two{display:flex;gap:10px;margin-top:12px}
+.two button{flex:1;height:48px;border-radius:12px;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.two .p{background:#0b0b0b;color:#fff}
+.two .s{border:2px solid #0b0b0b;background:#fff;color:#0b0b0b}
+.cta2{width:100%;height:46px;border-radius:12px;border:2px solid #0b0b0b;background:#fff;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.offl{font-size:13px;color:#3b3b3b;text-align:center;font-weight:600;padding:4px 8px}
+.addr b{display:block;font-size:15px;font-weight:800}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;intro&quot;&gt;
+  &lt;span class=&quot;tag&quot;&gt;ÖNERİ 02&lt;/span&gt;
+  &lt;h1&gt;Harita öncelikli&lt;/h1&gt;
+  &lt;p&gt;Ekranın üst yarısı harita, altında sürüklenebilir bir alt sayfa. Şoför önce “nerede, kaç km uzakta?” sorusunu görür; liste ise haritanın üzerine biner. Siyah-beyaz yüksek kontrast, kalın başlıklar; marka turuncusu yalnızca seçili güzergâh çizgisinde, seçili pinde ve seçili kartta kullanılır.&lt;/p&gt;
+  &lt;p class=&quot;why&quot;&gt;&lt;b&gt;Neden şoför için işe yarar:&lt;/b&gt; Direksiyon başında tek bakışta karar verilir. Fiyat etiketli pinler “bu yük bana ne kadar uzakta ve ne kazandırır” sorusunu konumla birlikte cevaplar; kart, şoföre geçecek net tutarı ve güzergâhı en büyük yazıyla öne çıkarır. Büyük dokunma alanları eldivenle ya da sarsıntılı kullanımda da rahat çalışır.&lt;/p&gt;
+  &lt;p class=&quot;ref&quot;&gt;İlham: yolculuk ve yük pazarı mobilite uygulamalarının “harita + alt sayfa” kalıbı (yolculuk çağırma, ortak yolculuk ve dijital yük borsası uygulamaları). Hiçbir markanın logosu, adı ya da ikonu kullanılmadı.&lt;/p&gt;
+&lt;/header&gt;
+
+&lt;!-- Ortak harita (stilize Marmara / İç Anadolu) --&gt;
+&lt;svg width=&quot;0&quot; height=&quot;0&quot; style=&quot;position:absolute&quot; aria-hidden=&quot;true&quot;&gt;
+  &lt;defs&gt;
+    &lt;symbol id=&quot;basemap&quot; viewBox=&quot;0 0 390 520&quot;&gt;
+      &lt;rect width=&quot;390&quot; height=&quot;520&quot; fill=&quot;#ecebe5&quot;/&gt;
+      &lt;!-- Karadeniz --&gt;
+      &lt;path d=&quot;M0 0H390V118C340 140 295 120 240 138C190 154 140 128 90 142C50 152 20 140 0 150Z&quot; fill=&quot;#cdd8df&quot;/&gt;
+      &lt;!-- Marmara + İzmit körfezi --&gt;
+      &lt;ellipse cx=&quot;95&quot; cy=&quot;245&quot; rx=&quot;104&quot; ry=&quot;27&quot; fill=&quot;#cdd8df&quot;/&gt;
+      &lt;path d=&quot;M150 222L214 196&quot; stroke=&quot;#cdd8df&quot; stroke-width=&quot;12&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;
+      &lt;path d=&quot;M0 215C20 200 40 205 60 222&quot; stroke=&quot;#cdd8df&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot;/&gt;
+      &lt;!-- alan dokusu --&gt;
+      &lt;path d=&quot;M250 340C290 320 340 330 390 310V420C340 410 290 430 250 400Z&quot; fill=&quot;#e3e3db&quot;/&gt;
+      &lt;path d=&quot;M0 360C40 350 80 370 100 400L80 460C40 450 10 430 0 420Z&quot; fill=&quot;#e3e3db&quot;/&gt;
+      &lt;!-- küçük yollar --&gt;
+      &lt;g stroke=&quot;#ffffff&quot; stroke-width=&quot;3&quot; fill=&quot;none&quot; stroke-linecap=&quot;round&quot;&gt;
+        &lt;path d=&quot;M0 330L90 345L180 380L260 400L390 395&quot;/&gt;
+        &lt;path d=&quot;M40 520L70 420L120 360&quot;/&gt;
+        &lt;path d=&quot;M300 520L280 440L300 360L340 310&quot;/&gt;
+        &lt;path d=&quot;M200 300L240 340L310 340&quot;/&gt;
+        &lt;path d=&quot;M230 160L260 230L250 300&quot;/&gt;
+      &lt;/g&gt;
+      &lt;!-- ana yollar --&gt;
+      &lt;g fill=&quot;none&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;
+        &lt;path d=&quot;M105 300C170 255 280 262 345 290&quot; stroke=&quot;#c9c6bb&quot; stroke-width=&quot;9&quot;/&gt;
+        &lt;path d=&quot;M205 200C215 240 235 265 250 285C265 330 290 380 330 420&quot; stroke=&quot;#c9c6bb&quot; stroke-width=&quot;8&quot;/&gt;
+        &lt;path d=&quot;M175 335C200 330 235 300 250 285&quot; stroke=&quot;#c9c6bb&quot; stroke-width=&quot;7&quot;/&gt;
+        &lt;path d=&quot;M120 195L205 200&quot; stroke=&quot;#c9c6bb&quot; stroke-width=&quot;7&quot;/&gt;
+        &lt;path d=&quot;M105 300C170 255 280 262 345 290&quot; stroke=&quot;#fff&quot; stroke-width=&quot;5.5&quot;/&gt;
+        &lt;path d=&quot;M205 200C215 240 235 265 250 285C265 330 290 380 330 420&quot; stroke=&quot;#fff&quot; stroke-width=&quot;5&quot;/&gt;
+        &lt;path d=&quot;M175 335C200 330 235 300 250 285&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot;/&gt;
+        &lt;path d=&quot;M120 195L205 200&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot;/&gt;
+      &lt;/g&gt;
+      &lt;!-- şehir noktaları --&gt;
+      &lt;g fill=&quot;#8d8b82&quot;&gt;&lt;circle cx=&quot;250&quot; cy=&quot;285&quot; r=&quot;4&quot;/&gt;&lt;circle cx=&quot;345&quot; cy=&quot;290&quot; r=&quot;4&quot;/&gt;&lt;circle cx=&quot;105&quot; cy=&quot;300&quot; r=&quot;4&quot;/&gt;&lt;circle cx=&quot;130&quot; cy=&quot;188&quot; r=&quot;3.5&quot;/&gt;&lt;/g&gt;
+      &lt;g font-family=&quot;-apple-system,&#x27;Segoe UI&#x27;,Roboto,sans-serif&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#55534c&quot;&gt;
+        &lt;text x=&quot;40&quot; y=&quot;190&quot;&gt;İstanbul&lt;/text&gt;
+        &lt;text x=&quot;228&quot; y=&quot;312&quot;&gt;Eskişehir&lt;/text&gt;
+        &lt;text x=&quot;325&quot; y=&quot;315&quot;&gt;Ankara&lt;/text&gt;
+        &lt;text x=&quot;40&quot; y=&quot;304&quot;&gt;Bursa&lt;/text&gt;
+        &lt;text x=&quot;60&quot; y=&quot;253&quot; fill=&quot;#66818f&quot; font-style=&quot;italic&quot; font-weight=&quot;600&quot;&gt;Marmara Denizi&lt;/text&gt;
+        &lt;text x=&quot;150&quot; y=&quot;80&quot; fill=&quot;#66818f&quot; font-style=&quot;italic&quot; font-weight=&quot;600&quot;&gt;Karadeniz&lt;/text&gt;
+      &lt;/g&gt;
+    &lt;/symbol&gt;
+    &lt;symbol id=&quot;truck&quot; viewBox=&quot;0 0 32 24&quot;&gt;&lt;path d=&quot;M1 3h18v14H1zM19 8h6l5 5v4H19zM7 21a3 3 0 100-6 3 3 0 000 6zM24 21a3 3 0 100-6 3 3 0 000 6z&quot; fill=&quot;currentColor&quot;/&gt;&lt;/symbol&gt;
+  &lt;/defs&gt;
+&lt;/svg&gt;
+
+&lt;main class=&quot;stage&quot;&gt;
+
+&lt;!-- ======== EKRAN 1 ======== --&gt;
+&lt;figure&gt;
+&lt;div class=&quot;phone&quot; aria-label=&quot;Giriş ekranı&quot;&gt;
+  &lt;svg class=&quot;map&quot; viewBox=&quot;0 0 390 520&quot; aria-hidden=&quot;true&quot;&gt;
+    &lt;use href=&quot;#basemap&quot;/&gt;
+    &lt;path d=&quot;M105 300C170 255 280 262 345 290&quot; fill=&quot;none&quot; stroke=&quot;#000&quot; stroke-opacity=&quot;.5&quot; stroke-width=&quot;9&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;path d=&quot;M105 300C170 255 280 262 345 290&quot; fill=&quot;none&quot; stroke=&quot;#F5A524&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; stroke-dasharray=&quot;1 0&quot;/&gt;
+    &lt;circle cx=&quot;105&quot; cy=&quot;300&quot; r=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;3&quot;/&gt;
+    &lt;rect x=&quot;337&quot; y=&quot;282&quot; width=&quot;16&quot; height=&quot;16&quot; rx=&quot;3&quot; fill=&quot;#0b0b0b&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2&quot;/&gt;
+  &lt;/svg&gt;
+  &lt;div class=&quot;dim&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;status light&quot;&gt;&lt;span&gt;09:41&lt;/span&gt;&lt;span class=&quot;ic&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;12&quot; viewBox=&quot;0 0 18 12&quot; fill=&quot;#fff&quot;&gt;&lt;rect x=&quot;0&quot; y=&quot;8&quot; width=&quot;3&quot; height=&quot;4&quot;/&gt;&lt;rect x=&quot;5&quot; y=&quot;5&quot; width=&quot;3&quot; height=&quot;7&quot;/&gt;&lt;rect x=&quot;10&quot; y=&quot;2&quot; width=&quot;3&quot; height=&quot;10&quot;/&gt;&lt;rect x=&quot;15&quot; y=&quot;0&quot; width=&quot;3&quot; height=&quot;12&quot;/&gt;&lt;/svg&gt;&lt;svg width=&quot;26&quot; height=&quot;12&quot; viewBox=&quot;0 0 26 12&quot;&gt;&lt;rect x=&quot;.5&quot; y=&quot;.5&quot; width=&quot;22&quot; height=&quot;11&quot; rx=&quot;3&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot;/&gt;&lt;rect x=&quot;2&quot; y=&quot;2&quot; width=&quot;16&quot; height=&quot;8&quot; rx=&quot;1.5&quot; fill=&quot;#fff&quot;/&gt;&lt;rect x=&quot;23.5&quot; y=&quot;4&quot; width=&quot;2&quot; height=&quot;4&quot; fill=&quot;#fff&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;brand&quot;&gt;&lt;svg width=&quot;40&quot; height=&quot;30&quot; aria-hidden=&quot;true&quot; style=&quot;color:#F5A524&quot;&gt;&lt;use href=&quot;#truck&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Nakliye&lt;/span&gt;&lt;/div&gt;
+  &lt;p class=&quot;tagline&quot;&gt;Yükün yolu, komisyoncusuz.&lt;/p&gt;
+
+  &lt;section class=&quot;sheet1&quot;&gt;
+    &lt;div class=&quot;grab&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;steps&quot; role=&quot;img&quot; aria-label=&quot;4 adımın 1.si&quot;&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;p class=&quot;stepn&quot;&gt;1. adım / 4&lt;/p&gt;
+    &lt;h1 class=&quot;t&quot;&gt;Telefon numaran&lt;/h1&gt;
+    &lt;p class=&quot;desc&quot;&gt;Bu numaraya tek kullanımlık bir kod göndereceğiz. Şifre yok; her girişte yeni kod gelir.&lt;/p&gt;
+    &lt;label class=&quot;l&quot; for=&quot;tel&quot;&gt;Cep telefonu&lt;/label&gt;
+    &lt;div class=&quot;field&quot;&gt;&lt;span class=&quot;pre&quot; aria-hidden=&quot;true&quot;&gt;+90&lt;/span&gt;&lt;input id=&quot;tel&quot; type=&quot;tel&quot; inputmode=&quot;tel&quot; autocomplete=&quot;tel-national&quot; placeholder=&quot;5XX XXX XX XX&quot; aria-describedby=&quot;h1&quot;&gt;&lt;/div&gt;
+    &lt;p class=&quot;help&quot; id=&quot;h1&quot;&gt;Başında 0 olmadan yaz, ör. 532 123 45 67.&lt;/p&gt;
+    &lt;div class=&quot;trust&quot;&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z&quot;/&gt;&lt;path d=&quot;M9 12l2.2 2.2L15.5 10&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Numaran, bir işte eşleşene kadar karşı tarafa gösterilmez.&lt;/span&gt;&lt;/div&gt;
+    &lt;button class=&quot;cta&quot; type=&quot;button&quot;&gt;Kodu gönder &lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+    &lt;p class=&quot;legal&quot;&gt;Devam ederek &lt;a href=&quot;#&quot;&gt;Kullanım Koşulları&lt;/a&gt;&#x27;nı ve &lt;a href=&quot;#&quot;&gt;KVKK Aydınlatma Metni&lt;/a&gt;&#x27;ni kabul etmiş olursun.&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/div&gt;
+&lt;figcaption&gt;Ekran 1 — Giriş: telefon numarası&lt;/figcaption&gt;
+&lt;/figure&gt;
+
+&lt;!-- ======== EKRAN 2 ======== --&gt;
+&lt;figure&gt;
+&lt;div class=&quot;phone&quot; aria-label=&quot;Şoför yük arama sonuçları&quot;&gt;
+  &lt;svg class=&quot;map&quot; viewBox=&quot;0 0 390 520&quot; aria-hidden=&quot;true&quot; style=&quot;height:520px&quot;&gt;
+    &lt;use href=&quot;#basemap&quot;/&gt;
+    &lt;!-- yarıçap halkası --&gt;
+    &lt;circle cx=&quot;92&quot; cy=&quot;322&quot; r=&quot;64&quot; fill=&quot;#2f7cf6&quot; fill-opacity=&quot;.12&quot; stroke=&quot;#2f7cf6&quot; stroke-opacity=&quot;.6&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;5 4&quot;/&gt;
+    &lt;!-- seçili güzergah --&gt;
+    &lt;path d=&quot;M105 300C170 255 280 262 345 290&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;9&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;path d=&quot;M105 300C170 255 280 262 345 290&quot; fill=&quot;none&quot; stroke=&quot;#F5A524&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;rect x=&quot;337&quot; y=&quot;282&quot; width=&quot;16&quot; height=&quot;16&quot; rx=&quot;3&quot; fill=&quot;#0b0b0b&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2&quot;/&gt;
+    &lt;!-- şoför --&gt;
+    &lt;circle cx=&quot;92&quot; cy=&quot;322&quot; r=&quot;11&quot; fill=&quot;#fff&quot;/&gt;&lt;circle cx=&quot;92&quot; cy=&quot;322&quot; r=&quot;8&quot; fill=&quot;#2f7cf6&quot;/&gt;
+    &lt;!-- pinler --&gt;
+    &lt;g font-family=&quot;-apple-system,&#x27;Segoe UI&#x27;,Roboto,sans-serif&quot; font-weight=&quot;800&quot; text-anchor=&quot;middle&quot;&gt;
+      &lt;!-- Tuzla (uymuyor) --&gt;
+      &lt;g transform=&quot;translate(120 196)&quot;&gt;&lt;rect x=&quot;-34&quot; y=&quot;-34&quot; width=&quot;68&quot; height=&quot;26&quot; rx=&quot;8&quot; fill=&quot;#8f8f8a&quot;/&gt;&lt;path d=&quot;M-6 -8h12l-6 8z&quot; fill=&quot;#8f8f8a&quot;/&gt;&lt;text y=&quot;-16.5&quot; font-size=&quot;12&quot; fill=&quot;#fff&quot;&gt;24.150 ₺&lt;/text&gt;&lt;circle r=&quot;3.5&quot; fill=&quot;#8f8f8a&quot;/&gt;&lt;/g&gt;
+      &lt;!-- Gebze --&gt;
+      &lt;g transform=&quot;translate(205 200)&quot;&gt;&lt;rect x=&quot;-34&quot; y=&quot;-34&quot; width=&quot;68&quot; height=&quot;26&quot; rx=&quot;8&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;path d=&quot;M-6 -8h12l-6 8z&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;text y=&quot;-16.5&quot; font-size=&quot;12&quot; fill=&quot;#fff&quot;&gt;12.610 ₺&lt;/text&gt;&lt;circle r=&quot;3.5&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;/g&gt;
+      &lt;!-- İnegöl --&gt;
+      &lt;g transform=&quot;translate(175 335)&quot;&gt;&lt;rect x=&quot;-34&quot; y=&quot;-34&quot; width=&quot;68&quot; height=&quot;26&quot; rx=&quot;8&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;path d=&quot;M-6 -8h12l-6 8z&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;text y=&quot;-16.5&quot; font-size=&quot;12&quot; fill=&quot;#fff&quot;&gt;21.300 ₺&lt;/text&gt;&lt;circle r=&quot;3.5&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;/g&gt;
+      &lt;!-- Nilüfer (seçili) --&gt;
+      &lt;g transform=&quot;translate(105 300)&quot;&gt;&lt;rect x=&quot;-42&quot; y=&quot;-42&quot; width=&quot;84&quot; height=&quot;32&quot; rx=&quot;10&quot; fill=&quot;#F5A524&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.5&quot;/&gt;&lt;path d=&quot;M-7 -10h14l-7 10z&quot; fill=&quot;#F5A524&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.5&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;rect x=&quot;-6&quot; y=&quot;-12&quot; width=&quot;12&quot; height=&quot;4&quot; fill=&quot;#F5A524&quot;/&gt;&lt;text y=&quot;-20.5&quot; font-size=&quot;14.5&quot; font-weight=&quot;900&quot; fill=&quot;#0b0b0b&quot;&gt;17.945 ₺&lt;/text&gt;&lt;circle r=&quot;5&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;/g&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;div class=&quot;status&quot;&gt;&lt;span&gt;09:41&lt;/span&gt;&lt;span class=&quot;ic&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;12&quot; viewBox=&quot;0 0 18 12&quot; fill=&quot;#0b0b0b&quot;&gt;&lt;rect x=&quot;0&quot; y=&quot;8&quot; width=&quot;3&quot; height=&quot;4&quot;/&gt;&lt;rect x=&quot;5&quot; y=&quot;5&quot; width=&quot;3&quot; height=&quot;7&quot;/&gt;&lt;rect x=&quot;10&quot; y=&quot;2&quot; width=&quot;3&quot; height=&quot;10&quot;/&gt;&lt;rect x=&quot;15&quot; y=&quot;0&quot; width=&quot;3&quot; height=&quot;12&quot;/&gt;&lt;/svg&gt;&lt;svg width=&quot;26&quot; height=&quot;12&quot; viewBox=&quot;0 0 26 12&quot;&gt;&lt;rect x=&quot;.5&quot; y=&quot;.5&quot; width=&quot;22&quot; height=&quot;11&quot; rx=&quot;3&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot;/&gt;&lt;rect x=&quot;2&quot; y=&quot;2&quot; width=&quot;16&quot; height=&quot;8&quot; rx=&quot;1.5&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;rect x=&quot;23.5&quot; y=&quot;4&quot; width=&quot;2&quot; height=&quot;4&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/div&gt;
+
+  &lt;div class=&quot;search&quot; role=&quot;search&quot;&gt;
+    &lt;div class=&quot;r1&quot;&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.6&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M20 20l-4-4&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Bursa, Nilüfer çevresi · 100 km · Yarın&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;r2&quot;&gt;
+      &lt;button class=&quot;sw&quot; type=&quot;button&quot; role=&quot;switch&quot; aria-checked=&quot;true&quot;&gt;&lt;span class=&quot;tr&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;Tercihlerime uygun&lt;/button&gt;
+      &lt;span class=&quot;count&quot;&gt;4 ilan&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button class=&quot;recenter&quot; type=&quot;button&quot; aria-label=&quot;Konumuma git&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot;/&gt;&lt;path d=&quot;M12 2v4M12 18v4M2 12h4M18 12h4&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+
+  &lt;section class=&quot;sheet2&quot; aria-label=&quot;İlan listesi&quot;&gt;
+    &lt;div class=&quot;head&quot;&gt;
+      &lt;div class=&quot;grab&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;row&quot;&gt;&lt;h2&gt;Sana yakın yükler&lt;/h2&gt;&lt;small&gt;Yakınlığa göre&lt;/small&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;list&quot;&gt;
+
+      &lt;article class=&quot;card sel&quot; tabindex=&quot;0&quot; aria-label=&quot;Bursa Ankara, 17.945 lira, seçili&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+          &lt;div&gt;&lt;div class=&quot;rt&quot;&gt;Bursa → Ankara&lt;/div&gt;&lt;div class=&quot;sub&quot;&gt;Nilüfer → Sincan&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;pr&quot;&gt;&lt;b&gt;17.945 ₺&lt;/b&gt;&lt;em&gt;şoföre geçecek&lt;/em&gt;&lt;span&gt;47 ₺/km&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip near&quot;&gt;12 km yakında&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Yarın 08:00–12:00&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;meta&quot;&gt;382 km · Kuru gıda · 18 t · Tenteli&lt;/div&gt;
+        &lt;div class=&quot;emp&quot;&gt;&lt;b&gt;Kuzey Lojistik Ltd. Şti.&lt;/b&gt;&lt;span&gt;★ 4,8 (23)&lt;/span&gt;&lt;/div&gt;
+        &lt;button class=&quot;btn2&quot; type=&quot;button&quot;&gt;Detay ve teklif &lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;/article&gt;
+
+      &lt;article class=&quot;card&quot; tabindex=&quot;0&quot; aria-label=&quot;Kocaeli Eskişehir, 12.610 lira&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+          &lt;div&gt;&lt;div class=&quot;rt&quot;&gt;Kocaeli → Eskişehir&lt;/div&gt;&lt;div class=&quot;sub&quot;&gt;Gebze → Tepebaşı&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;pr&quot;&gt;&lt;b&gt;12.610 ₺&lt;/b&gt;&lt;em&gt;şoföre geçecek&lt;/em&gt;&lt;span&gt;52 ₺/km&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip near&quot;&gt;28 km yakında&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Bugün 14:00–18:00&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;meta&quot;&gt;243 km · Paletli yük · 22 t · Tenteli&lt;/div&gt;
+        &lt;div class=&quot;emp&quot;&gt;&lt;b&gt;Marmara Ambalaj A.Ş.&lt;/b&gt;&lt;span&gt;★ 4,6 (9)&lt;/span&gt;&lt;/div&gt;
+      &lt;/article&gt;
+
+      &lt;article class=&quot;card&quot; tabindex=&quot;0&quot; aria-label=&quot;Bursa Konya, 21.300 lira&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+          &lt;div&gt;&lt;div class=&quot;rt&quot;&gt;Bursa → Konya&lt;/div&gt;&lt;div class=&quot;sub&quot;&gt;İnegöl → Selçuklu&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;pr&quot;&gt;&lt;b&gt;21.300 ₺&lt;/b&gt;&lt;em&gt;şoföre geçecek&lt;/em&gt;&lt;span&gt;45 ₺/km&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip near&quot;&gt;41 km yakında&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Cuma 07:00–11:00&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;meta&quot;&gt;473 km · Mobilya · 12 t · Kapalı kasa&lt;/div&gt;
+        &lt;div class=&quot;emp&quot;&gt;&lt;b&gt;Anadolu Mobilya&lt;/b&gt;&lt;span&gt;Henüz puan yok&lt;/span&gt;&lt;/div&gt;
+      &lt;/article&gt;
+
+      &lt;article class=&quot;card no&quot; tabindex=&quot;0&quot; aria-label=&quot;İstanbul İzmir, 24.150 lira, uymuyor&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+          &lt;div&gt;&lt;div class=&quot;rt&quot;&gt;İstanbul → İzmir&lt;/div&gt;&lt;div class=&quot;sub&quot;&gt;Tuzla → Kemalpaşa&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;pr&quot;&gt;&lt;b&gt;24.150 ₺&lt;/b&gt;&lt;em&gt;şoföre geçecek&lt;/em&gt;&lt;span&gt;42 ₺/km&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip&quot;&gt;64 km yakında&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Perşembe 06:00–10:00&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;meta&quot;&gt;575 km · Soğuk zincir · 20 t · Frigorifik&lt;/div&gt;
+        &lt;div class=&quot;emp&quot;&gt;&lt;b style=&quot;color:#4a4a4a&quot;&gt;Ege Gıda&lt;/b&gt;&lt;/div&gt;
+        &lt;div class=&quot;why-no&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#8a2412&quot; stroke-width=&quot;2.6&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/&gt;&lt;path d=&quot;M5.6 5.6l12.8 12.8&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Uymuyor: Frigorifik dorse gerekiyor (sende Tenteli)&lt;/span&gt;&lt;/div&gt;
+      &lt;/article&gt;
+
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;nav class=&quot;bar&quot; aria-label=&quot;Ana gezinme&quot;&gt;
+    &lt;a href=&quot;#&quot;&gt;&lt;svg width=&quot;24&quot; height=&quot;24&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z&quot;/&gt;&lt;/svg&gt;Ana sayfa&lt;/a&gt;
+    &lt;a href=&quot;#&quot; class=&quot;act&quot; aria-current=&quot;page&quot;&gt;&lt;svg width=&quot;24&quot; height=&quot;24&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.6&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M20 20l-4-4&quot;/&gt;&lt;/svg&gt;Yük ara&lt;/a&gt;
+    &lt;a href=&quot;#&quot;&gt;&lt;svg width=&quot;24&quot; height=&quot;24&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;7&quot; width=&quot;18&quot; height=&quot;13&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M9 7V4h6v3M3 13h18&quot;/&gt;&lt;/svg&gt;İşlerim&lt;/a&gt;
+    &lt;a href=&quot;#&quot;&gt;&lt;svg width=&quot;24&quot; height=&quot;24&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 17V11a6 6 0 1112 0v6l2 2H4zM10 21h4&quot;/&gt;&lt;/svg&gt;&lt;i class=&quot;dot&quot;&gt;&lt;/i&gt;Bildirimler&lt;/a&gt;
+    &lt;a href=&quot;#&quot;&gt;&lt;svg width=&quot;24&quot; height=&quot;24&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;4&quot;/&gt;&lt;path d=&quot;M4 21c1-4 4-6 8-6s7 2 8 6&quot;/&gt;&lt;/svg&gt;Profil&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/div&gt;
+&lt;figcaption&gt;Ekran 2 — Şoför: Yük ara sonuçları&lt;/figcaption&gt;
+&lt;/figure&gt;
+
+&lt;!-- ======== EKRAN 3 ======== --&gt;
+&lt;figure&gt;
+&lt;div class=&quot;phone&quot; aria-label=&quot;İlan detayı&quot;&gt;
+  &lt;svg class=&quot;map&quot; viewBox=&quot;0 150 390 210&quot; width=&quot;390&quot; height=&quot;210&quot; aria-hidden=&quot;true&quot;&gt;
+    &lt;use href=&quot;#basemap&quot; width=&quot;390&quot; height=&quot;520&quot;/&gt;
+    &lt;path d=&quot;M345 290C300 330 160 335 105 300&quot; fill=&quot;none&quot; stroke=&quot;#8f8f8a&quot; stroke-width=&quot;3&quot; stroke-dasharray=&quot;6 6&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;path d=&quot;M345 290C340 235 270 205 205 200&quot; fill=&quot;none&quot; stroke=&quot;#8f8f8a&quot; stroke-width=&quot;3&quot; stroke-dasharray=&quot;6 6&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;path d=&quot;M105 300C170 255 280 262 345 290&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;9&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;path d=&quot;M105 300C170 255 280 262 345 290&quot; fill=&quot;none&quot; stroke=&quot;#F5A524&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;g font-family=&quot;-apple-system,&#x27;Segoe UI&#x27;,Roboto,sans-serif&quot; font-weight=&quot;900&quot; font-size=&quot;14&quot; text-anchor=&quot;middle&quot; fill=&quot;#fff&quot;&gt;
+      &lt;circle cx=&quot;105&quot; cy=&quot;300&quot; r=&quot;13&quot; fill=&quot;#0b0b0b&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2.5&quot;/&gt;&lt;text x=&quot;105&quot; y=&quot;305&quot;&gt;A&lt;/text&gt;
+      &lt;circle cx=&quot;345&quot; cy=&quot;290&quot; r=&quot;13&quot; fill=&quot;#0b0b0b&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2.5&quot;/&gt;&lt;text x=&quot;345&quot; y=&quot;295&quot;&gt;B&lt;/text&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;div class=&quot;status&quot;&gt;&lt;span&gt;09:41&lt;/span&gt;&lt;span class=&quot;ic&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg width=&quot;26&quot; height=&quot;12&quot; viewBox=&quot;0 0 26 12&quot;&gt;&lt;rect x=&quot;.5&quot; y=&quot;.5&quot; width=&quot;22&quot; height=&quot;11&quot; rx=&quot;3&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot;/&gt;&lt;rect x=&quot;2&quot; y=&quot;2&quot; width=&quot;16&quot; height=&quot;8&quot; rx=&quot;1.5&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;rect x=&quot;23.5&quot; y=&quot;4&quot; width=&quot;2&quot; height=&quot;4&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;button class=&quot;back&quot; type=&quot;button&quot; aria-label=&quot;Geri&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M19 12H5M11 6l-6 6 6 6&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+
+  &lt;section class=&quot;sheetx s3&quot; aria-label=&quot;İlan detayı&quot;&gt;
+    &lt;div class=&quot;grab&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;body&quot;&gt;
+      &lt;div&gt;&lt;div class=&quot;big&quot;&gt;Bursa → Ankara&lt;/div&gt;&lt;div class=&quot;sub2&quot;&gt;Nilüfer → Sincan · 382 km (karayolu)&lt;/div&gt;&lt;/div&gt;
+
+      &lt;div class=&quot;blk&quot;&gt;
+        &lt;div class=&quot;pt&quot;&gt;&lt;span class=&quot;pin&quot; aria-hidden=&quot;true&quot;&gt;A&lt;/span&gt;&lt;div&gt;&lt;b&gt;Yükleme · Yarın 08:00–12:00&lt;/b&gt;&lt;span&gt;Nilüfer, Bursa&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;pt&quot;&gt;&lt;span class=&quot;pin&quot; aria-hidden=&quot;true&quot;&gt;B&lt;/span&gt;&lt;div&gt;&lt;b&gt;Teslim · Cuma 05:00–14:00&lt;/b&gt;&lt;span&gt;Sincan, Ankara&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;lock&quot;&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;5&quot; y=&quot;11&quot; width=&quot;14&quot; height=&quot;10&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M8 11V8a4 4 0 118 0v3&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Açık adres ve işverenin telefonu işi aldıktan sonra açılır.&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;blk money&quot;&gt;
+        &lt;h3&gt;Para dökümü&lt;/h3&gt;
+        &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Navlun&lt;/span&gt;&lt;span&gt;18.500 ₺&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;r&quot;&gt;&lt;span&gt;Platform payı (%3)&lt;/span&gt;&lt;span&gt;−555 ₺&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;r tot&quot;&gt;&lt;span&gt;Sana geçecek&lt;/span&gt;&lt;span&gt;17.945 ₺&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;km&quot;&gt;47 ₺/km&lt;/div&gt;
+        &lt;div class=&quot;escrow&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot; style=&quot;flex:none;margin-top:1px&quot;&gt;&lt;path d=&quot;M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z&quot;/&gt;&lt;path d=&quot;M9 12l2.2 2.2L15.5 10&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Ödeme teslim onayına kadar emanette tutulur.&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;blk&quot;&gt;
+        &lt;h3&gt;Yük&lt;/h3&gt;
+        &lt;div class=&quot;chips&quot; style=&quot;margin:0&quot;&gt;&lt;span class=&quot;chip&quot;&gt;Kuru gıda&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;18 t&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;33 palet&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;Tenteli dorse&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;blk&quot;&gt;
+        &lt;h3&gt;Sana uygun&lt;/h3&gt;
+        &lt;ul class=&quot;ok&quot;&gt;
+          &lt;li&gt;&lt;span class=&quot;c&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M5 12l5 5 9-10&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;Dorse uyuyor (Tenteli)&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;c&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M5 12l5 5 9-10&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;Yük türü tercihlerinde&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;c&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M5 12l5 5 9-10&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;18 t ≤ aracının 26 t kapasitesi&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;c&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M5 12l5 5 9-10&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;382 km ≤ en fazla 1.000 km&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;c&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M5 12l5 5 9-10&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;Bölge: Marmara → İç Anadolu&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;blk&quot;&gt;
+        &lt;h3&gt;İşveren&lt;/h3&gt;
+        &lt;div class=&quot;emp2&quot;&gt;&lt;div&gt;&lt;b&gt;Kuzey Lojistik Ltd. Şti.&lt;/b&gt;&lt;small&gt;23 değerlendirme · 41 tamamlanan iş&lt;/small&gt;&lt;/div&gt;&lt;span class=&quot;rate&quot;&gt;★ 4,8&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;blk&quot;&gt;
+        &lt;h3&gt;Ankara&#x27;dan dönüşte 2 yük var&lt;/h3&gt;
+        &lt;div class=&quot;ret&quot;&gt;&lt;div&gt;&lt;b&gt;Ankara → Bursa&lt;/b&gt;&lt;small&gt;Cumartesi&lt;/small&gt;&lt;/div&gt;&lt;span class=&quot;p&quot;&gt;15.200 ₺&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;ret&quot;&gt;&lt;div&gt;&lt;b&gt;Ankara → Kocaeli&lt;/b&gt;&lt;small&gt;Cumartesi&lt;/small&gt;&lt;/div&gt;&lt;span class=&quot;p&quot;&gt;16.800 ₺&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;div class=&quot;fixed&quot;&gt;
+    &lt;button class=&quot;cta&quot; type=&quot;button&quot;&gt;İşi al&lt;/button&gt;
+    &lt;p class=&quot;note&quot;&gt;Talebin işverene gider; 2 saat içinde yanıtlanır.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;figcaption&gt;Ekran 3 — Şoför: İlan detayı&lt;/figcaption&gt;
+&lt;/figure&gt;
+
+&lt;!-- ======== EKRAN 4 ======== --&gt;
+&lt;figure&gt;
+&lt;div class=&quot;phone&quot; aria-label=&quot;Aktif iş&quot;&gt;
+  &lt;svg class=&quot;map&quot; viewBox=&quot;0 150 390 336&quot; width=&quot;390&quot; height=&quot;336&quot; aria-hidden=&quot;true&quot;&gt;
+    &lt;use href=&quot;#basemap&quot; width=&quot;390&quot; height=&quot;520&quot;/&gt;
+    &lt;path d=&quot;M105 300C127.75 284.25 156 274.9 185.9 270.6&quot; fill=&quot;none&quot; stroke=&quot;#6f6f6a&quot; stroke-width=&quot;6&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;path d=&quot;M185.9 270.6C241.5 262.5 302.75 271.8 345 290&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;9&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;path d=&quot;M185.9 270.6C241.5 262.5 302.75 271.8 345 290&quot; fill=&quot;none&quot; stroke=&quot;#F5A524&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;circle cx=&quot;105&quot; cy=&quot;300&quot; r=&quot;7&quot; fill=&quot;#6f6f6a&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2.5&quot;/&gt;
+    &lt;rect x=&quot;337&quot; y=&quot;282&quot; width=&quot;16&quot; height=&quot;16&quot; rx=&quot;3&quot; fill=&quot;#0b0b0b&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2&quot;/&gt;
+    &lt;circle cx=&quot;185.9&quot; cy=&quot;270.6&quot; r=&quot;24&quot; fill=&quot;#2f7cf6&quot; fill-opacity=&quot;.18&quot;/&gt;
+    &lt;circle cx=&quot;185.9&quot; cy=&quot;270.6&quot; r=&quot;15&quot; fill=&quot;#fff&quot;/&gt;
+    &lt;g transform=&quot;translate(185.9 270.6) rotate(-8)&quot;&gt;&lt;path d=&quot;M0 -10L8 8L0 4L-8 8Z&quot; fill=&quot;#2f7cf6&quot; transform=&quot;rotate(90)&quot;/&gt;&lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;div class=&quot;status&quot;&gt;&lt;span&gt;09:41&lt;/span&gt;&lt;span class=&quot;ic&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg width=&quot;26&quot; height=&quot;12&quot; viewBox=&quot;0 0 26 12&quot;&gt;&lt;rect x=&quot;.5&quot; y=&quot;.5&quot; width=&quot;22&quot; height=&quot;11&quot; rx=&quot;3&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot;/&gt;&lt;rect x=&quot;2&quot; y=&quot;2&quot; width=&quot;16&quot; height=&quot;8&quot; rx=&quot;1.5&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;rect x=&quot;23.5&quot; y=&quot;4&quot; width=&quot;2&quot; height=&quot;4&quot; fill=&quot;#0b0b0b&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;eta&quot;&gt;&lt;b&gt;Kalan 248 km&lt;/b&gt;&lt;span&gt;~3 sa 20 dk&lt;/span&gt;&lt;/div&gt;
+
+  &lt;section class=&quot;sheetx s4&quot; aria-label=&quot;Aktif iş&quot;&gt;
+    &lt;div class=&quot;grab&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;body&quot;&gt;
+      &lt;div&gt;&lt;div class=&quot;big&quot;&gt;Bursa → Ankara&lt;/div&gt;&lt;div class=&quot;sub2&quot;&gt;Yolda · Kuzey Lojistik · 17.945 ₺&lt;/div&gt;&lt;/div&gt;
+
+      &lt;div class=&quot;blk&quot;&gt;
+        &lt;ol class=&quot;tl&quot;&gt;
+          &lt;li&gt;&lt;span class=&quot;n&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M5 12l5 5 9-10&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;b&gt;Eşleşti&lt;/b&gt;&lt;small&gt;Dün 16:20&lt;/small&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;n&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M5 12l5 5 9-10&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;b&gt;Yükleme noktasına vardın&lt;/b&gt;&lt;small&gt;08:15&lt;/small&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;n&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M5 12l5 5 9-10&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;b&gt;Yüklendi&lt;/b&gt;&lt;small&gt;09:02 · fotoğraflı&lt;/small&gt;&lt;/li&gt;
+          &lt;li class=&quot;now&quot;&gt;&lt;span class=&quot;n&quot;&gt;&lt;/span&gt;&lt;b&gt;Yolda&lt;/b&gt;&lt;small&gt;09:10 · şu an&lt;/small&gt;&lt;/li&gt;
+          &lt;li class=&quot;todo&quot;&gt;&lt;span class=&quot;n&quot;&gt;&lt;/span&gt;&lt;b&gt;Teslim&lt;/b&gt;&lt;/li&gt;
+          &lt;li class=&quot;todo&quot;&gt;&lt;span class=&quot;n&quot;&gt;&lt;/span&gt;&lt;b&gt;Onay ve ödeme&lt;/b&gt;&lt;/li&gt;
+        &lt;/ol&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;blk addr&quot;&gt;
+        &lt;h3&gt;Adresler&lt;/h3&gt;
+        &lt;div class=&quot;pt&quot;&gt;&lt;span class=&quot;pin&quot; aria-hidden=&quot;true&quot;&gt;A&lt;/span&gt;&lt;div&gt;&lt;b&gt;Yükleme&lt;/b&gt;&lt;span&gt;Nilüfer OSB, Kayapa Cd. 12, Bursa&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;pt&quot;&gt;&lt;span class=&quot;pin&quot; aria-hidden=&quot;true&quot;&gt;B&lt;/span&gt;&lt;div&gt;&lt;b&gt;Teslim&lt;/b&gt;&lt;span&gt;Sincan 1. OSB, Ahi Evran Cd. 5, Ankara&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;blk&quot;&gt;
+        &lt;h3&gt;İşveren&lt;/h3&gt;
+        &lt;div class=&quot;contact&quot;&gt;&lt;span class=&quot;av&quot; aria-hidden=&quot;true&quot;&gt;EA&lt;/span&gt;&lt;div&gt;&lt;b&gt;Elif Arslan&lt;/b&gt;&lt;small&gt;Kuzey Lojistik&lt;/small&gt;&lt;div class=&quot;tel&quot;&gt;+90 532 456 78 90&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;two&quot;&gt;
+          &lt;button class=&quot;p&quot; type=&quot;button&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z&quot;/&gt;&lt;/svg&gt;Ara&lt;/button&gt;
+          &lt;button class=&quot;s&quot; type=&quot;button&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 5h16v11H9l-5 4z&quot;/&gt;&lt;/svg&gt;Mesaj&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;blk&quot;&gt;
+        &lt;div class=&quot;escrow&quot; style=&quot;margin:0&quot;&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#0b0b0b&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot; style=&quot;flex:none&quot;&gt;&lt;path d=&quot;M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z&quot;/&gt;&lt;path d=&quot;M9 12l2.2 2.2L15.5 10&quot;/&gt;&lt;/svg&gt;&lt;span&gt;&lt;b style=&quot;font-size:16px&quot;&gt;17.945 ₺ emanette&lt;/b&gt;&lt;br&gt;teslim onayında hesabına geçer&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;p class=&quot;offl&quot;&gt;Bağlantı yoksa adım kaydedilir, bağlantı gelince gönderilir.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;div class=&quot;fixed&quot;&gt;
+    &lt;button class=&quot;cta&quot; type=&quot;button&quot;&gt;Teslim ettim · fotoğraf çek&lt;/button&gt;
+    &lt;button class=&quot;cta2&quot; type=&quot;button&quot;&gt;Gecikme bildir&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;figcaption&gt;Ekran 4 — Şoför: Aktif iş&lt;/figcaption&gt;
+&lt;/figure&gt;
+
+&lt;/main&gt;
+&lt;script&gt;(function(){function s(){parent.postMessage({h:document.documentElement.scrollHeight,id:&#x27;d1&#x27;},&#x27;*&#x27;)}
+addEventListener(&#x27;load&#x27;,s);addEventListener(&#x27;resize&#x27;,s);setTimeout(s,300);setTimeout(s,1200)})();&lt;/script&gt;&lt;/body&gt;
+&lt;/html&gt;
+"></iframe><iframe id="d2" class="frame" title="5 · Sıcak" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;tr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Nakliye — Sıcak ve samimi tasarım önerisi&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --orange:#F5A524; --orange-d:#B45309; --orange-soft:#FFEBC7;
+  --navy:#2B1B5A; --navy-2:#4A3A84; --lilac:#EEEAFB;
+  --cream:#FFF8EC; --card:#FFFFFF; --ink:#2A2140; --muted:#5E5675; --line:#F0E2C8;
+  --green:#157A4B; --green-soft:#DDF4E7; --red:#A32A2A;
+  --font:-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#EFE3CC;color:var(--ink);line-height:1.45;padding:28px 16px 48px}
+button,input{font-family:inherit}
+.intro{max-width:860px;margin:0 auto 28px}
+.intro h1{font-size:28px;color:var(--navy);margin-bottom:8px}
+.intro p{font-size:15px;color:#3b3252;margin-bottom:8px}
+.intro .note{background:var(--orange-soft);border-radius:18px;padding:12px 16px;font-size:14px;color:#3a2a0b}
+.intro small{display:block;color:#5b5238;margin-top:8px;font-size:13px}
+.stage{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start}
+.label{text-align:center;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px}
+.phone{width:390px;height:844px;background:var(--cream);border-radius:44px;border:10px solid #231a3f;box-shadow:0 24px 50px rgba(43,27,90,.28);overflow:hidden;position:relative;display:flex;flex-direction:column;box-sizing:content-box}
+.status{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:700;color:var(--navy)}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.btn{min-height:56px;width:100%;border:0;border-radius:24px;background:var(--orange);color:#2A1A00;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 #D98F10}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #D98F10}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+
+/* Ekran 1 */
+.hero{background:var(--orange);border-radius:0 0 36px 36px;padding:8px 24px 0;position:relative;overflow:hidden}
+.brand{display:flex;align-items:center;gap:8px;font-size:30px;font-weight:900;color:var(--navy);letter-spacing:-.5px}
+.brand .dot{width:12px;height:12px;border-radius:50%;background:var(--navy);display:inline-block}
+.hero p.hi{color:#3a2400;font-weight:600;font-size:14px;margin-top:2px}
+.hero svg{display:block;margin-top:4px;width:100%;height:auto}
+.steps{display:flex;gap:6px;align-items:center;padding:20px 24px 0}
+.steps i{flex:1;height:8px;border-radius:8px;background:#E8DAB9}
+.steps i.on{background:var(--navy)}
+.steps span{font-size:12px;font-weight:700;color:var(--muted);margin-left:6px;white-space:nowrap}
+.form{padding:14px 24px 24px}
+.form h2{font-size:28px;color:var(--navy);margin-bottom:6px}
+.form .desc{font-size:15px;color:var(--muted);margin-bottom:18px}
+.form label{display:block;font-size:14px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.phonefield{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--navy);border-radius:22px;padding:0 14px;min-height:60px}
+.tr{display:flex;align-items:center;gap:6px;background:var(--lilac);color:var(--navy);font-weight:800;font-size:13px;border-radius:12px;padding:6px 10px;min-height:44px}
+.tr b{font-size:16px}
+.phonefield input{flex:1;border:0;outline:0;background:transparent;font-size:20px;font-weight:700;color:var(--ink);min-height:44px;min-width:0;letter-spacing:.5px}
+.phonefield:focus-within{box-shadow:0 0 0 4px rgba(245,165,36,.45)}
+.phonefield input::placeholder{color:#8A8299;font-weight:600}
+.help{font-size:13px;color:var(--muted);margin:8px 4px 16px}
+.trust{display:flex;gap:12px;align-items:flex-start;background:var(--green-soft);border-radius:20px;padding:12px 14px;font-size:14px;color:#0F4F31;margin-bottom:20px}
+.trust svg{flex:none}
+.legal{font-size:12.5px;color:var(--muted);text-align:center;margin-top:16px}
+.legal a{color:var(--navy);font-weight:700;text-decoration:underline;display:inline-block;padding:12px 2px}
+
+/* Ekran 2 */
+.top{background:var(--navy);color:#fff;padding:6px 20px 20px;border-radius:0 0 28px 28px}
+.top .row{display:flex;justify-content:space-between;align-items:center}
+.top h3{font-size:20px;font-weight:800}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--orange);color:#2A1A00;display:grid;place-items:center;font-weight:900;font-size:17px}
+.sum{margin-top:12px;background:rgba(255,255,255,.12);border-radius:20px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:10px}
+.sum .t{flex:1;font-size:14px;font-weight:600;line-height:1.3}
+.sum .t small{display:block;font-size:12px;color:#D9D2F3;font-weight:500}
+.edit{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:16px;background:var(--orange);color:#2A1A00;font-weight:800;font-size:14px;cursor:pointer}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 0}
+.seg{display:flex;background:#fff;border-radius:18px;padding:4px;border:1px solid var(--line)}
+.seg button{min-height:44px;min-width:64px;border:0;border-radius:14px;background:transparent;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.seg button.on{background:var(--navy);color:#fff}
+.switch{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:700;color:var(--ink);background:none;border:0;cursor:pointer}
+.switch .tg{width:46px;height:28px;border-radius:20px;background:#C9C1B0;position:relative;transition:.2s;flex:none}
+.switch .tg::after{content:&quot;&quot;;position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.switch[aria-checked=&quot;true&quot;] .tg{background:var(--green)}
+.switch[aria-checked=&quot;true&quot;] .tg::after{left:21px}
+.count{padding:10px 20px 0;font-size:14px;color:var(--muted)}
+.count b{color:var(--navy)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--orange);border-color:var(--orange);color:#2A1A00}
+.list{padding:8px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.job{background:var(--card);border-radius:26px;padding:16px;box-shadow:0 6px 18px rgba(120,80,10,.10);border:1px solid var(--line);position:relative}
+.job .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.badge{font-size:12px;font-weight:800;border-radius:12px;padding:4px 10px;display:inline-flex;align-items:center;gap:4px}
+.b-near{background:var(--lilac);color:var(--navy)}
+.b-new{background:var(--orange);color:#2A1A00}
+.b-fast{background:var(--green-soft);color:#0F4F31}
+.b-when{background:var(--orange-soft);color:#5A3300}
+.route{display:flex;align-items:center;gap:8px}
+.route .city{flex:1;min-width:0}
+.route .city b{display:block;font-size:20px;font-weight:900;color:var(--navy);line-height:1.15}
+.route .city small{font-size:12.5px;color:var(--muted)}
+.route .city.to{text-align:right}
+.route .mid{flex:none;display:flex;flex-direction:column;align-items:center;color:var(--orange-d);font-size:11px;font-weight:800}
+.pay{display:flex;align-items:flex-end;justify-content:space-between;margin:12px 0 10px;background:var(--orange-soft);border-radius:20px;padding:10px 14px}
+.pay .amt{font-size:30px;font-weight:900;color:var(--navy);line-height:1}
+.pay .amt small{display:block;font-size:12px;font-weight:700;color:#5A3300;margin-bottom:3px}
+.pay .km{font-size:14px;font-weight:800;color:#5A3300;text-align:right}
+.meta{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--ink);font-weight:600}
+.meta span{background:#F6F1E6;border-radius:12px;padding:5px 10px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.foot b{color:var(--ink)}
+.star{color:#8A5200;font-weight:800}
+.job.no{background:#FBF7EE;box-shadow:none;border-style:dashed}
+.job.no .route b,.job.no .amt{color:#6D6584}
+.job.no .pay{background:#EFEADF}
+.why{margin-top:10px;display:flex;gap:8px;align-items:flex-start;background:#FDE9E7;color:#7A1F1F;border-radius:16px;padding:9px 12px;font-size:13px;font-weight:700}
+.nav{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px 12px;border-radius:24px 24px 0 0;box-shadow:0 -6px 16px rgba(120,80,10,.08)}
+.nav button{flex:1;min-height:56px;min-width:44px;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
+.nav button.on{color:var(--navy)}
+.nav button.on .ic{background:var(--orange);color:#2A1A00}
+.nav .ic{width:46px;height:30px;border-radius:15px;display:grid;place-items:center}
+.nav .pip{position:absolute;top:2px;right:18px;background:#C62F2F;color:#fff;font-size:10px;border-radius:9px;min-width:17px;height:17px;display:grid;place-items:center;font-weight:800}
+/* Ekran 3 ve 4 */
+.stage{max-width:900px;margin-left:auto;margin-right:auto}
+.stack{display:flex;flex-direction:column;gap:12px;padding:12px 16px 18px}
+.stack&gt;*{flex-shrink:0}
+.bar{display:flex;align-items:center;gap:10px;padding:4px 16px 8px}
+.back{width:44px;height:44px;flex:none;border-radius:16px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--navy)}
+.bar h3{flex:1;font-size:18px;color:var(--navy);font-weight:800}
+.panel{background:#fff;border:1px solid var(--line);border-radius:24px;padding:14px 16px;box-shadow:0 4px 14px rgba(120,80,10,.08)}
+.panel h4{font-size:14px;color:var(--muted);font-weight:800;margin-bottom:8px}
+.big{background:var(--navy);color:#fff;border-radius:26px;padding:16px}
+.big .route .city b{color:#fff}.big .route .city small{color:#D9D2F3}.big .route .mid{color:var(--orange)}
+.big .sub{margin-top:10px;font-size:13px;color:#E6E1F7}
+.tl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tl div{background:var(--cream);border-radius:18px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.tl b{display:block;font-size:14px;color:var(--ink)}
+.lock{display:flex;gap:10px;align-items:flex-start;background:var(--lilac);color:var(--navy);border-radius:18px;padding:10px 12px;font-size:13px;font-weight:700;margin-top:10px}
+.lock svg{flex:none}
+.money div{display:flex;justify-content:space-between;align-items:center;min-height:36px;font-size:15px}
+.money .minus{color:var(--red);font-weight:700}
+.money .get{border-top:2px dashed var(--line);margin-top:6px;padding-top:8px;font-size:17px;font-weight:900;color:var(--navy)}
+.money .get span:last-child{font-size:26px}
+.money small{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+.ok{list-style:none;display:flex;flex-direction:column;gap:6px}
+.ok li{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;color:var(--ink)}
+.ok li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900}
+.ret{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.ret::-webkit-scrollbar{display:none}
+.ret .rc{flex:none;width:170px;background:var(--orange-soft);border-radius:20px;padding:12px;color:#3a2400;font-size:13px;font-weight:600}
+.ret .rc b{display:block;font-size:15px;color:var(--navy);margin-bottom:2px}
+.ret .rc strong{display:block;font-size:20px;color:var(--navy);margin-top:4px}
+.cta{flex:none;background:#fff;border-top:1px solid var(--line);padding:10px 16px 14px;border-radius:24px 24px 0 0;box-shadow:0 -6px 16px rgba(120,80,10,.08)}
+.cta p{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+.prog{list-style:none;display:flex;flex-direction:column}
+.prog li{display:flex;gap:12px;min-height:44px;position:relative;font-size:14px;font-weight:700;color:var(--ink)}
+.prog li .d{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;background:var(--green);color:#fff;z-index:1}
+.prog li::before{content:&quot;&quot;;position:absolute;left:12px;top:26px;bottom:0;width:3px;background:var(--green)}
+.prog li:last-child::before{display:none}
+.prog li small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.prog li.now .d{background:var(--orange);color:#2A1A00;box-shadow:0 0 0 5px rgba(245,165,36,.35)}
+.prog li.now::before{background:#E8DAB9}
+.prog li.todo .d{background:#fff;border:2px solid #CFC4A8;color:#8A8299}
+.prog li.todo::before{background:#E8DAB9}
+.prog li.todo{color:var(--muted)}
+.addr{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 0}
+.addr+.addr{border-top:1px solid var(--line)}
+.addr .pin{flex:none;width:28px;height:28px;border-radius:50%;background:var(--orange);display:grid;place-items:center;font-weight:900;font-size:13px;color:#2A1A00}
+.addr b{display:block}.addr small{color:var(--muted);font-size:12.5px}
+.link{min-height:44px;padding:0 12px;border-radius:14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:13px;cursor:pointer;flex:none}
+.contact{display:flex;align-items:center;gap:10px}
+.contact .who{flex:1;min-width:0;font-size:14px}
+.contact .who b{display:block;font-size:16px;color:var(--navy)}
+.contact .who span{color:var(--muted);font-size:13px}
+.ibtn{width:48px;height:48px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer}
+.ibtn.call{background:var(--green);color:#fff}.ibtn.msg{background:var(--lilac);color:var(--navy)}
+.escrow{display:flex;gap:10px;align-items:center;background:var(--green-soft);color:#0F4F31;border-radius:20px;padding:12px 14px;font-size:14px;font-weight:700}
+.escrow b{font-size:19px}
+.btn2{min-height:52px;width:100%;border-radius:22px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
+@media(max-width:480px){
+  .phone{width:calc(100vw - 52px);max-width:390px}
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;header class=&quot;intro&quot;&gt;
+  &lt;h1&gt;Sıcak ve samimi: yerli süper uygulama dili&lt;/h1&gt;
+  &lt;p&gt;Bu öneride Nakliye, bir iş aracından çok mahalledeki tanıdık bir esnaf gibi karşılıyor: açık krem zemin, turuncu ve lacivert renk blokları, bol yuvarlak köşe, &quot;sen&quot; diliyle kısa ve güler yüzlü cümleler. Her yer büyük, dokunması kolay ve ne yapacağı belli.&lt;/p&gt;
+  &lt;p class=&quot;note&quot;&gt;&lt;b&gt;Neden şoför için işe yarar:&lt;/b&gt; Telefonu yalnızca araması ve mesajlaşması için kullanan bir şoför bile bu dili günlük alışveriş uygulamalarından tanır. Rota ve kazanılacak para en büyük yazı olarak öne çıkar, uymayan ilanın nedeni açıkça yazılır, dolayısıyla &quot;yanlış bir şey yapacağım&quot; korkusu azalır.&lt;/p&gt;
+  &lt;small&gt;İlham: Türkiye&#x27;de yaygın yemek siparişi, e-ticaret ve ilan uygulamalarının tanıdık kalıpları (kategori hapları, yatay kaydırılan kartlar, rozetler, alt gezinme). Hiçbir markanın logosu, adı veya renk kimliği kopyalanmamıştır.&lt;/small&gt;
+&lt;/header&gt;
+
+&lt;main class=&quot;stage&quot;&gt;
+
+&lt;!-- ================= EKRAN 1 ================= --&gt;
+&lt;section aria-label=&quot;Ekran 1: Giriş&quot;&gt;
+  &lt;div class=&quot;label&quot;&gt;Ekran 1 · Giriş: telefon numarası&lt;/div&gt;
+  &lt;div class=&quot;phone&quot;&gt;
+    &lt;div class=&quot;status&quot;&gt;&lt;span&gt;9:41&lt;/span&gt;&lt;span&gt;●●● 100%&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;screen&quot;&gt;
+      &lt;div class=&quot;hero&quot;&gt;
+        &lt;div class=&quot;brand&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;Nakliye&lt;/div&gt;
+        &lt;p class=&quot;hi&quot;&gt;Yükünü de şoförünü de aracısız bul 👋&lt;/p&gt;
+        &lt;svg viewBox=&quot;0 0 342 150&quot; role=&quot;img&quot; aria-label=&quot;Yolda giden sevimli bir kamyon çizimi&quot;&gt;
+          &lt;path d=&quot;M0 128 C60 112 120 138 190 124 S300 112 342 126 V150 H0Z&quot; fill=&quot;#E8900B&quot; opacity=&quot;.55&quot;/&gt;
+          &lt;circle cx=&quot;288&quot; cy=&quot;34&quot; r=&quot;22&quot; fill=&quot;#FFE29B&quot;/&gt;
+          &lt;g fill=&quot;#fff&quot; opacity=&quot;.85&quot;&gt;&lt;ellipse cx=&quot;60&quot; cy=&quot;38&quot; rx=&quot;26&quot; ry=&quot;9&quot;/&gt;&lt;ellipse cx=&quot;78&quot; cy=&quot;31&quot; rx=&quot;18&quot; ry=&quot;9&quot;/&gt;&lt;ellipse cx=&quot;200&quot; cy=&quot;22&quot; rx=&quot;22&quot; ry=&quot;7&quot;/&gt;&lt;/g&gt;
+          &lt;rect x=&quot;0&quot; y=&quot;124&quot; width=&quot;342&quot; height=&quot;26&quot; fill=&quot;#2B1B5A&quot;/&gt;
+          &lt;g stroke=&quot;#FFE29B&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-dasharray=&quot;22 20&quot;&gt;&lt;path d=&quot;M-6 138 H348&quot;/&gt;&lt;/g&gt;
+          &lt;!-- kamyon --&gt;
+          &lt;g&gt;
+            &lt;rect x=&quot;52&quot; y=&quot;62&quot; width=&quot;150&quot; height=&quot;58&quot; rx=&quot;12&quot; fill=&quot;#fff&quot;/&gt;
+            &lt;rect x=&quot;52&quot; y=&quot;62&quot; width=&quot;150&quot; height=&quot;14&quot; rx=&quot;7&quot; fill=&quot;#FFE29B&quot;/&gt;
+            &lt;text x=&quot;127&quot; y=&quot;104&quot; text-anchor=&quot;middle&quot; font-size=&quot;19&quot; font-weight=&quot;900&quot; fill=&quot;#2B1B5A&quot; font-family=&quot;Segoe UI,Arial,sans-serif&quot;&gt;Nakliye&lt;/text&gt;
+            &lt;path d=&quot;M206 120 V78 a10 10 0 0 1 10-10 h34 l24 26 v26z&quot; fill=&quot;#2B1B5A&quot;/&gt;
+            &lt;path d=&quot;M226 76 h22 l16 18 h-38z&quot; fill=&quot;#CFE9FF&quot;/&gt;
+            &lt;circle cx=&quot;266&quot; cy=&quot;104&quot; r=&quot;3&quot; fill=&quot;#F5A524&quot;/&gt;
+            &lt;circle cx=&quot;92&quot; cy=&quot;122&quot; r=&quot;15&quot; fill=&quot;#1B1236&quot;/&gt;&lt;circle cx=&quot;92&quot; cy=&quot;122&quot; r=&quot;6&quot; fill=&quot;#FFE29B&quot;/&gt;
+            &lt;circle cx=&quot;162&quot; cy=&quot;122&quot; r=&quot;15&quot; fill=&quot;#1B1236&quot;/&gt;&lt;circle cx=&quot;162&quot; cy=&quot;122&quot; r=&quot;6&quot; fill=&quot;#FFE29B&quot;/&gt;
+            &lt;circle cx=&quot;248&quot; cy=&quot;122&quot; r=&quot;15&quot; fill=&quot;#1B1236&quot;/&gt;&lt;circle cx=&quot;248&quot; cy=&quot;122&quot; r=&quot;6&quot; fill=&quot;#FFE29B&quot;/&gt;
+            &lt;circle cx=&quot;273&quot; cy=&quot;60&quot; r=&quot;0&quot;/&gt;
+          &lt;/g&gt;
+          &lt;!-- sevimli yüz --&gt;
+          &lt;circle cx=&quot;238&quot; cy=&quot;87&quot; r=&quot;0&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;steps&quot; aria-label=&quot;4 adımın 1. adımı&quot;&gt;
+        &lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;Adım 1/4&lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;form&quot;&gt;
+        &lt;h2&gt;Telefon numaran&lt;/h2&gt;
+        &lt;p class=&quot;desc&quot;&gt;Bu numaraya tek kullanımlık bir kod göndereceğiz. Şifre yok; her girişte yeni kod gelir.&lt;/p&gt;
+
+        &lt;label for=&quot;tel&quot;&gt;Cep telefonu&lt;/label&gt;
+        &lt;div class=&quot;phonefield&quot;&gt;
+          &lt;span class=&quot;tr&quot; aria-hidden=&quot;true&quot;&gt;&lt;span&gt;TR&lt;/span&gt;&lt;b&gt;+90&lt;/b&gt;&lt;/span&gt;
+          &lt;input id=&quot;tel&quot; type=&quot;tel&quot; inputmode=&quot;numeric&quot; autocomplete=&quot;tel-national&quot; placeholder=&quot;5XX XXX XX XX&quot; aria-describedby=&quot;yardim&quot;&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;help&quot; id=&quot;yardim&quot;&gt;Başında 0 olmadan yaz, ör. 532 123 45 67.&lt;/p&gt;
+
+        &lt;div class=&quot;trust&quot;&gt;
+          &lt;svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#157A4B&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 3l8 3v5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z&quot;/&gt;&lt;path d=&quot;M8.5 12l2.5 2.5 4.5-5&quot;/&gt;&lt;/svg&gt;
+          &lt;span&gt;Numaran, bir işte eşleşene kadar karşı tarafa gösterilmez.&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;button class=&quot;btn&quot; type=&quot;button&quot;&gt;Kodu gönder&lt;/button&gt;
+        &lt;p class=&quot;legal&quot;&gt;Devam ederek &lt;a href=&quot;#&quot;&gt;Kullanım Koşulları&lt;/a&gt;&#x27;nı ve &lt;a href=&quot;#&quot;&gt;KVKK Aydınlatma Metni&lt;/a&gt;&#x27;ni kabul etmiş olursun.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- ================= EKRAN 2 ================= --&gt;
+&lt;section aria-label=&quot;Ekran 2: Yük ara sonuçları&quot;&gt;
+  &lt;div class=&quot;label&quot;&gt;Ekran 2 · Şoför: Yük ara sonuçları&lt;/div&gt;
+  &lt;div class=&quot;phone&quot;&gt;
+    &lt;div class=&quot;status&quot;&gt;&lt;span&gt;9:41&lt;/span&gt;&lt;span&gt;●●● 100%&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;screen&quot;&gt;
+      &lt;div class=&quot;top&quot;&gt;
+        &lt;div class=&quot;row&quot;&gt;
+          &lt;h3&gt;Günaydın Mehmet abi 👋&lt;/h3&gt;
+          &lt;div class=&quot;avatar&quot; aria-hidden=&quot;true&quot;&gt;MA&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;sum&quot;&gt;
+          &lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#F5A524&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;9.5&quot; r=&quot;2.5&quot;/&gt;&lt;/svg&gt;
+          &lt;div class=&quot;t&quot;&gt;Bursa, Nilüfer çevresi · 100 km · Yarın&lt;small&gt;Aramanın özeti&lt;/small&gt;&lt;/div&gt;
+          &lt;button class=&quot;edit&quot; type=&quot;button&quot;&gt;Düzenle&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;ctl&quot;&gt;
+        &lt;div class=&quot;seg&quot; role=&quot;group&quot; aria-label=&quot;Görünüm&quot;&gt;
+          &lt;button class=&quot;on&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;
+            &lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 6h16M4 12h16M4 18h16&quot;/&gt;&lt;/svg&gt;Liste&lt;/button&gt;
+          &lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;
+            &lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z&quot;/&gt;&lt;path d=&quot;M9 4v14M15 6v14&quot;/&gt;&lt;/svg&gt;Harita&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;button class=&quot;switch&quot; type=&quot;button&quot; role=&quot;switch&quot; aria-checked=&quot;true&quot; id=&quot;sw&quot;&gt;
+          &lt;span&gt;Tercihlerime uygun&lt;/span&gt;&lt;span class=&quot;tg&quot;&gt;&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;count&quot;&gt;&lt;b&gt;4 ilan&lt;/b&gt; bulundu · Tenteli tırına göre sıralı&lt;/div&gt;
+
+      &lt;div class=&quot;chips&quot; role=&quot;group&quot; aria-label=&quot;Yük türü&quot;&gt;
+        &lt;button class=&quot;chip on&quot; type=&quot;button&quot;&gt;Tümü&lt;/button&gt;
+        &lt;button class=&quot;chip&quot; type=&quot;button&quot;&gt;Kuru gıda&lt;/button&gt;
+        &lt;button class=&quot;chip&quot; type=&quot;button&quot;&gt;Paletli&lt;/button&gt;
+        &lt;button class=&quot;chip&quot; type=&quot;button&quot;&gt;Mobilya&lt;/button&gt;
+        &lt;button class=&quot;chip&quot; type=&quot;button&quot;&gt;Soğuk zincir&lt;/button&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;list&quot;&gt;
+
+        &lt;!-- 1 --&gt;
+        &lt;article class=&quot;job&quot;&gt;
+          &lt;div class=&quot;tags&quot;&gt;&lt;span class=&quot;badge b-new&quot;&gt;Yeni&lt;/span&gt;&lt;span class=&quot;badge b-near&quot;&gt;12 km yakında&lt;/span&gt;&lt;span class=&quot;badge b-fast&quot;&gt;Hızlı ödeme&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;route&quot;&gt;
+            &lt;div class=&quot;city&quot;&gt;&lt;b&gt;Bursa&lt;/b&gt;&lt;small&gt;Nilüfer&lt;/small&gt;&lt;/div&gt;
+            &lt;div class=&quot;mid&quot;&gt;&lt;svg width=&quot;44&quot; height=&quot;14&quot; viewBox=&quot;0 0 44 14&quot; fill=&quot;none&quot; stroke=&quot;#B45309&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 7h38M33 2l7 5-7 5&quot;/&gt;&lt;/svg&gt;382 km&lt;/div&gt;
+            &lt;div class=&quot;city to&quot;&gt;&lt;b&gt;Ankara&lt;/b&gt;&lt;small&gt;Sincan&lt;/small&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;pay&quot;&gt;&lt;div class=&quot;amt&quot;&gt;&lt;small&gt;Sana geçecek&lt;/small&gt;17.945 ₺&lt;/div&gt;&lt;div class=&quot;km&quot;&gt;47 ₺/km&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;meta&quot;&gt;&lt;span&gt;Kuru gıda&lt;/span&gt;&lt;span&gt;18 t&lt;/span&gt;&lt;span&gt;Tenteli&lt;/span&gt;&lt;span&gt;Yarın 08:00–12:00&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;Kuzey Lojistik Ltd. Şti.&lt;/b&gt;&lt;span class=&quot;star&quot;&gt;★ 4,8 (23)&lt;/span&gt;&lt;/div&gt;
+        &lt;/article&gt;
+
+        &lt;!-- 2 --&gt;
+        &lt;article class=&quot;job&quot;&gt;
+          &lt;div class=&quot;tags&quot;&gt;&lt;span class=&quot;badge b-near&quot;&gt;28 km yakında&lt;/span&gt;&lt;span class=&quot;badge b-when&quot;&gt;Bugün&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;route&quot;&gt;
+            &lt;div class=&quot;city&quot;&gt;&lt;b&gt;Kocaeli&lt;/b&gt;&lt;small&gt;Gebze&lt;/small&gt;&lt;/div&gt;
+            &lt;div class=&quot;mid&quot;&gt;&lt;svg width=&quot;44&quot; height=&quot;14&quot; viewBox=&quot;0 0 44 14&quot; fill=&quot;none&quot; stroke=&quot;#B45309&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 7h38M33 2l7 5-7 5&quot;/&gt;&lt;/svg&gt;243 km&lt;/div&gt;
+            &lt;div class=&quot;city to&quot;&gt;&lt;b&gt;Eskişehir&lt;/b&gt;&lt;small&gt;Tepebaşı&lt;/small&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;pay&quot;&gt;&lt;div class=&quot;amt&quot;&gt;&lt;small&gt;Sana geçecek&lt;/small&gt;12.610 ₺&lt;/div&gt;&lt;div class=&quot;km&quot;&gt;52 ₺/km&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;meta&quot;&gt;&lt;span&gt;Paletli yük&lt;/span&gt;&lt;span&gt;22 t&lt;/span&gt;&lt;span&gt;Tenteli&lt;/span&gt;&lt;span&gt;Bugün 14:00–18:00&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;Marmara Ambalaj A.Ş.&lt;/b&gt;&lt;span class=&quot;star&quot;&gt;★ 4,6 (9)&lt;/span&gt;&lt;/div&gt;
+        &lt;/article&gt;
+
+        &lt;!-- 3 --&gt;
+        &lt;article class=&quot;job&quot;&gt;
+          &lt;div class=&quot;tags&quot;&gt;&lt;span class=&quot;badge b-near&quot;&gt;41 km yakında&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;route&quot;&gt;
+            &lt;div class=&quot;city&quot;&gt;&lt;b&gt;Bursa&lt;/b&gt;&lt;small&gt;İnegöl&lt;/small&gt;&lt;/div&gt;
+            &lt;div class=&quot;mid&quot;&gt;&lt;svg width=&quot;44&quot; height=&quot;14&quot; viewBox=&quot;0 0 44 14&quot; fill=&quot;none&quot; stroke=&quot;#B45309&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 7h38M33 2l7 5-7 5&quot;/&gt;&lt;/svg&gt;473 km&lt;/div&gt;
+            &lt;div class=&quot;city to&quot;&gt;&lt;b&gt;Konya&lt;/b&gt;&lt;small&gt;Selçuklu&lt;/small&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;pay&quot;&gt;&lt;div class=&quot;amt&quot;&gt;&lt;small&gt;Sana geçecek&lt;/small&gt;21.300 ₺&lt;/div&gt;&lt;div class=&quot;km&quot;&gt;45 ₺/km&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;meta&quot;&gt;&lt;span&gt;Mobilya&lt;/span&gt;&lt;span&gt;12 t&lt;/span&gt;&lt;span&gt;Kapalı kasa&lt;/span&gt;&lt;span&gt;Cuma 07:00–11:00&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;Anadolu Mobilya&lt;/b&gt;&lt;span&gt;Henüz puan yok&lt;/span&gt;&lt;/div&gt;
+        &lt;/article&gt;
+
+        &lt;!-- 4 uymayan --&gt;
+        &lt;article class=&quot;job no&quot; aria-label=&quot;Sana uymayan ilan&quot;&gt;
+          &lt;div class=&quot;tags&quot;&gt;&lt;span class=&quot;badge b-near&quot;&gt;64 km yakında&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;route&quot;&gt;
+            &lt;div class=&quot;city&quot;&gt;&lt;b&gt;İstanbul&lt;/b&gt;&lt;small&gt;Tuzla&lt;/small&gt;&lt;/div&gt;
+            &lt;div class=&quot;mid&quot;&gt;&lt;svg width=&quot;44&quot; height=&quot;14&quot; viewBox=&quot;0 0 44 14&quot; fill=&quot;none&quot; stroke=&quot;#6D6584&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 7h38M33 2l7 5-7 5&quot;/&gt;&lt;/svg&gt;&lt;span style=&quot;color:#6D6584&quot;&gt;575 km&lt;/span&gt;&lt;/div&gt;
+            &lt;div class=&quot;city to&quot;&gt;&lt;b&gt;İzmir&lt;/b&gt;&lt;small&gt;Kemalpaşa&lt;/small&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;pay&quot;&gt;&lt;div class=&quot;amt&quot;&gt;&lt;small&gt;Sana geçecek olan&lt;/small&gt;24.150 ₺&lt;/div&gt;&lt;div class=&quot;km&quot; style=&quot;color:#6D6584&quot;&gt;42 ₺/km&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;meta&quot;&gt;&lt;span&gt;Soğuk zincir&lt;/span&gt;&lt;span&gt;20 t&lt;/span&gt;&lt;span&gt;Frigorifik&lt;/span&gt;&lt;span&gt;Perşembe 06:00–10:00&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;Ege Gıda&lt;/b&gt;&lt;span&gt;&amp;nbsp;&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;why&quot;&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#A32A2A&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot; style=&quot;flex:none&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/&gt;&lt;path d=&quot;M12 7v6M12 16.5v.5&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Uymuyor: Frigorifik dorse gerekiyor (sende Tenteli)&lt;/span&gt;&lt;/div&gt;
+        &lt;/article&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;nav class=&quot;nav&quot; aria-label=&quot;Ana gezinme&quot;&gt;
+      &lt;button type=&quot;button&quot;&gt;
+        &lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;Ana sayfa&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;on&quot; aria-current=&quot;page&quot;&gt;
+        &lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M20 20l-4-4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;Yük ara&lt;/button&gt;
+      &lt;button type=&quot;button&quot;&gt;
+        &lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;7&quot; width=&quot;18&quot; height=&quot;13&quot; rx=&quot;3&quot;/&gt;&lt;path d=&quot;M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;İşlerim&lt;/button&gt;
+      &lt;button type=&quot;button&quot;&gt;
+        &lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 17V11a6 6 0 0 1 12 0v6l2 2H4z&quot;/&gt;&lt;path d=&quot;M10 21h4&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;Bildirimler&lt;span class=&quot;pip&quot;&gt;2&lt;/span&gt;&lt;/button&gt;
+      &lt;button type=&quot;button&quot;&gt;
+        &lt;span class=&quot;ic&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;4&quot;/&gt;&lt;path d=&quot;M4 21a8 8 0 0 1 16 0&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;Profil&lt;/button&gt;
+    &lt;/nav&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- ================= EKRAN 3 ================= --&gt;
+&lt;section aria-label=&quot;Ekran 3: İlan detayı&quot;&gt;
+  &lt;div class=&quot;label&quot;&gt;Ekran 3 · Şoför: İlan detayı&lt;/div&gt;
+  &lt;div class=&quot;phone&quot;&gt;
+    &lt;div class=&quot;status&quot;&gt;&lt;span&gt;9:41&lt;/span&gt;&lt;span&gt;●●● 100%&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bar&quot;&gt;
+      &lt;button class=&quot;back&quot; type=&quot;button&quot; aria-label=&quot;Geri&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M15 5l-7 7 7 7&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;h3&gt;İlan detayı&lt;/h3&gt;
+      &lt;span class=&quot;badge b-fast&quot;&gt;Hızlı ödeme&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;screen&quot;&gt;&lt;div class=&quot;stack&quot;&gt;
+      &lt;div class=&quot;big&quot;&gt;
+        &lt;div class=&quot;route&quot;&gt;
+          &lt;div class=&quot;city&quot;&gt;&lt;b&gt;Bursa&lt;/b&gt;&lt;small&gt;Nilüfer&lt;/small&gt;&lt;/div&gt;
+          &lt;div class=&quot;mid&quot;&gt;&lt;svg width=&quot;44&quot; height=&quot;14&quot; viewBox=&quot;0 0 44 14&quot; fill=&quot;none&quot; stroke=&quot;#F5A524&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 7h38M33 2l7 5-7 5&quot;/&gt;&lt;/svg&gt;382 km&lt;/div&gt;
+          &lt;div class=&quot;city to&quot;&gt;&lt;b&gt;Ankara&lt;/b&gt;&lt;small&gt;Sincan&lt;/small&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;sub&quot;&gt;Karayolu mesafesi · tek yön&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h4&gt;Ne zaman, nereye&lt;/h4&gt;
+        &lt;div class=&quot;tl&quot;&gt;
+          &lt;div&gt;&lt;b&gt;Yükleme&lt;/b&gt;Yarın 08:00–12:00&lt;br&gt;Nilüfer, Bursa&lt;/div&gt;
+          &lt;div&gt;&lt;b&gt;Teslim&lt;/b&gt;Cuma 05:00–14:00&lt;br&gt;Sincan, Ankara&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;lock&quot;&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;5&quot; y=&quot;11&quot; width=&quot;14&quot; height=&quot;10&quot; rx=&quot;3&quot;/&gt;&lt;path d=&quot;M8 11V8a4 4 0 0 1 8 0v3&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Açık adres ve işverenin telefonu işi aldıktan sonra açılır&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel money&quot;&gt;
+        &lt;h4&gt;Para dökümü&lt;/h4&gt;
+        &lt;div&gt;&lt;span&gt;Navlun&lt;/span&gt;&lt;span&gt;18.500 ₺&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;minus&quot;&gt;&lt;span&gt;Platform payı (%3)&lt;/span&gt;&lt;span&gt;−555 ₺&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;get&quot;&gt;&lt;span&gt;Sana geçecek&lt;/span&gt;&lt;span&gt;17.945 ₺&lt;/span&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;span style=&quot;color:var(--muted);font-size:13px&quot;&gt;Kilometre başına&lt;/span&gt;&lt;b style=&quot;color:var(--navy)&quot;&gt;47 ₺/km&lt;/b&gt;&lt;/div&gt;
+        &lt;small&gt;Ödeme teslim onayına kadar emanette tutulur.&lt;/small&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h4&gt;Yük&lt;/h4&gt;
+        &lt;div class=&quot;meta&quot;&gt;&lt;span&gt;Kuru gıda&lt;/span&gt;&lt;span&gt;18 t&lt;/span&gt;&lt;span&gt;33 palet&lt;/span&gt;&lt;span&gt;Tenteli dorse&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h4&gt;Aracına uygun mu? Evet 👍&lt;/h4&gt;
+        &lt;ul class=&quot;ok&quot;&gt;
+          &lt;li&gt;&lt;i&gt;✓&lt;/i&gt;Dorse uyuyor (Tenteli)&lt;/li&gt;
+          &lt;li&gt;&lt;i&gt;✓&lt;/i&gt;Yük türü tercihlerinde&lt;/li&gt;
+          &lt;li&gt;&lt;i&gt;✓&lt;/i&gt;18 t, aracının 26 t kapasitesine sığıyor&lt;/li&gt;
+          &lt;li&gt;&lt;i&gt;✓&lt;/i&gt;382 km, en fazla 1.000 km sınırında&lt;/li&gt;
+          &lt;li&gt;&lt;i&gt;✓&lt;/i&gt;Bölge: Marmara → İç Anadolu&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h4&gt;İşveren&lt;/h4&gt;
+        &lt;div class=&quot;contact&quot;&gt;&lt;div class=&quot;who&quot;&gt;&lt;b&gt;Kuzey Lojistik Ltd. Şti.&lt;/b&gt;&lt;span&gt;&lt;span class=&quot;star&quot;&gt;★ 4,8&lt;/span&gt; (23 değerlendirme) · 41 tamamlanan iş&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h4&gt;Ankara&#x27;dan dönüşte boş dönme 🙂 2 yük var&lt;/h4&gt;
+        &lt;div class=&quot;ret&quot;&gt;
+          &lt;div class=&quot;rc&quot;&gt;&lt;b&gt;Ankara → Bursa&lt;/b&gt;Cumartesi&lt;strong&gt;15.200 ₺&lt;/strong&gt;&lt;/div&gt;
+          &lt;div class=&quot;rc&quot;&gt;&lt;b&gt;Ankara → Kocaeli&lt;/b&gt;Cumartesi&lt;strong&gt;16.800 ₺&lt;/strong&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;cta&quot;&gt;
+      &lt;button class=&quot;btn&quot; type=&quot;button&quot;&gt;İşi al&lt;/button&gt;
+      &lt;p&gt;Talebin işverene gider; 2 saat içinde yanıtlanır.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- ================= EKRAN 4 ================= --&gt;
+&lt;section aria-label=&quot;Ekran 4: Aktif iş&quot;&gt;
+  &lt;div class=&quot;label&quot;&gt;Ekran 4 · Şoför: Aktif iş (yolda)&lt;/div&gt;
+  &lt;div class=&quot;phone&quot;&gt;
+    &lt;div class=&quot;status&quot;&gt;&lt;span&gt;11:05&lt;/span&gt;&lt;span&gt;●●● 100%&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bar&quot;&gt;
+      &lt;button class=&quot;back&quot; type=&quot;button&quot; aria-label=&quot;Geri&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M15 5l-7 7 7 7&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;h3&gt;Aktif işin&lt;/h3&gt;
+      &lt;span class=&quot;badge b-new&quot;&gt;Yolda&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;screen&quot;&gt;&lt;div class=&quot;stack&quot;&gt;
+      &lt;div class=&quot;hero&quot; style=&quot;border-radius:26px;padding:14px 16px 0&quot;&gt;
+        &lt;div style=&quot;font-size:20px;font-weight:900;color:var(--navy)&quot;&gt;Yoldasın, Mehmet abi 🚛&lt;/div&gt;
+        &lt;div style=&quot;font-size:14px;font-weight:600;color:#3a2400&quot;&gt;Bursa → Ankara · 382 km&lt;/div&gt;
+        &lt;svg viewBox=&quot;0 0 320 84&quot; role=&quot;img&quot; aria-label=&quot;Yolda giden kamyon&quot; style=&quot;margin-top:6px&quot;&gt;
+          &lt;rect x=&quot;0&quot; y=&quot;62&quot; width=&quot;320&quot; height=&quot;22&quot; fill=&quot;#2B1B5A&quot;/&gt;
+          &lt;g stroke=&quot;#FFE29B&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-dasharray=&quot;20 18&quot;&gt;&lt;path d=&quot;M-4 73 H324&quot;/&gt;&lt;/g&gt;
+          &lt;rect x=&quot;120&quot; y=&quot;22&quot; width=&quot;86&quot; height=&quot;36&quot; rx=&quot;8&quot; fill=&quot;#fff&quot;/&gt;
+          &lt;path d=&quot;M209 58V32a7 7 0 0 1 7-7h20l16 18v15z&quot; fill=&quot;#2B1B5A&quot;/&gt;&lt;path d=&quot;M222 31h13l10 11h-23z&quot; fill=&quot;#CFE9FF&quot;/&gt;
+          &lt;circle cx=&quot;140&quot; cy=&quot;60&quot; r=&quot;9&quot; fill=&quot;#1B1236&quot;/&gt;&lt;circle cx=&quot;140&quot; cy=&quot;60&quot; r=&quot;3.5&quot; fill=&quot;#FFE29B&quot;/&gt;
+          &lt;circle cx=&quot;188&quot; cy=&quot;60&quot; r=&quot;9&quot; fill=&quot;#1B1236&quot;/&gt;&lt;circle cx=&quot;188&quot; cy=&quot;60&quot; r=&quot;3.5&quot; fill=&quot;#FFE29B&quot;/&gt;
+          &lt;circle cx=&quot;238&quot; cy=&quot;60&quot; r=&quot;9&quot; fill=&quot;#1B1236&quot;/&gt;&lt;circle cx=&quot;238&quot; cy=&quot;60&quot; r=&quot;3.5&quot; fill=&quot;#FFE29B&quot;/&gt;
+          &lt;g stroke=&quot;#fff&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; opacity=&quot;.8&quot;&gt;&lt;path d=&quot;M60 34h40M40 44h50M70 54h30&quot;/&gt;&lt;/g&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h4&gt;Durum&lt;/h4&gt;
+        &lt;ol class=&quot;prog&quot;&gt;
+          &lt;li&gt;&lt;span class=&quot;d&quot;&gt;✓&lt;/span&gt;&lt;div&gt;Eşleşti&lt;small&gt;Dün 16:20&lt;/small&gt;&lt;/div&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;d&quot;&gt;✓&lt;/span&gt;&lt;div&gt;Yükleme noktasına vardın&lt;small&gt;08:15&lt;/small&gt;&lt;/div&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;d&quot;&gt;✓&lt;/span&gt;&lt;div&gt;Yüklendi&lt;small&gt;09:02 · fotoğraflı&lt;/small&gt;&lt;/div&gt;&lt;/li&gt;
+          &lt;li class=&quot;now&quot;&gt;&lt;span class=&quot;d&quot;&gt;●&lt;/span&gt;&lt;div&gt;Yolda&lt;small&gt;09:10 · şu an&lt;/small&gt;&lt;/div&gt;&lt;/li&gt;
+          &lt;li class=&quot;todo&quot;&gt;&lt;span class=&quot;d&quot;&gt;○&lt;/span&gt;&lt;div&gt;Teslim&lt;/div&gt;&lt;/li&gt;
+          &lt;li class=&quot;todo&quot;&gt;&lt;span class=&quot;d&quot;&gt;○&lt;/span&gt;&lt;div&gt;Onay ve ödeme&lt;/div&gt;&lt;/li&gt;
+        &lt;/ol&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h4&gt;Adresler&lt;/h4&gt;
+        &lt;div class=&quot;addr&quot;&gt;&lt;span class=&quot;pin&quot;&gt;1&lt;/span&gt;&lt;div style=&quot;flex:1&quot;&gt;&lt;b&gt;Yükleme&lt;/b&gt;Nilüfer OSB, Kayapa Cd. 12, Bursa&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;addr&quot;&gt;&lt;span class=&quot;pin&quot;&gt;2&lt;/span&gt;&lt;div style=&quot;flex:1&quot;&gt;&lt;b&gt;Teslim&lt;/b&gt;Sincan 1. OSB, Ahi Evran Cd. 5, Ankara&lt;/div&gt;&lt;button class=&quot;link&quot; type=&quot;button&quot;&gt;Yol tarifi&lt;/button&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h4&gt;İşveren&lt;/h4&gt;
+        &lt;div class=&quot;contact&quot;&gt;
+          &lt;div class=&quot;who&quot;&gt;&lt;b&gt;Elif Arslan&lt;/b&gt;&lt;span&gt;Kuzey Lojistik&lt;br&gt;+90 532 456 78 90&lt;/span&gt;&lt;/div&gt;
+          &lt;button class=&quot;ibtn call&quot; type=&quot;button&quot; aria-label=&quot;Ara&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+          &lt;button class=&quot;ibtn msg&quot; type=&quot;button&quot; aria-label=&quot;Mesaj&quot;&gt;&lt;svg width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 5h16v11H9l-5 4z&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;escrow&quot;&gt;&lt;svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#157A4B&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot; style=&quot;flex:none&quot;&gt;&lt;path d=&quot;M12 3l8 3v5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z&quot;/&gt;&lt;path d=&quot;M8.5 12l2.5 2.5 4.5-5&quot;/&gt;&lt;/svg&gt;&lt;span&gt;&lt;b&gt;17.945 ₺&lt;/b&gt; emanette · teslim onayında hesabına geçer&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;cta&quot;&gt;
+      &lt;button class=&quot;btn&quot; type=&quot;button&quot;&gt;Teslim ettim · fotoğraf çek&lt;/button&gt;
+      &lt;button class=&quot;btn2&quot; type=&quot;button&quot; style=&quot;margin-top:8px&quot;&gt;Gecikme bildir&lt;/button&gt;
+      &lt;p&gt;Bağlantı yoksa adım kaydedilir, bağlantı gelince gönderilir.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;/main&gt;
+
+&lt;script&gt;
+document.getElementById(&#x27;sw&#x27;).addEventListener(&#x27;click&#x27;,function(){
+  this.setAttribute(&#x27;aria-checked&#x27;, this.getAttribute(&#x27;aria-checked&#x27;)===&#x27;true&#x27; ? &#x27;false&#x27;:&#x27;true&#x27;);
+});
+document.querySelectorAll(&#x27;.chips .chip&#x27;).forEach(function(c){
+  c.addEventListener(&#x27;click&#x27;,function(){
+    document.querySelectorAll(&#x27;.chips .chip&#x27;).forEach(function(x){x.classList.remove(&#x27;on&#x27;)});
+    c.classList.add(&#x27;on&#x27;);
+  });
+});
+document.querySelectorAll(&#x27;.seg button&#x27;).forEach(function(b){
+  b.addEventListener(&#x27;click&#x27;,function(){
+    document.querySelectorAll(&#x27;.seg button&#x27;).forEach(function(x){x.classList.remove(&#x27;on&#x27;);x.setAttribute(&#x27;aria-pressed&#x27;,&#x27;false&#x27;)});
+    b.classList.add(&#x27;on&#x27;);b.setAttribute(&#x27;aria-pressed&#x27;,&#x27;true&#x27;);
+  });
+});
+&lt;/script&gt;
+&lt;script&gt;(function(){function s(){parent.postMessage({h:document.documentElement.scrollHeight,id:&#x27;d2&#x27;},&#x27;*&#x27;)}
+addEventListener(&#x27;load&#x27;,s);addEventListener(&#x27;resize&#x27;,s);setTimeout(s,300);setTimeout(s,1200)})();&lt;/script&gt;&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<script>
+var buttons=document.querySelectorAll('nav button');
+buttons.forEach(function(b){b.onclick=function(){
+  buttons.forEach(function(x){x.classList.toggle('on',x===b)});
+  document.querySelectorAll('.frame').forEach(function(f,i){f.classList.toggle('on',String(i)===b.dataset.i)});
+  scrollTo(0,0);
+}});
+addEventListener('message',function(e){
+  var d=e.data;if(!d||!d.id)return;var f=document.getElementById(d.id);
+  if(f&&d.h>200)f.style.height=d.h+'px';
+});
+</script>
+</body>
+</html>
