@@ -4,6 +4,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { ApiError } from '@/api/client';
 import { dateTime } from '@/features/listings/format';
 import { FormLayout, TopBar } from '@/features/listings/ListingUi';
+import { TAB_BAR_SPACE, TabBar, tabsFor } from '@/features/navigation/TabBar';
+import { useAuthStore } from '@/stores/authStore';
 import { ErrorNote } from '@/ui/components';
 import { BellIcon, ChevronRightIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
@@ -27,7 +29,7 @@ export function NotificationsScreen() {
   const unread = inbox.data?.unread ?? 0;
 
   return (
-    <FormLayout>
+    <InboxFrame>
       <TopBar title="Bildirimler" backLabel="Ana ekrana dön" onBack={back} />
       {inbox.isPending ? <ActivityIndicator style={styles.top} color={colors.accent} /> : null}
       {inbox.error ? <ErrorNote>{inbox.error instanceof ApiError ? inbox.error.message : 'Bildirimler yüklenemedi.'}</ErrorNote> : null}
@@ -40,7 +42,23 @@ export function NotificationsScreen() {
       <View style={styles.list}>
         {inbox.data?.items.map((item) => <NotificationRow key={item.id} item={item} onOpen={() => open(item)} />)}
       </View>
-    </FormLayout>
+    </InboxFrame>
+  );
+}
+
+/** Şoför dışındaki rollerde bildirimler bir sekmedir; o zaman alt sekme çubuğu burada da görünür. */
+function InboxFrame({ children }: { children: React.ReactNode }) {
+  const user = useAuthStore((state) => state.user);
+  const isTab = tabsFor(user?.role, user?.status === 'active').some((tab) => tab.href === '/bildirimler');
+  if (!isTab) return <FormLayout>{children}</FormLayout>;
+  return (
+    <View style={styles.root}>
+      <FormLayout>
+        {children}
+        <View style={styles.tabSpace} />
+      </FormLayout>
+      <TabBar active="/bildirimler" />
+    </View>
   );
 }
 
@@ -74,6 +92,8 @@ function NotificationRow({ item, onOpen }: { item: NotificationItem; onOpen: () 
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
+  tabSpace: { height: TAB_BAR_SPACE },
   top: { marginTop: 24 },
   list: { marginTop: 12, gap: 10 },
   empty: { marginTop: 32, alignItems: 'center', gap: 12, paddingHorizontal: 12 },
