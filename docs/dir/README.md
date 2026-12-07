@@ -26,6 +26,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-11-22 | UC-06 5a yorum moderasyonu (panel), mobilde fotoğraf görüntüleme, OWASP ZAP taraması | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-moderasyon-fotograf-zap.md](2026-11-22-moderasyon-fotograf-zap.md) |
 | 2026-11-22 | Use case akışlarını tamamlama (süre servisi, varış/gecikme, makbuz), çift ödeme düzeltmesi | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-uc-akis-tamamlama.md](2026-11-22-uc-akis-tamamlama.md) |
 | 2026-11-22 | Uç yetki denetimi, H15–H26, UC-11 dönüş yükü bildirimi, UC-12 4a çevrimdışı kuyruk, uçtan uca test (7 senaryo), devir notu (22–24 Kasım) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-denetim-ve-akislar.md](2026-11-22-denetim-ve-akislar.md) |
+| 2026-11-25 | Faz 3 taslak demo sunumu, demo videosu, proje raporu ve DIR beyanı güncellemesi | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-25-faz3-sunum.md](2026-11-25-faz3-sunum.md) |
 | 2026-12-07 | K8 bağımlılık açıkları: ws ve cross-spawn güncellemesi (mobil) | Claude (Anthropic) | Meryem CAN | [2026-12-07-k8-ws-cross-spawn.md](2026-12-07-k8-ws-cross-spawn.md) |
 | 2026-12-07 | TC-50 uçtan uca testlerinin yeni mobil tasarıma uyarlanması | Claude (Anthropic) | Meryem CAN | [2026-12-07-tc50-yeni-tasarim.md](2026-12-07-tc50-yeni-tasarim.md) |
 
@@ -44,4 +45,4 @@ R çoğunda 3: inceleme yapıldı ama Faz 3 sonuna kadar GitHub'da kaydı yoktu.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 10 | Kod: puanlama, itiraz, mesajlaşma, dönüş yükü, profil | 2026-11-21-*, 2026-11-22-uc-akis-tamamlama | 4 | 4 | 3 | 38 | Bant 3 | |
 | 11 | Kod incelemesi, 27 hatanın düzeltilmesi, uçtan uca test | 2026-11-22-denetim-ve-akislar, 2026-11-22-fr06-nfr02-nfr05, 2026-11-22-moderasyon-fotograf-zap | 4 | 4 | 4 | 51 | Bant 3 | |
-| 12 | Faz 3 sunumu, proje raporu ve beyan güncellemesi | 2026-11-22-denetim-ve-akislar (24–26 Kasım ekleri) | 3 | 4 | 3 | 28 | Bant 2 | |
+| 12 | Faz 3 sunumu, proje raporu ve beyan güncellemesi | 2026-11-25-faz3-sunum | 3 | 4 | 3 | 28 | Bant 2 | |
