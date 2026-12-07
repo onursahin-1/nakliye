@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '@/ui/Text';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
 
@@ -135,7 +136,7 @@ function PlaceRow({ row, selectedId, onBack, onBrowse, onPick }: RowProps) {
     <Pressable accessibilityRole="button" accessibilityLabel={`${d.name}, ${d.provinceName}`} accessibilityState={{ selected: on }} onPress={() => onPick(d)} style={styles.row}>
       <Text style={[styles.name, on && styles.on]}>{d.name}</Text>
       <Text style={styles.side}>{d.provinceName}</Text>
-      {on ? <CheckIcon size={18} color={colors.accent} /> : null}
+      {on ? <CheckIcon size={18} color={colors.link} /> : null}
     </Pressable>
   );
 }

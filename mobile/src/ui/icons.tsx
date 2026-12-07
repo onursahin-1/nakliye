@@ -151,3 +151,110 @@ export function BellIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function HomeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M4 11.5L12 5l8 6.5V20H4z" />
+    </Icon>
+  );
+}
+
+export function BriefcaseIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Rect x={3.5} y={7.5} width={17} height={12} rx={2.5} />
+      <Path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5" />
+    </Icon>
+  );
+}
+
+export function UserIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Circle cx={12} cy={8} r={4} />
+      <Path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
+    </Icon>
+  );
+}
+
+export function MapIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M3.5 6.5l5-2 7 2.5 5-2v13l-5 2-7-2.5-5 2z" />
+      <Path d="M8.5 4.5v13M15.5 7v13" />
+    </Icon>
+  );
+}
+
+export function ListIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M8 6h12M8 12h12M8 18h12" />
+      <Path d="M4 6h.01M4 12h.01M4 18h.01" />
+    </Icon>
+  );
+}
+
+export function ArrowUpRightIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M7 17L17 7M8 7h9v9" />
+    </Icon>
+  );
+}
+
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M5 12h14M13 6l6 6-6 6" />
+    </Icon>
+  );
+}
+
+export function SlidersIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <Circle cx={15} cy={7} r={2} />
+      <Circle cx={9} cy={17} r={2} />
+    </Icon>
+  );
+}
+
+export function NavigationIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M20 4L4 11l7 2 2 7z" />
+    </Icon>
+  );
+}
+
+export function PlusIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M12 5v14M5 12h14" />
+    </Icon>
+  );
+}
+
+export function TicketIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z" />
+      <Path d="M14 6v12" strokeDasharray="2 2.5" />
+    </Icon>
+  );
+}
+
+/** Dolu kamyon (aktif işin ilerleme çubuğundaki işaret). */
+export function TruckSolidIcon({ size = 24, color }: { size?: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Rect x={2} y={6} width={12} height={9} rx={1.5} fill={color} />
+      <Path d="M14.5 9h3.6l3 3.2V15h-6.6z" fill={color} />
+      <Circle cx={6.5} cy={16.5} r={2} fill={color} />
+      <Circle cx={17} cy={16.5} r={2} fill={color} />
+    </Svg>
+  );
+}

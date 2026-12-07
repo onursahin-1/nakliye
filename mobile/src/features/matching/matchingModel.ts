@@ -7,12 +7,12 @@ import type { Dispute, DisputeDecision, DisputeReason, JobStatus, RequestStatus 
 type Badge = { label: string; color: string; background: string };
 
 export const REQUEST_STATUS: Record<RequestStatus, Badge> = {
-  pending: { label: 'Yanıt bekliyor', color: colors.accent, background: colors.accentSoft },
+  pending: { label: 'Yanıt bekliyor', color: colors.link, background: colors.accentSoft },
   accepted: { label: 'Onaylandı', color: colors.success, background: colors.successSoft },
   rejected: { label: 'Reddedildi', color: colors.dangerText, background: colors.dangerSoft },
   withdrawn: { label: 'Geri çekildi', color: colors.textSecondary, background: colors.surfaceRaised },
   expired: { label: 'Süresi doldu', color: colors.textSecondary, background: colors.surfaceRaised },
-  superseded: { label: 'İlan değişti', color: colors.accent, background: colors.accentSoft },
+  superseded: { label: 'İlan değişti', color: colors.link, background: colors.accentSoft },
   listingCancelled: { label: 'İlan iptal edildi', color: colors.textSecondary, background: colors.surfaceRaised },
 };
 

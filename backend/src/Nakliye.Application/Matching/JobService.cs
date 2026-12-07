@@ -51,26 +51,19 @@ public sealed class JobService(
 
     private async Task SettleOverdueAsync(IReadOnlyList<Job> list, CancellationToken cancellationToken)
     {
-        var settlement = new DeliverySettlement(jobs, payments, notifier);
+        var settlement = new DeliverySettlement(jobs, payments, notifier, unitOfWork);
         var now = clock.UtcNow;
-        var changed = false;
-        foreach (var job in list)
-        {
-            changed |= await settlement.SettleIfOverdueAsync(job, now, cancellationToken);
-        }
-
-        if (!changed)
-        {
-            return;
-        }
-
         try
         {
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            foreach (var job in list)
+            {
+                await settlement.SettleIfOverdueAsync(job, now, cancellationToken);
+            }
         }
         catch (AppException error) when (error.Code == AppErrorCode.Conflict)
         {
-            // Aynı anda arka plan servisi ya da işveren onayladı; ödeme bir kez yazıldı, okuma hata vermez (NFR-04).
+            // Aynı anda arka plan servisi ya da işveren onayladı (ya da itiraz açıldı); ödeme bir kez yazıldı, okuma
+            // hata vermez (NFR-04). Kalan işler bir sonraki okumada ya da arka plan turunda onaylanır.
         }
     }
 }

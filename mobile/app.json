@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F0B13B",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -27,7 +27,7 @@
       [
         "expo-notifications",
         {
-          "color": "#F5A524"
+          "color": "#F0B13B"
         }
       ],
       [
@@ -43,7 +43,18 @@
         {
           "locationWhenInUsePermission": "Yakınındaki yükleri gösterebilmek için konumunu kullanırız. Konumun kimseyle paylaşılmaz."
         }
-      ]
+      ],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F0B13B"
+        }
+      ],
+      "expo-asset"
     ],
     "scheme": "nakliye",
     "experiments": {

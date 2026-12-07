@@ -133,6 +133,10 @@ dotnet run --project backend/src/Nakliye.Api   # http://localhost:8080
 
 Development ortamında migration'lar açılışta otomatik uygulanır.
 
+Mesafe hesabı `dotnet run` ile varsayılan olarak **kuş uçuşu × 1,25** yapılır (`appsettings.json` → `Routing:Provider` = `StraightLine`; testler ağa çıkmasın diye).
+Docker'daki gibi OSRM ile karayolu mesafesi için `Routing__Provider=Osrm` ortam değişkeni verilir. Ayardaki OSRM adresi herkese açık demo sunucusudur;
+yalnızca geliştirme ve deneme için uygundur, gerçek kullanımda kendi OSRM sunucunuz `Routing__OsrmBaseUrl` ile verilmelidir.
+
 Kimlik doğrulama anahtarları (`Auth:SigningKey`, `Auth:HashKey`) geliştirme için `appsettings.Development.json`'da hazırdır.
 Sunucuya kurarken bunlar ortam değişkeniyle verilir (`Auth__SigningKey`, `Auth__HashKey`, en az 32 karakter); boş bırakılırsa API açılmaz.
 

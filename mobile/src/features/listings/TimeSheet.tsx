@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/ui/Text';
 import { colors, radius } from '@/ui/theme';
 
 import { dayLabel } from './format';
@@ -148,7 +149,7 @@ const styles = StyleSheet.create({
   sideRight: { alignItems: 'flex-end' },
   title: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '700', color: colors.text },
   cancel: { fontSize: 16, color: colors.textSecondary },
-  done: { fontSize: 16, fontWeight: '700', color: colors.accent },
+  done: { fontSize: 16, fontWeight: '700', color: colors.link },
   doneOff: { color: colors.disabledStrong },
   days: { gap: 8 },
   day: {
@@ -170,7 +171,7 @@ const styles = StyleSheet.create({
   label: { flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '600', color: colors.textMuted },
   gap: { width: 24 },
   wheels: { flexDirection: 'row', alignItems: 'center' },
-  band: { position: 'absolute', left: 0, right: 0, top: WHEEL_ROW * 2, height: WHEEL_ROW, borderRadius: radius.md, backgroundColor: '#2A2E36' },
+  band: { position: 'absolute', left: 0, right: 0, top: WHEEL_ROW * 2, height: WHEEL_ROW, borderRadius: radius.md, backgroundColor: colors.border },
   pair: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   colon: { fontSize: 26, fontWeight: '600', color: colors.text },
   dash: { width: 24, textAlign: 'center', fontSize: 22, color: colors.disabled },
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     overflow: 'hidden',
-    backgroundColor: 'rgba(108,182,240,0.12)',
+    backgroundColor: colors.shipperSoft,
     color: colors.textSecondary,
     fontSize: 14,
   },

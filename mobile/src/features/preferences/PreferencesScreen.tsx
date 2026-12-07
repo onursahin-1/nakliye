@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { fromIsoDate } from '@/features/onboarding/dates';
 import { useAuthStore } from '@/stores/authStore';
@@ -92,7 +93,7 @@ function PreferencesFormView({ view }: { view: PreferencesView }) {
 function PendingBanner() {
   return (
     <View testID="pending-banner" style={styles.banner}>
-      <ClockIcon size={18} color={colors.accent} />
+      <ClockIcon size={18} color={colors.link} />
       <Text style={styles.bannerText}>
         Belgelerin inceleniyor. Tercihlerini şimdiden kaydedebilirsin; hesabın onaylanınca ilanlar bunlara göre listelenir.
       </Text>
@@ -123,7 +124,7 @@ function VehicleSection({ view, form, editing, setEditing, update }: VehicleProp
         ) : (
           <View style={styles.vehicleRow}>
             <View style={styles.vehicleIcon}>
-              <TruckIcon size={20} color={colors.accent} />
+              <TruckIcon size={20} color={colors.link} />
             </View>
             <View style={styles.flex}>
               <Text style={styles.cardTitle}>{form.trailer ? trailerLabel(form.trailer) : 'Araç eklenmedi'}</Text>

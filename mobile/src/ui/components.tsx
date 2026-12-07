@@ -1,21 +1,10 @@
 import type { ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  TextInput,
-  type TextInputProps,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, type TextInputProps, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { TextInput, Text } from '@/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AlertIcon, ChevronLeftIcon, LockIcon } from './icons';
-import { colors, radius } from './theme';
+import { colors, radius, shadow } from './theme';
 
 /**
  * Kayıt akışı ekranlarının ortak iskeleti.
@@ -152,7 +141,7 @@ export function Pill({ label, color, background }: { label: string; color: strin
 }
 
 export const textStyles = StyleSheet.create({
-  title: { marginTop: 28, fontSize: 34, fontWeight: '700', lineHeight: 38, color: colors.text },
+  title: { marginTop: 28, fontSize: 36, fontWeight: '800', letterSpacing: -1, lineHeight: 40, color: colors.text },
   lead: { marginTop: 8, fontSize: 16, lineHeight: 23, color: colors.textMuted },
   label: { marginTop: 28, fontSize: 14, fontWeight: '600', color: colors.textSecondary },
   help: { marginTop: 8, fontSize: 14, color: colors.textMuted },
@@ -173,21 +162,20 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadow,
   },
   primary: {
     height: 56,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryDisabled: { backgroundColor: colors.border },
-  primaryText: { fontSize: 17, fontWeight: '700', color: colors.accentText },
+  primaryText: { fontSize: 17, fontWeight: '800', color: colors.accentText },
   primaryTextDisabled: { color: colors.disabled },
   errorNote: {
     flexDirection: 'row',
@@ -202,7 +190,7 @@ const styles = StyleSheet.create({
   field: {
     marginTop: 8,
     height: 52,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1.5,
     borderColor: colors.inputBorder,
     backgroundColor: colors.surface,
@@ -217,7 +205,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.inputBorder,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

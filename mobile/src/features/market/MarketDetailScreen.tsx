@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { dateTime, km, money, windowText } from '@/features/listings/format';
 import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } from '@/features/listings/ListingUi';
@@ -180,14 +181,14 @@ const styles = StyleSheet.create({
   hero: { gap: 4 },
   title: { fontSize: 28, fontWeight: '700', lineHeight: 32, color: colors.text },
   muted: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  payout: { padding: 16, gap: 4, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.successBorder, backgroundColor: 'rgba(92,201,138,0.10)' },
+  payout: { padding: 16, gap: 4, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.successBorder, backgroundColor: colors.successSoft },
   payoutLabel: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
   payoutValue: { fontSize: 40, fontWeight: '700', color: colors.success },
   payoutSub: { fontSize: 14, color: colors.textSecondary },
   fitRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   fitMark: { width: 22, height: 22, borderRadius: 11, overflow: 'hidden', textAlign: 'center', lineHeight: 22, fontSize: 13, fontWeight: '700' },
-  fitOk: { backgroundColor: 'rgba(92,201,138,0.18)', color: colors.success },
-  fitBad: { backgroundColor: 'rgba(217,58,58,0.18)', color: colors.dangerText },
+  fitOk: { backgroundColor: colors.successSoft, color: colors.success },
+  fitBad: { backgroundColor: colors.dangerSoft, color: colors.dangerText },
   fitText: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.text },
   fitTextBad: { color: colors.dangerText },
   returns: { marginTop: 10, gap: 8 },

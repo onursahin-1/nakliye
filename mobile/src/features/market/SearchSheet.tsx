@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/ui/Text';
 import type { Province } from '@/features/listings/api';
 import { PlaceSheet } from '@/features/listings/PlaceSheet';
 import { PrimaryButton } from '@/ui/components';
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   choiceTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
-  on: { borderColor: colors.accent, backgroundColor: 'rgba(245,165,36,0.12)' },
+  on: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   onText: { color: colors.link },
   off: { opacity: 0.5 },
   chips: { flexDirection: 'row', gap: 6 },

@@ -133,6 +133,8 @@ internal sealed class CountingUnitOfWork : IUnitOfWork
         SaveCount++;
         return Task.CompletedTask;
     }
+
+    public Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken) => work(cancellationToken);
 }
 
 internal sealed class SequentialCodeGenerator : IOtpCodeGenerator

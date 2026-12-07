@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { Redirect, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { authApi } from '@/features/auth/api';
 import { useAuthStore } from '@/stores/authStore';
@@ -27,7 +28,7 @@ const OPTIONS: RoleOption[] = [
     title: 'Şoförüm',
     description: 'Güzergahıma uygun yük bul, işi al, kazancını komisyoncuya bölüşmeden al.',
     requirements: 'Gerekenler: ehliyet, SRC belgesi, varsa ADR belgesi',
-    icon: <TruckIcon size={28} color={colors.accent} />,
+    icon: <TruckIcon size={28} color={colors.link} />,
     iconBackground: colors.accentSoft,
   },
   {

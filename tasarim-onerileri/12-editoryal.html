@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nakliye · Editoryal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#F4F1EA;--ink:#16140F;--mute:#5E584C;--rule:#16140F;--soft:#CFC9BA;--acc:#F5A524;
+  --serif:Georgia,"Times New Roman",serif;
+  --cond:Bahnschrift,"DIN Alternate","Arial Narrow",sans-serif;
+  --body:"Segoe UI",-apple-system,sans-serif;
+}
+html{background:#E6E1D5}
+body{font-family:var(--body);color:var(--ink);padding:32px 20px 56px}
+a{color:inherit}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+.intro{max-width:860px;margin:0 auto 32px;padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.intro h1{font-family:var(--serif);font-weight:700;font-size:30px;letter-spacing:-.01em}
+.intro p{font-size:14px;color:var(--mute);margin-top:4px}
+
+.stage{display:flex;gap:48px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.stage>section{display:flex;flex-direction:column;gap:10px}
+.tag{font-family:var(--cond);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+
+.phone{width:390px;height:844px;overflow:hidden;background:var(--paper);border:1px solid var(--ink);position:relative;display:flex;flex-direction:column}
+@media (max-width:480px){.phone{width:100%;max-width:390px}}
+
+/* ---------- ekran 1 ---------- */
+.s1{padding:28px 26px 22px;flex:1;display:flex;flex-direction:column;min-height:0}
+.mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--ink);padding-bottom:10px}
+.word{font-family:var(--serif);font-weight:700;font-size:34px;letter-spacing:-.03em;line-height:1}
+.word i{font-style:italic;font-weight:400}
+.mast span{font-family:var(--cond);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.steps{display:flex;gap:4px;margin-top:34px}
+.steps b{flex:1;height:3px;background:var(--soft)}
+.steps b:first-child{background:var(--acc)}
+.stepl{font-family:var(--cond);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-top:8px;display:flex;justify-content:space-between}
+.stepl em{font-style:normal;color:var(--mute)}
+.s1 h2{font-family:var(--serif);font-weight:700;font-size:46px;line-height:1.02;letter-spacing:-.02em;margin-top:30px;max-width:300px}
+.lede{font-size:16px;line-height:1.45;margin-top:14px;max-width:290px}
+.field{margin-top:34px}
+.field label{display:block;font-family:var(--cond);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.fr{display:flex;align-items:stretch;border-bottom:2px solid var(--ink);margin-top:6px}
+.fr .pre{font-family:var(--cond);font-size:26px;display:flex;align-items:center;padding-right:12px;margin-right:12px;border-right:1px solid var(--ink);min-height:56px}
+.fr input{flex:1;min-width:0;border:0;background:transparent;font-family:var(--cond);font-size:26px;letter-spacing:.04em;color:var(--ink);min-height:56px;outline:none}
+.fr input::placeholder{color:#7A7466}
+.fr:focus-within{border-bottom-color:var(--acc)}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.priv{margin-top:18px;padding-left:12px;border-left:3px solid var(--acc);font-size:14px;line-height:1.4;max-width:300px}
+.spacer{flex:1}
+.go{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;background:var(--ink);color:var(--paper);padding:0 18px;font-family:var(--cond);font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+.go span:last-child{font-family:var(--serif);font-size:22px}
+.legal{font-size:12.5px;line-height:1.45;color:var(--mute);margin-top:12px}
+.legal a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.legal a{display:inline-block;min-height:24px}
+.colo{border-top:1px solid var(--ink);margin-top:14px;padding-top:8px;font-family:var(--cond);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
+
+/* ---------- ekran 2 ---------- */
+.top{padding:18px 20px 0;flex-shrink:0}
+.toprow{display:flex;justify-content:space-between;align-items:baseline}
+.toprow .word{font-size:22px}
+.toprow span{font-family:var(--cond);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.sum{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;padding-top:10px;border-top:3px double var(--ink)}
+.sum h2{font-family:var(--serif);font-size:25px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.sum p{font-family:var(--cond);font-size:14px;letter-spacing:.06em;margin-top:4px}
+.edit{min-width:44px;min-height:44px;font-family:var(--cond);font-size:14px;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--ink);margin-top:2px}
+.tabs button{min-height:44px;font-family:var(--cond);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);border-bottom:4px solid transparent;margin-bottom:-1px;padding:0 2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.pref{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--soft)}
+.pref span{font-size:14.5px}
+.pref small{display:block;font-size:12px;color:var(--mute)}
+.sw{width:52px;min-height:44px;display:flex;align-items:center;justify-content:flex-end}
+.sw i{display:block;width:40px;height:22px;border:2px solid var(--ink);position:relative;background:var(--ink)}
+.sw i::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;background:var(--acc)}
+
+.list{flex:1;min-height:0;overflow-y:auto;padding:0 20px 14px;display:flex;flex-direction:column}
+.list>*{flex-shrink:0}
+.cnt{font-family:var(--cond);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:12px 0 8px;display:flex;justify-content:space-between}
+
+.lead{border-top:2px solid var(--ink);padding:12px 0 16px;border-bottom:1px solid var(--ink);display:grid;grid-template-columns:30px 1fr;column-gap:4px}
+.no{font-family:var(--cond);font-size:13px;letter-spacing:.06em;padding-top:6px}
+.lead .near,.row .near{font-family:var(--cond);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.lead h3{font-family:var(--serif);font-weight:700;font-size:29px;line-height:1.05;letter-spacing:-.02em;margin-top:2px}
+.lead .sub{font-size:14.5px;margin-top:3px}
+.lead .pay{display:flex;align-items:flex-end;justify-content:space-between;margin-top:14px;border-top:1px solid var(--ink);padding-top:8px}
+.lbl{font-family:var(--cond);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.amt{font-family:var(--cond);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.01em;line-height:.95}
+.lead .amt{font-size:58px}
+.amt u{text-decoration:none;font-weight:400;font-size:.55em;margin-left:4px}
+.lead .perkm{font-family:var(--cond);font-size:20px;text-align:right;padding-bottom:4px}
+.lead .perkm small{display:block;font-size:12.5px;color:var(--mute);letter-spacing:.06em}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:12px;font-size:14px}
+.dl dt{font-family:var(--cond);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding-top:2px}
+.co{margin-top:12px;padding-top:8px;border-top:1px solid var(--soft);font-size:13.5px;display:flex;justify-content:space-between;gap:8px}
+.co b{font-weight:600}
+.rate{font-family:var(--cond);white-space:nowrap}
+.rate .st{color:var(--ink)}
+
+.row{display:grid;grid-template-columns:30px 1fr auto;column-gap:4px;padding:12px 0 13px;border-bottom:1px solid var(--ink)}
+.row h3{font-family:var(--serif);font-weight:700;font-size:20px;line-height:1.1;letter-spacing:-.01em}
+.row .sub{font-size:13.5px;margin-top:2px}
+.row .amt{font-size:32px;text-align:right}
+.row .amt+div{font-family:var(--cond);font-size:13px;text-align:right;margin-top:3px;letter-spacing:.04em}
+.row .meta{grid-column:2 / 4;font-size:13px;margin-top:8px;line-height:1.4}
+.row .meta .when{font-family:var(--cond);font-size:14px;letter-spacing:.04em}
+.row .meta .firm{color:var(--mute);margin-top:2px}
+.row .near{margin-top:3px}
+.row.off{border-bottom:1px dashed var(--mute);color:var(--mute)}
+.row.off h3,.row.off .amt{font-weight:400}
+.row.off .amt{text-decoration:line-through;text-decoration-thickness:1px}
+.why{grid-column:2 / 4;margin-top:9px;font-size:13.5px;color:var(--ink);border-left:3px solid var(--mute);padding-left:9px;line-height:1.35}
+.why b{font-family:var(--cond);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;display:block;color:var(--mute)}
+
+.nav{flex-shrink:0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--ink);background:var(--paper)}
+.nav a{min-height:56px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:var(--cond);font-size:13px;letter-spacing:.02em;color:var(--mute);border-top:4px solid transparent;margin-top:-1px}
+.nav a[aria-current=page]{color:var(--ink);font-weight:700;border-top-color:var(--acc)}
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>Nakliye, editoryal</h1>
+  <p>Gazete sütunu düzeni: tutar manşet, güzergah başlık, gerisi dipnot.</p>
+</header>
+
+<main class="stage">
+
+<section>
+  <div class="tag">01 Giriş</div>
+  <div class="phone">
+    <div class="s1">
+      <div class="mast"><div class="word">Nakli<i>ye</i></div><span>Yük ve şoför</span></div>
+
+      <div class="steps" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+      <div class="stepl"><span>Adım 1</span><em>/ 4</em></div>
+
+      <h2>Telefon numaran</h2>
+      <p class="lede">Sana tek kullanımlık bir kod göndereceğiz. Şifre yok.</p>
+
+      <div class="field">
+        <label for="tel">Cep telefonu</label>
+        <div class="fr">
+          <span class="pre">+90</span>
+          <input id="tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="5XX XXX XX XX">
+        </div>
+        <p class="hint">Başında 0 olmadan</p>
+      </div>
+
+      <p class="priv">Numaran, eşleşmeden önce karşı tarafa gösterilmez.</p>
+
+      <div class="spacer"></div>
+
+      <button class="go" type="button"><span>Kodu gönder</span><span aria-hidden="true">→</span></button>
+      <p class="legal">Devam ederek <a href="#">Kullanım Koşulları</a>'nı ve <a href="#">KVKK Aydınlatma Metni</a>'ni kabul etmiş olursun.</p>
+
+      <div class="colo"><span>Ödeme teslime kadar emanette</span><span>Platform payı %3</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="tag">02 Şoför, yük ara</div>
+  <div class="phone">
+    <div class="top">
+      <div class="toprow"><div class="word">Nakli<i>ye</i></div><span>Şoför</span></div>
+      <div class="sum">
+        <div>
+          <h2>Bursa, Nilüfer çevresi</h2>
+          <p>100 km · Yarın</p>
+        </div>
+        <button class="edit" type="button">Düzenle</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" type="button">Liste</button>
+        <button role="tab" aria-selected="false" type="button">Harita</button>
+      </div>
+      <div class="pref">
+        <span>Tercihlerime uygun</span>
+        <button class="sw" type="button" role="switch" aria-checked="true" aria-label="Tercihlerime uygun"><i></i></button>
+      </div>
+    </div>
+
+    <div class="list">
+      <div class="cnt"><span>4 ilan</span><span>Yakınlığa göre</span></div>
+
+      <article class="lead">
+        <div class="no">01</div>
+        <div>
+          <div class="near">12 km yakında</div>
+          <h3>Bursa → Ankara</h3>
+          <div class="sub">Nilüfer → Sincan · 382 km</div>
+          <div class="pay">
+            <div><div class="lbl">Şoföre geçecek</div><div class="amt">17.945<u>₺</u></div></div>
+            <div class="perkm">47 ₺/km<small>km başı</small></div>
+          </div>
+          <dl class="dl">
+            <dt>Yükleme</dt><dd>Yarın 08:00–12:00</dd>
+            <dt>Yük</dt><dd>Kuru gıda · 18 t · Tenteli</dd>
+          </dl>
+          <div class="co"><b>Kuzey Lojistik Ltd. Şti.</b><span class="rate"><span class="st">★</span> 4,8 (23)</span></div>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="no">02</div>
+        <div>
+          <h3>Kocaeli → Eskişehir</h3>
+          <div class="sub">Gebze → Tepebaşı · 243 km</div>
+          <div class="near">28 km yakında</div>
+        </div>
+        <div><div class="amt">12.610 ₺</div><div>52 ₺/km</div></div>
+        <div class="meta">
+          <div class="when">Bugün 14:00–18:00</div>
+          <div>Paletli yük · 22 t · Tenteli</div>
+          <div class="firm">Marmara Ambalaj A.Ş. · ★ 4,6 (9)</div>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="no">03</div>
+        <div>
+          <h3>Bursa → Konya</h3>
+          <div class="sub">İnegöl → Selçuklu · 473 km</div>
+          <div class="near">41 km yakında</div>
+        </div>
+        <div><div class="amt">21.300 ₺</div><div>45 ₺/km</div></div>
+        <div class="meta">
+          <div class="when">Cuma 07:00–11:00</div>
+          <div>Mobilya · 12 t · Kapalı kasa</div>
+          <div class="firm">Anadolu Mobilya · henüz puan yok</div>
+        </div>
+      </article>
+
+      <article class="row off">
+        <div class="no">04</div>
+        <div>
+          <h3>İstanbul → İzmir</h3>
+          <div class="sub">Tuzla → Kemalpaşa · 575 km</div>
+          <div class="near">64 km yakında</div>
+        </div>
+        <div><div class="amt">24.150 ₺</div><div>42 ₺/km</div></div>
+        <div class="meta">
+          <div class="when">Perşembe 06:00–10:00</div>
+          <div>Soğuk zincir · 20 t · Frigorifik</div>
+          <div class="firm">Ege Gıda</div>
+        </div>
+        <div class="why"><b>Uymuyor</b>Frigorifik dorse gerekiyor, sende Tenteli var.</div>
+      </article>
+    </div>
+
+    <nav class="nav" aria-label="Ana gezinme">
+      <a href="#">Ana sayfa</a>
+      <a href="#" aria-current="page">Yük ara</a>
+      <a href="#">İşlerim</a>
+      <a href="#">Bildirimler</a>
+      <a href="#">Profil</a>
+    </nav>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

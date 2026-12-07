@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nakliye · 5 tasarım önerisi</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #f2f2f0; color: #161616; }
+  header { position: sticky; top: 0; z-index: 2; background: #161616; color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  header h1 { font-size: 17px; margin: 0 12px 0 0; font-weight: 700; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #444; background: transparent; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+  nav button[aria-selected="true"] { background: #F5A524; border-color: #F5A524; color: #1A1300; font-weight: 700; }
+  .hint { margin-left: auto; font-size: 13px; color: #bbb; }
+  .hint a { color: #F7B955; }
+  iframe { display: block; width: 100%; height: calc(100vh - 72px); border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nakliye · 5 tasarım felsefesi</h1>
+  <nav role="tablist" aria-label="Tasarımlar">
+    <button role="tab" data-src="01-sade-isvicre.html">1 · Sade İsviçre</button>
+    <button role="tab" data-src="02-harita-oncelikli.html">2 · Harita öncelikli</button>
+    <button role="tab" data-src="03-fintech-kazanc.html">3 · Fintech / kazanç</button>
+    <button role="tab" data-src="04-kabin-modu.html">4 · Kabin modu</button>
+    <button role="tab" data-src="05-sicak-samimi.html">5 · Sıcak ve samimi</button>
+  </nav>
+  <span class="hint">Klavye: ← →  ·  <a id="open" href="#" target="_blank">Yeni sekmede aç</a></span>
+</header>
+<iframe id="view" title="Seçili tasarım"></iframe>
+<script>
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const view = document.getElementById('view');
+  const open = document.getElementById('open');
+  function show(i) {
+    tabs.forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+    view.src = tabs[i].dataset.src;
+    open.href = tabs[i].dataset.src;
+    location.hash = String(i + 1);
+  }
+  tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+  document.addEventListener('keydown', e => {
+    const i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+    if (e.key === 'ArrowRight') show((i + 1) % tabs.length);
+    if (e.key === 'ArrowLeft') show((i - 1 + tabs.length) % tabs.length);
+  });
+  show(Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), tabs.length - 1));
+</script>
+</body>
+</html>

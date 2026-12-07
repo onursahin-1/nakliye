@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { dateTime } from '@/features/listings/format';
 import { PrimaryButton, SecondaryButton, TextField } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
@@ -59,5 +60,5 @@ const styles = StyleSheet.create({
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised },
   chipOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
-  chipTextOn: { color: colors.accent },
+  chipTextOn: { color: colors.link },
 });

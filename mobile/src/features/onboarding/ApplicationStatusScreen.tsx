@@ -1,6 +1,7 @@
 import { Redirect, useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { ErrorNote, Pill, PrimaryButton, Screen, textStyles } from '@/ui/components';
 import { AlertIcon, CheckIcon, ClockIcon } from '@/ui/icons';
@@ -16,7 +17,7 @@ const STAGES: Record<Stage, { title: string; body: string; tone: string; soft: s
   review: {
     title: 'Belgelerin inceleniyor',
     body: 'Yönetici belgelerini kontrol edince sonuç burada görünür; ekranı aşağı çekerek yenileyebilirsin. Bu sırada ilanlara göz atabilirsin, ama iş alamazsın.',
-    tone: colors.accent,
+    tone: colors.link,
     soft: colors.accentSoft,
   },
   rejected: {
@@ -130,7 +131,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   item: { padding: 14, gap: 6 },
-  itemDivider: { borderTopWidth: 1, borderTopColor: '#2A2E36' },
+  itemDivider: { borderTopWidth: 1, borderTopColor: colors.border },
   itemRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   itemTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
   reason: { fontSize: 13, lineHeight: 18, color: colors.dangerText },

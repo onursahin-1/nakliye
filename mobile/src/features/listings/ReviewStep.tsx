@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ADR, trailerLabel } from '@/features/preferences/texts';
 import { colors } from '@/ui/theme';
 

@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { listingStyles } from '@/features/listings/ListingUi';
 import { ErrorNote, PrimaryButton, SecondaryButton } from '@/ui/components';

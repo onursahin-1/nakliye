@@ -25,6 +25,8 @@ internal sealed class ConflictingUnitOfWork : IUnitOfWork
 {
     public Task SaveChangesAsync(CancellationToken cancellationToken) =>
         throw new AppException(AppErrorCode.Conflict, "İşlem başka bir istekle çakıştı. Tekrar dene.");
+
+    public Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken) => work(cancellationToken);
 }
 
 internal sealed class AdminTestContext

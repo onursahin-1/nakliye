@@ -48,6 +48,14 @@ export function defaultSearch(): MarketSearch {
   return { origin: null, radiusKm: 50, destination: null, destinationRadius: 50, range: 'week', matchOnly: true, sort: 'nearest' };
 }
 
+/** Başka ekrandan gelen yarıçap ve tarih aralığı (ör. ana ekranın "Tümünü gör"ü); geçersizse varsayılan kalır. */
+export function searchFromParams(params: { radius?: string; range?: string }): MarketSearch {
+  const base = defaultSearch();
+  const radius = RADII.find((r) => String(r) === params.radius);
+  const range = RANGES.find((r) => r.value === params.range)?.value;
+  return { ...base, radiusKm: radius ?? base.radiusKm, range: range ?? base.range };
+}
+
 export function placeOf(district: District, source: Place['source']): Place {
   return {
     label: `${district.provinceName} · ${district.name}`,
@@ -127,6 +135,11 @@ export function regionLabel(region: Region): string {
 /** "Sana 6 km", 1 km'den yakınsa "Sana 1 km'den yakın" */
 export function nearText(awayKm: number): string {
   return awayKm < 1 ? "Sana 1 km'den yakın" : `Sana ${decimal(awayKm)} km`;
+}
+
+/** Kartlardaki kısa biçim: "6,2 km yakında". */
+export function closeText(awayKm: number): string {
+  return awayKm < 1 ? "1 km'den yakın" : `${decimal(awayKm)} km yakında`;
 }
 
 function adrNumber(listing: MarketListing): number {

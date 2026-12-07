@@ -1,13 +1,15 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 
+import { Text, TextInput } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { authApi } from '@/features/auth/api';
 import { cleanNationalNumber, isValidNationalNumber, toE164 } from '@/features/auth/phone';
 import { useAuthStore } from '@/stores/authStore';
-import { ShieldIcon, TruckIcon } from '@/ui/icons';
+import { ShieldIcon } from '@/ui/icons';
+import { Logo } from '@/ui/Logo';
 import { ErrorNote, PrimaryButton, ProgressSteps, Screen, textStyles } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
 
@@ -40,9 +42,7 @@ export function PhoneScreen() {
   return (
     <Screen>
       <View style={styles.brand}>
-        <View style={styles.logo}>
-          <TruckIcon size={22} strokeWidth={2.2} color={colors.accentText} />
-        </View>
+        <Logo size={44} />
         <Text style={styles.brandName}>Nakliye</Text>
       </View>
       <View style={styles.progressRow}>
@@ -112,15 +112,7 @@ export function PhoneScreen() {
 
 const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 },
-  logo: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandName: { fontSize: 26, fontWeight: '700', color: colors.text },
+  brandName: { fontSize: 26, fontWeight: '900', letterSpacing: -0.5, color: colors.text },
   progressRow: { flexDirection: 'row', marginTop: 36 },
   title: { marginTop: 24 },
   inputRow: {

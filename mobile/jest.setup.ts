@@ -58,7 +58,8 @@ jest.mock('react-native-maps', () => {
   MapView.displayName = 'MapView';
   const Marker = (props: Record<string, unknown>) => React.createElement(View, props);
   const Circle = (props: Record<string, unknown>) => React.createElement(View, { testID: 'map-circle', ...props });
-  return { __esModule: true, default: MapView, Marker, Circle };
+  const Polyline = (props: Record<string, unknown>) => React.createElement(View, { testID: 'map-route', ...props });
+  return { __esModule: true, default: MapView, Marker, Circle, Polyline };
 });
 
 // Bildirimler (FR-16): varsayılan olarak izin yok; testler gerektiğinde değiştirir.
@@ -80,3 +81,6 @@ jest.mock('expo-location', () => ({
   getLastKnownPositionAsync: jest.fn(() => Promise.resolve({ coords: { latitude: 40.22, longitude: 28.95 } })),
   getCurrentPositionAsync: jest.fn(() => Promise.resolve({ coords: { latitude: 40.22, longitude: 28.95 } })),
 }));
+
+// Güvenli alan: testte sağlayıcı olmadan sıfır boşluk döner (kütüphanenin kendi taklidi).
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);

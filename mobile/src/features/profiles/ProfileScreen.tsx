@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { dateTime } from '@/features/listings/format';
 import { Card, FormLayout, Row, SectionTitle, TopBar } from '@/features/listings/ListingUi';
@@ -129,12 +130,12 @@ const styles = StyleSheet.create({
   muted: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
   text: { fontSize: 15, lineHeight: 21, color: colors.textSecondary },
   badge: { fontSize: 15, fontWeight: '600', color: colors.success, paddingVertical: 2 },
-  average: { fontSize: 20, fontWeight: '700', color: colors.accent },
+  average: { fontSize: 20, fontWeight: '700', color: colors.link },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
   chipOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
-  chipTextOn: { color: colors.accent },
+  chipTextOn: { color: colors.link },
   comment: { gap: 2, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.border },
   stars: { fontSize: 15, color: colors.accent },
 });

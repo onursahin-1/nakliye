@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { colors } from '@/ui/theme';
 
 /** UC-15 adım 1: karşı tarafın adına dokununca profili açılır. */

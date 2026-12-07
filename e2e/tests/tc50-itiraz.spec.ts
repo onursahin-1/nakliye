@@ -40,7 +40,7 @@ test('TC-50: itiraz — işveren itiraz eder, şoför yanıtlar, yönetici panel
   // UC-14 adım 1–2: işveren itiraz eder.
   await signIn(shipperPage, shipper.phone!);
   await shipperPage.getByRole('button', { name: 'Bursa → Ankara ilanını aç' }).click();
-  await shown(shipperPage.getByRole('button', { name: 'İşi aç' })).click();
+  await shown(shipperPage.getByRole('button', { name: 'İşi aç', exact: true })).click();
   await shown(shipperPage.getByRole('button', { name: 'Sorun var, itiraz et' })).click();
   await shipperPage.getByRole('radio', { name: 'Eksik ya da hasarlı', exact: true }).click();
   await shown(shipperPage.getByLabel('Ne oldu?')).fill('İki palet ezik geldi, koliler ıslak.');
@@ -50,7 +50,7 @@ test('TC-50: itiraz — işveren itiraz eder, şoför yanıtlar, yönetici panel
   // Adım 3–4: şoför telefondan yanıtlar.
   await signIn(driverPage, driver.phone!);
   await driverPage.getByRole('button', { name: 'Taleplerim' }).click();
-  await driverPage.getByRole('button', { name: 'Bursa → Ankara' }).click();
+  await shown(driverPage.getByRole('button', { name: 'Bursa → Ankara', exact: true })).click();
   await expect(shown(driverPage.getByText('İki palet ezik geldi, koliler ıslak.'))).toBeVisible();
   await shown(driverPage.getByLabel('Yanıtın')).fill('Yükleme fotoğrafında paletler sağlam; ıslaklık boşaltmada olmuş olabilir.');
   await shown(driverPage.getByRole('button', { name: 'Yanıtı gönder' })).click();
