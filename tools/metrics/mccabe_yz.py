@@ -36,7 +36,7 @@ DIR_INDEX = Path("docs/dir/README.md")
 DAY_WINDOW = 1
 GROUPS = ("YZ beyanlı", "Kayıt var, araç beyanı bekliyor", "DIR kaydı yok")
 # Git yazar adı DIR'deki adla aynı değilse buraya eklenir (küçük harf, Türkçe harfler sadeleşmiş).
-ALIASES = {"ebu": "ebubekir"}
+ALIASES = {"ebu": "ebubekir", "kazim": "mert"}
 
 
 def person(name: str) -> str:
