@@ -2,11 +2,10 @@
 
 > **Geriye dönük kayıt.** Bu iş 6 Aralık 2026'da `main`'e PR'sız gönderildi ve o sırada DIR kaydı eklenmedi
 > (Ebubekir'in devir notu, madde 8.6). Bu dosya 7 Aralık'ta commit içeriğinden ve devir notundan yazıldı.
-> **YZ aracı ve kullanım biçimi alanlarını Ebubekir doğrulamalı;** doğrulanana kadar "beyan bekliyor" sayılır.
+> Araç Ebubekir'in 7 Aralık'taki beyanıyla yazıldı; inceleyen alanı hâlâ boş.
 
 - **Tarih:** 6 Aralık 2026 (commit `d7da500`)
-- **YZ aracı:** _[Ebubekir doldurmalı]_. Devir notu "işi devralacak kişinin yapay zekâ asistanı için yazıldı" diyor;
-  hangi araçla çalışıldığı yazılmamış.
+- **YZ aracı:** Claude Code (Anthropic), model Claude Opus 5.5 (Ebubekir'in beyanı, 7 Aralık 2026)
 - **Kullanan:** Ebubekir ÇAVDAR
 - **Dal:** `ebubekir` → doğrudan `main` (PR yok, inceleme yok)
 

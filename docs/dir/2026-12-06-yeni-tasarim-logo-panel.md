@@ -2,14 +2,13 @@
 
 > **Geriye dönük kayıt.** Bu işler 6–7 Aralık 2026'da `main`'e PR'sız gönderildi ve o sırada DIR kaydı eklenmedi
 > (Ebubekir'in devir notu, madde 8.6). Bu dosya 7 Aralık'ta commit içeriğinden, `tasarim-onerileri/UYGULAMA-RAPORU.md`
-> ve devir notundan yazıldı. **YZ aracı ve kullanım biçimi alanlarını Ebubekir doğrulamalı;** doğrulanana kadar
-> "beyan bekliyor" sayılır.
+> ve devir notundan yazıldı. Araç Ebubekir'in 7 Aralık'taki
+> beyanıyla yazıldı; inceleyen alanı hâlâ boş.
 
 - **Tarih:** 5–7 Aralık 2026
 - **Commit'ler:** `cd73467` (mobil yeni tasarım), `2f1fe57` (tasarım önerileri ve görseller), `ab5ca10` (Bildirimler
   sekme çubuğu düzeltmesi), `2d9f9bf` (logo, açılış ekranı, Archivo yazı tipi, panel)
-- **YZ aracı:** _[Ebubekir doldurmalı]_. Devir notu yapay zekâ asistanı için yazılmış; araç adı yazılmamış.
-  `tasarim-onerileri/` altındaki 14 HTML öneri ve PDF'in nasıl üretildiği de belirtilmeli.
+- **YZ aracı:** Claude Code (Anthropic), model Claude Opus 5.5 (Ebubekir'in beyanı, 7 Aralık 2026)
 - **Kullanan:** Ebubekir ÇAVDAR
 - **Dal:** `ebubekir` → doğrudan `main` (PR yok, inceleme yok)
 
