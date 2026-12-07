@@ -28,11 +28,11 @@ test('TC-50: iki telefon — mesaj, varış, çevrimdışı adım, gecikme, tesl
   // İki telefon da ekrandan girer ve işi açar.
   await signIn(driverPage, driver.phone!);
   await driverPage.getByRole('button', { name: 'Taleplerim' }).click();
-  await driverPage.getByRole('button', { name: 'Bursa → Ankara' }).click();
+  await shown(driverPage.getByRole('button', { name: 'Bursa → Ankara', exact: true })).click();
   await expect(shown(driverPage.getByText('SIRADAKİ ADIM'))).toBeVisible();
   await signIn(shipperPage, shipper.phone!);
   await shipperPage.getByRole('button', { name: 'Bursa → Ankara ilanını aç' }).click();
-  await shown(shipperPage.getByRole('button', { name: 'İşi aç' })).click();
+  await shown(shipperPage.getByRole('button', { name: 'İşi aç', exact: true })).click();
   await expect(shown(shipperPage.getByText('Mehmet Demir'))).toBeVisible();
 
   // D1 (UC-13): şoför yazar, işveren görür ve yanıtlar; yanıt şoföre ulaşır.

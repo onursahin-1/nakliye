@@ -83,7 +83,7 @@ test('TC-50: şoför kayıttan puana kadar bir işi uygulamadan tamamlar', async
   await page.goBack();
   await page.goBack();
   await page.getByRole('button', { name: 'Taleplerim' }).click();
-  await page.getByRole('button', { name: 'Bursa → Ankara' }).click();
+  await shown(page.getByRole('button', { name: 'Bursa → Ankara', exact: true })).click();
   await expect(shown(page.getByText('SIRADAKİ ADIM'))).toBeVisible();
 
   // UC-12 + UC-05: varış, yükleme fotoğrafı, yola çıkış, teslim fotoğrafı.
