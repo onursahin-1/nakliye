@@ -87,6 +87,9 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 | TC-69 | UC-12 4a | Sınır değer ve durum: bağlantısız adım cihazdaki zamanıyla kuyruğa girer, ekran sıradaki adımı gösterir; bağlantı gelince sırayla gönderilir. Cihaz saati +5 dk kabul, +5 dk 1 sn red; 24 saat + 1 sn red; son kayıttan önceki zaman red; 48 saat sunucunun aldığı andan sayılır; sunucu reddederse o işin kalan adımları düşer ve neden gösterilir | ✓ | `DeadlineAndProgressTests` (2), entegrasyon, mobil `offlineQueue.test` (3), `JobActions.test` |
 | TC-70 | NFR-02, R2 | Beyaz kutu: uygulamadaki her uç (açık liste dışında) yetkilendirme istiyor; yeni uç eklenince test kırılır | ✓ | `EveryEndpoint_RequiresAuthorization_ExceptTheAllowList` |
 | TC-71 | UC-04, UC-10, UC-11, UC-13, UC-14 | Kara kutu, gerçek veritabanı: entegrasyon testinde hiç çağrılmamış 7 uç (talep reddi, teklif reddi, dönüş yükü listesi, mesaj fotoğrafı, yöneticinin itirazdaki yazışması ve fotoğrafı, itirazı geri çekme); yanlış taraf 403/404, reddedilen talep ve teklif sonradan kabul edilemez (409) | ✓ | `MatchingEndpointsTests.Remaining`, `ListingFromTheDeliveryPoint_NotifiesTheDriverAsAReturnLoad`; CI kapısı `tools/metrics/endpoint_coverage.py` |
+| TC-72 | UC-03 1a | Denklik: konum izni verilmedi → uygulama durmaz, "Nereden yük almak istiyorsun?" ile il/ilçe seçtirir; "Konumum" seçeneği kapalı; seçilen ilçeyle arama yapılır | ✓ | mobil `MarketScreen.test` (*asks for a province or district when location is not allowed*) |
+| TC-73 | UC-12 4a | Durum: bağlantısız kaydedilen adımlar uygulama arka planda kapatılınca kaybolmaz; sonraki açılışta cihaz deposundan aynı sırayla ve cihaz zamanıyla gönderilir, gönderilenler depodan silinir (telefonda; web'de kuyruk kalıcı değil) | ✓ | mobil `offlineQueue.test` (*keeps the waiting steps when the app is killed…*) |
+| TC-74 | UC-10 adım 6, NFR-04 | Hata durumu: teklif kabulünde bağlantı koptu. Şoför hata metnini görür, teklifte kalır, yeniden dener. Sunucuda kabul tamamlanmışsa tekrar aynı işi döndürür (süre dolmuş olsa bile); ikinci iş ya da ikinci emanet yok; başka şoför 404 | ✓ | `AcceptingTheSameOfferAgain_AfterALostResponse_ReturnsTheSameJob_AndMovesNoMoney`, `Shipper_OffersTheJob_AndTheDriverAccepts` (entegrasyon), mobil `OfferScreens.test` (H27) |
 
 ## 3. Uygulanan teknikler
 
@@ -163,6 +166,7 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
 | H24 | Mobil, UC-12 4a | Bağlantı yokken "Yola çıktım" sonsuza dek yükleniyordu: TanStack Query, uygulama çevrimdışı olduğunu bilince işlemi duraklatıyor, çevrimdışı kuyruk hiç devreye girmiyordu (web'de; telefonda ağ durumu dinlenmeye başlansa orada da) | TC-50 iki telefon senaryosu | Teslimat adımları ve genel olarak işlemler bağlantıdan bağımsız çalışır (`networkMode: 'always'`); birim testi düzeltme olmadan kırılıyor |
 | H25 | Mobil, UC-12 4a | Çevrimdışı kaydedilen adımlar **hiç gönderilmiyordu**: gönderim kilidi, uygulama açılışındaki boş kuyruk gönderiminden sonra kapalı kalıyordu (async gövdenin `finally`'si atamadan önce çalışıyor, kilit bitmiş bir sözle kapanıyordu). Birim testleri ilk gönderimi hep dolu kuyrukla yaptığı için görmemişti | TC-50 iki telefon senaryosu | Kilit atamadan sonra `.finally` ile açılıyor; açılıştaki boş gönderimi taklit eden birim testi |
 | H26 | Yönetici paneli, UC-08, UC-14 | Kullanıcı reddedilen belgeyi düzeltip yeniden gönderdikten sonraki 30 sn içinde yönetici başvuruyu açarsa "inceleme beklemiyor" diyen eski hâli görüyordu (kuyrukta bekliyordu); itiraz ekranında da karşı tarafın yanıtı aynı şekilde görünmeyebilirdi | TC-50 panel senaryosu | Karar ekranları (başvuru, itiraz, itiraz yazışması) her açılışta sunucudan okunur; Vitest testi düzeltme olmadan kırılıyor |
+| H27 | Backend + mobil, UC-10 | Şoför teklifi kabul ettiğinde sunucu işi oluşturup yanıt bağlantı koptuğu için telefona ulaşmazsa, şoför yeniden basınca "Bu ilan artık eşleşmeye açık değil" (409) alıyordu; iş aslında onundu | Kod incelemesi (ders forumundaki "bağlantı koparsa ne olur?" sorusu, 7 Aralık) | Aynı şoförün kabul ettiği teklife ikinci kabul aynı işi döndürür, para hareket ettirmez; birim + entegrasyon + mobil test (TC-74) |
 
 ## 5. Yapılmayanlar ve riskler
 
@@ -170,7 +174,9 @@ Bu çalışmada testlerin, kalite kapılarının ve incelemenin yakaladığı ha
   uygulanmalı.
 - **TC-50:** Elle protokolün adımlarının çoğu otomatik (7 senaryo). Telefonda denenmesi gerekenler: gerçek kamera, anlık bildirim (Expo proje kimliği gerekli), telefonda uçak modu ve iOS/Android farkları (NFR-07): [`uctan-uca-testi.md`](uctan-uca-testi.md).
 - **UC-12 4a (çevrimdışı durum kuyruğu):** Kuyruk cihazın güvenli deposunda, fotoğraflar uygulama klasöründe tutuluyor.
-  24 saatten eski adım sunucuda reddediliyor. Uçak modunda telefonda elle denenmedi (TC-50 ile birlikte).
+  24 saatten eski adım sunucuda reddediliyor. Uygulamanın arka planda kapatılması birim testinde depoyu silip yeniden
+  yükleyerek taklit ediliyor (TC-73); uçak modu ve gerçek kapatma telefonda elle denenmedi (TC-50 ile birlikte).
+  Web derlemesinde güvenli depo olmadığı için kuyruk sayfa yenilenince kaybolur.
 - **Anlık bildirimin telefonda denenmesi (FR-16):** Sunucu, kuyruk ve uygulama tarafı testli. Gerçek telefona
   gönderim için EAS proje kimliği (`app.json` → `extra.eas.projectId`) ve geliştirme derlemesi gerekiyor; Expo Go
   bunu desteklemiyor. O zamana kadar bildirimler uygulama içindeki kutuda görünüyor.
