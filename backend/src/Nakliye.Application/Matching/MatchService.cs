@@ -89,7 +89,7 @@ public sealed class MatchService(
     /// UC-10 adım 6: şoför teklifi kabul eder; akış UC-04'ün 5. adımından devam eder (iş, emanet, iletişim).
     /// 4a: aynı ilan için ilk kabul eden eşleşir; diğer teklifler geri çekilir.
     /// Kabul sunucuda tamamlanıp yanıt bağlantı koptuğu için telefona ulaşmazsa şoför yeniden basar; aynı şoförün zaten
-    /// kabul ettiği teklif için ikinci kabul yeni iş açmaz, para hareket ettirmez ve aynı işi döndürür (H27).
+    /// kabul ettiği teklif için ikinci kabul yeni iş açmaz, para hareket ettirmez ve aynı işi döndürür (H28).
     /// </summary>
     public async Task<JobView> AcceptOfferAsync(Guid driverId, Guid requestId, CancellationToken cancellationToken)
     {

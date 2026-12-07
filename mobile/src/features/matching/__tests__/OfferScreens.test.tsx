@@ -69,7 +69,7 @@ describe('UC-10 teklif', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/is/[id]', params: { id: 'job-9' } });
   });
 
-  it('H27: when the connection drops while accepting, the driver sees why, stays on the offer and can try again', async () => {
+  it('H28: when the connection drops while accepting, the driver sees why, stays on the offer and can try again', async () => {
     const dropped = () => {
       throw new TypeError('Network request failed');
     };

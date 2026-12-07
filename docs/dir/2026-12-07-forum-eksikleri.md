@@ -15,7 +15,7 @@ eklendi, sayı ya da kayıt uydurulmadı.
 | --- | --- |
 | PR'da kod sahibi ve onaylayan | PR şablonuna **Sorumluluk** tablosu; `CONTRIBUTING.md` güncellendi |
 | Ebubekir'in 5 commit'inin DIR'i | İki geriye dönük kayıt; araç ve inceleyen alanları boş, Ebubekir doğrulayacak |
-| Teklif kabulünde bağlantı kopması (H27) | Sunucu, aynı şoförün zaten kabul ettiği teklife ikinci kabulde aynı işi döndürüyor (önce 409). Birim, entegrasyon ve mobil test (TC-74) |
+| Teklif kabulünde bağlantı kopması (H28) | Sunucu, aynı şoförün zaten kabul ettiği teklife ikinci kabulde aynı işi döndürüyor (önce 409). Birim, entegrasyon ve mobil test (TC-74) |
 | Uygulama arka planda kapanınca bekleyen adımlar | Kuyruk zaten cihaz deposundaydı; bunu gösteren birim testi (TC-73) |
 | Konum izni reddi | Test zaten vardı (UC-03 1a); test raporuna TC-72 olarak eklendi |
 | YZ ve insan kodunun karmaşıklığı | `tools/metrics/mccabe_yz.py` ve [sonucu](../kalite/mccabe-yz-karsilastirma.md). Sonuç: repoda DIR kaydı olmayan kod yok, yani karşılaştırılacak YZ'siz grup yok |
@@ -25,7 +25,7 @@ eklendi, sayı ya da kayıt uydurulmadı.
 
 | Konu | Karar | Gerekçe |
 | --- | --- | --- |
-| H27 düzeltmesinin yeri | Sunucuda (idempotent kabul) | Mobil tek başına çözemez: yanıt kaybolunca işin oluştuğunu bilemez |
+| H28 düzeltmesinin yeri | Sunucuda (idempotent kabul) | Mobil tek başına çözemez: yanıt kaybolunca işin oluştuğunu bilemez |
 | Tekrar kabulde süre kontrolü | Yapılmaz | İş zaten oluşmuş; süre dolduktan sonra gelen tekrar da aynı işi görmeli |
 | Ebubekir'in DIR'indeki araç adı | Boş bırakıldı | Devir notunda araç adı yok; tahmin yazılmadı |
 

@@ -430,7 +430,7 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         Assert.Equal("Müşteri siparişi iptal etti.", listed.GetProperty("cancelReason").GetString());
     }
 
-    /// <summary>UC-10 gerçek veritabanıyla: işveren uygun şoförü görür, teklif gönderir, şoför kabul eder; yabancı 404; kabulün tekrarı aynı işi döndürür (H27).</summary>
+    /// <summary>UC-10 gerçek veritabanıyla: işveren uygun şoförü görür, teklif gönderir, şoför kabul eder; yabancı 404; kabulün tekrarı aynı işi döndürür (H28).</summary>
     [Fact]
     public async Task Shipper_OffersTheJob_AndTheDriverAccepts()
     {
@@ -448,7 +448,7 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         var mine = await ReadAsync(await driver.GetAsync(Url("/me/requests")));
         var byStranger = await stranger.PostAsync(Url($"/me/offers/{requestId}/accept"), null);
         var job = await ReadAsync(await driver.PostAsync(Url($"/me/offers/{requestId}/accept"), null));
-        // H27: yanıt bağlantı koptuğu için telefona ulaşmadı, şoför yeniden basıyor: aynı iş döner, 409 yok.
+        // H28: yanıt bağlantı koptuğu için telefona ulaşmadı, şoför yeniden basıyor: aynı iş döner, 409 yok.
         var retried = await driver.PostAsync(Url($"/me/offers/{requestId}/accept"), null);
         var shipperSide = await ReadAsync(await shipper.GetAsync(Url($"/listings/{listingId}/requests")));
 

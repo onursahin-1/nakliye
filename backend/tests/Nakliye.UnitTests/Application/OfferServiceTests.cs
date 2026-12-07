@@ -74,7 +74,7 @@ public sealed class OfferServiceTests
     }
 
     /// <summary>
-    /// H27: kabul sunucuda tamamlanır ama yanıt bağlantı koptuğu için telefona ulaşmaz; şoför yeniden basar (teklif süresi
+    /// H28: kabul sunucuda tamamlanır ama yanıt bağlantı koptuğu için telefona ulaşmaz; şoför yeniden basar (teklif süresi
     /// o arada dolmuş olsa bile). İkinci kabul aynı işi döndürür; ikinci iş, ikinci emanet ya da 409 yok. Başka şoför aynı
     /// teklif kimliğiyle işi alamaz.
     /// </summary>
