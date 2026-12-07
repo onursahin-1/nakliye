@@ -4,6 +4,16 @@
 
 İlgili: FR-__ · UC-__ · Issue #__
 
+## Sorumluluk
+
+| Rol | Kim |
+| --- | --- |
+| Kod sahibi (yazan) | @ |
+| Onaylayan (yazan dışında) | @ |
+| Yapay zekâ kullanıldı mı? | Hayır / Evet → DIR: `docs/dir/....md` |
+
+<!-- Onaylayan, PR'ı GitHub'da "Approve" ile onaylayan kişidir. Onay olmadan birleştirmeyin. -->
+
 ## Nasıl test edildi?
 
 <!-- Yazılan testler, elle denenen adımlar. -->

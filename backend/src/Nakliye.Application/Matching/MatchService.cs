@@ -88,9 +88,17 @@ public sealed class MatchService(
     /// <summary>
     /// UC-10 adım 6: şoför teklifi kabul eder; akış UC-04'ün 5. adımından devam eder (iş, emanet, iletişim).
     /// 4a: aynı ilan için ilk kabul eden eşleşir; diğer teklifler geri çekilir.
+    /// Kabul sunucuda tamamlanıp yanıt bağlantı koptuğu için telefona ulaşmazsa şoför yeniden basar; aynı şoförün zaten
+    /// kabul ettiği teklif için ikinci kabul yeni iş açmaz, para hareket ettirmez ve aynı işi döndürür (H28).
     /// </summary>
     public async Task<JobView> AcceptOfferAsync(Guid driverId, Guid requestId, CancellationToken cancellationToken)
     {
+        var alreadyAccepted = await AcceptedOfferJobAsync(driverId, requestId, cancellationToken);
+        if (alreadyAccepted is not null)
+        {
+            return await Views.BuildAsync(alreadyAccepted, cancellationToken);
+        }
+
         var now = clock.UtcNow;
         var (request, listing) = await OfferOfAsync(driverId, requestId, now, cancellationToken);
         if (listing.Status != ListingStatus.Published)
@@ -99,6 +107,22 @@ public sealed class MatchService(
         }
 
         return await CompleteMatchAsync(listing, request, driverId, now, cancellationToken);
+    }
+
+    /// <summary>Şoförün daha önce kabul ettiği teklifin işi; teklif kabul edilmemişse ya da başkasınınsa null.</summary>
+    private async Task<Job?> AcceptedOfferJobAsync(Guid driverId, Guid requestId, CancellationToken cancellationToken)
+    {
+        var request = await requests.FindAsync(requestId, cancellationToken);
+        if (request is null
+            || request.DriverId != driverId
+            || request.Direction != JobRequestDirection.ShipperOffer
+            || request.Status != JobRequestStatus.Accepted)
+        {
+            return null;
+        }
+
+        var driverJobs = await jobs.ListForUserAsync(driverId, cancellationToken);
+        return driverJobs.FirstOrDefault(job => job.ListingId == request.ListingId && job.DriverId == driverId);
     }
 
     /// <summary>UC-10 6a: şoför teklifi reddeder; işveren ilan detayındaki listede görür.</summary>

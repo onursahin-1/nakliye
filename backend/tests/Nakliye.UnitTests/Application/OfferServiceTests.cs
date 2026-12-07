@@ -73,6 +73,30 @@ public sealed class OfferServiceTests
         Assert.Equal("driver", job.Events[0].Actor);
     }
 
+    /// <summary>
+    /// H28: kabul sunucuda tamamlanır ama yanıt bağlantı koptuğu için telefona ulaşmaz; şoför yeniden basar (teklif süresi
+    /// o arada dolmuş olsa bile). İkinci kabul aynı işi döndürür; ikinci iş, ikinci emanet ya da 409 yok. Başka şoför aynı
+    /// teklif kimliğiyle işi alamaz.
+    /// </summary>
+    [Fact]
+    public async Task AcceptingTheSameOfferAgain_AfterALostResponse_ReturnsTheSameJob_AndMovesNoMoney()
+    {
+        var context = new MatchingTestContext();
+        var listing = context.Publish();
+        var other = context.AddDriver("+905321110002", "Ali Kaya");
+        var offer = await OfferAsync(context, listing, context.Driver);
+        var first = await context.Matches.AcceptOfferAsync(context.Driver.Id, offer.RequestId!.Value, CancellationToken.None);
+        context.Clock.Advance(TimeSpan.FromHours(3));
+
+        var again = await context.Matches.AcceptOfferAsync(context.Driver.Id, offer.RequestId!.Value, CancellationToken.None);
+        var stranger = await Assert.ThrowsAsync<AppException>(() => context.Matches.AcceptOfferAsync(other.Id, offer.RequestId!.Value, CancellationToken.None));
+
+        Assert.Equal(first.Id, again.Id);
+        Assert.Single(context.Payments.Holds);
+        Assert.Equal(JobRequestStatus.Accepted, context.RequestOf(offer.RequestId!.Value).Status);
+        Assert.Equal(AppErrorCode.NotFound, stranger.Code);
+    }
+
     [Fact]
     public async Task Offer_IsSeenByTheDriverAndTheShipper_AsAnOffer()
     {
