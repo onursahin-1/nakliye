@@ -61,6 +61,19 @@ describe('İşveren ana ekranı (UC-02)', () => {
     expect(screen.queryByText(/Henüz talep yok/)).toBeNull();
   });
 
+  it('lists cancelled and expired listings after the open ones', async () => {
+    await open({ ...shipper, status: 'active' }, [
+      sampleListing({ id: 'l-cancelled', status: 'cancelled' }),
+      sampleListing({ id: 'l-published', status: 'published' }),
+      sampleListing({ id: 'l-expired', status: 'expired' }),
+      sampleListing({ id: 'l-matched', status: 'matched' }),
+    ]);
+
+    await screen.findByTestId('listing-l-published');
+    const order = screen.getAllByTestId(/^listing-/).map((el) => el.props.testID);
+    expect(order).toEqual(['listing-l-published', 'listing-l-matched', 'listing-l-cancelled', 'listing-l-expired']);
+  });
+
   it('shows an empty state when there are no listings', async () => {
     await open({ ...shipper, status: 'active' });
 
