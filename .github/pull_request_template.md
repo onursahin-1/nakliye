@@ -22,6 +22,6 @@
 
 - [ ] Kod bu PR ile `main`'e giriyor ve yazan dışında en az 1 üye onayladı
 - [ ] CI yeşil: lint, testler ve build geçti
-- [ ] Yeni kodun birim testi var
+- [ ] Yeni kodun birim testi var ve SonarCloud kalite kapısı geçti ([kurulum](../docs/kalite/sonarcloud.md))
 - [ ] PR açıklaması ilgili FR ve UC ID'sini içeriyor
 - [ ] Yapay zekâ kullanıldıysa `docs/dir/` altına DIR kaydı eklendi
