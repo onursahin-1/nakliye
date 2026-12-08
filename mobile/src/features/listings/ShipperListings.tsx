@@ -1,10 +1,12 @@
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import type { UserInfo } from '@/features/auth/api';
 import { trailerLabel } from '@/features/preferences/texts';
-import { ErrorNote, Pill, PrimaryButton } from '@/ui/components';
+import { cityCode, upper, whenText } from '@/features/home/homeModel';
+import { ErrorNote, PrimaryButton } from '@/ui/components';
+import { TicketCard } from '@/ui/TicketCard';
 import { colors, radius } from '@/ui/theme';
 
 import type { ListingStatus, ListingView } from './api';
@@ -54,31 +56,30 @@ function MyListings({ data, loading, error, onOpen }: { data: ListingView[] | un
   );
 }
 
+/** Eşleşen ilan koyu bilet (aktif iş), iptal ve süresi dolan soluk, yayındaki düz (tasarım: şoförün talepleriyle aynı bilet). */
+function toneOf(status: ListingStatus): 'dark' | 'plain' {
+  return status === 'matched' ? 'dark' : 'plain';
+}
+
 function ListingCard({ listing, onPress }: { listing: ListingView; onPress: () => void }) {
+  const dark = listing.status === 'matched';
   return (
-    <Pressable
+    <TicketCard
       testID={`listing-${listing.id}`}
-      accessibilityRole="button"
       accessibilityLabel={`${listing.pickup.province} → ${listing.delivery.province} ilanını aç`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <View style={styles.cardHead}>
-        <Text style={styles.route} numberOfLines={1}>
-          {listing.pickup.province} → {listing.delivery.province}
-        </Text>
-        <Pill {...LISTING_STATUS[listing.status]} />
-      </View>
-      <Text style={styles.meta}>
-        Yükleme {windowText(listing.pickup.from, listing.pickup.to)} · ~{km(listing.distanceKm)}
-      </Text>
-      <View style={styles.cardHead}>
-        <Text style={styles.cargo} numberOfLines={1}>
-          {cargoLabel(listing.cargoType)} · {listing.weightTons} t · {trailerLabel(listing.requiredTrailer)}
-        </Text>
-        <Text style={styles.freight}>{money(listing.freight)}</Text>
-      </View>
+      tone={toneOf(listing.status)}
+      dimmed={listing.status === 'cancelled' || listing.status === 'expired'}
+      note={upper(LISTING_STATUS[listing.status].label)}
+      when={whenText(listing.pickup.from)}
+      from={{ code: cityCode(listing.pickup.province), place: listing.pickup.district }}
+      to={{ code: cityCode(listing.delivery.province), place: listing.delivery.district }}
+      middle={km(listing.distanceKm)}
+      line={`${cargoLabel(listing.cargoType)} · ${String(listing.weightTons).replace('.', ',')} t · ${trailerLabel(listing.requiredTrailer)}`}
+      stub={{ kicker: 'NAVLUN', amount: money(listing.freight) }}>
+      <Text style={[styles.window, dark && styles.windowDark]}>Yükleme {windowText(listing.pickup.from, listing.pickup.to)}</Text>
       {listing.status === 'published' ? <Text style={styles.requests}>Henüz talep yok · uygun şoförler yük pazarında görecek</Text> : null}
-    </Pressable>
+    </TicketCard>
   );
 }
 
@@ -100,12 +101,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   list: { gap: 10 },
-  card: { padding: 14, gap: 8, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  route: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
-  meta: { fontSize: 13, color: colors.textMuted },
-  cargo: { flex: 1, fontSize: 14, color: colors.textSecondary },
-  freight: { fontSize: 15, fontWeight: '700', color: colors.text },
+  window: { fontSize: 13, color: colors.textMuted },
+  windowDark: { color: colors.inkMuted },
   requests: { fontSize: 13, color: colors.info },
-  pressed: { opacity: 0.8 },
 });
