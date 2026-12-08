@@ -1,0 +1,60 @@
+# DIR kaydı: UC-02 yük ilanı oluşturma
+
+- **Tarih:** 27 Ekim 2026
+- **Faz / sprint:** Sprint 2
+- **YZ aracı:** Claude (Anthropic), https://claude.ai
+- **Kullanan:** Onur ŞAHİN (use case sahibi Ebubekir ÇAVDAR; ekip kararıyla Onur yazdı, Ebubekir inceleyecek)
+
+## Ne için kullanıldı?
+
+- Ekran taslakları (tasarım tuvali, pano 17–22): işveren ana ekranı, Güzergah, haritada konum düzeltme, Yük, Navlun,
+  Kontrol et ve yayınla; hata/uyarı hâlleri (3a, 4a, 6a, uzak iğne, onay bekleyen işveren).
+- Ekibin verdiği kararlar (27 Ekim):
+  - adres girişi: il/ilçe listesi + açık adres; isteyen haritada iğneyle ince ayar yapar (iğne ilçe merkezine en fazla 40 km)
+  - mesafe: kuş uçuşu × 1,25 ("yaklaşık"); `IRouteDistance` arayüzünün arkasında, OSRM'ye tek sınıfla geçilebilir
+  - önerilen fiyat: dorse tipine göre km başı ücret × mesafe, ±%15; ADR'li yükte %15 ek; en düşük navlun 3.000 TL
+  - platform payı %3 (en fazla %10)
+- İl/ilçe verisi: Vikipedi "Türkiye'nin ilçeleri" tablosundan 81 il, 973 ilçe, ilçe merkezi koordinatı ve coğrafi bölge
+  (CC BY-SA 4.0; kaynak dosyanın içinde yazılı). Plaka kodları resmî sıraya göre yazıldı, ilçe sayısı 973 olarak doğrulandı.
+- Backend: `GET /places`, `POST /listings/quote`, `POST /listings`, `GET /me/listings`; ilan kuralları (dorse–yük uyumu,
+  mesafeye göre teslim süresi, il/ilçe/bölge), `FreightPricing`, `ListingService`, migration `ListingPlaces`.
+- Mobil: işveren ana ekranı (yeni ilan düğmesi, ilanlarım), 4 adımlı ilan formu, il/ilçe arama listesi, harita
+  (react-native-maps), gün ve saat seçimi, önerilen aralık çubuğu, platform payı ve şoföre geçecek tutar.
+- Birim, entegrasyon ve bileşen testleri (TC-16); akış web'de gerçek API ile uçtan uca denendi.
+
+## Revizyon: ilan formu v2 ve ilan detayı (27 Ekim, akşam)
+
+Onur'un elle testinden gelen geri bildirim: form çok uzundu, saat seçimi açılır listeydi, ilan kartına dokunulamıyordu.
+
+- Yeni taslaklar (tasarım tuvali, pano 23–29) ekipçe onaylandıktan sonra uygulandı.
+- Form 5 adıma ayrıldı: Güzergah, Zaman, Yük, Navlun, Kontrol. Adım adları ilerleme çubuğunun altında yazar; ana düğme ekranın altında sabittir.
+- İl ve ilçe tek arama kutusundan seçilir ("nil" → Nilüfer · Bursa); kutu boşken il listesinden ilçelere inilir.
+- Yükleme ve teslim aralıkları iPhone alarmındaki gibi kaydırmalı çarkla seçilir (saat + 15 dakikalık adımlarla dakika);
+  bitiş başlangıçtan önceyse "Tamam" pasif olur. Zaman adımında en erken varış ve iki günlük çizelge gösterilir.
+- Yük adımında yalnızca yüke uygun dorseler listelenir; navlun adımında "Önerilen fiyatı kullan" düğmesi var
+  (önerilen aralığın ortası, 10 TL'ye yuvarlanır).
+- İlanlarım kartına dokununca ilan detayı açılır (`/ilan/[id]`): durum, güzergah ve zaman, yük, ücret dağılımı, talepler (şimdilik boş).
+  Düzenleme ve iptal UC-09 ile gelecek.
+- Hata düzeltmeleri: hesap değişince sorgu önbelleği temizlenir (şoför hesabından çıkıp işverene girince şoför menüsü
+  görünüyordu); gövdesiz 404'te "sunucu güncel olmayabilir" mesajı çıkar.
+- Sunucu tarafında değişiklik yok.
+
+## Güvenlik ve doğruluk kararları
+
+| Risk / konu | Uygulanan önlem | Test |
+| --- | --- | --- |
+| R2 Yetkisiz işlem | Yalnızca onaylı (aktif) işveren yayınlar; şoför 403 alır; ilan sahibi oturumdan alınır | `PendingShipper_CannotPublish`, `PendingShipper_AndDriver_CannotPublish` |
+| R3 İstemciden değer değiştirme | Mesafe, önerilen aralık ve platform payı sunucuda hesaplanır; telefonun gönderdiği mesafe kullanılmaz | `ActiveShipper_PublishesListing_WithServerSideDistanceAndPlaces` |
+| Saat dilimi | Saatler Türkiye saatiyle (+03:00) gönderilir, veritabanına UTC yazılır | `Publish_StoresTimesInUtc` |
+| Konum hatası | İğne ilçe merkezine 40 km'den uzaksa reddedilir | `PinFarFromDistrict_IsRejected` |
+
+## Ekibin katkısı ve doğrulaması
+
+- Kararlar ve taslaklar ekip tarafından onaylandı.
+- Km başı ücretler örnek değerlerdir; ürün sahibi (Batuhan KÖKSAL) güncel piyasa fiyatlarıyla `appsettings.json` → `Pricing` bölümünü güncellemeli.
+- [Ebubekir'in incelemesi ve değiştirdiği noktalar buraya yazılacak.]
+- Testler: backend 306 (kapsam %89), mobil 171 (kapsam %95,6), yönetici paneli 58.
+
+## DIR alanları
+
+[Dersteki DIR şablonunun alanlarını ve skorunu buraya ekleyin.]

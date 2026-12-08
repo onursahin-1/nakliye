@@ -1,4 +1,6 @@
+using Nakliye.Application.Market;
 using Nakliye.Domain.Auth;
+using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
 
 namespace Nakliye.Application.Abstractions;
@@ -129,4 +131,24 @@ public interface IVehicleRepository
     void Add(Vehicle vehicle);
 
     void Remove(Vehicle vehicle);
+}
+
+/// <summary>Yük ilanları (UC-02).</summary>
+public interface IListingRepository
+{
+    void Add(Listing listing);
+
+    /// <summary>İşverenin ilanları, en yenisi üstte.</summary>
+    Task<IReadOnlyList<Listing>> ListByShipperAsync(Guid shipperId, CancellationToken cancellationToken);
+
+    Task<Listing?> FindAsync(Guid id, CancellationToken cancellationToken);
+}
+
+/// <summary>UC-03 yük pazarı sorgusu (PostGIS ST_DWithin).</summary>
+public interface IMarketQuery
+{
+    /// <summary>
+    /// Yayındaki, yükleme aralığı kriterle kesişen ve henüz geçmemiş ilanlar; yükleme yeri başlangıca yakın olan önce.
+    /// </summary>
+    Task<IReadOnlyList<MarketHit>> SearchAsync(MarketCriteria criteria, CancellationToken cancellationToken);
 }

@@ -503,6 +503,12 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("delivery_address");
 
+                    b.Property<string>("DeliveryDistrict")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("delivery_district");
+
                     b.Property<DateTimeOffset>("DeliveryFrom")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("delivery_from");
@@ -511,6 +517,18 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("geography (point, 4326)")
                         .HasColumnName("delivery_point");
+
+                    b.Property<string>("DeliveryProvince")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("delivery_province");
+
+                    b.Property<string>("DeliveryRegion")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("delivery_region");
 
                     b.Property<DateTimeOffset>("DeliveryTo")
                         .HasColumnType("timestamp with time zone")
@@ -536,6 +554,12 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("pickup_address");
 
+                    b.Property<string>("PickupDistrict")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("pickup_district");
+
                     b.Property<DateTimeOffset>("PickupFrom")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("pickup_from");
@@ -544,6 +568,18 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("geography (point, 4326)")
                         .HasColumnName("pickup_point");
+
+                    b.Property<string>("PickupProvince")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("pickup_province");
+
+                    b.Property<string>("PickupRegion")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("pickup_region");
 
                     b.Property<DateTimeOffset>("PickupTo")
                         .HasColumnType("timestamp with time zone")
@@ -580,7 +616,7 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("PickupPoint"), "gist");
 
-                    b.HasIndex("ShipperId");
+                    b.HasIndex("ShipperId", "CreatedAt");
 
                     b.HasIndex("Status", "PickupFrom");
 

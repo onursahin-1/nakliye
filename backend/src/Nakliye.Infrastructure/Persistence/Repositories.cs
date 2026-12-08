@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
+using Nakliye.Application.Market;
 using Nakliye.Domain.Auth;
 using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Listings;
@@ -147,6 +148,54 @@ internal sealed class VehicleRepository(AppDbContext db) : IVehicleRepository
     public void Add(Vehicle vehicle) => db.Vehicles.Add(vehicle);
 
     public void Remove(Vehicle vehicle) => db.Vehicles.Remove(vehicle);
+}
+
+internal sealed class ListingRepository(AppDbContext db) : IListingRepository
+{
+    public void Add(Listing listing) => db.Listings.Add(listing);
+
+    public async Task<IReadOnlyList<Listing>> ListByShipperAsync(Guid shipperId, CancellationToken cancellationToken) =>
+        await db.Listings
+            .Where(listing => listing.ShipperId == shipperId)
+            .OrderByDescending(listing => listing.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+    public Task<Listing?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Listings.SingleOrDefaultAsync(listing => listing.Id == id, cancellationToken);
+}
+
+/// <summary>UC-03: yarıçap sorguları geography üzerinde ST_DWithin ile, GiST indeksini kullanarak yapılır.</summary>
+internal sealed class MarketQuery(AppDbContext db) : IMarketQuery
+{
+    public async Task<IReadOnlyList<MarketHit>> SearchAsync(MarketCriteria criteria, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+        var origin = criteria.Origin;
+        var meters = criteria.RadiusKm * 1000;
+        var query = db.Listings.Where(listing =>
+            listing.Status == ListingStatus.Published &&
+            listing.PickupTo > criteria.Now &&
+            listing.PickupTo >= criteria.From &&
+            listing.PickupFrom <= criteria.Until &&
+            listing.PickupPoint.IsWithinDistance(origin, meters));
+
+        if (criteria.DestinationProvince is { } province)
+        {
+            query = query.Where(listing => listing.DeliveryProvince == province);
+        }
+        else if (criteria.Destination is { } destination && criteria.DestinationRadiusKm is { } radius)
+        {
+            var destinationMeters = radius * 1000;
+            query = query.Where(listing => listing.DeliveryPoint.IsWithinDistance(destination, destinationMeters));
+        }
+
+        var rows = await query
+            .Select(listing => new { Listing = listing, Meters = listing.PickupPoint.Distance(origin) })
+            .OrderBy(row => row.Meters)
+            .Take(criteria.Limit)
+            .ToListAsync(cancellationToken);
+        return rows.Select(row => new MarketHit(row.Listing, row.Meters / 1000)).ToList();
+    }
 }
 
 internal sealed class AccountRepository(AppDbContext db) : IAccountRepository

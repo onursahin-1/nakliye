@@ -7,11 +7,16 @@ using Nakliye.Application.Accounts;
 using Nakliye.Application.Admin;
 using Nakliye.Application.Auth;
 using Nakliye.Application.Onboarding;
+using Nakliye.Application.Listings;
+using Nakliye.Application.Market;
 using Nakliye.Application.Preferences;
 using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Storage;
 using Nakliye.Infrastructure.Payments;
 using Nakliye.Infrastructure.Persistence;
+using Nakliye.Infrastructure.Places;
+using Nakliye.Infrastructure.Pricing;
+using Nakliye.Infrastructure.Routing;
 using Nakliye.Infrastructure.Time;
 
 namespace Nakliye.Infrastructure;
@@ -48,6 +53,13 @@ public static class DependencyInjection
         services.AddScoped<AccountStatusCheck>();
         services.AddScoped<OnboardingService>();
         services.AddScoped<PreferencesService>();
+        services.AddScoped<IListingRepository, ListingRepository>();
+        services.AddSingleton<IPlaceDirectory, EmbeddedPlaceDirectory>();
+        services.AddSingleton<IRouteDistance, StraightLineRouteDistance>();
+        services.AddSingleton((configuration.GetSection(PricingOptions.SectionName).Get<PricingOptions>() ?? new PricingOptions()).ToSettings());
+        services.AddScoped<ListingService>();
+        services.AddScoped<IMarketQuery, MarketQuery>();
+        services.AddScoped<MarketService>();
         services.AddScoped<AdminReviewService>();
         services.AddScoped<AdminProvisioning>();
 
