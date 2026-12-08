@@ -1,27 +1,58 @@
-# DIR kaydı: UC-04 iş talebi ve UC-05 teslim ve ödeme
+# Nakliye · Mert Güvendik’in yapay zekâ kullanım beyanı
 
-> **Geriye dönük kayıt.** Bu iş 10–11 Kasım 2026'da yapıldı, o sırada DIR kaydı eklenmedi. Bu dosya 7 Aralık'ta
-> Mert'in kendi beyanından ve commit içeriğinden yazıldı.
+**İş paketi** — UC-04 iş talebi ve eşleşme, UC-05 teslim ve ödeme  
+**Katkı sahibi** — Kazım Mert Güvendik  
+**Çalışma dönemi** — 10–11 Kasım 2026, 3. sprint  
+**Araç** — Anthropic Claude, model Claude Opus 5.5 (Mert’in 7 Aralık tarihli beyanı)  
+**Kayıt** — 7 Aralık 2026’da geriye dönük hazırlandı. Dayanaklar Mert’in ekip grubunda paylaşıp Nakliye sohbetine aktarılan açıklaması, Claude’un bu açıklamadan hazırladığı DIR dosyası ve ilgili kod değişiklikleridir.
 
-- **Tarih:** 10–11 Kasım 2026
-- **Commit'ler:** `c260c57` (çalışma dalı), `67e5431` (mobil UC-04, tarih testi), `eeedce8` (UC-04 ve UC-05 sunucu
-  tarafı, 37 dosya)
-- **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5 (Mert'in beyanı, 7 Aralık 2026)
-- **Kullanan:** Mert GÜVENDİK
-- **Dal:** `feature/UC-04-is-talebi`, `feature/UC-05-teslim-ve-odeme`. Ayrı PR'ı yok; `main`'e Faz 3 PR'larıyla
-  (#16–#20) girdi.
+## Mert’in UC-04 ve UC-05 için teyit ettiği puan
 
-## Ne için kullanıldı?
+| Boyut | Puan | Mert’in kendi gerekçesi |
+| --- | --- | --- |
+| İşi tanımlama (D) | 3/5 | “Kapsamı, sırayı ve bağlamı ben verdim; talep süresi ve sınırı gibi bazı kuralları Claude önerdi.” |
+| Yönlendirme (I) | 3/5 | “Çok turlu çalıştım, kodun mantığını sorguladım, hataları geri bildirip düzelttirdim, ama alternatif çözümleri karşılaştırmadım.” |
+| Kontrol (R) | 3/5 | “Yerelde tüm testler geçti, testler gerçek hataları yakaladı, uygulamayı elle de test ettim, ama kodu satır satır incelemedim.” |
 
-| Tarih | İş | YZ'nin payı | Mert'in payı |
+**DIR 21/100 (Bant 2).** 0,8 × 3 × 3 × 3 = 21,6. Ders rehberine göre aşağı yuvarlanan skor 21’dir. Bu değerlendirme Mert’in UC-04 ve UC-05 çalışmasını kapsar.
+
+## İşin kapsamı ve sorumluluk
+
+| Tarih | Claude’un katkısı | Mert’in katkısı |
+| --- | --- | --- |
+| 10 Kasım | Faz 1 ve Faz 2 belgelerinin dersin Faz 2 beklentileriyle karşılaştırılmasında ve Git dallarının incelenmesinde destek verdi. | Belgeleri ve dal durumunu bu amaçla inceledi. UC-04 için çalışma dalı kaydını oluşturdu. |
+| 11 Kasım | Mert’in beyanına göre UC-04 ve UC-05’in kodunun büyük kısmını üretti ve ilgili testlerin yazımına katkıda bulundu. | Kullanım senaryolarının sırasını ve kapsamını belirledi. Kodu kendi bilgisayarında çalıştırdı, sunucu ve mobil testlerini yürüttü, hataları Claude’a geri bildirip düzelttirdi ve değişiklikleri GitHub’a yükledi. |
+
+## Discover · Görevin belirlenmesi
+
+Mert’in iki dayanağı, dersin Faz 2 beklentileri ve projenin o günkü dal durumuydu. İş talebinin oluşturulması ve işverenin talebi kabul etmesi UC-04 kapsamında ele alındı. Eşleşen işte teslim adımlarının ve ödemenin yönetilmesi UC-05 kapsamındaydı. Kapsam ile uygulama sırasına Mert karar verdi. *(Ders rehberi A2, A3 ve A8.)*
+
+## Interact · Geliştirme sırasında müdahale
+
+Mert, yerel çalıştırmada ve kalite kontrollerinde görülen sorunları Claude’a geri bildirdi. Beyanında iki örnek verdi: itiraz akışındaki hata ve projenin McCabe sınırı olan 10’u aşan bir metot. İkisinin de düzeltildiğini bildirdi. Commit’te görülebilen ayrı bir düzeltmede UC-02 ilan formu testinin saati sabitlendi. Böylece beklenen tarih testin çalıştırıldığı güne göre değişmiyor. *(Ders rehberi B1 ve B2.)* [Tarih testi değişikliği](https://github.com/onursahin-1/nakliye/commit/67e543152f2ea303d66337205ba7429ba185eca6)
+
+## Review · Testler ve sonuç
+
+Mert, sunucu ve mobil testlerinin kendi bilgisayarında geçtiğini beyan etti. Aşağıdaki örnekler 11 Kasım commit’indeki test kaynaklarından doğrulandı. O günkü yerel çalıştırmanın sonucu Mert’in beyanına dayanıyor.
+
+| Kontrol | 11 Kasım sürümündeki örnek |
+| --- | --- |
+| Eşleşme tutarlılığı | İki eşzamanlı onayda tek eşleşme oluşması, üçüncü bir kişinin talebi veya işi görüntüleyememesi entegrasyon testinde sınanıyor. [MatchingEndpointsTests.cs](https://github.com/onursahin-1/nakliye/blob/9713efb6603643c1d3266e759667f0f1888d4492/backend/tests/Nakliye.IntegrationTests/MatchingEndpointsTests.cs) |
+| Teslim ve ödeme | Normal teslim sonunda şoföre net tutarın ödenmesi, itiraz halinde ödemenin emanette kalması ve teslimi yalnız işverenin onaylayabilmesi ayrı testlerde sınanıyor. [DeliveryServiceTests.cs](https://github.com/onursahin-1/nakliye/blob/9713efb6603643c1d3266e759667f0f1888d4492/backend/tests/Nakliye.UnitTests/Application/DeliveryServiceTests.cs) |
+| Mobil iş talebi | Şoförün talebi gönderip geri çekmesi, ret gerekçesini görmesi ve işverenin onayından sonra işi açabilmesi ekran testlerinde yer alıyor. [MatchingScreens.test.tsx](https://github.com/onursahin-1/nakliye/blob/9713efb6603643c1d3266e759667f0f1888d4492/mobile/src/features/matching/__tests__/MatchingScreens.test.tsx) |
+
+**İnceleme ve puan durumu.** Mert’in hataları bulup düzeltme istemesi ve kodu yerelde test etmesi C2–C3 için dayanak sağlıyor. GitHub’da bu pakete özel ayrı bir PR incelemesi veya 11 Kasım çalıştırmasına ait CI sonuç bağlantısı bulunamadı. 11 Kasım tarihli *YZ Kullanım Beyanı — Nakliye, Faz 2–3* taslağında **Paket 8** için D 3, I 3, R 3 ve **DIR 21 (Bant 2)** önerilmiş (s. 1 ve 4). Bu paket UC-04 ve UC-05’e ek olarak UC-12’yi kapsıyor. Sorumlu alanında “Ekip yazacak” ifadesi var. Mert’in 7 Aralık beyanı kendi katkısını UC-04 ve UC-05 için açıklıyor. Mert’in yukarıdaki kişisel puan teyidi bu iki senaryo için geçerlidir.
+
+Aynı PDF’de Mert’in adıyla kayıtlı iki ayrı Faz 2 işi bulunuyor. Kalite kapıları ve CI için Paket 3’te D 4, I 3, R 4 ile DIR 38 (Bant 3), test planı için Paket 4’te D 3, I 3, R 3 ile DIR 21 (Bant 2) önerilmiş (s. 3).
+
+## Depodaki iz
+
+| Tarih | Çalışma dalındaki commit | Ana dal geçmişindeki karşılığı | Değişikliğin içeriği |
 | --- | --- | --- | --- |
-| 10 Kasım | Faz 1 ve Faz 2 belgelerini hocanın Faz 2 beklentileriyle karşılaştırma; repodaki dal durumunu inceleme | Karşılaştırma ve inceleme desteği | — |
-| 11 Kasım | UC-04 (iş talebi ve eşleşme) ve UC-05 (teslim ve ödeme) kodu ve testleri | Kodun büyük kısmını üretti | Hangi use case'in hangi sırayla yapılacağını ve kapsamı belirledi; kendi bilgisayarında çalıştırıp test etti, hataları geri bildirip düzelttirdi, GitHub'a yükledi |
+| 10 Kasım | [c260c57](https://github.com/onursahin-1/nakliye/commit/c260c577834fc7403a3a4e16ec3fde755ca13579) | [608ea8c](https://github.com/onursahin-1/nakliye/commit/608ea8ce375095dd60b37a377b8e442d4ba65a39) | UC-04 çalışma dalının başlangıç kaydı. |
+| 11 Kasım | [67e5431](https://github.com/onursahin-1/nakliye/commit/67e543152f2ea303d66337205ba7429ba185eca6) | [a7da94c](https://github.com/onursahin-1/nakliye/commit/a7da94cf2015bf3f4933ce337f000915f946a789) | Commit başlığı mobil UC-04’ü de anıyor. Dosya farkında ilan formu testinin saat sabitlemesi ve hata kaydı bulunuyor. |
+| 11 Kasım | [eeedce8](https://github.com/onursahin-1/nakliye/commit/eeedce866885e670ffce357ab0a6b5cd17ceae27) | [9713efb](https://github.com/onursahin-1/nakliye/commit/9713efb6603643c1d3266e759667f0f1888d4492) | 37 dosyada sunucu uçları, iş talebi ve eşleşme servisleri, teslim ve ödeme işlemleri, mobil iş ekranları ve testler yer alıyor. |
 
-## Doğrulama
+İlgili çalışma dalları `feature/UC-04-is-talebi` ve `feature/UC-05-teslim-ve-odeme`. Tablonun iki commit sütunu aynı üç çalışmanın iki dal geçmişindeki karşılıklarını gösterir. Ana dal geçmişindeki uygulama commit’i 23 Kasım’da #16 birleştirildiğinde ana dala ulaştı. [PR #16](https://github.com/onursahin-1/nakliye/pull/16) · [Birleştirme kaydı](https://github.com/onursahin-1/nakliye/commit/9a2306fc630aab08a75bb931f3f6045be8c44e11)
 
-- Mert'in beyanına göre sunucu ve mobil testlerinin hepsi geçti.
-- Testler ve kalite kapıları süreçte birkaç sorun yakaladı: itiraz akışında bir hata ve karmaşıklık sınırını (10)
-  aşan bir metot. Hepsi düzeltildi.
-- Kod sonradan Faz 3'te yeniden düzenlendi; `main`'deki satırların çoğu artık sonraki commit'lere ait.
-- **İnceleyen:** [ ] _(ayrı PR açılmadığı için kayıtlı bir inceleme yok)_
+**Belgenin hazırlanması.** Mert’in YZ kullanımı yukarıdaki 10–11 Kasım çalışmasına aittir. Bu sürümde Claude’un 7 Aralık’ta hazırladığı metin Codex ile proje kayıtlarına göre düzenlendi. [Aynı dönemin sprint kaydı](../scrum/sprint-gecmisi.md)
