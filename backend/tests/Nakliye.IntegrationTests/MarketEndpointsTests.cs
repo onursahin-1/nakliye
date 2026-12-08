@@ -82,7 +82,7 @@ public sealed class MarketEndpointsTests(ApiFactory factory) : IClassFixture<Api
 
         await ReadAsync(await driver.PutAsJsonAsync(Url("/me/preferences"), new
         {
-            vehicle = new { plate = $"16 MK {Random.Shared.Next(1000, 9999)}", trailerType = "curtainsider", capacityTons = 26 },
+            vehicle = new { plate = Seed.UniquePlate("16 MK"), trailerType = "curtainsider", capacityTons = 26 },
             adrClasses = Array.Empty<string>(),
             cargoTypes = Cargo,
             regions = Regions,
