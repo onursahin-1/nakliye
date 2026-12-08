@@ -23,7 +23,8 @@ YZ iş akışını, kurulum belgesini ve PR şablonundaki maddeyi hazırladı.
 | Token yoksa | İş akışı atlar, CI kırılmaz | Kurulum yapılana kadar diğer PR'lar beklemesin |
 | Tek mi iki mi proje | İki (backend, web) | .NET tarayıcısı TypeScript dosyalarını kendi başına almıyor |
 | Panel kapsamı | Kapsam koşulundan muaf | Panelde kapsam aracı kurulu değil; %0 görünüp kapıyı haksız kırmasın |
-| Kapı eşiği (%80 / %70) | Ekibe bırakıldı | Ürün kararı |
+| Kapı eşiği (%80 / %70) | Free planda özel kapı yok; Sonar way kullanılır, kapsamı K7 (%70) engeller, Sonar'ın kapsam koşulu bilgi amaçlı | Meryem ve Onur'un kararı (8 Aralık) |
+| Token kontrolü adımı | `working-directory` yalnızca analiz adımında | Onur'un incelemesi: adım checkout'tan önce `backend/` klasöründe çalışıp düşüyordu |
 
 ## Doğrulama
 

@@ -16,21 +16,28 @@ SonarQube Cloud'un ücretsiz planı özel repolarda 50 bin satıra kadar analiz 
 | `<org>_nakliye-backend` | `backend/` (C#, .NET tarayıcısı) | Birim testlerinden OpenCover; yalnızca Domain + Application (K7 ile aynı) |
 | `<org>_nakliye-web` | `mobile/src`, `admin/src` (TypeScript) | Mobil Jest lcov; panel kapsamdan muaf (kapsam aracı kurulu değil) |
 
-## Kurulum (repo sahibi: Onur)
+## Kurulum
 
-1. [sonarcloud.io](https://sonarcloud.io)'ya GitHub hesabıyla gir, `onursahin-1` için organizasyon oluştur (Free plan).
-2. **Analyze new project** ile iki proje aç: anahtarları `<org>_nakliye-backend` ve `<org>_nakliye-web` olsun.
-   Her iki projede **Administration → Analysis Method** altında *Automatic Analysis*'i kapat (analizi GitHub Actions yapar).
-3. **My Account → Security** altında bir token üret.
+Organizasyon `onursahin-1`, 8 Aralık 2026'da Onur ŞAHİN açtı; SonarCloud GitHub uygulaması yalnızca `nakliye` reposuna
+kurulu. Meryem CAN organizasyonda yönetici.
+
+1. Organizasyon (repo sahibi yapar): [sonarcloud.io](https://sonarcloud.io) → GitHub ile giriş → **Create new organization**
+   → hesap `onursahin-1`, *Only select repositories* → `nakliye`.
+2. Projeler: `nakliye` reposu **monorepo** olarak iki projeyle içe aktarılır: `onursahin-1_nakliye-backend` ve
+   `onursahin-1_nakliye-web`. Her ikisinde **Administration → Analysis Method** altında *Automatic Analysis* kapatılır
+   (analizi GitHub Actions yapar).
+3. **My Account → Security** altında token üretilir.
 4. GitHub'da repo **Settings → Secrets and variables → Actions**:
-   - *Secrets* sekmesine `SONAR_TOKEN` = üretilen token
-   - *Variables* sekmesine `SONAR_ORGANIZATION` = SonarCloud organizasyon anahtarı
-5. Bir PR aç ya da `main`'e gönder; **SonarCloud** iş akışı iki işi çalıştırır, sonuç PR'a yorum olarak düşer.
+   - *Secrets*: `SONAR_TOKEN` = token
+   - *Variables*: `SONAR_ORGANIZATION` = `onursahin-1`
+5. PR'da **SonarCloud** iş akışı iki işi çalıştırır; sonuç PR'a yorum olarak düşer.
 
 ## Kalite kapısı
 
-Varsayılan "Sonar way" kapısı yeni kodda %80 kapsam ister. Projenin kendi eşiği (K7) %70 olduğu için iki seçenek var:
-kapıyı olduğu gibi bırakmak ya da SonarCloud'da %70 kapsamlı özel bir kapı tanımlamak. Bu karar ekibindir.
+Free planda özel kalite kapısı tanımlanamıyor; yalnızca hazır **Sonar way** kullanılabiliyor. Sonar way yeni kodda
+%80 kapsam, yeni hata/güvenlik açığı olmaması, incelenmiş güvenlik noktaları ve %3'ten az tekrar ister.
 
-Kalite kapısını birleştirme için zorunlu yapmak isterseniz, branch protection'da **SonarCloud** kontrollerini
-"required" olarak işaretleyin.
+**Karar (8 Aralık 2026, Meryem CAN ve Onur ŞAHİN):** Birleştirmeyi engelleyen kapsam eşiği CI'daki K7 (%70) olarak
+kalır. SonarCloud kapısının kapsam koşulu bilgi amaçlıdır; PR'ı engellemez. Diğer koşullar (hata, güvenlik açığı,
+güvenlik noktası, tekrar) PR incelemesinde kontrol edilir. İş akışı kapı sonucunu beklemez
+(`sonar.qualitygate.wait` varsayılanı `false`), bu yüzden SonarCloud kontrolü yalnızca analiz çalışmazsa kırmızı olur.
