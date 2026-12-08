@@ -21,12 +21,6 @@ function Svg({ size = 20, children, strokeWidth = 2 }: IconProps & { children: R
   )
 }
 
-export const ShieldIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
-  </Svg>
-)
-
 export const LockIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="5" y="11" width="14" height="9" rx="2" />
