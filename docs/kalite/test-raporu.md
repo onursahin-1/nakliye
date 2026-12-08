@@ -7,6 +7,7 @@
   - [McCabe raporu](mccabe-raporu.md)
   - [Kullanılabilirlik testi protokolü](kullanilabilirlik-testi.md)
   - [Yük testi](../../tools/perf/README.md)
+  - [İzlenebilirlik tablosu (gereksinim → use case → test)](izlenebilirlik.md)
 
 ## 1. Özet
 

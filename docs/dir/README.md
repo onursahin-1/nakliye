@@ -34,4 +34,5 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-07 | K8 bağımlılık açıkları: ws ve cross-spawn güncellemesi (mobil) | Claude (Anthropic) | Meryem CAN | [2026-12-07-k8-ws-cross-spawn.md](2026-12-07-k8-ws-cross-spawn.md) |
 | 2026-12-07 | TC-50 uçtan uca testlerinin yeni mobil tasarıma uyarlanması | Claude (Anthropic) | Meryem CAN | [2026-12-07-tc50-yeni-tasarim.md](2026-12-07-tc50-yeni-tasarim.md) |
 | 2026-12-07 | Forum iddialarıyla repo arasındaki boşluklar: PR sorumluluk alanları, geriye dönük DIR, H28 teklif kabulü, TC-72–74, McCabe YZ karşılaştırması, Scrum şablonları | Claude (Anthropic) | Meryem CAN | [2026-12-07-forum-eksikleri.md](2026-12-07-forum-eksikleri.md) |
+| 2026-12-08 | Gereksinim → use case → test izlenebilirlik tablosu ve üretici betik | Claude (Anthropic) | Meryem CAN | [2026-12-08-izlenebilirlik.md](2026-12-08-izlenebilirlik.md) |
 | 2026-12-08 | SonarCloud iş akışı, kurulum belgesi ve bitti tanımı maddesi | Claude (Anthropic) | Meryem CAN | [2026-12-08-sonarcloud.md](2026-12-08-sonarcloud.md) |
