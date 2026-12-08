@@ -39,3 +39,4 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-08 | Küçük temizlikler (hata.txt, ShieldIcon) ve Apple Silicon için Docker ayarı | Claude (Anthropic) | Meryem CAN | [2026-12-08-temizlik-arm64.md](2026-12-08-temizlik-arm64.md) |
 | 2026-12-08 | İlanlarım listesinde iptal/süresi dolan ilanlar sona (UC-09) | Claude (Anthropic) | Meryem CAN | [2026-12-08-ilanlarim-siralama.md](2026-12-08-ilanlarim-siralama.md) |
 | 2026-12-08 | SonarCloud iş akışı, kurulum belgesi ve bitti tanımı maddesi | Claude (Anthropic) | Meryem CAN | [2026-12-08-sonarcloud.md](2026-12-08-sonarcloud.md) |
+| 2026-12-09 | Entegrasyon testlerinde rastgele plaka çakışmasını önleme (CI #136) | Claude (Anthropic) | Meryem CAN | [2026-12-09-benzersiz-plaka.md](2026-12-09-benzersiz-plaka.md) |
