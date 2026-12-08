@@ -18,11 +18,8 @@ public sealed class ListingTests
     [Fact]
     public void Publish_RejectsDeliveryEndingBeforePickupStarts()
     {
-        var draft = TestData.Draft() with
-        {
-            DeliveryFrom = TestData.Now.AddHours(1),
-            DeliveryTo = TestData.Now.AddHours(2),
-        };
+        var draft = TestData.Draft();
+        draft = draft with { Delivery = draft.Delivery with { From = TestData.Now.AddHours(1), To = TestData.Now.AddHours(2) } };
 
         Assert.Throws<DomainException>(() => Listing.Publish(Guid.NewGuid(), draft, TestData.Now));
     }
@@ -30,11 +27,8 @@ public sealed class ListingTests
     [Fact]
     public void Publish_RejectsPickupInThePast()
     {
-        var draft = TestData.Draft() with
-        {
-            PickupFrom = TestData.Now.AddHours(-5),
-            PickupTo = TestData.Now.AddHours(-1),
-        };
+        var draft = TestData.Draft();
+        draft = draft with { Pickup = draft.Pickup with { From = TestData.Now.AddHours(-5), To = TestData.Now.AddHours(-1) } };
 
         Assert.Throws<DomainException>(() => Listing.Publish(Guid.NewGuid(), draft, TestData.Now));
     }

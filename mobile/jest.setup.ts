@@ -46,3 +46,25 @@ jest.mock('expo-file-system', () => {
   }
   return { File: MockFile };
 });
+
+// Harita yerel modül ister; testte haritayı basit bir görünüm, animateToRegion'ı boş bir işlev olarak taklit eder.
+jest.mock('react-native-maps', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const MapView = React.forwardRef((props: Record<string, unknown>, ref) => {
+    React.useImperativeHandle(ref, () => ({ animateToRegion: jest.fn() }));
+    return React.createElement(View, { testID: 'map', ...props });
+  });
+  MapView.displayName = 'MapView';
+  const Marker = (props: Record<string, unknown>) => React.createElement(View, props);
+  const Circle = (props: Record<string, unknown>) => React.createElement(View, { testID: 'map-circle', ...props });
+  return { __esModule: true, default: MapView, Marker, Circle };
+});
+
+// Konum: varsayılan olarak izin verilir ve Bursa/Nilüfer'de olunur; testler gerektiğinde değiştirir.
+jest.mock('expo-location', () => ({
+  Accuracy: { Balanced: 3 },
+  requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true, status: 'granted' })),
+  getLastKnownPositionAsync: jest.fn(() => Promise.resolve({ coords: { latitude: 40.22, longitude: 28.95 } })),
+  getCurrentPositionAsync: jest.fn(() => Promise.resolve({ coords: { latitude: 40.22, longitude: 28.95 } })),
+}));

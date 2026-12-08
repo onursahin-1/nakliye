@@ -103,6 +103,7 @@ function QueueRow({ row, now }: { row: ApplicationSummary; now: number }) {
         <div className="cell-stack">
           <span>{row.pendingDocuments.map((t) => DOCUMENT_TITLES[t]).join(', ')}</span>
           {row.resubmitted ? <span className="info-text">Yeniden gönderim · önceki onaylar korunuyor</span> : null}
+          {row.kind === 'documentUpdate' ? <span className="info-text">Belge güncelleme · hesap açık</span> : null}
         </div>
       </td>
       <td className="secondary">{formatDateTime(row.submittedAt)}</td>

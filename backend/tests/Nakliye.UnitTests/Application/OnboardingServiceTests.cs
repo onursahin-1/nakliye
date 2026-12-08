@@ -240,3 +240,67 @@ public sealed class OnboardingServiceTests
         Assert.Null(FileInspector.DetectContentType("GIF89a"u8));
     }
 }
+
+/// <summary>UC-01 4a: aktif hesabın sonradan belge yüklemesi.</summary>
+public sealed class LaterDocumentUploadTests
+{
+    private static readonly CancellationToken None = CancellationToken.None;
+
+    /// <summary>Ehliyet ve SRC'si onaylanmış, hesabı açılmış şoför.</summary>
+    private static async Task<OnboardingTestContext> ActiveDriverAsync()
+    {
+        var ctx = new OnboardingTestContext();
+        await ctx.PrepareDriverAsync();
+        foreach (var document in ctx.Documents.Items)
+        {
+            document.Approve(Guid.NewGuid(), ctx.Clock.UtcNow);
+        }
+
+        ctx.User.Activate();
+        return ctx;
+    }
+
+    [Fact]
+    public async Task ActiveDriver_CanAddMissingAdr_ButNotReplaceValidDocuments()
+    {
+        var ctx = await ActiveDriverAsync();
+
+        var view = await ctx.Service.GetAsync(ctx.User.Id, None);
+        Assert.False(view.CanEdit);
+        Assert.Equal([false, false, true], view.Documents.Select(d => d.CanUpload));
+
+        var adr = await ctx.UploadAsync(DocumentType.Adr);
+        Assert.Equal(DocumentStatus.Pending, adr.Status);
+        Assert.Equal(UserStatus.Active, ctx.User.Status);
+
+        var replace = await Assert.ThrowsAsync<AppException>(() => ctx.UploadAsync(DocumentType.DriverLicense, files: 2));
+        Assert.Contains("süresi geçmemiş", replace.Message, StringComparison.Ordinal);
+        var again = await Assert.ThrowsAsync<AppException>(() => ctx.UploadAsync(DocumentType.Adr));
+        Assert.Contains("zaten inceleniyor", again.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ExpiredDocument_CanBeRenewed()
+    {
+        var ctx = await ActiveDriverAsync();
+        ctx.Clock.Advance(TimeSpan.FromDays(400));
+
+        var view = await ctx.Service.GetAsync(ctx.User.Id, None);
+        Assert.True(view.Documents.Single(d => d.Type == DocumentType.DriverLicense).CanUpload);
+
+        var renewed = await ctx.Service.UploadDocumentAsync(
+            ctx.User.Id, DocumentType.DriverLicense, DateOnly.FromDateTime(ctx.Clock.UtcNow.UtcDateTime).AddYears(5), OnboardingTestContext.Jpegs(2), None);
+        Assert.Equal(DocumentStatus.Pending, renewed.Status);
+    }
+
+    [Fact]
+    public async Task SuspendedDriver_CannotUpload()
+    {
+        var ctx = await ActiveDriverAsync();
+        ctx.User.Suspend("Sahte belge şüphesi.");
+
+        var view = await ctx.Service.GetAsync(ctx.User.Id, None);
+        Assert.All(view.Documents, d => Assert.False(d.CanUpload));
+        await Assert.ThrowsAsync<AppException>(() => ctx.UploadAsync(DocumentType.Adr));
+    }
+}

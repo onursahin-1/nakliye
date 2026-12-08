@@ -15,4 +15,22 @@ public static class Geo
         Guard.Against(longitude is < -180 or > 180, "Boylam -180 ile 180 arasında olmalı.");
         return Factory.CreatePoint(new Coordinate(longitude, latitude));
     }
+
+    private const double EarthRadiusKm = 6371.0088;
+
+    /// <summary>İki nokta arasındaki kuş uçuşu mesafe (km, haversine).</summary>
+    public static double StraightKm(Point from, Point to)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        var lat1 = Radians(from.Y);
+        var lat2 = Radians(to.Y);
+        var dLat = lat2 - lat1;
+        var dLon = Radians(to.X - from.X);
+        var h = (Math.Sin(dLat / 2) * Math.Sin(dLat / 2)) +
+                (Math.Cos(lat1) * Math.Cos(lat2) * Math.Sin(dLon / 2) * Math.Sin(dLon / 2));
+        return 2 * EarthRadiusKm * Math.Asin(Math.Min(1, Math.Sqrt(h)));
+    }
+
+    private static double Radians(double degrees) => degrees * Math.PI / 180;
 }

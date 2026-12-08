@@ -14,18 +14,23 @@ export function Brand() {
   )
 }
 
-type Props = { phone: string; pendingCount: number | null; children: ReactNode }
+type Props = { phone: string; pendingCount: number | null; section: 'applications' | 'users'; children: ReactNode }
+
+const navClass = (on: boolean) => (on ? 'nav-item nav-item-active' : 'nav-item')
 
 /** Oturum açıkken üst çubuk ve içerik. */
-export function Layout({ phone, pendingCount, children }: Props) {
+export function Layout({ phone, pendingCount, section, children }: Props) {
   return (
     <div className="app">
       <header className="topbar">
         <Brand />
         <nav aria-label="Bölümler" className="nav">
-          <a href="#/" className="nav-item nav-item-active">
+          <a href="#/" className={navClass(section === 'applications')} aria-current={section === 'applications' ? 'page' : undefined}>
             Başvurular
             {pendingCount ? <span className="count">{pendingCount}</span> : null}
+          </a>
+          <a href="#/kullanicilar" className={navClass(section === 'users')} aria-current={section === 'users' ? 'page' : undefined}>
+            Kullanıcılar
           </a>
           <span className="nav-item nav-item-soon">İtirazlar · yakında</span>
         </nav>

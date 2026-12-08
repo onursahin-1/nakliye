@@ -11,14 +11,8 @@ internal static class TestData
 
     /// <summary>Bursa Nilüfer → Ankara Sincan, yarın yükleme, ertesi gün teslim.</summary>
     public static ListingDraft Draft() => new(
-        PickupAddress: "Nilüfer OSB, Bursa",
-        PickupPoint: Geo.At(40.2156, 28.9408),
-        PickupFrom: Now.AddDays(1),
-        PickupTo: Now.AddDays(1).AddHours(3),
-        DeliveryAddress: "Sincan OSB, Ankara",
-        DeliveryPoint: Geo.At(39.9659, 32.5627),
-        DeliveryFrom: Now.AddDays(2),
-        DeliveryTo: Now.AddDays(2).AddHours(4),
+        Pickup: new ListingStop("Bursa", "Nilüfer", Region.Marmara, "Nilüfer OSB, Kayapa Cd. 12", Geo.At(40.2156, 28.9408), Now.AddDays(1), Now.AddDays(1).AddHours(3)),
+        Delivery: new ListingStop("Ankara", "Sincan", Region.CentralAnatolia, "Sincan 1. OSB, Ahi Evran Cd. 5", Geo.At(39.9659, 32.5627), Now.AddDays(2), Now.AddDays(2).AddHours(4)),
         CargoType: CargoType.DryFood,
         WeightTons: 18m,
         PalletCount: 33,

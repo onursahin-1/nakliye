@@ -34,6 +34,7 @@ internal sealed class AdminTestContext
     {
         Admin = User.CreateAdmin("+905550000001", TestData.Now);
         Users.Add(Admin);
+        Users.HasPendingDocuments = id => Documents.Items.Any(d => d.UserId == id && d.Status == DocumentStatus.Pending);
         Service = new AdminReviewService(Users, Companies, Documents, Reviews, Storage, unitOfWork ?? UnitOfWork, Clock);
     }
 
@@ -285,5 +286,36 @@ public sealed class AdminProvisioningTests
         Assert.Equal("+905550000001", admin.Phone);
         Assert.Equal(UserStatus.Active, admin.Status);
         Assert.Equal(1, unitOfWork.SaveCount);
+    }
+}
+
+/// <summary>UC-01 4a: kuyruktaki belge güncellemeleri.</summary>
+public sealed class DocumentUpdateQueueTests
+{
+    private static readonly CancellationToken None = CancellationToken.None;
+
+    [Fact]
+    public async Task ActiveDriversLaterDocument_IsQueuedAsUpdate_AndDecisionKeepsAccountActive()
+    {
+        var ctx = new AdminTestContext();
+        var driver = ctx.SubmittedDriver("+905321111111", TimeSpan.Zero);
+        await ctx.Service.DecideAsync(ctx.Admin.Id, driver.Id, [new(DocumentType.DriverLicense, true, null), new(DocumentType.Src, true, null)], None);
+        Assert.Empty(await ctx.Service.ListPendingAsync(None));
+
+        var adr = ctx.AddDocument(driver, DocumentType.Adr, 1, DateOnly.FromDateTime(TestData.Now.UtcDateTime).AddYears(1));
+
+        var queued = Assert.Single(await ctx.Service.ListPendingAsync(None));
+        Assert.Equal(ReviewKind.DocumentUpdate, queued.Kind);
+        Assert.Equal([DocumentType.Adr], queued.PendingDocuments);
+        Assert.Equal(adr.UploadedAt, queued.SubmittedAt);
+        Assert.False(queued.Resubmitted);
+
+        var detail = await ctx.Service.GetAsync(driver.Id, None);
+        Assert.True(detail.UnderReview);
+        Assert.Equal(ReviewKind.DocumentUpdate, detail.Kind);
+
+        var result = await ctx.Service.DecideAsync(ctx.Admin.Id, driver.Id, [new(DocumentType.Adr, true, null)], None);
+        Assert.Equal(UserStatus.Active, result.Status);
+        Assert.Empty(await ctx.Service.ListPendingAsync(None));
     }
 }

@@ -31,11 +31,28 @@ public sealed partial class Vehicle : Entity
 
     public decimal CapacityTons { get; private set; }
 
-    public static Vehicle Register(Guid driverId, string plate, TrailerType trailerType, decimal capacityTons)
+    public static Vehicle Register(Guid driverId, string plate, TrailerType trailerType, decimal capacityTons) =>
+        new(Guid.NewGuid(), Guard.NotEmpty(driverId, "Şoför"), NormalizePlate(plate), CheckTrailer(trailerType), CheckCapacity(capacityTons));
+
+    /// <summary>UC-01: şoför aracını değiştirir (şoför başına tek araç tutulur).</summary>
+    public void Update(string plate, TrailerType trailerType, decimal capacityTons)
+    {
+        Plate = NormalizePlate(plate);
+        TrailerType = CheckTrailer(trailerType);
+        CapacityTons = CheckCapacity(capacityTons);
+    }
+
+    private static decimal CheckCapacity(decimal capacityTons)
     {
         Guard.Positive(capacityTons, "Kapasite");
         Guard.Against(capacityTons > MaxCapacityTons, $"Kapasite en fazla {MaxCapacityTons} ton olabilir.");
-        return new Vehicle(Guid.NewGuid(), Guard.NotEmpty(driverId, "Şoför"), NormalizePlate(plate), trailerType, capacityTons);
+        return capacityTons;
+    }
+
+    private static TrailerType CheckTrailer(TrailerType trailerType)
+    {
+        Guard.Against(!Enum.IsDefined(trailerType), "Dorse tipi geçersiz.");
+        return trailerType;
     }
 
     public static string NormalizePlate(string plate)

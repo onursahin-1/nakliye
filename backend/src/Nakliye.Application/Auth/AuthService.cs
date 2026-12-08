@@ -124,7 +124,7 @@ public sealed class AuthService(
 
         stored.Revoke(now);
         var user = await users.FindByIdAsync(stored.UserId, cancellationToken);
-        if (user is null || user.Status == UserStatus.Suspended)
+        if (user is null || user.Status is UserStatus.Suspended or UserStatus.Deleted)
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
             throw SessionExpired();
@@ -156,7 +156,7 @@ public sealed class AuthService(
     {
         if (user.Status == UserStatus.Suspended)
         {
-            throw new AppException(AppErrorCode.Forbidden, "Hesabın askıya alındı. Destek ekibiyle iletişime geç.");
+            throw new AppException(AppErrorCode.Forbidden, $"Hesabın askıya alındı: {user.SuspensionReason} Destek ekibiyle iletişime geç.");
         }
     }
 

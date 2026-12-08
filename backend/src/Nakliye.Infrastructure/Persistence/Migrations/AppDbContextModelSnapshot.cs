@@ -503,6 +503,12 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("delivery_address");
 
+                    b.Property<string>("DeliveryDistrict")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("delivery_district");
+
                     b.Property<DateTimeOffset>("DeliveryFrom")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("delivery_from");
@@ -511,6 +517,18 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("geography (point, 4326)")
                         .HasColumnName("delivery_point");
+
+                    b.Property<string>("DeliveryProvince")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("delivery_province");
+
+                    b.Property<string>("DeliveryRegion")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("delivery_region");
 
                     b.Property<DateTimeOffset>("DeliveryTo")
                         .HasColumnType("timestamp with time zone")
@@ -536,6 +554,12 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("pickup_address");
 
+                    b.Property<string>("PickupDistrict")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("pickup_district");
+
                     b.Property<DateTimeOffset>("PickupFrom")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("pickup_from");
@@ -544,6 +568,18 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("geography (point, 4326)")
                         .HasColumnName("pickup_point");
+
+                    b.Property<string>("PickupProvince")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("pickup_province");
+
+                    b.Property<string>("PickupRegion")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("pickup_region");
 
                     b.Property<DateTimeOffset>("PickupTo")
                         .HasColumnType("timestamp with time zone")
@@ -580,7 +616,7 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("PickupPoint"), "gist");
 
-                    b.HasIndex("ShipperId");
+                    b.HasIndex("ShipperId", "CreatedAt");
 
                     b.HasIndex("Status", "PickupFrom");
 
@@ -594,6 +630,44 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_listings_weight", "weight_tons > 0 AND weight_tons <= 40");
                         });
+                });
+
+            modelBuilder.Entity("Nakliye.Domain.Users.AccountEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("UserId", "OccurredAt");
+
+                    b.ToTable("account_events", (string)null);
                 });
 
             modelBuilder.Entity("Nakliye.Domain.Users.Company", b =>
@@ -664,6 +738,12 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly?>("ValidUntil")
                         .HasColumnType("date")
                         .HasColumnName("valid_until");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id");
 
@@ -803,6 +883,10 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
                     b.Property<string>("FullName")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
@@ -810,8 +894,8 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Phone")
                         .IsRequired()
-                        .HasMaxLength(13)
-                        .HasColumnType("character varying(13)")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
                         .HasColumnName("phone");
 
                     b.Property<string>("Role")
@@ -826,9 +910,19 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("status");
 
+                    b.Property<string>("StatusBeforeSuspension")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status_before_suspension");
+
                     b.Property<DateTimeOffset?>("SubmittedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("submitted_at");
+
+                    b.Property<string>("SuspensionReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("suspension_reason");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
@@ -873,7 +967,8 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DriverId");
+                    b.HasIndex("DriverId")
+                        .IsUnique();
 
                     b.HasIndex("Plate")
                         .IsUnique();
@@ -1015,6 +1110,21 @@ namespace Nakliye.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ShipperId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Nakliye.Domain.Users.AccountEvent", b =>
+                {
+                    b.HasOne("Nakliye.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nakliye.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

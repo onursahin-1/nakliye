@@ -85,6 +85,16 @@ Ders projesinde gerçek SMS gönderilmez. Development ortamında 6 haneli kod ik
 Herhangi bir `5XX XXX XX XX` numarası yazılabilir. İlk girişte rol seçilir ve hesap **onay bekliyor** durumunda açılır.
 Aynı numaraya 60 saniye içinde ikinci kod istenemez; 3 hatalı denemede numara 10 dakika kilitlenir.
 
+Ana ekrandan:
+
+- **Yük tercihlerim** (şoför; onay beklerken de): araç (plaka, dorse, kapasite), taşınan yük türleri, ADR sınıfları, tek seferde en fazla mesafe ve bölgeler. Dorse değişince o dorseyle taşınamayan yükler çıkarılır; ADR sınıfları ancak onaylı ve süresi geçmemiş ADR belgesiyle açılır.
+- **Belgelerim** (aktif hesap): eksik, reddedilmiş ya da süresi dolmuş belge tek tek yüklenir; hesap açık kalır, belge yönetici onayına gider.
+- **Yeni ilan oluştur** (onaylı işveren, UC-02): 5 adım. Güzergah (tek kutudan il/ilçe araması, açık adres, isteğe bağlı haritada iğne), zaman (kaydırmalı saat çarkı), yük, navlun ve kontrol. İlanlarım'daki karta dokununca ilan detayı açılır. Mesafe kuş uçuşu × 1,25 ile yaklaşık hesaplanır; önerilen fiyat aralığı ve %3 platform payı gösterilir. Km başı ücretler `backend/src/Nakliye.Api/appsettings.json` → `Pricing` bölümünden değiştirilir.
+
+- **Yük ara** (onaylı şoför, UC-03): başlangıç telefonun konumundan (izin yoksa il/ilçe seçilir), isteğe bağlı varış, yarıçap ve yükleme tarihiyle yayındaki ilanlar aranır; liste ya da harita. "Tercihlerime uygun" açıkken yalnızca aracına ve tercihlerine uyan ilanlar görünür; kapatılınca uymayanlar nedeniyle birlikte listelenir. İlan detayında şoföre geçecek tutar, uygunluk maddeleri ve dönüş yükleri var; açık adres eşleşmeden önce gösterilmez. "İşi al" UC-04 ile açılacak.
+
+Harita (react-native-maps) Expo Go'da ek ayar gerektirmez. Uygulama mağazaya derlenirken Android için Google Maps API anahtarı eklenmelidir.
+
 ### Yönetici paneli
 
 ```bash
@@ -101,6 +111,14 @@ Panelde başvurular incelenir ve belgeler onaylanır/reddedilir (UC-08). Yöneti
 
 Girişte numarayı yazıp kodu iste; Development ortamında kod ekranda da görünür. Yönetici oturumu 12 saat sonra kapanır, yenilemeyle uzamaz.
 Yönetici numarası mobil uygulamaya giremez; şoför veya işveren olarak kayıtlı bir numara da yönetici yapılmaz (log'a uyarı düşer).
+
+**Kullanıcılar** sekmesinde hesaplar aranır ve yönetilir:
+
+- **Askıya al / yeniden aç:** gerekçe zorunlu. Askıya alınan kişinin açık oturumu hemen kapanır, girişte gerekçeyi görür; yeniden açılınca önceki durumuna döner.
+- **Hesabı kapat:** gerekçe ve telefonun son 4 hanesi istenir. Ad, numara, belgeler ve dosyalar silinir; iş ve ödeme kayıtları kalır. Aynı numara yeniden kayıt olabilir. Açık işi olan hesap kapatılamaz.
+- **Yönetici ekle:** yeni yönetici yalnızca panelden eklenir. Kişi kendini, son aktif yönetici de kendini askıya alamaz/kapatamaz.
+
+Aktif bir hesabın sonradan yüklediği belge (ör. yeni ADR belgesi) kuyruğa **"Belge güncelleme"** olarak düşer; karar hesabın durumunu değiştirmez.
 
 ### API'yi Docker yerine Visual Studio / `dotnet run` ile çalıştırmak
 
@@ -173,11 +191,11 @@ nakliye/
 
 ## 6. Ekip
 
-| Üye | Rol |
-| --- | --- |
-| Meryem CAN | Proje Yöneticisi ve Scrum Master |
-| Batuhan KÖKSAL | Ürün Sahibi ve Gereksinim Analisti |
-| Onur ŞAHİN | Mobil Geliştirici |
-| Ebubekir ÇAVDAR | Mobil Geliştirici |
-| Berat Kaan TUNALI | Backend ve Veritabanı Geliştirici |
-| Mert GÜVENDİK | Test, Kalite Güvence ve DevOps |
+| Üye | Öğrenci no | Rol |
+| --- | --- | --- |
+| Meryem CAN | 230609010 | Proje Yöneticisi ve Scrum Master |
+| Batuhan KÖKSAL | 230609036 | Ürün Sahibi ve Gereksinim Analisti |
+| Onur ŞAHİN | 230609029 | Mobil Geliştirici |
+| Ebubekir ÇAVDAR | 230609032 | Mobil Geliştirici |
+| Berat Kaan TUNALI | 230609031 | Backend ve Veritabanı Geliştirici |
+| Mert GÜVENDİK | 230609046 | Test, Kalite Güvence ve DevOps |

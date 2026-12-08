@@ -1,8 +1,10 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+
+import type { QueryClient } from '@tanstack/react-query';
 
 import { createQueryClient } from '@/api/queryClient';
 import { useAuthStore } from '@/stores/authStore';
@@ -16,6 +18,7 @@ export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
   const status = useAuthStore((state) => state.status);
   const restore = useAuthStore((state) => state.restore);
+  useClearCacheOnUserChange(queryClient);
 
   // Uygulama açılırken kayıtlı oturum varsa sessizce yenilenir.
   useEffect(() => {
@@ -32,6 +35,12 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="belgeler" />
           <Stack.Screen name="basvuru" />
+          <Stack.Screen name="tercihler" />
+          <Stack.Screen name="belgelerim" />
+          <Stack.Screen name="yeni-ilan" />
+          <Stack.Screen name="ilan/[id]" />
+          <Stack.Screen name="pazar/index" />
+          <Stack.Screen name="pazar/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="giris" />
@@ -46,6 +55,19 @@ export default function RootLayout() {
       ) : null}
     </QueryClientProvider>
   );
+}
+
+/**
+ * Önbellekteki veriler (kullanıcı, belgeler, ilanlar) önceki hesaba aittir: çıkışta ya da başka hesaba geçişte silinir.
+ * Yoksa şoför hesabından çıkıp işveren hesabına girince bir an şoför ekranı görünür.
+ */
+function useClearCacheOnUserChange(queryClient: QueryClient) {
+  const userId = useAuthStore((state) => state.user?.id ?? null);
+  const previous = useRef(userId);
+  useEffect(() => {
+    if (previous.current !== null && previous.current !== userId) queryClient.clear();
+    previous.current = userId;
+  }, [userId, queryClient]);
 }
 
 const styles = StyleSheet.create({
