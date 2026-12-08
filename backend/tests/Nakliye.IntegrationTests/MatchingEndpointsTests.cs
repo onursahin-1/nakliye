@@ -106,7 +106,7 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
 
         await ReadAsync(await driver.PutAsJsonAsync(Url("/me/preferences"), new
         {
-            vehicle = new { plate = $"16 MK {Random.Shared.Next(1000, 9999)}", trailerType = "curtainsider", capacityTons = 26 },
+            vehicle = new { plate = Seed.UniquePlate("16 MK"), trailerType = "curtainsider", capacityTons = 26 },
             adrClasses = Array.Empty<string>(),
             cargoTypes = Cargo,
             regions = Regions,
@@ -536,7 +536,7 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         using var driver = await ActiveDriverAsync("Tanker Şoförü");
         await ReadAsync(await driver.PutAsJsonAsync(Url("/me/preferences"), new
         {
-            vehicle = new { plate = $"34 TK {Random.Shared.Next(1000, 9999)}", trailerType = "tanker", capacityTons = 26 },
+            vehicle = new { plate = Seed.UniquePlate("34 TK"), trailerType = "tanker", capacityTons = 26 },
             adrClasses = Array.Empty<string>(),
             cargoTypes = LiquidBulk,
             regions = Regions,
