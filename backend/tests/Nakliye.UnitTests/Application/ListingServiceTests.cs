@@ -17,6 +17,9 @@ internal sealed class FakeListingRepository : IListingRepository
 
     public Task<IReadOnlyList<Listing>> ListByShipperAsync(Guid shipperId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Listing>>(Items.Where(l => l.ShipperId == shipperId).OrderByDescending(l => l.CreatedAt).ToList());
+
+    public Task<Listing?> FindAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Items.SingleOrDefault(l => l.Id == id));
 }
 
 internal sealed class FakePlaceDirectory : IPlaceDirectory

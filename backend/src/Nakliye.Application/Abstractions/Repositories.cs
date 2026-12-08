@@ -1,3 +1,4 @@
+using Nakliye.Application.Market;
 using Nakliye.Domain.Auth;
 using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
@@ -139,4 +140,15 @@ public interface IListingRepository
 
     /// <summary>İşverenin ilanları, en yenisi üstte.</summary>
     Task<IReadOnlyList<Listing>> ListByShipperAsync(Guid shipperId, CancellationToken cancellationToken);
+
+    Task<Listing?> FindAsync(Guid id, CancellationToken cancellationToken);
+}
+
+/// <summary>UC-03 yük pazarı sorgusu (PostGIS ST_DWithin).</summary>
+public interface IMarketQuery
+{
+    /// <summary>
+    /// Yayındaki, yükleme aralığı kriterle kesişen ve henüz geçmemiş ilanlar; yükleme yeri başlangıca yakın olan önce.
+    /// </summary>
+    Task<IReadOnlyList<MarketHit>> SearchAsync(MarketCriteria criteria, CancellationToken cancellationToken);
 }
