@@ -35,6 +35,12 @@ export function ShipperListings({ user, onNew, onOpen }: { user: UserInfo; onNew
   );
 }
 
+/** Süren ilanlar (eşleşen, yayında) önce; iptal edilen ve süresi dolan sonda. Grup içinde sunucu sırası korunur. */
+export function sortForList(listings: ListingView[] | undefined): ListingView[] {
+  const closed = (l: ListingView) => l.status === 'cancelled' || l.status === 'expired';
+  return [...(listings ?? [])].sort((a, b) => Number(closed(a)) - Number(closed(b)));
+}
+
 function MyListings({ data, loading, error, onOpen }: { data: ListingView[] | undefined; loading: boolean; error: Error | null; onOpen: (id: string) => void }) {
   return (
     <View>
@@ -48,7 +54,7 @@ function MyListings({ data, loading, error, onOpen }: { data: ListingView[] | un
         <Text style={styles.empty}>Henüz ilanın yok. İlk ilanını oluşturduğunda burada durumunu ve gelen talepleri görürsün.</Text>
       ) : null}
       <View style={styles.list}>
-        {data?.map((listing) => (
+        {sortForList(data).map((listing) => (
           <ListingCard key={listing.id} listing={listing} onPress={() => onOpen(listing.id)} />
         ))}
       </View>
