@@ -37,17 +37,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         // Askıya alınan veya silinen hesabın token'ı süresi dolmadan da reddedilir.
         options.Events = new JwtBearerEvents
         {
-            // WebSocket bağlantısı Authorization başlığı taşıyamaz: token yalnızca anlık olay kanalında sorgu dizesinden okunur.
-            OnMessageReceived = context =>
-            {
-                var token = context.Request.Query["access_token"].ToString();
-                if (token.Length > 0 && context.HttpContext.Request.Path.StartsWithSegments(EventsHub.Path, StringComparison.Ordinal))
-                {
-                    context.Token = token;
-                }
-
-                return Task.CompletedTask;
-            },
+            // Anlık olay kanalı (WebSocket) token'ı sorgu dizesinde taşır; yalnızca o yolda okunur.
+            OnMessageReceived = HubAccessToken.ReadAsync,
             OnTokenValidated = async context =>
             {
                 var userId = context.Principal is null ? null : JwtTokenIssuer.ReadUserId(context.Principal);

@@ -36,6 +36,6 @@ bir yokluyordu (devir notu, madde 1). Bu çalışmayla sunucu, kayıt veritaban�
 
 - Mobil: `tsc`, `expo lint` temiz; Jest 54 dosya, 340 test geçti (15'i yeni). İlk test turunda iki hata bulundu ve
   düzeltildi: sinyal geri çağrısına fazladan argüman gitmesi ve hata olayının `close()` içinde sonsuz döngüye girmesi.
-- Backend: bulut ortamında .NET yok; derleme, birim ve entegrasyon testleri (3 yeni) CI'da çalışacak.
+- Backend: bulut ortamında .NET yok; derleme ve testler CI'da çalıştı. İlk CI turunda `Program.cs` McCabe sınırını (CA1502, 10) 11 ile aştı; token okuma `HubAccessToken` sınıfına taşındı.
 - Gerçek telefonda iki cihazla deneme yapılmadı; PR birleşmeden önce Expo ile denenmesi önerilir.
 - **İnceleyen:** [ ]
