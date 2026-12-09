@@ -26,7 +26,7 @@ Türler: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`.
 ## Pull request
 
 1. PR şablonundaki bitti tanımı maddelerinin hepsi işaretlenmeden birleştirme yapılmaz.
-2. Kodu yazan dışında en az 1 ekip üyesi inceler ve onaylar.
+2. Kodu yazan dışında en az 1 ekip üyesi inceler ve GitHub'da "Approve" ile onaylar. PR açıklamasındaki **Sorumluluk** tablosuna kod sahibi (yazan) ve onaylayan yazılır.
 3. CI'daki tüm işler yeşil olmalı (lint, test, build, mimari testleri, McCabe eşiği).
 
 ## Kod kuralları

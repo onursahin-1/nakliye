@@ -19,6 +19,15 @@ internal static class Seed
     public static string RandomPhone() =>
         "+905" + Random.Shared.NextInt64(100_000_000, 999_999_999).ToString(CultureInfo.InvariantCulture);
 
+    private static int _plateSeq = 999;
+
+    /// <summary>
+    /// Test çalışması boyunca benzersiz plaka üretir. Rastgele sayı iki testte aynı plakayı
+    /// verip "Bu plaka başka bir şoförün aracında kayıtlı" (409) hatasına yol açabiliyordu.
+    /// </summary>
+    public static string UniquePlate(string prefix) =>
+        $"{prefix} {Interlocked.Increment(ref _plateSeq).ToString(CultureInfo.InvariantCulture)}";
+
     /// <summary>Kontrol hanesi tutan rastgele VKN.</summary>
     public static string RandomTaxNumber()
     {

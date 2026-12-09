@@ -28,7 +28,7 @@ public sealed class PreferencesEndpointsTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(System.Text.Json.JsonValueKind.Null, initial.GetProperty("vehicle").ValueKind);
         Assert.Equal("none", initial.GetProperty("adrDocument").GetProperty("state").GetString());
 
-        var plate = $"34 KL {Random.Shared.Next(1000, 9999)}";
+        var plate = Seed.UniquePlate("34 KL");
         var saved = await ReadAsync(await driver.PutAsJsonAsync(Url("/me/preferences"), Body(plate, "reefer", ["coldChain", "dryFood"])));
         Assert.Equal("reefer", saved.GetProperty("vehicle").GetProperty("trailerType").GetString());
 
@@ -41,7 +41,7 @@ public sealed class PreferencesEndpointsTests(ApiFactory factory) : IClassFixtur
     public async Task InvalidChoices_AreRejected()
     {
         using var driver = await SignUpAsync(factory, "driver");
-        var plate = $"16 MK {Random.Shared.Next(1000, 9999)}";
+        var plate = Seed.UniquePlate("16 MK");
 
         var incompatible = await driver.PutAsJsonAsync(Url("/me/preferences"), Body(plate, "curtainsider", ["coldChain"]));
         var adrWithoutDocument = await driver.PutAsJsonAsync(Url("/me/preferences"), Body(plate, "tanker", ["liquidBulk"], ["flammableLiquids"]));
@@ -56,7 +56,7 @@ public sealed class PreferencesEndpointsTests(ApiFactory factory) : IClassFixtur
     {
         using var first = await SignUpAsync(factory, "driver");
         using var second = await SignUpAsync(factory, "driver");
-        var plate = $"06 AB {Random.Shared.Next(1000, 9999)}";
+        var plate = Seed.UniquePlate("06 AB");
 
         await ReadAsync(await first.PutAsJsonAsync(Url("/me/preferences"), Body(plate, "flatbed", ["oversize"])));
         var taken = await second.PutAsJsonAsync(Url("/me/preferences"), Body(plate, "flatbed", ["oversize"]));
@@ -92,7 +92,7 @@ public sealed class PreferencesEndpointsTests(ApiFactory factory) : IClassFixtur
         }));
         Assert.Equal("active", result.GetProperty("status").GetString());
 
-        var plate = $"35 TR {Random.Shared.Next(1000, 9999)}";
+        var plate = Seed.UniquePlate("35 TR");
         var saved = await ReadAsync(await driver.PutAsJsonAsync(Url("/me/preferences"), Body(plate, "tanker", ["liquidBulk"], ["flammableLiquids"])));
         Assert.Equal("valid", saved.GetProperty("adrDocument").GetProperty("state").GetString());
         Assert.Equal(["flammableLiquids"], saved.GetProperty("adrClasses").EnumerateArray().Select(e => e.GetString()));
