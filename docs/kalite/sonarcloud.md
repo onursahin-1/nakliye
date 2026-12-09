@@ -40,4 +40,12 @@ Free planda özel kalite kapısı tanımlanamıyor; yalnızca hazır **Sonar way
 **Karar (8 Aralık 2026, Meryem CAN ve Onur ŞAHİN):** Birleştirmeyi engelleyen kapsam eşiği CI'daki K7 (%70) olarak
 kalır. SonarCloud kapısının kapsam koşulu bilgi amaçlıdır; PR'ı engellemez. Diğer koşullar (hata, güvenlik açığı,
 güvenlik noktası, tekrar) PR incelemesinde kontrol edilir. İş akışı kapı sonucunu beklemez
-(`sonar.qualitygate.wait` varsayılanı `false`), bu yüzden SonarCloud kontrolü yalnızca analiz çalışmazsa kırmızı olur.
+(`sonar.qualitygate.wait` varsayılanı `false`), bu yüzden iş akışındaki Sonar adımı yalnızca analiz çalışmazsa
+kırmızı olur. Ancak SonarCloud PR'a kendi "SonarCloud Code Analysis" kontrolünü de ekler ve kapı geçmezse bu kontrol
+kırmızı görünür.
+
+**Kapsamın ölçüldüğü yer:** Backend kapsamı yalnızca birim testlerinden (Domain ve Application) okunur; `Nakliye.Api`
+ve `Nakliye.Infrastructure` kapsam hesabından çıkarılmıştır, çünkü bu katmanlar entegrasyon testleriyle doğrulanır.
+Bu yüzden Application katmanına eklenen her yeni tür (kayıt, servis) birim testi olmadan gelirse yeni kod kapsamı
+%0 görünür ve kontrol kırmızı olur. PR 38'de (SignalR) `RealtimeEvent` kaydı için `RealtimeEventTests` bu nedenle
+eklendi.
