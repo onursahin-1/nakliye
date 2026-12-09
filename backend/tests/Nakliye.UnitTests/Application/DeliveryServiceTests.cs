@@ -114,6 +114,37 @@ public sealed class DeliveryServiceTests
         Assert.Empty(context.Payments.Releases);
     }
 
+    /// <summary>
+    /// NFR-04: onay kaydedilirken iş satırı çakışırsa (aynı anda itiraz açıldı ya da başka bir onay geldi) para hareket
+    /// etmez. Önce durum kaydedilir, ödeme ancak ondan sonra yapılır.
+    /// </summary>
+    [Fact]
+    public async Task ConcurrentChange_OnConfirm_MovesNoMoney()
+    {
+        var (context, job) = await MatchedAsync();
+        await DeliverAsync(context, job.Id);
+        context.UnitOfWork.FailNext = true;
+
+        var error = await Assert.ThrowsAsync<AppException>(() => context.Deliveries.ConfirmAsync(context.Shipper.Id, job.Id, CancellationToken.None));
+
+        Assert.Equal(AppErrorCode.Conflict, error.Code);
+        Assert.Empty(context.Payments.Releases);
+        Assert.DoesNotContain(context.Jobs.Payments, p => p.Type == PaymentType.Release);
+    }
+
+    [Fact]
+    public async Task ConcurrentChange_OnAutoConfirm_MovesNoMoney_AndReadingDoesNotFail()
+    {
+        var (context, job) = await MatchedAsync();
+        await DeliverAsync(context, job.Id);
+        context.Clock.Advance(TimeSpan.FromHours(48));
+        context.UnitOfWork.FailNext = true;
+
+        await context.JobQueries.GetAsync(context.Driver.Id, job.Id, CancellationToken.None);
+
+        Assert.Empty(context.Payments.Releases);
+    }
+
     [Fact]
     public async Task WithoutAnswerFor48Hours_TheDeliveryIsConfirmedAutomatically()
     {

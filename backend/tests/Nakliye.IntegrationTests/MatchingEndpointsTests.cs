@@ -106,7 +106,7 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
 
         await ReadAsync(await driver.PutAsJsonAsync(Url("/me/preferences"), new
         {
-            vehicle = new { plate = $"16 MK {Random.Shared.Next(1000, 9999)}", trailerType = "curtainsider", capacityTons = 26 },
+            vehicle = new { plate = Seed.UniquePlate("16 MK"), trailerType = "curtainsider", capacityTons = 26 },
             adrClasses = Array.Empty<string>(),
             cargoTypes = Cargo,
             regions = Regions,
@@ -169,6 +169,31 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Conflict);
         Assert.Single(jobs.EnumerateArray(), j => j.GetProperty("listingId").GetString() == listingId);
+    }
+
+    /// <summary>
+    /// UC-04 2a, NFR-04: iki işveren aynı şoförü aynı saatlerdeki iki ilana aynı anda onaylarsa yalnızca biri eşleşir.
+    /// Şoför kilidi olmadan ikisi de "şoför boş" görüp iki iş açıyordu.
+    /// </summary>
+    [Fact]
+    public async Task TwoShippers_ApproveTheSameDriverAtTheSameTime_OnlyOneJobIsCreated()
+    {
+        using var firstShipper = await ActiveShipperAsync();
+        using var secondShipper = await ActiveShipperAsync();
+        var firstListing = await PublishAsync(firstShipper);
+        var secondListing = await PublishAsync(secondShipper);
+        using var driver = await ActiveDriverAsync("Mehmet Demir");
+        var firstRequest = await RequestAsync(driver, firstListing);
+        var secondRequest = await RequestAsync(driver, secondListing);
+
+        var responses = await Task.WhenAll(
+            firstShipper.PostAsync(Url($"/listings/{firstListing}/requests/{firstRequest}/approve"), null),
+            secondShipper.PostAsync(Url($"/listings/{secondListing}/requests/{secondRequest}/approve"), null));
+        var jobs = await ReadAsync(await driver.GetAsync(Url("/me/jobs")));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Conflict);
+        Assert.Single(jobs.EnumerateArray());
     }
 
     [Fact]
@@ -405,7 +430,7 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         Assert.Equal("Müşteri siparişi iptal etti.", listed.GetProperty("cancelReason").GetString());
     }
 
-    /// <summary>UC-10 gerçek veritabanıyla: işveren uygun şoförü görür, teklif gönderir, şoför kabul eder; yabancı 404.</summary>
+    /// <summary>UC-10 gerçek veritabanıyla: işveren uygun şoförü görür, teklif gönderir, şoför kabul eder; yabancı 404; kabulün tekrarı aynı işi döndürür (H28).</summary>
     [Fact]
     public async Task Shipper_OffersTheJob_AndTheDriverAccepts()
     {
@@ -423,6 +448,8 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         var mine = await ReadAsync(await driver.GetAsync(Url("/me/requests")));
         var byStranger = await stranger.PostAsync(Url($"/me/offers/{requestId}/accept"), null);
         var job = await ReadAsync(await driver.PostAsync(Url($"/me/offers/{requestId}/accept"), null));
+        // H28: yanıt bağlantı koptuğu için telefona ulaşmadı, şoför yeniden basıyor: aynı iş döner, 409 yok.
+        var retried = await driver.PostAsync(Url($"/me/offers/{requestId}/accept"), null);
         var shipperSide = await ReadAsync(await shipper.GetAsync(Url($"/listings/{listingId}/requests")));
 
         Assert.Contains(candidates.EnumerateArray(), c => c.GetProperty("driverId").GetString() == driverId);
@@ -432,6 +459,8 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         Assert.Equal("shipperOffer", Assert.Single(mine.EnumerateArray()).GetProperty("direction").GetString());
         Assert.Equal(HttpStatusCode.NotFound, byStranger.StatusCode);
         Assert.Equal("matched", job.GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.OK, retried.StatusCode);
+        Assert.Equal(job.GetProperty("id").GetString(), (await ReadAsync(retried)).GetProperty("id").GetString());
         Assert.Equal("accepted", Assert.Single(shipperSide.EnumerateArray(), r => r.GetProperty("id").GetString() == requestId).GetProperty("status").GetString());
     }
 
@@ -507,7 +536,7 @@ public sealed partial class MatchingEndpointsTests(ApiFactory factory) : IClassF
         using var driver = await ActiveDriverAsync("Tanker Şoförü");
         await ReadAsync(await driver.PutAsJsonAsync(Url("/me/preferences"), new
         {
-            vehicle = new { plate = $"34 TK {Random.Shared.Next(1000, 9999)}", trailerType = "tanker", capacityTons = 26 },
+            vehicle = new { plate = Seed.UniquePlate("34 TK"), trailerType = "tanker", capacityTons = 26 },
             adrClasses = Array.Empty<string>(),
             cargoTypes = LiquidBulk,
             regions = Regions,

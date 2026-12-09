@@ -60,19 +60,18 @@ public sealed class DeadlineSweeper(
     }
 
     /// <summary>
-    /// Her iş ayrı kaydedilir. Aynı anda işveren de onaylarsa tekil indeks ikinci ödemeyi reddeder (NFR-04); o zaman
-    /// bu tur durur, iş artık "teslim edildi" olmadığı için sonraki turda listeye gelmez.
+    /// Her iş ayrı işlemde kaydedilir. Aynı anda işveren de onaylarsa ya da itiraz açılırsa iş satırı çakışır ve para
+    /// hareket etmez (NFR-04); o zaman bu tur durur, iş artık "teslim edildi" olmadığı için sonraki turda listeye gelmez.
     /// </summary>
     private async Task<int> SettleDeliveriesAsync(CancellationToken cancellationToken)
     {
         var now = clock.UtcNow;
-        var settlement = new DeliverySettlement(jobs, payments, notifier);
+        var settlement = new DeliverySettlement(jobs, payments, notifier, unitOfWork);
         var settled = 0;
         foreach (var job in await jobs.ListAutoConfirmDueAsync(now, BatchSize, cancellationToken))
         {
             if (await settlement.SettleIfOverdueAsync(job, now, cancellationToken))
             {
-                await unitOfWork.SaveChangesAsync(cancellationToken);
                 settled++;
             }
         }

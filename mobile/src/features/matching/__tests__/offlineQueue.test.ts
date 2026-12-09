@@ -27,6 +27,36 @@ describe('UC-12 4a çevrimdışı adım kuyruğu', () => {
     expect(isOfflineKind('inTransit')).toBe(true);
   });
 
+  it('keeps the waiting steps when the app is killed in the background and sends them after the next start', async () => {
+    queue('job-1', 'loaded', '2026-11-22T07:00:00.000Z');
+    queue('job-1', 'inTransit', '2026-11-22T07:30:00.000Z');
+    await Promise.resolve();
+
+    // Uygulama arka planda kapatıldı: bellekteki kuyruk gider, yalnızca cihazdaki güvenli depo kalır.
+    useOfflineQueue.setState({ items: [], failures: [], loaded: false });
+    await useOfflineQueue.getState().load();
+
+    expect(useOfflineQueue.getState().items.map((item) => `${item.kind}@${item.occurredAt}`)).toEqual([
+      'loaded@2026-11-22T07:00:00.000Z',
+      'inTransit@2026-11-22T07:30:00.000Z',
+    ]);
+    const sent: string[] = [];
+    await flushOfflineSteps(
+      ME,
+      (step) => {
+        sent.push(`${step.kind}@${step.occurredAt}`);
+        return Promise.resolve(sampleJob({ id: step.jobId }) as Job);
+      },
+      jest.fn(),
+    );
+    expect(sent).toEqual(['loaded@2026-11-22T07:00:00.000Z', 'inTransit@2026-11-22T07:30:00.000Z']);
+
+    // Gönderilenler depodan da silinir; bir sonraki açılışta ikinci kez gönderilmez.
+    useOfflineQueue.setState({ items: [], failures: [], loaded: false });
+    await useOfflineQueue.getState().load();
+    expect(useOfflineQueue.getState().items).toEqual([]);
+  });
+
   it('H25: a flush with an empty queue (as on app start) does not block later flushes', async () => {
     const send = jest.fn((step: QueuedStep) => Promise.resolve(sampleJob({ id: step.jobId }) as Job));
 

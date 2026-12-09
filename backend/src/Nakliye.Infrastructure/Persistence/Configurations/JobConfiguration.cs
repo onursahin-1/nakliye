@@ -26,6 +26,9 @@ internal sealed class JobConfiguration : IEntityTypeConfiguration<Job>
         builder.Property(job => job.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
         builder.Property(job => job.StatusChangedAt).HasColumnName("status_changed_at");
         builder.Property(job => job.DelayReason).HasMaxLength(Job.MaxDelayReasonLength);
+        // İyimser kilit (PostgreSQL xmin): aynı işi aynı anda değiştiren iki istekten (ör. teslim onayı ile itiraz,
+        // iki yöneticinin kararı) yalnızca ilki kaydedilir; ikincisi çakışma alır (NFR-04).
+        builder.Property<uint>("Version").HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
         builder.Ignore(job => job.DriverPayout);
         builder.Ignore(job => job.IsBeforeDelivery);
 

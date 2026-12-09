@@ -35,7 +35,7 @@ test('TC-50: işveren uygun şoföre teklif gönderir, şoför kabul edip işi a
   // Adım 5–6: şoför teklifi görür, kabul eder; iş ekranı açılır (H23).
   await signIn(driverPage, driver.phone!);
   await driverPage.getByRole('button', { name: 'Taleplerim' }).click();
-  await driverPage.getByRole('button', { name: 'Bursa → Ankara' }).click();
+  await shown(driverPage.getByRole('button', { name: 'Bursa → Ankara', exact: true })).click();
   await shown(driverPage.getByRole('button', { name: 'Teklifi kabul et' })).click();
   await shown(driverPage.getByRole('button', { name: 'Evet, işi alıyorum' })).click();
   await expect(driverPage).toHaveURL(/\/is\/[0-9a-f-]+/);

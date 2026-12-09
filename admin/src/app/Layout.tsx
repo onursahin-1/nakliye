@@ -2,15 +2,15 @@ import type { ReactNode } from 'react'
 
 import { authApi, maskPhone } from '../auth/authApi'
 import type { Section } from './router'
-import { ShieldIcon } from '../ui/icons'
+import { Logo } from '../ui/Logo'
 
 export function Brand() {
   return (
     <span className="brand">
-      <span className="brand-mark">
-        <ShieldIcon />
+      <Logo size={40} />
+      <span className="brand-name">
+        Nakliye <span className="brand-sub">Yönetim</span>
       </span>
-      <span className="brand-name">Nakliye · Yönetim</span>
     </span>
   )
 }

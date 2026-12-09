@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import MapView, { type Region as MapRegion } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/ui/Text';
 import { BackButton, PrimaryButton, SecondaryButton } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
 
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
     gap: 10,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
-    backgroundColor: '#16191E',
+    backgroundColor: colors.surfaceRaised,
   },
   sheetTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   sheetText: { fontSize: 14, lineHeight: 20, color: colors.textMuted },

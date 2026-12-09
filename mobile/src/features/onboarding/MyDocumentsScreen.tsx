@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { BackButton, ErrorNote, PrimaryButton, Screen, textStyles } from '@/ui/components';
 import { CheckIcon, LockIcon } from '@/ui/icons';

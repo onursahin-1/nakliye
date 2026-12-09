@@ -202,6 +202,22 @@ public sealed class DisputeServiceTests
         Assert.Equal(AppErrorCode.Validation, undefined.Code);
     }
 
+    /// <summary>TC-47, NFR-04: iki yönetici aynı anda karar verirse ikincisinin kaydı iş satırında çakışır; para hareket etmez.</summary>
+    [Fact]
+    public async Task ConcurrentDecision_MovesNoMoney()
+    {
+        var (context, jobId) = await DisputedAsync();
+        await RespondAsync(context, jobId);
+        context.UnitOfWork.FailNext = true;
+
+        var error = await Assert.ThrowsAsync<AppException>(() => DecideAsync(context, jobId, DisputeDecision.RefundToShipper));
+
+        Assert.Equal(AppErrorCode.Conflict, error.Code);
+        Assert.Equal("İtiraz zaten sonuçlandı.", error.Message);
+        Assert.Empty(context.Payments.Releases);
+        Assert.Empty(context.Payments.Refunds);
+    }
+
     [Fact]
     public async Task SecondDecision_IsConflict_AndPaysNothingMore()
     {

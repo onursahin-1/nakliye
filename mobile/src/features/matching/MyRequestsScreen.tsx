@@ -1,37 +1,97 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
-import { money, windowText } from '@/features/listings/format';
-import { FormLayout, TopBar } from '@/features/listings/ListingUi';
-import { ErrorNote, Pill } from '@/ui/components';
-import { ChevronRightIcon } from '@/ui/icons';
-import { colors, radius } from '@/ui/theme';
+import { cityCode, upper, weekSummary, whenText } from '@/features/home/homeModel';
+import { km, longDayLabel, money } from '@/features/listings/format';
+import { cargoLabel } from '@/features/listings/listingModel';
+import { TAB_BAR_SPACE, TabBar } from '@/features/navigation/TabBar';
+import { StatusShade } from '@/ui/StatusShade';
+import { ErrorNote } from '@/ui/components';
+import { TicketCard } from '@/ui/TicketCard';
+import { colors, radius, shadow } from '@/ui/theme';
 
-import type { MyRequest } from './api';
-import { REQUEST_STATUS, remainingText } from './matchingModel';
-import { useMyRequests } from './useMatching';
+import type { Job, MyRequest } from './api';
+import { JOB_STATUS, REQUEST_STATUS, remainingText } from './matchingModel';
+import { useMyJobs, useMyRequests } from './useMatching';
 
-/** Şoförün talepleri ve onaylanmış işleri (UC-04). */
+type Group = 'active' | 'waiting' | 'past';
+
+const GROUP_TITLES: Record<Group, string> = { active: 'Süren işler', waiting: 'Yanıt bekleyenler', past: 'Geçmiş' };
+
+/** Süren iş: onaylanmış ve işi henüz tamamlanmamış ya da iptal edilmemiş talep. */
+export function groupOf(request: MyRequest, job: Job | undefined): Group {
+  if (request.status === 'pending' || request.status === 'superseded') return 'waiting';
+  if (request.jobId && (!job || (job.status !== 'completed' && job.status !== 'cancelled'))) return 'active';
+  return 'past';
+}
+
+/** Şoförün talepleri ve onaylanmış işleri (UC-04); üstte bu haftanın kazancı ve tamamlanan işler. */
 export function MyRequestsScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const mine = useMyRequests();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const jobs = useMyJobs();
   const open = (request: MyRequest) =>
     request.jobId
       ? router.push({ pathname: '/is/[id]', params: { id: request.jobId } })
       : router.push({ pathname: '/pazar/[id]', params: { id: request.listingId } });
 
+  const now = new Date();
+  const day = longDayLabel(now);
+  const week = weekSummary(jobs.data, now);
+  const jobOf = (request: MyRequest) => jobs.data?.find((j) => j.id === request.jobId);
+  const groups: Record<Group, MyRequest[]> = { active: [], waiting: [], past: [] };
+  for (const request of mine.data ?? []) groups[groupOf(request, jobOf(request))].push(request);
+
   return (
-    <FormLayout>
-      <TopBar title="Taleplerim" backLabel="Ana ekrana dön" onBack={back} />
-      {mine.isPending ? <ActivityIndicator style={styles.top} color={colors.accent} /> : null}
-      {mine.error ? <ErrorNote>{mine.error instanceof ApiError ? mine.error.message : 'Talepler yüklenemedi.'}</ErrorNote> : null}
-      {mine.data?.length === 0 ? <Text style={[styles.muted, styles.top]}>Henüz bir ilana talep göndermedin. Yük pazarında bir ilan açıp “İşi al”a dokun.</Text> : null}
-      <View style={styles.list}>
-        {mine.data?.map((request) => <RequestRow key={request.id} request={request} onOpen={() => open(request)} />)}
-      </View>
-    </FormLayout>
+    <View style={styles.root}>
+      <ScrollView testID="screen-scroll" contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16 }]} showsVerticalScrollIndicator={false}>
+        <Text style={styles.date}>
+          {day.day} {day.month}, {day.dow}
+        </Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Taleplerim
+        </Text>
+
+        <View style={styles.stats}>
+          <Stat label="Bu hafta kazanç" value={money(week.earnings)} />
+          <Stat label="Tamamlanan iş" value={String(week.completed)} />
+        </View>
+
+        {mine.isPending ? <ActivityIndicator style={styles.top} color={colors.ink} /> : null}
+        {mine.error ? <ErrorNote>{mine.error instanceof ApiError ? mine.error.message : 'Talepler yüklenemedi.'}</ErrorNote> : null}
+        {mine.data?.length === 0 ? <Text style={[styles.muted, styles.top]}>Henüz bir ilana talep göndermedin. Yük pazarında bir ilan açıp “İşi al”a dokun.</Text> : null}
+
+        {(['active', 'waiting', 'past'] as const).map((group) =>
+          groups[group].length > 0 ? (
+            <View key={group} style={styles.group}>
+              <Text style={styles.groupTitle}>
+                {upper(GROUP_TITLES[group])} · {groups[group].length}
+              </Text>
+              {groups[group].map((request) => (
+                <RequestTicket key={request.id} request={request} job={jobOf(request)} group={group} now={now} onOpen={() => open(request)} />
+              ))}
+            </View>
+          ) : null,
+        )}
+      </ScrollView>
+      <StatusShade />
+      <TabBar active="/taleplerim" />
+    </View>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+    </View>
   );
 }
 
@@ -42,48 +102,64 @@ function noteOf(request: MyRequest): string {
   return request.jobId ? 'İşi açmak için dokun' : '';
 }
 
-function RequestRow({ request, onOpen }: { request: MyRequest; onOpen: () => void }) {
-  const route = request.route;
-  const note = noteOf(request);
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${route.pickupProvince} → ${route.deliveryProvince}`} onPress={onOpen} style={styles.card}>
-      <View style={styles.flex}>
-        <View style={styles.head}>
-          <Text style={styles.route}>
-            {route.pickupProvince} → {route.deliveryProvince}
-          </Text>
-          <Pill {...REQUEST_STATUS[request.status]} />
-        </View>
-        <Text style={styles.muted}>{request.companyName} · {windowText(route.pickupFrom, route.pickupTo)}</Text>
-        <Text style={styles.payout}>{money(request.driverPayout)}</Text>
-        {note ? <Text style={styles.muted}>{note}</Text> : null}
-      </View>
-      <ChevronRightIcon size={18} color={colors.textMuted} />
-    </Pressable>
-  );
+type TicketProps = { request: MyRequest; job: Job | undefined; group: Group; now: Date; onOpen: () => void };
+
+/** Süren iş koyu bilet, işverenden gelen bekleyen teklif sarı koçanlı, diğerleri düz. */
+function toneOf(request: MyRequest, group: Group): 'dark' | 'highlight' | 'plain' {
+  if (group === 'active') return 'dark';
+  return request.direction === 'shipperOffer' && request.status === 'pending' ? 'highlight' : 'plain';
 }
 
-/** Ana ekrandaki giriş kartı. */
-export function MyRequestsEntry({ onOpen }: { onOpen: () => void }) {
+function statusOf(request: MyRequest, job: Job | undefined, group: Group): string {
+  if (job && group === 'active') return upper(JOB_STATUS[job.status]);
+  return REQUEST_STATUS[request.status].label;
+}
+
+function perKmOf(request: MyRequest): string | undefined {
+  const distance = request.route.distanceKm;
+  return distance > 0 ? `${money(Math.round(request.driverPayout / distance))}/km` : undefined;
+}
+
+function RequestTicket({ request, job, group, now, onOpen }: TicketProps) {
+  const route = request.route;
+  const note = noteOf(request);
+  const dark = group === 'active';
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Taleplerim" onPress={onOpen} style={[styles.card, styles.entry]}>
-      <View style={styles.flex}>
-        <Text style={styles.route}>Taleplerim</Text>
-        <Text style={styles.muted}>Gönderdiğin talepler ve onaylanan işler</Text>
-      </View>
-      <ChevronRightIcon size={18} color={colors.textMuted} />
-    </Pressable>
+    <TicketCard
+      accessibilityLabel={`${route.pickupProvince} → ${route.deliveryProvince}`}
+      onPress={onOpen}
+      tone={toneOf(request, group)}
+      dimmed={group === 'past'}
+      note={statusOf(request, job, group)}
+      when={whenText(route.pickupFrom, now)}
+      from={{ code: cityCode(route.pickupProvince), place: route.pickupDistrict }}
+      to={{ code: cityCode(route.deliveryProvince), place: route.deliveryDistrict }}
+      middle={km(route.distanceKm)}
+      line={`${cargoLabel(request.cargoType)} · ${String(request.weightTons).replace('.', ',')} t`}
+      stub={{ kicker: 'ŞOFÖRE', amount: money(request.driverPayout), sub: perKmOf(request) }}>
+      <Text style={[styles.company, dark && styles.companyDark]} numberOfLines={1}>
+        {request.companyName}
+      </Text>
+      {note ? <Text style={[styles.note, dark && styles.noteDark]}>{note}</Text> : null}
+    </TicketCard>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, gap: 4 },
+  root: { flex: 1, backgroundColor: colors.background },
+  scroll: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE },
+  date: { fontSize: 15, color: colors.textMuted },
+  title: { fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1.4, color: colors.text },
+  stats: { marginTop: 18, flexDirection: 'row', gap: 12 },
+  stat: { flex: 1, padding: 16, gap: 4, borderRadius: radius.sheet - 6, backgroundColor: colors.surface, ...shadow },
+  statLabel: { fontSize: 14, color: colors.textMuted },
+  statValue: { fontSize: 24, fontWeight: '800', letterSpacing: -0.6, color: colors.text },
   top: { marginTop: 24 },
-  list: { marginTop: 20, gap: 10 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  entry: { marginTop: 12 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  route: { fontSize: 16, fontWeight: '600', color: colors.text },
-  muted: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  payout: { fontSize: 17, fontWeight: '700', color: colors.success },
+  muted: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  group: { marginTop: 24, gap: 12 },
+  groupTitle: { fontSize: 13, fontWeight: '800', letterSpacing: 1.2, color: colors.textSecondary },
+  company: { fontSize: 12, color: colors.textMuted },
+  companyDark: { color: colors.inkMuted },
+  note: { fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  noteDark: { color: colors.inkMuted },
 });

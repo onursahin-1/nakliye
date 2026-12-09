@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { dateTime, km, money, windowText } from '@/features/listings/format';
 import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } from '@/features/listings/ListingUi';
@@ -186,6 +187,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 17, fontWeight: '600', color: colors.text },
   muted: { fontSize: 14, color: colors.textMuted },
   phone: { fontSize: 18, fontWeight: '700', color: colors.link },
-  rating: { fontSize: 14, fontWeight: '600', color: colors.accent },
+  rating: { fontSize: 14, fontWeight: '600', color: colors.link },
   event: { gap: 2, paddingVertical: 4 },
 });

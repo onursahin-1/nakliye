@@ -91,6 +91,22 @@ internal sealed class UnitOfWork(AppDbContext db) : IUnitOfWork
             throw new AppException(AppErrorCode.Conflict, "Bu kayıt zaten var.", null, ex);
         }
     }
+
+    public async Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        if (db.Database.CurrentTransaction is not null)
+        {
+            // Dıştaki işlemin parçası olur; kayıt ya da geri alma orada yapılır.
+            await work(cancellationToken);
+            return;
+        }
+
+        // Hata olursa işlem commit edilmeden kapanır ve PostgreSQL bütün kayıtları geri alır.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await work(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
 }
 
 internal sealed class DocumentRepository(AppDbContext db) : IDocumentRepository
@@ -149,6 +165,9 @@ internal sealed class VehicleRepository(AppDbContext db) : IVehicleRepository
                join user in db.Users on vehicle.DriverId equals user.Id
                where vehicle.TrailerType == trailer && user.Status == UserStatus.Active && user.Role == UserRole.Driver
                select vehicle.DriverId).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Vehicle>> ListForDriversAsync(IReadOnlyCollection<Guid> driverIds, CancellationToken cancellationToken) =>
+        await db.Vehicles.Where(vehicle => driverIds.Contains(vehicle.DriverId)).ToListAsync(cancellationToken);
 
     public Task<Vehicle?> FindForDriverAsync(Guid driverId, CancellationToken cancellationToken) =>
         db.Vehicles.SingleOrDefaultAsync(vehicle => vehicle.DriverId == driverId, cancellationToken);
@@ -295,6 +314,21 @@ internal sealed class JobRepository(AppDbContext db) : IJobRepository
                && listing.PickupFrom < windowEnd
                && windowStart < listing.DeliveryTo
          select job.Id).AnyAsync(cancellationToken);
+
+    /// <summary>
+    /// PostgreSQL işlem kilidi (pg_advisory_xact_lock): işlem bitince kendiliğinden bırakılır. Anahtar şoför kimliğinden
+    /// üretilir; iki şoförün anahtarı çakışırsa yalnızca birbirini kısa süre bekletirler, yanlış sonuç çıkmaz.
+    /// </summary>
+    public async Task LockDriverAsync(Guid driverId, CancellationToken cancellationToken)
+    {
+        if (db.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException("Şoför kilidi yalnızca bir veritabanı işlemi içinde alınır.");
+        }
+
+        var key = $"job-driver:{driverId:N}";
+        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
+    }
 }
 
 internal sealed class RatingRepository(AppDbContext db) : IRatingRepository

@@ -1,0 +1,122 @@
+# SonarCloud statik analiz ve kalite kapısı (Faz 1 DoD: "SonarCloud kalite kapısı geçti").
+# İki proje: backend (C#, .NET tarayıcısıyla) ve web (mobil + yönetici paneli, TypeScript).
+# Kurulum (repo sahibi bir kez yapar, ayrıntı: docs/kalite/sonarcloud.md):
+#   - Repository secret: SONAR_TOKEN
+#   - Repository variable: SONAR_ORGANIZATION (SonarCloud organizasyon anahtarı)
+# SONAR_TOKEN tanımlı değilse işler atlanır, CI kırılmaz.
+name: SonarCloud
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: sonar-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+
+jobs:
+  backend:
+    name: SonarCloud · backend
+    runs-on: ubuntu-latest
+    # working-directory yalnızca analiz adımında: "Token var mı" checkout'tan önce çalışır, o anda backend/ yoktur.
+    steps:
+      - name: Token var mı
+        id: token
+        run: |
+          if [ -n "$SONAR_TOKEN" ] && [ -n "$SONAR_ORGANIZATION" ]; then
+            echo "var=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::SONAR_TOKEN veya SONAR_ORGANIZATION tanımlı değil; SonarCloud analizi atlandı."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.token.outputs.var == 'true'
+        with:
+          fetch-depth: 0 # Sonar'ın "yeni kod" ve blame bilgisi için tam geçmiş
+
+      - uses: actions/setup-dotnet@v6
+        if: steps.token.outputs.var == 'true'
+        with:
+          global-json-file: backend/global.json
+
+      - uses: actions/setup-java@v5
+        if: steps.token.outputs.var == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Tarayıcıyı kur
+        if: steps.token.outputs.var == 'true'
+        run: dotnet tool install --global dotnet-sonarscanner
+
+      # Birim testleri burada OpenCover biçiminde de kapsam üretir; Sonar C# için Cobertura okumaz.
+      - name: Analiz (begin → build → test → end)
+        if: steps.token.outputs.var == 'true'
+        working-directory: backend
+        run: |
+          dotnet sonarscanner begin \
+            /k:"${SONAR_ORGANIZATION}_nakliye-backend" \
+            /o:"${SONAR_ORGANIZATION}" \
+            /d:sonar.host.url="https://sonarcloud.io" \
+            /d:sonar.token="${SONAR_TOKEN}" \
+            /d:sonar.cs.opencover.reportsPaths="tests/Nakliye.UnitTests/TestResults/coverage/coverage.opencover.xml" \
+            /d:sonar.exclusions="**/Migrations/**" \
+            /d:sonar.coverage.exclusions="tests/**,src/Nakliye.Api/**,src/Nakliye.Infrastructure/**"
+          dotnet build -c Release
+          dotnet test tests/Nakliye.UnitTests --no-build -c Release /p:CoverletOutputFormat=\"cobertura,opencover\"
+          dotnet sonarscanner end /d:sonar.token="${SONAR_TOKEN}"
+
+  web:
+    name: SonarCloud · mobil + panel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Token var mı
+        id: token
+        run: |
+          if [ -n "$SONAR_TOKEN" ] && [ -n "$SONAR_ORGANIZATION" ]; then
+            echo "var=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::SONAR_TOKEN veya SONAR_ORGANIZATION tanımlı değil; SonarCloud analizi atlandı."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.token.outputs.var == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        if: steps.token.outputs.var == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      # Mobil kapsam raporu (lcov) Sonar'a verilir. Panelde kapsam aracı kurulu değil, bu yüzden panel kapsam
+      # koşulundan muaf (sonar.coverage.exclusions); panelin sorun ve kod kokusu analizi yine yapılır.
+      - name: Mobil testleri ve kapsam
+        if: steps.token.outputs.var == 'true'
+        working-directory: mobile
+        run: |
+          npm ci
+          npm run test:ci
+
+      - name: Analiz
+        if: steps.token.outputs.var == 'true'
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ vars.SONAR_ORGANIZATION }}_nakliye-web
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.sources=mobile/src,admin/src
+            -Dsonar.tests=mobile/src,admin/src
+            -Dsonar.test.inclusions=**/*.test.ts,**/*.test.tsx,**/test/**
+            -Dsonar.exclusions=**/*.test.ts,**/*.test.tsx,**/test/**,**/node_modules/**
+            -Dsonar.javascript.lcov.reportPaths=mobile/coverage/lcov.info
+            -Dsonar.coverage.exclusions=admin/**

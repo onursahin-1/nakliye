@@ -35,7 +35,7 @@ public sealed class DeliveryService(
 
     public const string ArrivedNote = "Şoför yükleme noktasına vardı.";
 
-    private DeliverySettlement Settlement => new(jobs, payments, notifier);
+    private DeliverySettlement Settlement => new(jobs, payments, notifier, unitOfWork);
 
     /// <summary>UC-12 4a: çevrimdışı kuyruktan gelen adımın en fazla bu kadar eski olmasına izin verilir.</summary>
     public static readonly TimeSpan MaxOfflineAge = TimeSpan.FromHours(24);
@@ -127,15 +127,15 @@ public sealed class DeliveryService(
     {
         var job = await ShipperJobAsync(shipperId, jobId, cancellationToken);
         EnsureDelivered(job);
-        await Settlement.ConfirmAsync(job, shipperId, null, clock.UtcNow, cancellationToken);
         try
         {
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            await Settlement.ConfirmAsync(job, shipperId, null, clock.UtcNow, cancellationToken);
         }
         catch (AppException error) when (error.Code == AppErrorCode.Conflict)
         {
-            // NFR-04: aynı anda gelen ikinci onay (çift dokunma ya da 48 saat otomatik onayı) ikinci ödemeyi yazamaz.
-            throw new AppException(AppErrorCode.Conflict, "Bu teslim az önce onaylandı; ödeme bir kez aktarıldı.", innerException: error);
+            // NFR-04: aynı anda gelen ikinci onay (çift dokunma ya da 48 saat otomatik onayı) veya itiraz iş satırında
+            // çakışır; bu istek para hareket ettirmeden düşer.
+            throw new AppException(AppErrorCode.Conflict, "Bu teslim az önce onaylandı ya da itiraza düştü; ödeme bu istekle aktarılmadı.", innerException: error);
         }
 
         return await Views.BuildAsync(job, cancellationToken);

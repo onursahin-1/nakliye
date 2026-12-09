@@ -1,80 +1,169 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
-import { FormLayout, Mark, TopBar } from '@/features/listings/ListingUi';
+import { longDayLabel } from '@/features/listings/format';
+import { Mark } from '@/features/listings/ListingUi';
 import { usePlaces } from '@/features/listings/useListings';
+import { TAB_BAR_SPACE, TabBar } from '@/features/navigation/TabBar';
+import { StatusShade } from '@/ui/StatusShade';
 import { ErrorNote, PrimaryButton } from '@/ui/components';
-import { CheckIcon } from '@/ui/icons';
-import { colors, radius } from '@/ui/theme';
+import { CheckIcon, ListIcon, MapIcon, SearchIcon } from '@/ui/icons';
+import { colors, night, radius, shadow } from '@/ui/theme';
 
 import type { MarketListing, MarketPage } from './api';
 import { MarketCard } from './MarketCard';
 import { MarketMap } from './MarketMap';
 import { SearchSheet } from './SearchSheet';
-import { defaultSearch, destinationRadiusLabel, RANGES, SORTS, toParams, type MarketSearch, type Place } from './searchModel';
+import { destinationRadiusLabel, searchFromParams, RANGES, SORTS, toParams, type MarketSearch, type Place } from './searchModel';
 import { useMarketSearch, useStartPlace, type StartPlace } from './useMarket';
 
-/** UC-03: şoför güzergahına göre yük arar; liste ya da harita (tasarım: pano 31–33). */
+type View_ = 'list' | 'map';
+
+/**
+ * UC-03: şoför güzergahına göre yük arar (tasarım: "Yük panosu" bilet listesi ve koyu tam ekran harita).
+ * Ana ekrandaki "Haritada gör" ekranı harita görünümüyle açar (?view=map); ana ekranın yarıçapı ve tarih aralığı da taşınır.
+ */
 export function MarketScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ view?: string; radius?: string; range?: string }>();
+  const insets = useSafeAreaInsets();
   const places = usePlaces();
   const start = useStartPlace(places.data);
   const gps = start.status === 'ready' ? start.place : null;
   const [now] = useState(() => new Date());
-  const [search, setSearch] = useState<MarketSearch>(defaultSearch);
-  const [view, setView] = useState<'list' | 'map'>('list');
+  const [search, setSearch] = useState<MarketSearch>(() => searchFromParams(params));
+  const [view, setView] = useState<View_>(params.view === 'map' ? 'map' : 'list');
   const [sheet, setSheet] = useState(false);
 
   const origin = search.origin ?? gps;
   const effective = { ...search, origin };
   const results = useMarketSearch(toParams(effective, now));
   const update = (patch: Partial<MarketSearch>) => setSearch((s) => ({ ...s, ...patch }));
-  const open = (listing: MarketListing) =>
-    router.push({
-      pathname: '/pazar/[id]',
-      params: { id: listing.id, originLat: String(origin?.latitude ?? ''), originLng: String(origin?.longitude ?? '') },
-    });
+  const open = (listing: MarketListing) => router.push({ pathname: '/pazar/[id]', params: { id: listing.id, ...originParams(origin) } });
 
+  const resultProps: ResultsProps = {
+    start,
+    search: effective,
+    page: results.data,
+    loading: results.isPending && !!origin,
+    error: results.error,
+    view,
+    now,
+    onOpen: open,
+    onChange: update,
+    onPickPlace: () => setSheet(true),
+    onPreferences: () => router.push('/tercihler'),
+  };
+
+  const sheetView = places.data ? (
+    <SearchSheet
+      visible={sheet}
+      search={search}
+      gps={gps}
+      provinces={places.data}
+      onClose={() => setSheet(false)}
+      onApply={(next) => {
+        setSearch(next);
+        setSheet(false);
+      }}
+    />
+  ) : null;
+
+  if (view === 'map') {
+    return (
+      <MapMode results={resultProps} radiusKm={search.radiusKm} onView={setView} onSearch={() => setSheet(true)} topInset={insets.top}>
+        {sheetView}
+      </MapMode>
+    );
+  }
+
+  const day = longDayLabel(now);
   return (
-    <FormLayout>
-      <TopBar title="Yük pazarı" backLabel="Ana ekrana dön" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-      <Summary search={effective} onPress={() => setSheet(true)} />
-      <Tabs view={view} onChange={setView} />
-      <Filters search={search} onChange={update} />
-      <Results
-        start={start}
-        search={effective}
-        page={results.data}
-        loading={results.isPending && !!origin}
-        error={results.error}
-        view={view}
-        onOpen={open}
-        onChange={update}
-        onPickPlace={() => setSheet(true)}
-        onPreferences={() => router.push('/tercihler')}
-      />
-      {places.data ? (
-        <SearchSheet
-          visible={sheet}
-          search={search}
-          gps={gps}
-          provinces={places.data}
-          onClose={() => setSheet(false)}
-          onApply={(next) => {
-            setSearch(next);
-            setSheet(false);
-          }}
-        />
-      ) : null}
-    </FormLayout>
+    <View style={styles.root}>
+      <ScrollView
+        testID="screen-scroll"
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16 }]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        <Text style={styles.date}>
+          {day.day} {day.month}, {day.dow}
+        </Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Yük panosu
+        </Text>
+        <Summary search={effective} onPress={() => setSheet(true)} />
+        <View style={styles.controls}>
+          <Tabs view={view} onChange={setView} />
+        </View>
+        <Filters search={search} onChange={update} />
+        <Results {...resultProps} />
+      </ScrollView>
+      <StatusShade />
+      <TabBar active="/pazar" />
+      {sheetView}
+    </View>
   );
+}
+
+/** İlan ayrıntısında uzaklığın hesaplanması için başlangıç noktası. */
+function originParams(origin: Place | null): { originLat: string; originLng: string } {
+  return origin ? { originLat: String(origin.latitude), originLng: String(origin.longitude) } : { originLat: '', originLng: '' };
+}
+
+/** Harita görünümünde ilan gösterilebiliyor mu (konum, sonuç, tercih ve hata durumları geçildiyse). */
+function mapItems({ search, page, loading, error }: ResultsProps): MarketListing[] | null {
+  if (!search.origin || !page || loading || error) return null;
+  if (!page.profileReady && search.matchOnly) return null;
+  return page.items.length > 0 ? page.items : null;
+}
+
+type MapModeProps = {
+  results: ResultsProps;
+  radiusKm: number;
+  topInset: number;
+  onView: (view: View_) => void;
+  onSearch: () => void;
+  children: React.ReactNode;
+};
+
+/** Koyu tam ekran harita; üstte arama kutusu ve görünüm seçimi, sonuç yoksa durum paneli. */
+function MapMode({ results, radiusKm, topInset, onView, onSearch, children }: MapModeProps) {
+  const items = mapItems(results);
+  const origin = results.search.origin;
+  return (
+    <View style={styles.night}>
+      <StatusBar style="light" />
+      {items && origin ? (
+        <MarketMap items={items} origin={origin} radiusKm={radiusKm} now={results.now} onOpen={results.onOpen} bottomInset={TAB_BAR_SPACE} />
+      ) : (
+        <View style={styles.mapEmpty}>
+          <Results {...results} />
+        </View>
+      )}
+      <View pointerEvents="box-none" style={[styles.mapTop, { paddingTop: topInset + 8 }]}>
+        <SearchPill search={results.search} onPress={onSearch} />
+        <View style={styles.mapChips}>
+          <Tabs view="map" onChange={onView} dark />
+          <MatchChip search={results.search} onChange={results.onChange} dark count={items?.length} />
+        </View>
+      </View>
+      <TabBar active="/pazar" />
+      {children}
+    </View>
+  );
+}
+
+function rangeSummary(search: MarketSearch): string {
+  return RANGES.find((r) => r.value === search.range)!.summary;
 }
 
 function Summary({ search, onPress }: { search: MarketSearch; onPress: () => void }) {
   const origin = search.origin;
-  const range = RANGES.find((r) => r.value === search.range)!.summary;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.summary}>
       <SummaryRow kind="A" label={origin?.source === 'gps' ? 'Başlangıç · konumundan' : 'Başlangıç'} value={origin?.label ?? 'Seçilmedi'} badge={`+${search.radiusKm} km`} />
@@ -85,7 +174,7 @@ function Summary({ search, onPress }: { search: MarketSearch; onPress: () => voi
         badge={search.destination ? destinationRadiusLabel(search.destinationRadius).replace(/^(\d)/, '+$1') : undefined}
       />
       <View style={styles.summaryFoot}>
-        <Text style={styles.summaryDate}>Yükleme: {range}</Text>
+        <Text style={styles.summaryDate}>Yükleme: {rangeSummary(search)}</Text>
         <Text style={styles.link}>Değiştir</Text>
       </View>
     </Pressable>
@@ -95,7 +184,7 @@ function Summary({ search, onPress }: { search: MarketSearch; onPress: () => voi
 function SummaryRow({ kind, label, value, badge }: { kind: 'A' | 'B'; label: string; value: string; badge?: string }) {
   return (
     <View style={styles.summaryRow}>
-      <Mark kind={kind} size={28} />
+      <Mark kind={kind} size={30} />
       <View style={styles.flex}>
         <Text style={styles.small}>{label}</Text>
         <Text style={styles.summaryValue} numberOfLines={1}>
@@ -107,44 +196,92 @@ function SummaryRow({ kind, label, value, badge }: { kind: 'A' | 'B'; label: str
   );
 }
 
-function Tabs({ view, onChange }: { view: 'list' | 'map'; onChange: (view: 'list' | 'map') => void }) {
-  const tab = (value: 'list' | 'map', label: string) => (
-    <Pressable accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: view === value }} onPress={() => onChange(value)} style={[styles.tab, view === value && styles.tabOn]}>
-      <Text style={[styles.tabText, view === value && styles.tabTextOn]}>{label}</Text>
+/** Harita üstündeki koyu arama kutusu: başlangıç ve kısa özet; dokununca arama ayarları açılır. */
+function SearchPill({ search, onPress }: { search: MarketSearch; onPress: () => void }) {
+  const where = search.origin ? `${search.origin.province} çevresi` : 'Başlangıç seç';
+  const to = search.destination ? ` → ${search.destination.province}` : '';
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.searchPill}>
+      <SearchIcon size={22} strokeWidth={2.4} color={colors.accent} />
+      <View style={styles.flex}>
+        <Text style={styles.searchTitle} numberOfLines={1}>
+          {where}
+          {to}
+        </Text>
+        <Text style={styles.searchSub} numberOfLines={1}>
+          {search.radiusKm} km · {rangeSummary(search)}
+        </Text>
+      </View>
     </Pressable>
   );
+}
+
+function Tabs({ view, onChange, dark = false }: { view: View_; onChange: (view: View_) => void; dark?: boolean }) {
+  const tab = (value: View_, label: string) => {
+    const on = view === value;
+    const color = on ? (dark ? colors.accentText : colors.inkText) : dark ? night.text : colors.textSecondary;
+    return (
+      <Pressable
+        accessibilityRole="tab"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: on }}
+        onPress={() => onChange(value)}
+        style={[styles.tab, dark && styles.tabCompact, on && (dark ? styles.tabOnDark : styles.tabOn)]}>
+        {value === 'list' ? <ListIcon size={18} color={color} /> : <MapIcon size={18} color={color} />}
+        <Text style={[styles.tabText, { color }]}>{label}</Text>
+      </Pressable>
+    );
+  };
   return (
-    <View accessibilityRole="tablist" style={styles.tabs}>
+    <View accessibilityRole="tablist" style={[styles.tabs, dark && styles.tabsDark]}>
       {tab('list', 'Liste')}
       {tab('map', 'Harita')}
     </View>
   );
 }
 
+const CHIP = {
+  light: { base: null, on: { box: { borderColor: colors.ink, backgroundColor: colors.ink }, text: colors.inkText }, text: colors.text },
+  dark: { base: { borderColor: night.border, backgroundColor: night.surface }, on: { box: { borderColor: colors.inkText, backgroundColor: colors.inkText }, text: colors.accentText }, text: night.text },
+} as const;
+
+function MatchChip({ search, onChange, dark = false, count }: { search: MarketSearch; onChange: (patch: Partial<MarketSearch>) => void; dark?: boolean; count?: number }) {
+  const on = search.matchOnly;
+  const look = CHIP[dark ? 'dark' : 'light'];
+  const textColor = on ? look.on.text : look.text;
+  const label = count === undefined ? 'Tercihlerime uygun' : `Tercihlerime uygun · ${count}`;
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel="Tercihlerime uygun"
+      accessibilityState={{ checked: on }}
+      onPress={() => onChange({ matchOnly: !on })}
+      style={[styles.pill, look.base, on && look.on.box]}>
+      {on ? <CheckIcon size={15} color={textColor} /> : null}
+      <Text style={[styles.pillText, { color: textColor }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 function Filters({ search, onChange }: { search: MarketSearch; onChange: (patch: Partial<MarketSearch>) => void }) {
   return (
-    <View style={styles.filters}>
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityLabel="Tercihlerime uygun"
-        accessibilityState={{ checked: search.matchOnly }}
-        onPress={() => onChange({ matchOnly: !search.matchOnly })}
-        style={[styles.pill, search.matchOnly && styles.pillOn]}>
-        {search.matchOnly ? <CheckIcon size={15} color={colors.link} /> : null}
-        <Text style={[styles.pillText, search.matchOnly && styles.pillTextOn]}>Tercihlerime uygun</Text>
-      </Pressable>
-      {SORTS.map((s) => (
-        <Pressable
-          key={s.value}
-          accessibilityRole="radio"
-          accessibilityLabel={`Sırala: ${s.label}`}
-          accessibilityState={{ checked: search.sort === s.value }}
-          onPress={() => onChange({ sort: s.value })}
-          style={[styles.pill, search.sort === s.value && styles.sortOn]}>
-          <Text style={styles.pillText}>{s.label}</Text>
-        </Pressable>
-      ))}
-    </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersScroll} contentContainerStyle={styles.filters}>
+      <MatchChip search={search} onChange={onChange} />
+      {SORTS.map((s) => {
+        const on = search.sort === s.value;
+        return (
+          <Pressable
+            key={s.value}
+            accessibilityRole="radio"
+            accessibilityLabel={`Sırala: ${s.label}`}
+            accessibilityState={{ checked: on }}
+            onPress={() => onChange({ sort: s.value })}
+            style={[styles.pill, on && styles.sortOn]}>
+            <Text style={[styles.pillText, on && styles.sortTextOn]}>{s.label}</Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 
@@ -154,7 +291,8 @@ type ResultsProps = {
   page: MarketPage | undefined;
   loading: boolean;
   error: Error | null;
-  view: 'list' | 'map';
+  view: View_;
+  now: Date;
   onOpen: (listing: MarketListing) => void;
   onChange: (patch: Partial<MarketSearch>) => void;
   onPickPlace: () => void;
@@ -178,10 +316,10 @@ function Results(props: ResultsProps) {
   if (!page) return null;
   if (!page.profileReady && search.matchOnly) return <ProfileNeeded onPreferences={props.onPreferences} onShowAll={() => props.onChange({ matchOnly: false })} />;
   if (page.items.length === 0) return <Empty search={search} hidden={page.hiddenCount} onChange={props.onChange} />;
-  return <Found {...props} page={page} origin={search.origin} />;
+  return <Found {...props} page={page} />;
 }
 
-function Found({ page, search, origin, view, onOpen }: ResultsProps & { page: MarketPage; origin: Place }) {
+function Found({ page, search, now, onOpen }: ResultsProps & { page: MarketPage }) {
   const unfit = page.items.filter((i) => !i.fits).length;
   const title = search.matchOnly ? `Güzergahına uygun ${page.items.length} ilan` : `${page.items.length} ilan${unfit ? ` · ${unfit} tanesi aracına uymuyor` : ''}`;
   return (
@@ -193,15 +331,11 @@ function Found({ page, search, origin, view, onOpen }: ResultsProps & { page: Ma
         <Text style={styles.small}>Şoföre geçecek</Text>
       </View>
       {search.matchOnly && page.hiddenCount > 0 ? <Text style={styles.small}>{page.hiddenCount} ilan aracına ya da tercihlerine uymadığı için gizlendi.</Text> : null}
-      {view === 'map' ? (
-        <MarketMap items={page.items} origin={origin} radiusKm={search.radiusKm} onOpen={onOpen} />
-      ) : (
-        <View style={styles.list}>
-          {page.items.map((listing) => (
-            <MarketCard key={listing.id} listing={listing} onPress={() => onOpen(listing)} />
-          ))}
-        </View>
-      )}
+      <View style={styles.list}>
+        {page.items.map((listing, i) => (
+          <MarketCard key={listing.id} listing={listing} now={now} highlight={i === 0 && listing.fits} onPress={() => onOpen(listing)} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -209,7 +343,7 @@ function Found({ page, search, origin, view, onOpen }: ResultsProps & { page: Ma
 function Loading({ text }: { text: string }) {
   return (
     <View style={styles.loading}>
-      <ActivityIndicator color={colors.accent} />
+      <ActivityIndicator color={colors.ink} />
       <Text style={styles.small}>{text}</Text>
     </View>
   );
@@ -238,7 +372,7 @@ function ProfileNeeded({ onPreferences, onShowAll }: { onPreferences: () => void
 
 function Empty({ search, hidden, onChange }: { search: MarketSearch; hidden: number; onChange: (patch: Partial<MarketSearch>) => void }) {
   return (
-    <View style={[styles.block, styles.empty]}>
+    <View style={[styles.block, styles.panel]}>
       <Text style={styles.panelTitle}>Bu güzergahta şu an uygun ilan yok</Text>
       <Text style={styles.panelText}>
         Yarıçapı büyütebilir, varışı kaldırabilir ya da tarih aralığını uzatabilirsin. Tercihlerine uyan yeni bir ilan yayınlanınca bildirim alırsın.
@@ -263,46 +397,71 @@ function SecondaryLink({ label, onPress }: { label: string; onPress: () => void 
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.background },
+  night: { flex: 1, backgroundColor: night.background },
+  scroll: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE },
   flex: { flex: 1 },
+  date: { fontSize: 15, color: colors.textMuted },
+  title: { fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1.4, color: colors.text },
   small: { fontSize: 13, color: colors.textMuted },
-  link: { fontSize: 14, fontWeight: '600', color: colors.link },
-  summary: { marginTop: 16, padding: 14, gap: 10, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  summaryValue: { fontSize: 16, fontWeight: '600', color: colors.text },
-  badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: colors.surfaceRaised, color: colors.text, fontSize: 13, fontWeight: '600' },
-  summaryFoot: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10, borderTopWidth: 1, borderTopColor: '#2A2E36' },
+  link: { fontSize: 14, fontWeight: '700', color: colors.link },
+  summary: { marginTop: 16, padding: 16, gap: 12, borderRadius: radius.sheet - 4, backgroundColor: colors.surface, ...shadow },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  summaryValue: { fontSize: 16, fontWeight: '700', color: colors.text },
+  badge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 10, overflow: 'hidden', backgroundColor: colors.background, color: colors.text, fontSize: 13, fontWeight: '700' },
+  summaryFoot: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   summaryDate: { fontSize: 14, color: colors.textSecondary },
-  tabs: { marginTop: 14, padding: 4, gap: 4, flexDirection: 'row', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  tab: { flex: 1, height: 44, borderRadius: radius.md - 2, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: colors.border },
-  tabText: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
-  tabTextOn: { color: colors.text },
-  filters: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  controls: { marginTop: 14 },
+  tabs: { padding: 4, gap: 4, flexDirection: 'row', borderRadius: radius.lg + 4, backgroundColor: '#E6E6E1' },
+  tabsDark: { backgroundColor: night.surface, borderWidth: 1, borderColor: night.border },
+  tab: { flex: 1, minWidth: 92, height: 44, paddingHorizontal: 12, borderRadius: radius.md + 2, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
+  tabOn: { backgroundColor: colors.ink },
+  tabCompact: { flex: 0, minWidth: 0 },
+  tabOnDark: { backgroundColor: colors.accent },
+  tabText: { fontSize: 15, fontWeight: '700' },
+  filtersScroll: { flexGrow: 0, marginTop: 12, marginHorizontal: -20 },
+  filters: { paddingHorizontal: 20, gap: 8 },
   pill: {
     height: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 1.5,
+    borderColor: colors.inputBorder,
     backgroundColor: colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  pillOn: { borderColor: colors.accent, backgroundColor: 'rgba(245,165,36,0.12)' },
-  pillText: { fontSize: 14, fontWeight: '600', color: colors.text },
-  pillTextOn: { color: colors.link },
-  sortOn: { borderColor: colors.textSecondary, backgroundColor: colors.border },
-  block: { marginTop: 16, gap: 10 },
+  pillText: { fontSize: 14, fontWeight: '700', color: colors.text },
+  sortOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  sortTextOn: { color: colors.accentText },
+  block: { marginTop: 18, gap: 10 },
   countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
-  count: { flexShrink: 1, fontSize: 18, fontWeight: '600', color: colors.text },
-  list: { gap: 10 },
+  count: { flexShrink: 1, fontSize: 19, fontWeight: '800', letterSpacing: -0.3, color: colors.text },
+  list: { gap: 12 },
   loading: { marginTop: 32, alignItems: 'center', gap: 10 },
-  panel: { padding: 18, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  panelTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
+  panel: { padding: 18, borderRadius: radius.sheet - 4, backgroundColor: colors.surface, ...shadow },
+  panelTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
   panelText: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
-  empty: { padding: 20, borderRadius: radius.xl, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.inputBorder },
   emptyActions: { gap: 8 },
-  secondary: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.inputBorder, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
-  secondaryText: { fontSize: 15, fontWeight: '600', color: colors.text },
+  secondary: { minHeight: 44, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.inputBorder, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
+  secondaryText: { fontSize: 15, fontWeight: '700', color: colors.text },
+  mapTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, gap: 10 },
+  mapChips: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  mapEmpty: { flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: 140, paddingBottom: TAB_BAR_SPACE },
+  searchPill: {
+    minHeight: 64,
+    paddingHorizontal: 18,
+    borderRadius: 32,
+    borderWidth: 1,
+    borderColor: night.border,
+    backgroundColor: night.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    ...shadow,
+    shadowOpacity: 0.3,
+  },
+  searchTitle: { fontSize: 17, fontWeight: '800', color: night.text },
+  searchSub: { fontSize: 14, color: night.textMuted },
 });

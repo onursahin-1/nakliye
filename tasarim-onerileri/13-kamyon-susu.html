@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nakliye · Kamyon süsü</title>
+<style>
+:root{
+  --kirmizi:#B3261E; --kirmizi-koyu:#8A1B15; --hardal:#D9A21B; --turuncu:#F5A524;
+  --yesil:#1F5A3A; --krem:#F4EAD5; --krem2:#EADDBF; --mürekkep:#1B1712; --gri:#5A5042; --cizgi:#CDBB96;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E3D6B8;color:var(--mürekkep);font-family:"Segoe UI",-apple-system,sans-serif;font-size:15px;line-height:1.35;padding:28px 16px 48px}
+.intro{max-width:860px;margin:0 auto 26px;padding-left:14px;border-left:6px solid var(--kirmizi)}
+.intro h1{font-family:Bahnschrift,"Franklin Gothic Medium","Arial Narrow",sans-serif;font-weight:700;font-size:26px;letter-spacing:.5px;text-transform:uppercase}
+.intro p{color:var(--gri);margin-top:4px;max-width:60ch}
+.stage{display:flex;gap:40px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.stage>section{display:flex;flex-direction:column;gap:10px}
+.etiket{font-family:Bahnschrift,"Franklin Gothic Medium","Arial Narrow",sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--kirmizi-koyu)}
+.phone{width:390px;height:844px;overflow:hidden;background:var(--krem);border:3px solid var(--mürekkep);border-radius:10px;display:flex;flex-direction:column;position:relative}
+@media (max-width:480px){.phone{width:100%;max-width:390px}}
+.baslik-font{font-family:Bahnschrift,"Franklin Gothic Medium","Arial Narrow",sans-serif}
+svg.band{display:block;width:100%;flex-shrink:0}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--kirmizi-koyu);font-weight:600}
+
+/* Ekran 1 */
+.s1{flex:1;display:flex;flex-direction:column;padding:0 26px 22px;position:relative;min-height:0}
+.tabela{margin:22px 0 0 -26px;align-self:flex-start;background:var(--kirmizi);color:var(--krem);padding:6px 22px 8px 26px;border-top:3px solid var(--hardal);border-bottom:3px solid var(--hardal);border-right:3px solid var(--hardal);transform:rotate(-1.5deg);transform-origin:left center;position:relative}
+.tabela span{font-family:Bahnschrift,"Franklin Gothic Medium","Arial Narrow",sans-serif;font-weight:700;font-size:44px;line-height:1;letter-spacing:1px;text-transform:uppercase;display:block;text-shadow:2px 2px 0 var(--mürekkep)}
+.tabela i{position:absolute;right:-9px;top:50%;margin-top:-9px;width:18px;height:18px;background:var(--turuncu);border:2px solid var(--mürekkep);transform:rotate(45deg)}
+.adim{margin-top:34px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;color:var(--gri)}
+.adim .k{display:flex;gap:4px}
+.adim .k b{width:26px;height:7px;background:var(--cizgi);display:block}
+.adim .k b.on{background:var(--kirmizi)}
+.s1 h2{margin-top:10px;font-family:Bahnschrift,"Franklin Gothic Medium","Arial Narrow",sans-serif;font-weight:700;font-size:34px;line-height:1.05;text-transform:uppercase;letter-spacing:.3px}
+.s1 .ana{margin-top:8px;color:var(--gri);max-width:30ch}
+.alan{margin-top:26px}
+.alan label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.giris{display:flex;height:56px;border:2px solid var(--mürekkep);background:#FBF6E8}
+.giris .on-ek{display:flex;align-items:center;padding:0 14px;background:var(--hardal);font-weight:700;font-size:17px;border-right:2px solid var(--mürekkep)}
+.giris input{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:20px;font-weight:600;letter-spacing:1px;padding:0 14px;color:var(--mürekkep);outline:none}
+.giris input::placeholder{color:#6F6454;font-weight:400}
+.ipucu{margin-top:6px;font-size:13px;color:var(--gri)}
+.gizlilik{margin-top:20px;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-left:5px solid var(--yesil);background:var(--krem2);font-size:13.5px}
+.gizlilik svg{flex-shrink:0;margin-top:1px}
+.alt{margin-top:auto}
+.btn{width:100%;min-height:56px;background:var(--kirmizi);color:#fff;border:2px solid var(--mürekkep);font-family:Bahnschrift,"Franklin Gothic Medium","Arial Narrow",sans-serif;font-weight:700;font-size:20px;letter-spacing:1px;text-transform:uppercase;box-shadow:4px 4px 0 var(--mürekkep);display:flex;align-items:center;justify-content:center;gap:10px}
+.onay{margin-top:16px;font-size:12.5px;color:var(--gri);line-height:1.5}
+.yolsozu{margin-top:14px;text-align:right;font-family:"Segoe Script","Bradley Hand","Brush Script MT",cursive;font-size:15px;color:var(--yesil);font-weight:700;transform:rotate(-1deg)}
+.kose{position:absolute;pointer-events:none}
+
+/* Ekran 2 */
+.ust{padding:12px 16px 0;flex-shrink:0}
+.ozet{display:flex;align-items:stretch;border:2px solid var(--mürekkep);background:#FBF6E8}
+.ozet .m{flex:1;padding:7px 12px;min-width:0}
+.ozet .m b{display:block;font-size:16px}
+.ozet .m small{color:var(--gri);font-size:13px}
+.ozet button{min-width:64px;min-height:44px;border:0;border-left:2px solid var(--mürekkep);background:var(--hardal);font-weight:700;font-size:14px;color:var(--mürekkep)}
+.satir2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.seg{display:flex;border:2px solid var(--mürekkep)}
+.seg button{min-height:44px;min-width:76px;padding:0 14px;border:0;background:transparent;font-weight:700;font-size:14px;color:var(--mürekkep)}
+.seg button.on{background:var(--mürekkep);color:var(--krem)}
+.seg button+button{border-left:2px solid var(--mürekkep)}
+.tgl{display:flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;font-weight:600;font-size:13px;color:var(--mürekkep);text-align:right}
+.tgl .r{width:46px;height:26px;background:var(--yesil);border:2px solid var(--mürekkep);position:relative;flex-shrink:0}
+.tgl .r::after{content:"";position:absolute;right:2px;top:2px;width:18px;height:18px;background:var(--krem)}
+.liste{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:14px}
+.liste>*{flex-shrink:0}
+.sayi{font-size:13px;color:var(--gri);font-weight:600}
+.ilan{background:#FBF6E8;border:2px solid var(--mürekkep);position:relative;padding:12px 14px 12px 18px}
+.ilan::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--kirmizi)}
+.ilan.b::before{background:var(--yesil)}
+.ilan.c::before{background:var(--hardal)}
+.rota{font-family:Bahnschrift,"Franklin Gothic Medium","Arial Narrow",sans-serif;font-weight:700;font-size:21px;text-transform:uppercase;letter-spacing:.3px;line-height:1.1}
+.alt-rota{color:var(--gri);font-size:13.5px;margin-top:2px}
+.fiyat{font-family:Bahnschrift,"Franklin Gothic Medium","Arial Narrow",sans-serif;font-weight:700;font-size:30px;line-height:1;color:var(--kirmizi-koyu)}
+.fiyat small{display:block;font-family:"Segoe UI",sans-serif;font-size:12px;font-weight:600;color:var(--gri);margin-bottom:2px}
+.kalem{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;gap:10px}
+.sag{text-align:right;font-size:13.5px}
+.sag b{display:block;font-size:15px}
+.etiket-k{display:inline-block;border:1.5px solid var(--mürekkep);padding:1px 7px;font-size:12.5px;font-weight:700;background:var(--turuncu);color:var(--mürekkep)}
+.sat{margin-top:8px;font-size:14px;display:flex;gap:6px 14px;flex-wrap:wrap}
+.firma{margin-top:8px;padding-top:7px;border-top:1.5px dashed var(--cizgi);display:flex;justify-content:space-between;font-size:13.5px;gap:8px}
+.firma .p{font-weight:700;color:var(--mürekkep);white-space:nowrap}
+.firma .p.yok{font-weight:400;color:var(--gri)}
+.ilan.c .kalem{flex-direction:row-reverse}
+.ilan.c .sag{text-align:left}
+.ilan.uymaz{background:transparent;border-style:dashed;color:#4A4033}
+.ilan.uymaz::before{background:var(--cizgi)}
+.ilan.uymaz .rota,.ilan.uymaz .fiyat{color:#6A5F4E}
+.neden{margin-top:8px;padding:7px 10px;background:var(--krem2);border:1.5px solid var(--kirmizi);color:var(--kirmizi-koyu);font-weight:700;font-size:13.5px}
+.nav{flex-shrink:0;display:flex;background:var(--mürekkep);border-top:3px solid var(--hardal)}
+.nav button{flex:1;min-height:60px;background:none;border:0;color:#E6DBC2;font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+.nav button.on{color:var(--turuncu)}
+.nav button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:4px;background:var(--turuncu)}
+.nav .nokta{position:absolute;top:8px;right:calc(50% - 20px);width:9px;height:9px;background:var(--turuncu);border:1.5px solid var(--mürekkep);transform:rotate(45deg)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="serit" width="28" height="14" patternUnits="userSpaceOnUse">
+      <rect width="28" height="3" fill="#B3261E"/>
+      <rect y="4" width="28" height="2" fill="#D9A21B"/>
+      <rect y="7" width="28" height="3" fill="#1F5A3A"/>
+      <path d="M0 14 L7 10.5 L14 14 Z" fill="#F5A524"/>
+      <path d="M14 14 L21 10.5 L28 14 Z" fill="#B3261E"/>
+    </pattern>
+    <pattern id="dis" width="16" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0 L8 8 L16 0 Z" fill="#1B1712"/>
+    </pattern>
+    <g id="yildiz"><path d="M0-9 L2.4-2.8 9-2.8 3.7 1.2 5.6 8 0 4 -5.6 8 -3.7 1.2 -9-2.8 -2.4-2.8Z"/></g>
+  </defs>
+</svg>
+
+<header class="intro">
+  <h1>Nakliye, kamyon süsü</h1>
+  <p>Çamurluk şeritleri ve tabela harfleri kenarda kalır, ortası okunur kalır.</p>
+</header>
+
+<main class="stage">
+
+<!-- ================= EKRAN 1 ================= -->
+<section>
+  <div class="etiket">Giriş, telefon numarası</div>
+  <div class="phone">
+    <svg class="band" height="14" viewBox="0 0 390 14" preserveAspectRatio="none" aria-hidden="true"><rect width="390" height="14" fill="url(#serit)"/></svg>
+    <div class="s1">
+      <!-- köşe süsü, sağ üst -->
+      <svg class="kose" style="right:0;top:0" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+        <path d="M96 0 L96 96 L0 0 Z" fill="#F5A524"/>
+        <path d="M96 0 L96 70 L26 0 Z" fill="#B3261E"/>
+        <path d="M96 0 L96 46 L50 0 Z" fill="#1F5A3A"/>
+        <g fill="#F4EAD5" transform="translate(80 16) scale(.85)"><use href="#yildiz"/></g>
+      </svg>
+
+      <div class="tabela" role="img" aria-label="Nakliye"><span>Nakliye</span><i></i></div>
+
+      <div class="adim"><div class="k" aria-hidden="true"><b class="on"></b><b></b><b></b><b></b></div>Adım 1 / 4</div>
+      <h2>Telefon numaran</h2>
+      <p class="ana">Sana tek kullanımlık bir kod yollayacağız. Şifre yok.</p>
+
+      <div class="alan">
+        <label for="tel">Cep telefonu</label>
+        <div class="giris">
+          <span class="on-ek">+90</span>
+          <input id="tel" type="tel" inputmode="numeric" placeholder="5XX XXX XX XX" autocomplete="off">
+        </div>
+        <p class="ipucu">Başında 0 olmadan</p>
+      </div>
+
+      <div class="gizlilik">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5A3A" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><rect x="5" y="10" width="14" height="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span>Numaran, eşleşmeden önce karşı tarafa gösterilmez.</span>
+      </div>
+
+      <div class="alt">
+        <button class="btn" type="button">Kodu gönder
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="onay">Devam ederek <a href="#">Kullanım Koşulları</a> ve <a href="#">KVKK Aydınlatma Metni</a>'ni kabul etmiş olursun.</p>
+        <p class="yolsozu">Yol uzun, yük hafif olsun.</p>
+      </div>
+    </div>
+    <svg class="band" height="8" viewBox="0 0 390 8" preserveAspectRatio="none" aria-hidden="true"><rect width="390" height="8" fill="url(#dis)"/></svg>
+    <svg class="band" height="14" viewBox="0 0 390 14" preserveAspectRatio="none" aria-hidden="true"><rect width="390" height="14" fill="url(#serit)"/></svg>
+  </div>
+</section>
+
+<!-- ================= EKRAN 2 ================= -->
+<section>
+  <div class="etiket">Şoför, yük ara sonuçları</div>
+  <div class="phone">
+    <svg class="band" height="14" viewBox="0 0 390 14" preserveAspectRatio="none" aria-hidden="true"><rect width="390" height="14" fill="url(#serit)"/></svg>
+
+    <div class="ust">
+      <div class="ozet">
+        <div class="m"><b>Bursa, Nilüfer çevresi</b><small>100 km · Yarın</small></div>
+        <button type="button">Düzenle</button>
+      </div>
+      <div class="satir2">
+        <div class="seg" role="group" aria-label="Görünüm">
+          <button type="button" class="on" aria-pressed="true">Liste</button>
+          <button type="button" aria-pressed="false">Harita</button>
+        </div>
+        <button type="button" class="tgl" role="switch" aria-checked="true"><span>Tercihlerime<br>uygun</span><span class="r"></span></button>
+      </div>
+    </div>
+
+    <div class="liste">
+      <div class="sayi">4 ilan · 3 sana uyuyor</div>
+
+      <article class="ilan">
+        <div class="kalem" style="margin-top:0;align-items:flex-start">
+          <div>
+            <div class="rota">Bursa → Ankara</div>
+            <div class="alt-rota">Nilüfer → Sincan</div>
+          </div>
+          <div class="fiyat" style="text-align:right"><small>şoföre geçecek</small>17.945 ₺</div>
+        </div>
+        <div class="kalem">
+          <div class="sat" style="margin-top:0"><span class="etiket-k">12 km yakında</span><span>47 ₺/km</span><span>382 km</span></div>
+        </div>
+        <div class="sat"><b>Yarın 08:00–12:00</b><span>Kuru gıda · 18 t · Tenteli</span></div>
+        <div class="firma"><span>Kuzey Lojistik Ltd. Şti.</span><span class="p">★ 4,8 (23)</span></div>
+      </article>
+
+      <article class="ilan b">
+        <div class="rota">Kocaeli → Eskişehir</div>
+        <div class="alt-rota">Gebze → Tepebaşı</div>
+        <div class="kalem">
+          <div>
+            <div class="sat" style="margin-top:0"><b>Bugün 14:00–18:00</b></div>
+            <div class="sat" style="margin-top:3px"><span>Paletli yük · 22 t · Tenteli</span></div>
+          </div>
+          <div class="sag"><span class="fiyat" style="font-size:26px">12.610 ₺</span><b style="font-weight:400;color:var(--gri);font-size:13px">52 ₺/km · 243 km</b></div>
+        </div>
+        <div class="sat" style="margin-top:6px"><span class="etiket-k">28 km yakında</span></div>
+        <div class="firma"><span>Marmara Ambalaj A.Ş.</span><span class="p">★ 4,6 (9)</span></div>
+      </article>
+
+      <article class="ilan c">
+        <div class="rota">Bursa → Konya</div>
+        <div class="alt-rota">İnegöl → Selçuklu</div>
+        <div class="kalem">
+          <div class="fiyat"><small>şoföre geçecek</small>21.300 ₺</div>
+          <div class="sag"><b>Cuma 07:00–11:00</b>Mobilya · 12 t · Kapalı kasa</div>
+        </div>
+        <div class="sat"><span class="etiket-k">41 km yakında</span><span>45 ₺/km</span><span>473 km</span></div>
+        <div class="firma"><span>Anadolu Mobilya</span><span class="p yok">henüz puan yok</span></div>
+      </article>
+
+      <article class="ilan uymaz" aria-label="Sana uymayan ilan">
+        <div class="rota">İstanbul → İzmir</div>
+        <div class="alt-rota">Tuzla → Kemalpaşa</div>
+        <div class="kalem">
+          <div class="sat" style="margin-top:0;display:block"><div>Perşembe 06:00–10:00 · 575 km</div><div>Soğuk zincir · 20 t · Frigorifik</div><div>64 km yakında · 42 ₺/km</div></div>
+          <div class="fiyat" style="text-align:right">24.150 ₺</div>
+        </div>
+        <div class="neden">Frigorifik dorse gerekiyor, sende Tenteli var.</div>
+        <div class="firma" style="border-top-color:var(--cizgi)"><span>Ege Gıda</span></div>
+      </article>
+    </div>
+
+    <nav class="nav" aria-label="Ana gezinme">
+      <button type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Ana sayfa</button>
+      <button type="button" class="on" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg>Yük ara</button>
+      <button type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h5l4 4v3H13"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>İşlerim</button>
+      <button type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 18V11a7 7 0 0 1 14 0v7zM3 18h18M10 21h4"/></svg>Bildirimler<span class="nokta"></span></button>
+      <button type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>Profil</button>
+    </nav>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

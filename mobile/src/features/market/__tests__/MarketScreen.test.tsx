@@ -54,7 +54,7 @@ describe('Yük pazarı (UC-03)', () => {
     expect(screen.getByText('Bursa · Nilüfer')).toBeTruthy();
     expect(screen.getByText('Başlangıç · konumundan')).toBeTruthy();
     expect(screen.getByText('₺17.945')).toBeTruthy();
-    expect(screen.getByText('Sana 6,2 km')).toBeTruthy();
+    expect(screen.getByText('6,2 km yakında')).toBeTruthy();
     expect(screen.getByText('1 ilan aracına ya da tercihlerine uymadığı için gizlendi.')).toBeTruthy();
     const query = lastQuery(fetchMock);
     expect(query.get('originLat')).toBe('40.22');

@@ -9,6 +9,8 @@ name: nakliye
 services:
   db:
     image: postgis/postgis:17-3.5-alpine
+    # İmajın arm64 sürümü yok; Apple Silicon (M serisi) Mac'lerde emülasyonla çalışır. Intel/Linux'ta etkisi yok.
+    platform: linux/amd64
     environment:
       POSTGRES_DB: nakliye
       POSTGRES_USER: ${POSTGRES_USER:-nakliye}

@@ -69,6 +69,30 @@ describe('UC-10 teklif', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/is/[id]', params: { id: 'job-9' } });
   });
 
+  it('H28: when the connection drops while accepting, the driver sees why, stays on the offer and can try again', async () => {
+    const dropped = () => {
+      throw new TypeError('Network request failed');
+    };
+    const fetchMock = mockApi({
+      'GET /me/requests': { status: 200, body: [offer] },
+      // İlk deneme bağlantı koptuğu için yanıt alamaz; ikinci deneme (sunucu aynı işi döndürür) başarılı olur.
+      'POST /me/offers/offer-1/accept': [dropped, { status: 200, body: sampleJob({ id: 'job-9' }) }],
+      'GET /me/jobs': { status: 200, body: [] },
+    });
+    await renderWithQuery(<RequestFooter listingId="market-1" fits />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Teklifi kabul et' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Evet, işi alıyorum' }));
+
+    expect(await screen.findByText(/Sunucuya ulaşılamıyor/)).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Evet, işi alıyorum' }));
+
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/me/offers/offer-1/accept'))).toHaveLength(2);
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/is/[id]', params: { id: 'job-9' } });
+  });
+
   it('driver declines an offer (6a)', async () => {
     const fetchMock = mockApi({
       'GET /me/requests': { status: 200, body: [offer] },

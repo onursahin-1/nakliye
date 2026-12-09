@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { colors } from '@/ui/theme';
 
 /** Bir satırın yüksekliği; çarkta beş satır görünür, seçili olan ortadadır. */

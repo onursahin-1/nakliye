@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nakliye – Öneri 02: Harita öncelikli — koyu mod</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0d0e10;color:#f0efea;line-height:1.45}
+header.intro{max-width:860px;margin:0 auto;padding:40px 24px 8px}
+header.intro .tag{display:inline-block;background:#f0efea;color:#0b0b0b;font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.3px}
+header.intro h1{font-size:34px;font-weight:900;letter-spacing:-.8px;margin:12px 0 10px}
+header.intro p{font-size:16px;color:#dad9d3;margin-bottom:10px}
+header.intro .why{background:#1c1d20;border-left:5px solid #F5A524;padding:12px 16px;border-radius:0 10px 10px 0}
+header.intro .ref{font-size:14px;color:#b9b8b2}
+.stage{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;padding:28px 16px 56px}
+figure{display:flex;flex-direction:column;align-items:center;gap:12px}
+figcaption{font-size:14px;font-weight:700;color:#dad9d3}
+.phone{position:relative;width:390px;height:844px;background:#1c1d20;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #2a2b2f,0 24px 60px rgba(0,0,0,.35);flex:none}
+.map{position:absolute;left:0;top:0;width:390px;height:520px}
+.status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:14px;font-weight:700;z-index:5}
+.status.light{color:#0b0b0b}
+.status .ic{display:flex;gap:6px;align-items:center}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid #f0efea;outline-offset:2px}
+/* ---- Ekran 1 ---- */
+.dim{position:absolute;left:0;top:0;width:390px;height:380px;background:linear-gradient(180deg,rgba(8,8,8,.78),rgba(8,8,8,.62))}
+.brand{position:absolute;top:58px;left:24px;display:flex;align-items:center;gap:10px;color:#0b0b0b;z-index:4}
+.brand span{font-size:28px;font-weight:900;letter-spacing:-1px}
+.tagline{position:absolute;top:104px;left:24px;color:#0b0b0b;font-size:16px;font-weight:600;z-index:4;max-width:260px}
+.sheet1{position:absolute;left:0;right:0;top:318px;bottom:0;background:#1c1d20;border-radius:28px 28px 0 0;padding:14px 24px 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);z-index:4}
+.grab{width:44px;height:5px;border-radius:3px;background:#55565b;margin:0 auto 14px}
+.steps{display:flex;align-items:center;gap:6px}
+.steps i{flex:1;height:6px;border-radius:3px;background:#44454a}
+.steps i.on{background:#F5A524}
+.stepn{font-size:13px;font-weight:700;color:#b9b8b2;margin:6px 0 8px}
+h1.t{font-size:30px;font-weight:900;letter-spacing:-.8px;line-height:1.1}
+.desc{font-size:15px;color:#c9c8c2;margin:8px 0 14px}
+label.l{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.field{display:flex;height:56px;border:2px solid #f0efea;border-radius:14px;overflow:hidden}
+.field .pre{display:flex;align-items:center;padding:0 14px;background:#2c2d31;font-weight:800;font-size:17px;border-right:2px solid #f0efea}
+.field input{flex:1;min-width:0;border:0;padding:0 14px;font:inherit;font-size:19px;font-weight:700;letter-spacing:.5px;outline:0}
+.field input::placeholder{color:#9d9c96;font-weight:500}
+.field:focus-within{box-shadow:0 0 0 3px rgba(245,165,36,.55)}
+.help{font-size:13.5px;color:#b9b8b2;margin:6px 0 12px}
+.trust{display:flex;gap:10px;align-items:flex-start;background:#2c2d31;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#f0efea;margin-bottom:14px}
+.trust svg{flex:none;margin-top:1px}
+.cta{width:100%;height:56px;border-radius:14px;background:#f0efea;color:#0b0b0b;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.legal{font-size:13px;color:#b9b8b2;text-align:center;margin-top:12px;line-height:1.4}
+.legal a{color:#f0efea;font-weight:700;text-decoration:underline;display:inline-block;padding:2px 0}
+/* ---- Ekran 2 ---- */
+.search{position:absolute;top:48px;left:12px;right:12px;background:#1c1d20;border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.22);padding:4px 6px 4px 14px;z-index:6}
+.search .r1{display:flex;align-items:center;gap:10px;min-height:46px;font-size:14.5px;font-weight:800}
+.search .r1 svg{flex:none}
+.search .r2{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #33343a;min-height:48px}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:700;padding-right:6px}
+.sw .tr{width:46px;height:28px;border-radius:14px;background:#f0efea;position:relative;flex:none}
+.sw .tr::after{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#1c1d20}
+.count{font-size:14px;font-weight:900;background:#f0efea;color:#0b0b0b;border-radius:10px;padding:6px 12px;margin-right:2px}
+.recenter{position:absolute;right:14px;top:332px;width:46px;height:46px;border-radius:50%;background:#1c1d20;box-shadow:0 3px 12px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:5}
+.sheet2{position:absolute;left:0;right:0;top:384px;bottom:0;background:#1c1d20;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);z-index:5;display:flex;flex-direction:column}
+.sheet2 .head{padding:10px 18px 8px;display:flex;flex-direction:column}
+.sheet2 .head .grab{margin-bottom:8px}
+.sheet2 .head .row{display:flex;justify-content:space-between;align-items:baseline}
+.sheet2 .head h2{font-size:20px;font-weight:900;letter-spacing:-.4px}
+.sheet2 .head small{font-size:13px;color:#b9b8b2;font-weight:600}
+.list{flex:1;overflow-y:auto;padding:4px 14px 84px;display:flex;flex-direction:column;gap:10px}
+.card{flex-shrink:0;position:relative;border:1.5px solid #3a3b40;border-radius:18px;padding:13px 14px;background:#1c1d20;min-height:44px}
+.card.sel{border:2.5px solid #F5A524;background:#1c1d20af0}
+.card .top{display:flex;justify-content:space-between;gap:10px}
+.card .rt{font-size:21px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+.card .sub{font-size:13.5px;color:#c9c8c2;margin-top:2px}
+.card .pr{text-align:right;flex:none}
+.card .pr b{display:block;font-size:24px;font-weight:900;letter-spacing:-.6px;line-height:1.1}
+.card .pr em{display:block;font-style:normal;font-size:12px;color:#b9b8b2;font-weight:600}
+.card .pr span{display:inline-block;font-size:12.5px;font-weight:800;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 7px}
+.chip{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:8px;background:#2c2d31;color:#f0efea}
+.chip.near{background:#f0efea;color:#0b0b0b}
+.meta{font-size:13px;color:#dad9d3;font-weight:600}
+.emp{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#c9c8c2;margin-top:6px;border-top:1px solid #33343a;padding-top:6px}
+.emp b{color:#f0efea}
+.btn2{margin-top:10px;width:100%;height:48px;border-radius:12px;background:#f0efea;color:#0b0b0b;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:6px}
+.card.no{background:#2c2d31;border-color:#3a3b40}
+.card.no .rt,.card.no .pr b{color:#a3a29c}
+.card.no .chip{background:#36373c;color:#b9b8b2}
+.why-no{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:13px;font-weight:700;color:#ffb3a3;background:#3a1c17;border-radius:10px;padding:8px 10px}
+.why-no svg{flex:none;margin-top:1px}
+nav.bar{position:absolute;left:0;right:0;bottom:0;height:72px;background:#f0efea;display:flex;z-index:8;padding-bottom:6px}
+nav.bar a{flex:1;min-width:44px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#c4c4c0;font-size:11.5px;font-weight:700;text-decoration:none;position:relative}
+nav.bar a.act{color:#0b0b0b}
+nav.bar a.act::before{content:"";position:absolute;top:0;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:#F5A524}
+nav.bar .dot{position:absolute;top:8px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#1c1d20;border:2px solid #f0efea}
+@media(max-width:480px){.phone{transform-origin:top center}}
+/* ---- Ekran 3 & 4 ---- */
+.stage{max-width:920px;margin:0 auto}
+.back{position:absolute;top:48px;left:12px;width:48px;height:48px;border-radius:50%;background:#1c1d20;box-shadow:0 3px 12px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;z-index:6}
+.sheetx{position:absolute;left:0;right:0;bottom:0;background:#1c1d20;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);z-index:5;display:flex;flex-direction:column}
+.sheetx .grab{flex-shrink:0;margin:10px auto 6px}
+.body{flex:1;min-height:0;overflow-y:auto;padding:4px 18px 24px;display:flex;flex-direction:column;gap:12px}
+.body>*{flex-shrink:0}
+.sheetx.s3{top:214px}
+.sheetx.s3 .body{padding-bottom:136px}
+.sheetx.s4{top:342px}
+.sheetx.s4 .body{padding-bottom:158px}
+.fixed{position:absolute;left:0;right:0;bottom:0;background:#1c1d20;border-top:1px solid #33343a;padding:10px 16px 16px;z-index:9;display:flex;flex-direction:column;gap:6px}
+.fixed .cta{height:56px}
+.fixed .note{font-size:13px;color:#c9c8c2;text-align:center;font-weight:600}
+.big{font-size:27px;font-weight:900;letter-spacing:-.7px;line-height:1.1}
+.sub2{font-size:14px;color:#c9c8c2;font-weight:600;margin-top:3px}
+.blk{border:1.5px solid #3a3b40;border-radius:16px;padding:12px 14px}
+.blk h3{font-size:13px;font-weight:800;color:#b9b8b2;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.pt{display:flex;gap:12px;align-items:flex-start}
+.pt+.pt{margin-top:10px}
+.pt .pin{flex:none;width:26px;height:26px;border-radius:50%;background:#f0efea;color:#0b0b0b;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.pt b{display:block;font-size:15.5px;font-weight:800}
+.pt span{font-size:14px;color:#c9c8c2}
+.lock{display:flex;gap:10px;align-items:flex-start;background:#2c2d31;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;color:#f0efea;margin-top:12px}
+.lock svg{flex:none;margin-top:1px}
+.money .r{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:15px}
+.money .r span:last-child{font-weight:800}
+.money .tot{border-top:2px solid #f0efea;margin-top:6px;padding-top:10px;align-items:center}
+.money .tot span:first-child{font-weight:900;font-size:16px}
+.money .tot span:last-child{font-size:28px;font-weight:900;letter-spacing:-.7px}
+.money .km{font-size:12.5px;color:#b9b8b2;font-weight:600;text-align:right}
+.escrow{font-size:13.5px;font-weight:600;color:#f0efea;margin-top:8px;display:flex;gap:8px;align-items:flex-start}
+.ok{list-style:none;display:flex;flex-direction:column;gap:2px}
+.ok li{display:flex;gap:10px;align-items:center;min-height:36px;font-size:14.5px;font-weight:600}
+.ok .c{flex:none;width:22px;height:22px;border-radius:50%;background:#f0efea;display:flex;align-items:center;justify-content:center}
+.emp2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.emp2 b{font-size:16px;font-weight:800;display:block}
+.emp2 small{font-size:13.5px;color:#c9c8c2;font-weight:600}
+.rate{background:#f0efea;color:#0b0b0b;border-radius:10px;padding:6px 10px;font-weight:900;font-size:15px;flex:none}
+.ret{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:6px 0}
+.ret+.ret{border-top:1px solid #33343a}
+.ret b{font-size:15px;font-weight:800;display:block}
+.ret small{font-size:13px;color:#b9b8b2;font-weight:600}
+.ret .p{font-size:17px;font-weight:900;flex:none}
+.eta{position:absolute;left:12px;right:12px;top:268px;background:#f0efea;color:#0b0b0b;border-radius:16px;padding:10px 16px;z-index:6;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.eta b{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.eta span{font-size:14px;font-weight:700;color:#d0cfc9}
+.tl{list-style:none}
+.tl li{position:relative;padding:0 0 14px 38px;min-height:44px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:11px;top:24px;bottom:-2px;width:3px;background:#f0efea}
+.tl li.todo::before,.tl li.now::before{background:repeating-linear-gradient(#55565b 0 4px,transparent 4px 8px)}
+.tl li:last-child::before{display:none}
+.tl .n{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#f0efea;display:flex;align-items:center;justify-content:center}
+.tl li.now .n{background:#F5A524;border:3px solid #f0efea}
+.tl li.now .n::after{content:"";width:8px;height:8px;border-radius:50%;background:#f0efea}
+.tl li.todo .n{background:#1c1d20;border:2.5px solid #6e6f75}
+.tl b{display:block;font-size:15.5px;font-weight:800;line-height:1.25}
+.tl small{font-size:13.5px;color:#c9c8c2;font-weight:600}
+.tl li.todo b{color:#b9b8b2}
+.tl li.now b{font-size:17px}
+.contact{display:flex;align-items:center;gap:12px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;background:#f0efea;color:#0b0b0b;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center}
+.contact b{display:block;font-size:16px;font-weight:800}
+.contact small{font-size:13.5px;color:#c9c8c2;font-weight:600}
+.contact .tel{font-size:15px;font-weight:800;color:#f0efea}
+.two{display:flex;gap:10px;margin-top:12px}
+.two button{flex:1;height:48px;border-radius:12px;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.two .p{background:#f0efea;color:#0b0b0b}
+.two .s{border:2px solid #f0efea;background:#1c1d20;color:#f0efea}
+.cta2{width:100%;height:46px;border-radius:12px;border:2px solid #f0efea;background:#1c1d20;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.offl{font-size:13px;color:#c9c8c2;text-align:center;font-weight:600;padding:4px 8px}
+.addr b{display:block;font-size:15px;font-weight:800}
+
+/* ---- KOYU MOD geçersiz kılmaları ---- */
+:root{color-scheme:dark}
+body{background:#0d0e10;color:#f0efea}
+.phone{box-shadow:0 0 0 10px #2a2b2f,0 24px 60px rgba(0,0,0,.7)}
+.status.light,.brand,.tagline{color:#fff}
+.dim{background:linear-gradient(180deg,rgba(8,9,11,.72),rgba(8,9,11,.55))}
+.sheet1,.sheet2,.sheetx{box-shadow:0 -8px 30px rgba(0,0,0,.6)}
+.search,.recenter,.back{border:1px solid #33343a}
+.field input{color:#f0efea;background:transparent}
+.field:focus-within{box-shadow:0 0 0 3px rgba(245,165,36,.6)}
+.sw .tr{background:#F5A524}
+.sw .tr::after{background:#0b0b0b}
+nav.bar{background:#101113;border-top:1px solid #2e2f33}
+nav.bar a.act{color:#fff}
+nav.bar .dot{background:#F5A524;border-color:#101113}
+.eta{background:#25262a;color:#f0efea;border:1px solid #3a3b40}
+.eta span{color:#d0cfc9}
+.tl li.now .n{border-color:#f0efea}
+.tl li.now .n::after{background:#0b0b0b}
+.tl li.todo .n{background:#1c1d20}
+.card.sel .btn2{background:#f0efea;color:#0b0b0b}
+.field .pre{border-right-color:#f0efea}
+.fixed{border-top-color:#33343a}
+.ok .c,.tl .n{color:#0b0b0b}
+.card.no .rt,.card.no .pr b{color:#a3a29c}
+.card.no .why-no{color:#ffb3a3}
+</style>
+</head>
+<body>
+<header class="intro">
+  <span class="tag">ÖNERİ 02</span>
+  <h1>Harita öncelikli — koyu mod</h1>
+  <p>Ekranın üst yarısı harita, altında sürüklenebilir bir alt sayfa. Şoför önce “nerede, kaç km uzakta?” sorusunu görür; liste ise haritanın üzerine biner. Siyah-beyaz yüksek kontrast, kalın başlıklar; marka turuncusu yalnızca seçili güzergâh çizgisinde, seçili pinde ve seçili kartta kullanılır.</p>
+  <p class="why"><b>Neden şoför için işe yarar:</b> Direksiyon başında tek bakışta karar verilir. Fiyat etiketli pinler “bu yük bana ne kadar uzakta ve ne kazandırır” sorusunu konumla birlikte cevaplar; kart, şoföre geçecek net tutarı ve güzergâhı en büyük yazıyla öne çıkarır. Büyük dokunma alanları eldivenle ya da sarsıntılı kullanımda da rahat çalışır.</p>
+  <p class="ref">İlham: yolculuk ve yük pazarı mobilite uygulamalarının “harita + alt sayfa” kalıbı (yolculuk çağırma, ortak yolculuk ve dijital yük borsası uygulamaları). Hiçbir markanın logosu, adı ya da ikonu kullanılmadı.</p>
+</header>
+
+<!-- Ortak harita (stilize Marmara / İç Anadolu) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="basemap" viewBox="0 0 390 520">
+      <rect width="390" height="520" fill="#17181b"/>
+      <!-- Karadeniz -->
+      <path d="M0 0H390V118C340 140 295 120 240 138C190 154 140 128 90 142C50 152 20 140 0 150Z" fill="#0b1117"/>
+      <!-- Marmara + İzmit körfezi -->
+      <ellipse cx="95" cy="245" rx="104" ry="27" fill="#0b1117"/>
+      <path d="M150 222L214 196" stroke="#0b1117" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <path d="M0 215C20 200 40 205 60 222" stroke="#0b1117" stroke-width="2" fill="none"/>
+      <!-- alan dokusu -->
+      <path d="M250 340C290 320 340 330 390 310V420C340 410 290 430 250 400Z" fill="#1b1c20"/>
+      <path d="M0 360C40 350 80 370 100 400L80 460C40 450 10 430 0 420Z" fill="#1b1c20"/>
+      <!-- küçük yollar -->
+      <g stroke="#26272c" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M0 330L90 345L180 380L260 400L390 395"/>
+        <path d="M40 520L70 420L120 360"/>
+        <path d="M300 520L280 440L300 360L340 310"/>
+        <path d="M200 300L240 340L310 340"/>
+        <path d="M230 160L260 230L250 300"/>
+      </g>
+      <!-- ana yollar -->
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M105 300C170 255 280 262 345 290" stroke="#1f2024" stroke-width="9"/>
+        <path d="M205 200C215 240 235 265 250 285C265 330 290 380 330 420" stroke="#1f2024" stroke-width="8"/>
+        <path d="M175 335C200 330 235 300 250 285" stroke="#1f2024" stroke-width="7"/>
+        <path d="M120 195L205 200" stroke="#1f2024" stroke-width="7"/>
+        <path d="M105 300C170 255 280 262 345 290" stroke="#383940" stroke-width="5.5"/>
+        <path d="M205 200C215 240 235 265 250 285C265 330 290 380 330 420" stroke="#383940" stroke-width="5"/>
+        <path d="M175 335C200 330 235 300 250 285" stroke="#383940" stroke-width="4"/>
+        <path d="M120 195L205 200" stroke="#383940" stroke-width="4"/>
+      </g>
+      <!-- şehir noktaları -->
+      <g fill="#6e6f75"><circle cx="250" cy="285" r="4"/><circle cx="345" cy="290" r="4"/><circle cx="105" cy="300" r="4"/><circle cx="130" cy="188" r="3.5"/></g>
+      <g font-family="-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" font-weight="700" fill="#aeada7">
+        <text x="40" y="190">İstanbul</text>
+        <text x="228" y="312">Eskişehir</text>
+        <text x="325" y="315">Ankara</text>
+        <text x="40" y="304">Bursa</text>
+        <text x="60" y="253" fill="#7fa3b8" font-style="italic" font-weight="600">Marmara Denizi</text>
+        <text x="150" y="80" fill="#7fa3b8" font-style="italic" font-weight="600">Karadeniz</text>
+      </g>
+    </symbol>
+    <symbol id="truck" viewBox="0 0 32 24"><path d="M1 3h18v14H1zM19 8h6l5 5v4H19zM7 21a3 3 0 100-6 3 3 0 000 6zM24 21a3 3 0 100-6 3 3 0 000 6z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<main class="stage">
+
+<!-- ======== EKRAN 1 ======== -->
+<figure>
+<div class="phone" aria-label="Giriş ekranı">
+  <svg class="map" viewBox="0 0 390 520" aria-hidden="true">
+    <use href="#basemap"/>
+    <path d="M105 300C170 255 280 262 345 290" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="9" stroke-linecap="round"/>
+    <path d="M105 300C170 255 280 262 345 290" fill="none" stroke="#F5A524" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 0"/>
+    <circle cx="105" cy="300" r="8" fill="#f0efea" stroke="#0b0b0b" stroke-width="3"/>
+    <rect x="337" y="282" width="16" height="16" rx="3" fill="#f0efea" stroke="#0b0b0b" stroke-width="2"/>
+  </svg>
+  <div class="dim"></div>
+  <div class="status light"><span>09:41</span><span class="ic" aria-hidden="true"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4"/><rect x="5" y="5" width="3" height="7"/><rect x="10" y="2" width="3" height="10"/><rect x="15" y="0" width="3" height="12"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#fff"/><rect x="23.5" y="4" width="2" height="4" fill="#fff"/></svg></span></div>
+  <div class="brand"><svg width="40" height="30" aria-hidden="true" style="color:#F5A524"><use href="#truck"/></svg><span>Nakliye</span></div>
+  <p class="tagline">Yükün yolu, komisyoncusuz.</p>
+
+  <section class="sheet1">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="steps" role="img" aria-label="4 adımın 1.si"><i class="on"></i><i></i><i></i><i></i></div>
+    <p class="stepn">1. adım / 4</p>
+    <h1 class="t">Telefon numaran</h1>
+    <p class="desc">Bu numaraya tek kullanımlık bir kod göndereceğiz. Şifre yok; her girişte yeni kod gelir.</p>
+    <label class="l" for="tel">Cep telefonu</label>
+    <div class="field"><span class="pre" aria-hidden="true">+90</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="5XX XXX XX XX" aria-describedby="h1"></div>
+    <p class="help" id="h1">Başında 0 olmadan yaz, ör. 532 123 45 67.</p>
+    <div class="trust"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0efea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>Numaran, bir işte eşleşene kadar karşı tarafa gösterilmez.</span></div>
+    <button class="cta" type="button">Kodu gönder <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <p class="legal">Devam ederek <a href="#">Kullanım Koşulları</a>'nı ve <a href="#">KVKK Aydınlatma Metni</a>'ni kabul etmiş olursun.</p>
+  </section>
+</div>
+<figcaption>Ekran 1 — Giriş: telefon numarası</figcaption>
+</figure>
+
+<!-- ======== EKRAN 2 ======== -->
+<figure>
+<div class="phone" aria-label="Şoför yük arama sonuçları">
+  <svg class="map" viewBox="0 0 390 520" aria-hidden="true" style="height:520px">
+    <use href="#basemap"/>
+    <!-- yarıçap halkası -->
+    <circle cx="92" cy="322" r="64" fill="#2f7cf6" fill-opacity=".12" stroke="#2f7cf6" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <!-- seçili güzergah -->
+    <path d="M105 300C170 255 280 262 345 290" fill="none" stroke="#0b0b0b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M105 300C170 255 280 262 345 290" fill="none" stroke="#F5A524" stroke-width="5" stroke-linecap="round"/>
+    <rect x="337" y="282" width="16" height="16" rx="3" fill="#f0efea" stroke="#0b0b0b" stroke-width="2"/>
+    <!-- şoför -->
+    <circle cx="92" cy="322" r="11" fill="#f0efea"/><circle cx="92" cy="322" r="8" fill="#2f7cf6"/>
+    <!-- pinler -->
+    <g font-family="-apple-system,'Segoe UI',Roboto,sans-serif" font-weight="800" text-anchor="middle">
+      <!-- Tuzla (uymuyor) -->
+      <g transform="translate(120 196)"><rect x="-34" y="-34" width="68" height="26" rx="8" fill="#4b4c52"/><path d="M-6 -8h12l-6 8z" fill="#4b4c52"/><text y="-16.5" font-size="12" fill="#e6e5df">24.150 ₺</text><circle r="3.5" fill="#4b4c52"/></g>
+      <!-- Gebze -->
+      <g transform="translate(205 200)"><rect x="-34" y="-34" width="68" height="26" rx="8" fill="#f0efea"/><path d="M-6 -8h12l-6 8z" fill="#f0efea"/><text y="-16.5" font-size="12" fill="#0b0b0b">12.610 ₺</text><circle r="3.5" fill="#f0efea"/></g>
+      <!-- İnegöl -->
+      <g transform="translate(175 335)"><rect x="-34" y="-34" width="68" height="26" rx="8" fill="#f0efea"/><path d="M-6 -8h12l-6 8z" fill="#f0efea"/><text y="-16.5" font-size="12" fill="#0b0b0b">21.300 ₺</text><circle r="3.5" fill="#f0efea"/></g>
+      <!-- Nilüfer (seçili) -->
+      <g transform="translate(105 300)"><rect x="-42" y="-42" width="84" height="32" rx="10" fill="#F5A524" stroke="#0b0b0b" stroke-width="2.5"/><path d="M-7 -10h14l-7 10z" fill="#F5A524" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"/><rect x="-6" y="-12" width="12" height="4" fill="#F5A524"/><text y="-20.5" font-size="14.5" font-weight="900" fill="#0b0b0b">17.945 ₺</text><circle r="5" fill="#f0efea"/></g>
+    </g>
+  </svg>
+  <div class="status"><span>09:41</span><span class="ic" aria-hidden="true"><svg width="18" height="12" viewBox="0 0 18 12" fill="#f0efea"><rect x="0" y="8" width="3" height="4"/><rect x="5" y="5" width="3" height="7"/><rect x="10" y="2" width="3" height="10"/><rect x="15" y="0" width="3" height="12"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#f0efea"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#f0efea"/><rect x="23.5" y="4" width="2" height="4" fill="#f0efea"/></svg></span></div>
+
+  <div class="search" role="search">
+    <div class="r1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0efea" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Bursa, Nilüfer çevresi · 100 km · Yarın</span></div>
+    <div class="r2">
+      <button class="sw" type="button" role="switch" aria-checked="true"><span class="tr" aria-hidden="true"></span>Tercihlerime uygun</button>
+      <span class="count">4 ilan</span>
+    </div>
+  </div>
+  <button class="recenter" type="button" aria-label="Konumuma git"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f0efea" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+
+  <section class="sheet2" aria-label="İlan listesi">
+    <div class="head">
+      <div class="grab" aria-hidden="true"></div>
+      <div class="row"><h2>Sana yakın yükler</h2><small>Yakınlığa göre</small></div>
+    </div>
+    <div class="list">
+
+      <article class="card sel" tabindex="0" aria-label="Bursa Ankara, 17.945 lira, seçili">
+        <div class="top">
+          <div><div class="rt">Bursa → Ankara</div><div class="sub">Nilüfer → Sincan</div></div>
+          <div class="pr"><b>17.945 ₺</b><em>şoföre geçecek</em><span>47 ₺/km</span></div>
+        </div>
+        <div class="chips"><span class="chip near">12 km yakında</span><span class="chip">Yarın 08:00–12:00</span></div>
+        <div class="meta">382 km · Kuru gıda · 18 t · Tenteli</div>
+        <div class="emp"><b>Kuzey Lojistik Ltd. Şti.</b><span>★ 4,8 (23)</span></div>
+        <button class="btn2" type="button">Detay ve teklif <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </article>
+
+      <article class="card" tabindex="0" aria-label="Kocaeli Eskişehir, 12.610 lira">
+        <div class="top">
+          <div><div class="rt">Kocaeli → Eskişehir</div><div class="sub">Gebze → Tepebaşı</div></div>
+          <div class="pr"><b>12.610 ₺</b><em>şoföre geçecek</em><span>52 ₺/km</span></div>
+        </div>
+        <div class="chips"><span class="chip near">28 km yakında</span><span class="chip">Bugün 14:00–18:00</span></div>
+        <div class="meta">243 km · Paletli yük · 22 t · Tenteli</div>
+        <div class="emp"><b>Marmara Ambalaj A.Ş.</b><span>★ 4,6 (9)</span></div>
+      </article>
+
+      <article class="card" tabindex="0" aria-label="Bursa Konya, 21.300 lira">
+        <div class="top">
+          <div><div class="rt">Bursa → Konya</div><div class="sub">İnegöl → Selçuklu</div></div>
+          <div class="pr"><b>21.300 ₺</b><em>şoföre geçecek</em><span>45 ₺/km</span></div>
+        </div>
+        <div class="chips"><span class="chip near">41 km yakında</span><span class="chip">Cuma 07:00–11:00</span></div>
+        <div class="meta">473 km · Mobilya · 12 t · Kapalı kasa</div>
+        <div class="emp"><b>Anadolu Mobilya</b><span>Henüz puan yok</span></div>
+      </article>
+
+      <article class="card no" tabindex="0" aria-label="İstanbul İzmir, 24.150 lira, uymuyor">
+        <div class="top">
+          <div><div class="rt">İstanbul → İzmir</div><div class="sub">Tuzla → Kemalpaşa</div></div>
+          <div class="pr"><b>24.150 ₺</b><em>şoföre geçecek</em><span>42 ₺/km</span></div>
+        </div>
+        <div class="chips"><span class="chip">64 km yakında</span><span class="chip">Perşembe 06:00–10:00</span></div>
+        <div class="meta">575 km · Soğuk zincir · 20 t · Frigorifik</div>
+        <div class="emp"><b style="color:#b9b8b2">Ege Gıda</b></div>
+        <div class="why-no"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb3a3" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>Uymuyor: Frigorifik dorse gerekiyor (sende Tenteli)</span></div>
+      </article>
+
+    </div>
+  </section>
+
+  <nav class="bar" aria-label="Ana gezinme">
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Ana sayfa</a>
+    <a href="#" class="act" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Yük ara</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg>İşlerim</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 1112 0v6l2 2H4zM10 21h4"/></svg><i class="dot"></i>Bildirimler</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</a>
+  </nav>
+</div>
+<figcaption>Ekran 2 — Şoför: Yük ara sonuçları</figcaption>
+</figure>
+
+<!-- ======== EKRAN 3 ======== -->
+<figure>
+<div class="phone" aria-label="İlan detayı">
+  <svg class="map" viewBox="0 150 390 210" width="390" height="210" aria-hidden="true">
+    <use href="#basemap" width="390" height="520"/>
+    <path d="M345 290C300 330 160 335 105 300" fill="none" stroke="#7d7e84" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+    <path d="M345 290C340 235 270 205 205 200" fill="none" stroke="#7d7e84" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+    <path d="M105 300C170 255 280 262 345 290" fill="none" stroke="#0b0b0b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M105 300C170 255 280 262 345 290" fill="none" stroke="#F5A524" stroke-width="5" stroke-linecap="round"/>
+    <g font-family="-apple-system,'Segoe UI',Roboto,sans-serif" font-weight="900" font-size="14" text-anchor="middle" fill="#0b0b0b">
+      <circle cx="105" cy="300" r="13" fill="#f0efea" stroke="#0b0b0b" stroke-width="2.5"/><text x="105" y="305">A</text>
+      <circle cx="345" cy="290" r="13" fill="#f0efea" stroke="#0b0b0b" stroke-width="2.5"/><text x="345" y="295">B</text>
+    </g>
+  </svg>
+  <div class="status"><span>09:41</span><span class="ic" aria-hidden="true"><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#f0efea"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#f0efea"/><rect x="23.5" y="4" width="2" height="4" fill="#f0efea"/></svg></span></div>
+  <button class="back" type="button" aria-label="Geri"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f0efea" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+
+  <section class="sheetx s3" aria-label="İlan detayı">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="body">
+      <div><div class="big">Bursa → Ankara</div><div class="sub2">Nilüfer → Sincan · 382 km (karayolu)</div></div>
+
+      <div class="blk">
+        <div class="pt"><span class="pin" aria-hidden="true">A</span><div><b>Yükleme · Yarın 08:00–12:00</b><span>Nilüfer, Bursa</span></div></div>
+        <div class="pt"><span class="pin" aria-hidden="true">B</span><div><b>Teslim · Cuma 05:00–14:00</b><span>Sincan, Ankara</span></div></div>
+        <div class="lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0efea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/></svg><span>Açık adres ve işverenin telefonu işi aldıktan sonra açılır.</span></div>
+      </div>
+
+      <div class="blk money">
+        <h3>Para dökümü</h3>
+        <div class="r"><span>Navlun</span><span>18.500 ₺</span></div>
+        <div class="r"><span>Platform payı (%3)</span><span>−555 ₺</span></div>
+        <div class="r tot"><span>Sana geçecek</span><span>17.945 ₺</span></div>
+        <div class="km">47 ₺/km</div>
+        <div class="escrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f0efea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>Ödeme teslim onayına kadar emanette tutulur.</span></div>
+      </div>
+
+      <div class="blk">
+        <h3>Yük</h3>
+        <div class="chips" style="margin:0"><span class="chip">Kuru gıda</span><span class="chip">18 t</span><span class="chip">33 palet</span><span class="chip">Tenteli dorse</span></div>
+      </div>
+
+      <div class="blk">
+        <h3>Sana uygun</h3>
+        <ul class="ok">
+          <li><span class="c"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>Dorse uyuyor (Tenteli)</li>
+          <li><span class="c"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>Yük türü tercihlerinde</li>
+          <li><span class="c"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>18 t ≤ aracının 26 t kapasitesi</li>
+          <li><span class="c"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>382 km ≤ en fazla 1.000 km</li>
+          <li><span class="c"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>Bölge: Marmara → İç Anadolu</li>
+        </ul>
+      </div>
+
+      <div class="blk">
+        <h3>İşveren</h3>
+        <div class="emp2"><div><b>Kuzey Lojistik Ltd. Şti.</b><small>23 değerlendirme · 41 tamamlanan iş</small></div><span class="rate">★ 4,8</span></div>
+      </div>
+
+      <div class="blk">
+        <h3>Ankara'dan dönüşte 2 yük var</h3>
+        <div class="ret"><div><b>Ankara → Bursa</b><small>Cumartesi</small></div><span class="p">15.200 ₺</span></div>
+        <div class="ret"><div><b>Ankara → Kocaeli</b><small>Cumartesi</small></div><span class="p">16.800 ₺</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="fixed">
+    <button class="cta" type="button">İşi al</button>
+    <p class="note">Talebin işverene gider; 2 saat içinde yanıtlanır.</p>
+  </div>
+</div>
+<figcaption>Ekran 3 — Şoför: İlan detayı</figcaption>
+</figure>
+
+<!-- ======== EKRAN 4 ======== -->
+<figure>
+<div class="phone" aria-label="Aktif iş">
+  <svg class="map" viewBox="0 150 390 336" width="390" height="336" aria-hidden="true">
+    <use href="#basemap" width="390" height="520"/>
+    <path d="M105 300C127.75 284.25 156 274.9 185.9 270.6" fill="none" stroke="#74757b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M185.9 270.6C241.5 262.5 302.75 271.8 345 290" fill="none" stroke="#0b0b0b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M185.9 270.6C241.5 262.5 302.75 271.8 345 290" fill="none" stroke="#F5A524" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="105" cy="300" r="7" fill="#8a8b90" stroke="#0b0b0b" stroke-width="2.5"/>
+    <rect x="337" y="282" width="16" height="16" rx="3" fill="#f0efea" stroke="#0b0b0b" stroke-width="2"/>
+    <circle cx="185.9" cy="270.6" r="24" fill="#2f7cf6" fill-opacity=".18"/>
+    <circle cx="185.9" cy="270.6" r="15" fill="#f0efea"/>
+    <g transform="translate(185.9 270.6) rotate(-8)"><path d="M0 -10L8 8L0 4L-8 8Z" fill="#2f7cf6" transform="rotate(90)"/></g>
+  </svg>
+  <div class="status"><span>09:41</span><span class="ic" aria-hidden="true"><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#f0efea"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#f0efea"/><rect x="23.5" y="4" width="2" height="4" fill="#f0efea"/></svg></span></div>
+  <div class="eta"><b>Kalan 248 km</b><span>~3 sa 20 dk</span></div>
+
+  <section class="sheetx s4" aria-label="Aktif iş">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="body">
+      <div><div class="big">Bursa → Ankara</div><div class="sub2">Yolda · Kuzey Lojistik · 17.945 ₺</div></div>
+
+      <div class="blk">
+        <ol class="tl">
+          <li><span class="n"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><b>Eşleşti</b><small>Dün 16:20</small></li>
+          <li><span class="n"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><b>Yükleme noktasına vardın</b><small>08:15</small></li>
+          <li><span class="n"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><b>Yüklendi</b><small>09:02 · fotoğraflı</small></li>
+          <li class="now"><span class="n"></span><b>Yolda</b><small>09:10 · şu an</small></li>
+          <li class="todo"><span class="n"></span><b>Teslim</b></li>
+          <li class="todo"><span class="n"></span><b>Onay ve ödeme</b></li>
+        </ol>
+      </div>
+
+      <div class="blk addr">
+        <h3>Adresler</h3>
+        <div class="pt"><span class="pin" aria-hidden="true">A</span><div><b>Yükleme</b><span>Nilüfer OSB, Kayapa Cd. 12, Bursa</span></div></div>
+        <div class="pt"><span class="pin" aria-hidden="true">B</span><div><b>Teslim</b><span>Sincan 1. OSB, Ahi Evran Cd. 5, Ankara</span></div></div>
+      </div>
+
+      <div class="blk">
+        <h3>İşveren</h3>
+        <div class="contact"><span class="av" aria-hidden="true">EA</span><div><b>Elif Arslan</b><small>Kuzey Lojistik</small><div class="tel">+90 532 456 78 90</div></div></div>
+        <div class="two">
+          <button class="p" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b0b0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>Ara</button>
+          <button class="s" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f0efea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Mesaj</button>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="escrow" style="margin:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0efea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span><b style="font-size:16px">17.945 ₺ emanette</b><br>teslim onayında hesabına geçer</span></div>
+      </div>
+
+      <p class="offl">Bağlantı yoksa adım kaydedilir, bağlantı gelince gönderilir.</p>
+    </div>
+  </section>
+
+  <div class="fixed">
+    <button class="cta" type="button">Teslim ettim · fotoğraf çek</button>
+    <button class="cta2" type="button">Gecikme bildir</button>
+  </div>
+</div>
+<figcaption>Ekran 4 — Şoför: Aktif iş</figcaption>
+</figure>
+
+</main>
+</body>
+</html>

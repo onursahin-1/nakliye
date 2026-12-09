@@ -27,6 +27,8 @@ public sealed class MatchService(
     IUnitOfWork unitOfWork,
     IClock clock)
 {
+    private const string MatchedElsewhereMessage = "Bu ilan az önce başka bir şoförle eşleşti.";
+
     private JobViewFactory Views => new(users, companies, vehicles, listings, jobs);
 
     /// <summary>İlana gelen talepler, en eskisi önce. Süresi geçenler burada düşürülür.</summary>
@@ -40,12 +42,13 @@ public sealed class MatchService(
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        var drivers = (await users.ListByIdsAsync(list.Select(request => request.DriverId).ToList(), cancellationToken))
-            .ToDictionary(user => user.Id);
+        var driverIds = list.Select(request => request.DriverId).Distinct().ToList();
+        var drivers = (await users.ListByIdsAsync(driverIds, cancellationToken)).ToDictionary(user => user.Id);
+        var trucks = (await vehicles.ListForDriversAsync(driverIds, cancellationToken)).ToDictionary(vehicle => vehicle.DriverId);
         var views = new List<ListingRequestView>(list.Count);
         foreach (var request in list)
         {
-            var vehicle = await vehicles.FindForDriverAsync(request.DriverId, cancellationToken);
+            var vehicle = trucks.GetValueOrDefault(request.DriverId);
             var name = drivers.TryGetValue(request.DriverId, out var driver) ? driver.FullName : null;
             views.Add(new ListingRequestView(
                 request.Id,
@@ -79,16 +82,23 @@ public sealed class MatchService(
             throw new AppException(AppErrorCode.Conflict, "Bu bir teklif; şoförün kabul etmesi bekleniyor.");
         }
 
-        await EnsureDriverCanTakeAsync(request.DriverId, listing, cancellationToken);
         return await CompleteMatchAsync(listing, request, shipperId, now, cancellationToken);
     }
 
     /// <summary>
     /// UC-10 adım 6: şoför teklifi kabul eder; akış UC-04'ün 5. adımından devam eder (iş, emanet, iletişim).
     /// 4a: aynı ilan için ilk kabul eden eşleşir; diğer teklifler geri çekilir.
+    /// Kabul sunucuda tamamlanıp yanıt bağlantı koptuğu için telefona ulaşmazsa şoför yeniden basar; aynı şoförün zaten
+    /// kabul ettiği teklif için ikinci kabul yeni iş açmaz, para hareket ettirmez ve aynı işi döndürür (H28).
     /// </summary>
     public async Task<JobView> AcceptOfferAsync(Guid driverId, Guid requestId, CancellationToken cancellationToken)
     {
+        var alreadyAccepted = await AcceptedOfferJobAsync(driverId, requestId, cancellationToken);
+        if (alreadyAccepted is not null)
+        {
+            return await Views.BuildAsync(alreadyAccepted, cancellationToken);
+        }
+
         var now = clock.UtcNow;
         var (request, listing) = await OfferOfAsync(driverId, requestId, now, cancellationToken);
         if (listing.Status != ListingStatus.Published)
@@ -96,8 +106,23 @@ public sealed class MatchService(
             throw new AppException(AppErrorCode.Conflict, "Bu ilan artık eşleşmeye açık değil.");
         }
 
-        await EnsureDriverCanTakeAsync(driverId, listing, cancellationToken);
         return await CompleteMatchAsync(listing, request, driverId, now, cancellationToken);
+    }
+
+    /// <summary>Şoförün daha önce kabul ettiği teklifin işi; teklif kabul edilmemişse ya da başkasınınsa null.</summary>
+    private async Task<Job?> AcceptedOfferJobAsync(Guid driverId, Guid requestId, CancellationToken cancellationToken)
+    {
+        var request = await requests.FindAsync(requestId, cancellationToken);
+        if (request is null
+            || request.DriverId != driverId
+            || request.Direction != JobRequestDirection.ShipperOffer
+            || request.Status != JobRequestStatus.Accepted)
+        {
+            return null;
+        }
+
+        var driverJobs = await jobs.ListForUserAsync(driverId, cancellationToken);
+        return driverJobs.FirstOrDefault(job => job.ListingId == request.ListingId && job.DriverId == driverId);
     }
 
     /// <summary>UC-10 6a: şoför teklifi reddeder; işveren ilan detayındaki listede görür.</summary>
@@ -109,15 +134,34 @@ public sealed class MatchService(
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Tek veritabanı işleminde: şoför kilitlenir (aynı şoförü aynı anda eşleştiren ikinci istek bekler, sonra ilkinin
+    /// işini görüp düşer), iş kaydedilir (aynı ilana ikinci eşleşmeyi tekil indeks reddeder) ve ancak bundan sonra
+    /// navlun emanete alınır. Böylece çakışan istek para hareket ettirmeden düşer.
+    /// </summary>
     private async Task<JobView> CompleteMatchAsync(Listing listing, JobRequest request, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var job = Match(listing, request, actorId, now);
-        await CloseOtherRequestsAsync(listing, request, cancellationToken);
-        notifier.Matched(job, listing, actorId);
+        Job? job = null;
+        await unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                await jobs.LockDriverAsync(request.DriverId, token);
+                await EnsureDriverCanTakeAsync(request.DriverId, listing, token);
+                job = Match(listing, request, actorId, now);
+                await CloseOtherRequestsAsync(listing, request, token);
+                notifier.Matched(job, listing, actorId);
+                await SaveMatchAsync(token);
+                await HoldFreightAsync(job, now, token);
+            },
+            cancellationToken);
+        return await Views.BuildAsync(job!, cancellationToken);
+    }
+
+    private async Task HoldFreightAsync(Job job, DateTimeOffset now, CancellationToken cancellationToken)
+    {
         var hold = await payments.HoldAsync(job.Id, job.Freight, cancellationToken);
         jobs.AddPayment(Payment.Record(job.Id, PaymentType.Hold, job.Freight, hold, now));
         await SaveOrRefundAsync(hold, job.Freight, cancellationToken);
-        return await Views.BuildAsync(job, cancellationToken);
     }
 
     /// <summary>Şoföre gelmiş, bekleyen teklif. Başkasının teklifi 404 (R2); süresi geçmiş teklif düşürülür (6a).</summary>
@@ -280,7 +324,20 @@ public sealed class MatchService(
         }
     }
 
-    /// <summary>Aynı anda gelen ikinci onay veritabanında reddedilir; o durumda emanete alınan tutar geri verilir (5a).</summary>
+    /// <summary>Aynı anda gelen ikinci onay veritabanında reddedilir (5a); bu adımda henüz para hareket etmemiştir.</summary>
+    private async Task SaveMatchAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (AppException error) when (error.Code == AppErrorCode.Conflict)
+        {
+            throw new AppException(AppErrorCode.Conflict, MatchedElsewhereMessage, innerException: error);
+        }
+    }
+
+    /// <summary>Emanet kaydı yazılamazsa işlem geri alınır; emanete alınan tutar da geri verilir.</summary>
     private async Task SaveOrRefundAsync(string hold, decimal amount, CancellationToken cancellationToken)
     {
         try
@@ -290,7 +347,7 @@ public sealed class MatchService(
         catch (AppException error) when (error.Code == AppErrorCode.Conflict)
         {
             await payments.RefundAsync(hold, amount, cancellationToken);
-            throw new AppException(AppErrorCode.Conflict, "Bu ilan az önce başka bir şoförle eşleşti.", innerException: error);
+            throw new AppException(AppErrorCode.Conflict, MatchedElsewhereMessage, innerException: error);
         }
     }
 }

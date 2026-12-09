@@ -14,6 +14,9 @@ internal sealed class FakeVehicleRepository : IVehicleRepository
     public Task<Vehicle?> FindForDriverAsync(Guid driverId, CancellationToken cancellationToken) =>
         Task.FromResult(Items.SingleOrDefault(v => v.DriverId == driverId));
 
+    public Task<IReadOnlyList<Vehicle>> ListForDriversAsync(IReadOnlyCollection<Guid> driverIds, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Vehicle>>(Items.Where(v => driverIds.Contains(v.DriverId)).ToList());
+
     /// <summary>Hesap durumu serviste ayrıca denetlenir; burada yalnızca dorse süzülür.</summary>
     public Task<IReadOnlyList<Guid>> ListActiveDriverIdsWithTrailerAsync(TrailerType trailer, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Guid>>(Items.Where(v => v.TrailerType == trailer).Select(v => v.DriverId).ToList());

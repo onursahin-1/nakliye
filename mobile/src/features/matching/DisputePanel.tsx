@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { dateTime } from '@/features/listings/format';
 import { PickError, pickPhoto, takePhoto } from '@/features/onboarding/filePicker';
 import type { PickedFile } from '@/features/onboarding/api';
@@ -105,5 +106,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, fontWeight: '700', color: colors.text },
   text: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
   muted: { fontSize: 13, color: colors.textMuted },
-  result: { marginTop: 4, fontSize: 14, fontWeight: '700', color: colors.accent },
+  result: { marginTop: 4, fontSize: 14, fontWeight: '700', color: colors.link },
 });

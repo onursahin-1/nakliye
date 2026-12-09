@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { ListingRequests } from '@/features/matching/ListingRequests';
 import { ADR, trailerLabel } from '@/features/preferences/texts';
@@ -143,8 +144,8 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: 'rgba(108,182,240,0.3)',
-    backgroundColor: 'rgba(108,182,240,0.10)',
+    borderColor: 'rgba(47,111,176,0.3)',
+    backgroundColor: colors.shipperSoft,
   },
   bannerTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   bannerText: { fontSize: 13, color: colors.textSecondary },

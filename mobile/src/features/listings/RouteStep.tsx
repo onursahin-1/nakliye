@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text, TextInput } from '@/ui/Text';
 import { ChevronRightIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
 
@@ -199,8 +200,8 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(108,182,240,0.3)',
-    backgroundColor: 'rgba(108,182,240,0.10)',
+    borderColor: 'rgba(47,111,176,0.3)',
+    backgroundColor: colors.shipperSoft,
     fontSize: 13,
     color: colors.textSecondary,
   },
