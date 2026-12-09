@@ -8,6 +8,7 @@ import { AlertIcon, CheckIcon, ClockIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
 
 import type { DocumentStatus, OnboardingView } from './api';
+import { FileLinks, historyText } from './DocumentCard';
 import { DOCUMENT_TEXTS, STATUS_TEXTS } from './documentTexts';
 import { useOnboarding } from './useOnboarding';
 
@@ -106,6 +107,8 @@ function StatusView({ view, stage, refreshing, onRefresh }: StatusProps) {
             {slot.current!.status === 'rejected' && slot.current!.rejectionReason ? (
               <Text style={styles.reason}>Gerekçe: {slot.current!.rejectionReason}</Text>
             ) : null}
+            <Text style={styles.history}>{historyText(slot)}</Text>
+            <FileLinks slot={slot} />
           </View>
         ))}
       </View>
@@ -135,5 +138,6 @@ const styles = StyleSheet.create({
   itemRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   itemTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
   reason: { fontSize: 13, lineHeight: 18, color: colors.dangerText },
+  history: { fontSize: 13, color: colors.textMuted },
   spacer: { flex: 1, minHeight: 20 },
 });

@@ -1,5 +1,5 @@
 /** Test yardımcısı: fetch'i "METOT yol" anahtarına göre sahte yanıtlarla değiştirir. */
-export type FakeResponse = { status: number; body?: unknown };
+export type FakeResponse = { status: number; body?: unknown; headers?: Record<string, string> };
 
 type Handler = FakeResponse | ((body: unknown) => FakeResponse);
 
@@ -33,6 +33,9 @@ export function mockApi(routes: Record<string, Queue>) {
       status: response.status,
       statusText: '',
       text: () => Promise.resolve(toText(response.body)),
+      // İkili yanıt (belge dosyası) için: gövde metni bayt olarak döner, başlıklar küçük harfle aranır.
+      arrayBuffer: () => Promise.resolve(new TextEncoder().encode(toText(response.body)).buffer),
+      headers: { get: (name: string) => response.headers?.[name.toLowerCase()] ?? null },
     });
   });
 

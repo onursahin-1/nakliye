@@ -19,13 +19,21 @@ public sealed record DocumentInfo(
     DateOnly? ValidUntil,
     int FileCount,
     DateTimeOffset UploadedAt,
-    string? RejectionReason)
+    string? RejectionReason,
+    DateTimeOffset? ReviewedAt)
 {
     public static DocumentInfo From(Document document)
     {
         ArgumentNullException.ThrowIfNull(document);
         return new DocumentInfo(
-            document.Id, document.Type, document.Status, document.ValidUntil, document.Files.Count, document.UploadedAt, document.RejectionReason);
+            document.Id,
+            document.Type,
+            document.Status,
+            document.ValidUntil,
+            document.Files.Count,
+            document.UploadedAt,
+            document.RejectionReason,
+            document.ReviewedAt);
     }
 }
 

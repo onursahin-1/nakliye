@@ -130,14 +130,17 @@ describe('AccountScreen', () => {
     await waitFor(() => expect(useAuthStore.getState().status).toBe('signedOut'));
   });
 
-  it('offers preferences to drivers and the documents page to active accounts', () => {
-    const labels = (user: typeof sampleUser | Record<string, unknown>) =>
-      accountLinks({ ...sampleUser, ...user } as typeof sampleUser).map((link) => link.label);
+  it('offers preferences to drivers and the documents page in every account stage', () => {
+    const links = (user: typeof sampleUser | Record<string, unknown>) =>
+      accountLinks({ ...sampleUser, ...user } as typeof sampleUser).map((link) => `${link.label} ${link.href}`);
 
-    expect(labels({})).toEqual(['Yük tercihlerim']);
-    expect(labels({ status: 'active' })).toEqual(['Yük tercihlerim', 'Belgelerim']);
-    expect(labels({ role: 'shipper', status: 'active' })).toEqual(['Belgelerim']);
-    expect(labels({ status: 'suspended' })).toEqual([]);
+    expect(links({})).toEqual(['Yük tercihlerim /tercihler', 'Belgelerim /belgeler']);
+    expect(links({ submittedAt: '2026-10-25T10:00:00Z' })).toEqual(['Yük tercihlerim /tercihler', 'Belgelerim /basvuru']);
+    expect(links({ status: 'rejected' })).toEqual(['Yük tercihlerim /tercihler', 'Belgelerim /basvuru']);
+    expect(links({ status: 'active' })).toEqual(['Yük tercihlerim /tercihler', 'Belgelerim /belgelerim']);
+    expect(links({ role: 'shipper', status: 'active' })).toEqual(['Belgelerim /belgelerim']);
+    expect(links({ status: 'suspended' })).toEqual([]);
+    expect(links({ role: 'admin', status: 'active' })).toEqual([]);
   });
 });
 

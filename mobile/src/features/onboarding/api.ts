@@ -1,6 +1,6 @@
 import { File } from 'expo-file-system';
 
-import { apiRequest } from '@/api/client';
+import { apiGetFile, apiRequest } from '@/api/client';
 import type { UserInfo } from '@/features/auth/api';
 import { withAccessToken } from '@/stores/authStore';
 
@@ -17,6 +17,8 @@ export type DocumentInfo = {
   validUntil: string | null;
   fileCount: number;
   uploadedAt: string;
+  /** Yöneticinin onay ya da ret zamanı; incelemedeki belgede null. Eski sunucu göndermeyebilir. */
+  reviewedAt?: string | null;
   rejectionReason: string | null;
 };
 
@@ -80,4 +82,8 @@ export const onboardingApi = {
     ),
 
   submit: () => withAccessToken((token) => apiRequest<OnboardingView>('/me/submit', { method: 'POST', token })),
+
+  /** Kullanıcının kendi belgesinin bir dosyası (index 0: ön yüz / ilk sayfa). */
+  readFile: (documentId: string, index: number) =>
+    withAccessToken((token) => apiGetFile(`/me/documents/${documentId}/files/${index}`, token)),
 };

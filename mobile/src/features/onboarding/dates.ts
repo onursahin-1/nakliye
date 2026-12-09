@@ -26,6 +26,12 @@ export function fromIsoDate(iso: string): string {
   return `${dd}.${mm}.${yyyy}`;
 }
 
+/** "2026-10-25T10:00:00Z" → "25.10.2026" (cihazın yerel günü) */
+export function formatDay(isoDateTime: string): string {
+  const date = new Date(isoDateTime);
+  return `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`;
+}
+
 /** Bugün veya sonrası mı? (yerel gün) */
 export function isNotPast(iso: string, today: Date = new Date()): boolean {
   const local = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;

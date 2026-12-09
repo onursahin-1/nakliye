@@ -7,7 +7,8 @@ import { CameraIcon, CheckIcon, CloseIcon, FileIcon, FolderIcon } from '@/ui/ico
 import { colors, radius } from '@/ui/theme';
 
 import type { DocumentSlot, PickedFile } from './api';
-import { fromIsoDate, isNotPast, maskDate } from './dates';
+import { formatDay, fromIsoDate, isNotPast, maskDate } from './dates';
+import { openDocumentFile } from './documentFile';
 import { DOCUMENT_TEXTS } from './documentTexts';
 import { draftActions, evaluateDraft, type Draft, type DraftState, type DraftUpdate } from './draftModel';
 import { PickError, pickFile, pickPhoto, takePhoto } from './filePicker';
@@ -37,7 +38,7 @@ export function DocumentCard({ slot, draft, onDraftChange, canEdit, uploadError,
 
   return (
     <View testID={`document-${slot.type}`} style={[styles.card, borderFor(uploaded && !editing && !isExpired(slot), state.ready && editing)]}>
-      <CardHeader slot={slot} draftReady={editing && state.ready} />
+      <CardHeader slot={slot} draftReady={editing && state.ready} canEdit={canEdit} />
       <RejectionReason slot={slot} />
       <CardBody slot={slot} draft={draft} state={state} editing={editing} canEdit={canEdit} onChange={onDraftChange} />
       {uploadError ? <ErrorNote>{uploadError}</ErrorNote> : null}
@@ -79,7 +80,11 @@ function borderFor(done: boolean, ready: boolean) {
   return ready ? styles.cardReady : null;
 }
 
-function tagFor(slot: DocumentSlot, draftReady: boolean) {
+/**
+ * Kartın durum etiketi. Bekleyen belge iki anlama gelir: başvuru düzenlenirken "Yüklendi" (henüz gönderilmedi),
+ * düzenlenemiyorsa yöneticinin önünde: "İnceleniyor". Onaylıdan ayrılsın diye yeşil değil mavi gösterilir.
+ */
+export function tagFor(slot: DocumentSlot, draftReady: boolean, canEdit: boolean) {
   if (draftReady) return { label: 'Hazır', color: colors.info, background: colors.shipperSoft };
   switch (slot.current?.status) {
     case 'approved':
@@ -89,7 +94,9 @@ function tagFor(slot: DocumentSlot, draftReady: boolean) {
     case 'rejected':
       return { label: 'Reddedildi', color: colors.dangerText, background: colors.dangerSoft };
     case 'pending':
-      return { label: 'Yüklendi', color: colors.success, background: colors.successSoft };
+      return canEdit
+        ? { label: 'Yüklendi', color: colors.link, background: colors.accentSoft }
+        : { label: 'İnceleniyor', color: colors.link, background: colors.accentSoft };
     default:
       return slot.required
         ? { label: 'Zorunlu', color: colors.link, background: colors.accentSoft }
@@ -102,7 +109,7 @@ function isExpired(slot: DocumentSlot): boolean {
   return validUntil != null && !isNotPast(validUntil);
 }
 
-function CardHeader({ slot, draftReady }: { slot: DocumentSlot; draftReady: boolean }) {
+function CardHeader({ slot, draftReady, canEdit }: { slot: DocumentSlot; draftReady: boolean; canEdit: boolean }) {
   const texts = DOCUMENT_TEXTS[slot.type];
   const done = slot.current !== null && slot.current.status !== 'rejected' && !isExpired(slot);
   return (
@@ -114,14 +121,31 @@ function CardHeader({ slot, draftReady }: { slot: DocumentSlot; draftReady: bool
         <Text style={styles.title}>{texts.title}</Text>
         <Text style={styles.subtitle}>{texts.subtitle}</Text>
       </View>
-      <Pill {...tagFor(slot, draftReady)} />
+      <Pill {...tagFor(slot, draftReady, canEdit)} />
     </View>
   );
 }
 
+/** Reddedilen belgenin gerekçesi ve yeniden yüklemeden önce neyin reddedildiğini görmek için dosyaları. */
 function RejectionReason({ slot }: { slot: DocumentSlot }) {
-  const reason = slot.current?.status === 'rejected' ? slot.current.rejectionReason : null;
-  return reason ? <Text style={styles.reason}>Gerekçe: {reason}</Text> : null;
+  if (slot.current?.status !== 'rejected') return null;
+  const reason = slot.current.rejectionReason;
+  return (
+    <View style={styles.rejected}>
+      {reason ? <Text style={styles.reason}>Gerekçe: {reason}</Text> : null}
+      <FileLinks slot={slot} />
+    </View>
+  );
+}
+
+/** "Yüklendi 25.10.2026 · Onaylandı 27.10.2026" */
+export function historyText(slot: DocumentSlot): string {
+  const current = slot.current!;
+  const parts = [`Yüklendi ${formatDay(current.uploadedAt)}`];
+  if (current.reviewedAt && current.status !== 'pending') {
+    parts.push(`${current.status === 'approved' ? 'Onaylandı' : 'Reddedildi'} ${formatDay(current.reviewedAt)}`);
+  }
+  return parts.join(' · ');
 }
 
 function UploadedSummary({ slot, canChange, onChange }: { slot: DocumentSlot; canChange: boolean; onChange: () => void }) {
@@ -129,18 +153,73 @@ function UploadedSummary({ slot, canChange, onChange }: { slot: DocumentSlot; ca
   const validity = current.validUntil ? fromIsoDate(current.validUntil) : 'Süresiz';
   return (
     <View style={styles.summary}>
-      <View style={styles.summaryText}>
-        <Text style={styles.summaryTitle}>{current.fileCount === 1 ? '1 dosya' : `${current.fileCount} dosya`}</Text>
-        {slot.asksValidity ? <Text style={styles.summaryMeta}>Geçerlilik: {validity}</Text> : null}
+      <View style={styles.summaryRow}>
+        <View style={styles.summaryText}>
+          <Text style={styles.summaryTitle}>{current.fileCount === 1 ? '1 dosya' : `${current.fileCount} dosya`}</Text>
+          {slot.asksValidity ? <Text style={styles.summaryMeta}>Geçerlilik: {validity}</Text> : null}
+          <Text style={styles.summaryMeta}>{historyText(slot)}</Text>
+        </View>
+        {canChange ? (
+          <Pressable accessibilityRole="button" onPress={onChange} style={styles.change} hitSlop={6}>
+            <Text style={styles.changeText}>Değiştir</Text>
+          </Pressable>
+        ) : null}
       </View>
-      {canChange ? (
-        <Pressable accessibilityRole="button" onPress={onChange} style={styles.change} hitSlop={6}>
-          <Text style={styles.changeText}>Değiştir</Text>
-        </Pressable>
-      ) : null}
+      <FileLinks slot={slot} />
     </View>
   );
 }
+
+/**
+ * Yüklenmiş belgenin dosyalarını açan bağlantılar: tek dosyada "Belgeyi aç", iki dosyada "Ön yüz" / "Arka yüz".
+ * Dosya açılırken bağlantı "Açılıyor…" olur; hata kartın içinde gösterilir.
+ */
+export function FileLinks({ slot }: { slot: DocumentSlot }) {
+  const [opening, setOpening] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const current = slot.current;
+  if (!current || current.fileCount === 0) return null;
+
+  const texts = DOCUMENT_TEXTS[slot.type];
+  const indexes = Array.from({ length: current.fileCount }, (_, index) => index);
+  const open = async (index: number) => {
+    setError(null);
+    setOpening(index);
+    try {
+      await openDocumentFile(current.id, index);
+    } catch (failure) {
+      setError(failure instanceof Error && failure.message ? failure.message : 'Belge açılamadı. Tekrar dene.');
+    } finally {
+      setOpening(null);
+    }
+  };
+
+  return (
+    <View style={styles.files}>
+      <View style={styles.fileRow}>
+        <Text style={styles.filesLabel}>Görüntüle:</Text>
+        {indexes.map((index) => {
+          const label = current.fileCount === 1 ? 'Belgeyi aç' : texts.fileLabels[index];
+          return (
+            <Pressable
+              key={index}
+              accessibilityRole="button"
+              accessibilityLabel={`${texts.title}: ${current.fileCount === 1 ? 'belgeyi aç' : `${label.toLocaleLowerCase('tr-TR')} aç`}`}
+              accessibilityState={{ busy: opening === index, disabled: opening !== null }}
+              disabled={opening !== null}
+              onPress={() => void open(index)}
+              hitSlop={12}
+              style={styles.fileLink}>
+              <Text style={styles.link}>{opening === index ? 'Açılıyor…' : label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {error ? <ErrorNote>{error}</ErrorNote> : null}
+    </View>
+  );
+}
+
 
 type EditorProps = { slot: DocumentSlot; draft: Draft; state: DraftState; onChange: (update: DraftUpdate) => void };
 
@@ -334,17 +413,20 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '600', color: colors.text },
   subtitle: { fontSize: 13, color: colors.textMuted },
   reason: { fontSize: 13, lineHeight: 18, color: colors.dangerText },
+  rejected: { gap: 4 },
   summary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    gap: 6,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: radius.md,
     backgroundColor: colors.surfaceRaised,
   },
-  summaryText: { gap: 1 },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  summaryText: { flex: 1, gap: 1 },
+  files: { gap: 6 },
+  fileRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4 },
+  filesLabel: { fontSize: 13, color: colors.textSecondary },
+  fileLink: { minHeight: 32, justifyContent: 'center' },
   summaryTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
   summaryMeta: { fontSize: 13, color: colors.textSecondary },
   change: { height: 44, justifyContent: 'center', paddingHorizontal: 4 },
