@@ -158,7 +158,10 @@ public sealed class OnboardingServiceTests
 
         var view = await ctx.Service.GetAsync(ctx.User.Id, None);
         Assert.Equal(["src"], view.Missing);
-        Assert.Equal("Fotoğraf bulanık", view.Documents.Single(d => d.Type == DocumentType.Src).Current!.RejectionReason);
+        var rejected = view.Documents.Single(d => d.Type == DocumentType.Src).Current!;
+        Assert.Equal("Fotoğraf bulanık", rejected.RejectionReason);
+        Assert.Equal(TestData.Now, rejected.ReviewedAt);
+        Assert.Null(view.Documents.Single(d => d.Type == DocumentType.DriverLicense).Current!.ReviewedAt);
 
         await ctx.UploadAsync(DocumentType.Src);
         var resubmitted = await ctx.Service.SubmitAsync(ctx.User.Id, None);

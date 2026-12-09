@@ -113,6 +113,16 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
+/** İkili dosya (belge, fotoğraf). Başarısız yanıtta ApiError fırlatır; içerik türü yanıt başlığından alınır. */
+export async function apiGetFile(path: string, token: string): Promise<{ bytes: ArrayBuffer; contentType: string }> {
+  const response = await send(path, { token });
+  if (!response.ok) {
+    throw toApiError(response.status, await response.text());
+  }
+  const contentType = response.headers?.get('content-type')?.split(';')[0].trim() || 'application/octet-stream';
+  return { bytes: await response.arrayBuffer(), contentType };
+}
+
 export async function apiGetText(path: string, signal?: AbortSignal): Promise<string> {
   const response = await fetch(`${API_URL}${path}`, { signal });
   const body = await response.text();

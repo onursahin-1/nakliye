@@ -81,7 +81,7 @@ describe('MyDocumentsScreen (UC-01 4a)', () => {
 
     expect(await screen.findByTestId('upload-sent')).toBeTruthy();
     expect(screen.getByText('ADR belgesi onaya gönderildi. Sonucu bu ekranda görürsün.')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('Yüklendi')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('İnceleniyor')).toBeTruthy());
     const paths = fetchMock.mock.calls.map(([url, init]) => `${(init as { method?: string })?.method ?? 'GET'} ${new URL(url as string).pathname}`);
     expect(paths).toContain('POST /me/documents/adr');
     expect(paths).not.toContain('POST /me/submit');

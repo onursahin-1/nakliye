@@ -15,17 +15,33 @@ import { colors, radius, shadow } from '@/ui/theme';
 import { initials } from './homeModel';
 import { ROLE_LABELS, STAGE_TEXT, stageOf } from './HomeScreen';
 
-type LinkHref = '/tercihler' | '/belgelerim';
+type LinkHref = '/tercihler' | '/belgelerim' | '/basvuru' | '/belgeler';
 
-/** Şoför onay beklerken de tercihlerini kaydedebilir (UC-01); belge yenileme yalnızca aktif hesapta (UC-01 4a). */
+/** Hesabın durumuna göre belgelerin görüldüğü ekran. Askıdaki hesapta belge ekranı yok. */
+function documentsLink(user: UserInfo): { label: string; hint: string; href: LinkHref } | null {
+  if (user.role === 'admin') return null;
+  switch (stageOf(user)) {
+    case 'active':
+      // UC-01 4a: aktif hesap belgelerini görür; eksik, reddedilmiş ya da süresi dolanı yeniden yükler.
+      return { label: 'Belgelerim', hint: 'Onay durumlarını gör, süresi dolanı yenile', href: '/belgelerim' };
+    case 'review':
+    case 'rejected':
+      return { label: 'Belgelerim', hint: 'Başvurundaki belgeler ve onay durumları', href: '/basvuru' };
+    case 'notSubmitted':
+      return { label: 'Belgelerim', hint: 'Belgelerini tamamla ve onaya gönder', href: '/belgeler' };
+    default:
+      return null;
+  }
+}
+
+/** Şoför onay beklerken de tercihlerini kaydedebilir (UC-01); belgeler hesabın her aşamasında görülebilir. */
 export function accountLinks(user: UserInfo): { label: string; hint: string; href: LinkHref }[] {
   const links: { label: string; hint: string; href: LinkHref }[] = [];
   if (user.role === 'driver' && user.status !== 'suspended') {
     links.push({ label: 'Yük tercihlerim', hint: 'Aracın, yük türleri, mesafe ve bölgeler', href: '/tercihler' });
   }
-  if (user.status === 'active') {
-    links.push({ label: 'Belgelerim', hint: 'Eksik ya da süresi dolan belgeni yükle', href: '/belgelerim' });
-  }
+  const documents = documentsLink(user);
+  if (documents) links.push(documents);
   return links;
 }
 
