@@ -1,4 +1,4 @@
-import { PING_MS, RETRY_DELAYS_MS, connectRealtime, type SocketLike } from '../connection';
+import { PING_MS, RETRY_DELAYS_MS, SERVER_TIMEOUT_MS, connectRealtime, type SocketLike } from '../connection';
 import { HANDSHAKE, PING } from '../protocol';
 
 const RS = '\u001e';
@@ -10,6 +10,8 @@ class FakeSocket implements SocketLike {
   onerror: (() => void) | null = null;
   sent: string[] = [];
   closed = false;
+  /** Ağ değişince ölen soket gibi: close() çağrılsa da kapanma olayı gelmez. */
+  dead = false;
 
   constructor(readonly url: string) {}
 
@@ -20,7 +22,7 @@ class FakeSocket implements SocketLike {
   close() {
     if (this.closed) return;
     this.closed = true;
-    this.onclose?.();
+    if (!this.dead) this.onclose?.();
   }
 
   receive(...messages: object[]) {
@@ -137,5 +139,45 @@ describe('connectRealtime', () => {
     expect(sockets[0].closed).toBe(true);
     expect(sockets[0].sent).toEqual([]);
     expect(onConnectedChange).toHaveBeenLastCalledWith(false);
+  });
+  it('drops a silent connection (e.g. Wi-Fi to mobile data) and reconnects without waiting for a close event', () => {
+    const { sockets, onConnectedChange } = setup();
+    const first = sockets[0];
+    first.onopen?.();
+    first.receive({});
+    first.dead = true;
+
+    jest.advanceTimersByTime(SERVER_TIMEOUT_MS);
+
+    expect(first.closed).toBe(true);
+    expect(onConnectedChange).toHaveBeenLastCalledWith(false);
+    jest.advanceTimersByTime(RETRY_DELAYS_MS[0]);
+    expect(sockets).toHaveLength(2);
+  });
+
+  it('keeps the connection while the server keeps pinging', () => {
+    const { sockets, stop } = setup();
+    const socket = sockets[0];
+    socket.onopen?.();
+    socket.receive({});
+
+    for (let i = 0; i < 4; i += 1) {
+      jest.advanceTimersByTime(SERVER_TIMEOUT_MS - 1_000);
+      socket.receive({ type: 6 });
+    }
+
+    expect(socket.closed).toBe(false);
+    expect(sockets).toHaveLength(1);
+    stop();
+  });
+
+  it('gives up on a connection attempt that never answers', () => {
+    const { sockets } = setup();
+    sockets[0].dead = true;
+
+    jest.advanceTimersByTime(SERVER_TIMEOUT_MS + RETRY_DELAYS_MS[0]);
+
+    expect(sockets[0].closed).toBe(true);
+    expect(sockets).toHaveLength(2);
   });
 });

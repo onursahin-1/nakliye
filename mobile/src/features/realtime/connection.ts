@@ -25,6 +25,12 @@ export const RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
 /** Sunucu 30 sn içinde istemciden ileti görmezse bağlantıyı düşürür; bu aralıkla ping gider. */
 export const PING_MS = 15_000;
 
+/**
+ * Sunucu her 15 sn'de bir ping gönderir. Bu süre boyunca hiç ileti gelmezse bağlantı ölü sayılır (ör. Wi-Fi'dan
+ * mobil veriye geçişte eski soket kapanma olayı bile vermeden susar) ve yeniden bağlanılır.
+ */
+export const SERVER_TIMEOUT_MS = 30_000;
+
 const defaultSocket = (url: string) => new WebSocket(url) as unknown as SocketLike;
 
 /**
@@ -38,10 +44,13 @@ export function connectRealtime(options: RealtimeOptions): () => void {
   let attempt = 0;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let pingTimer: ReturnType<typeof setInterval> | null = null;
+  let silenceTimer: ReturnType<typeof setTimeout> | null = null;
 
-  const clearPing = () => {
+  const clearTimers = () => {
     if (pingTimer) clearInterval(pingTimer);
     pingTimer = null;
+    if (silenceTimer) clearTimeout(silenceTimer);
+    silenceTimer = null;
   };
 
   const scheduleRetry = () => {
@@ -55,7 +64,7 @@ export function connectRealtime(options: RealtimeOptions): () => void {
   };
 
   const dropped = () => {
-    clearPing();
+    clearTimers();
     socket = null;
     options.onConnectedChange(false);
     scheduleRetry();
@@ -77,10 +86,22 @@ export function connectRealtime(options: RealtimeOptions): () => void {
       closing = true;
       current.close();
     };
+    // Sunucudan uzun süre ses gelmezse soketin kapanma olayını beklemeden bırakıp yeniden bağlanılır.
+    const watchSilence = () => {
+      if (silenceTimer) clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => {
+        silenceTimer = null;
+        if (socket !== current) return;
+        closeOnce();
+        dropped();
+      }, SERVER_TIMEOUT_MS);
+    };
     socket = current;
+    watchSilence();
     current.onopen = () => current.send(HANDSHAKE);
     current.onmessage = (event) => {
       if (typeof event.data !== 'string') return;
+      watchSilence();
       const frame = parseFrame(event.data, awaitingHandshake);
       if (frame.handshake) awaitingHandshake = false;
       if (frame.handshake === 'error' || frame.close) {
@@ -105,7 +126,7 @@ export function connectRealtime(options: RealtimeOptions): () => void {
   return () => {
     stopped = true;
     if (retryTimer) clearTimeout(retryTimer);
-    clearPing();
+    clearTimers();
     const current = socket;
     socket = null;
     current?.close();

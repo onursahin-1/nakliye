@@ -39,5 +39,8 @@ bir yokluyordu (devir notu, madde 1). Bu çalışmayla sunucu, kayıt veritaban�
 - Backend: bulut ortamında .NET yok; derleme ve testler CI'da çalıştı. İlk CI turunda `Program.cs` McCabe sınırını (CA1502, 10) 11 ile aştı; token okuma `HubAccessToken` sınıfına taşındı.
 - SonarCloud backend kapısı ilk turda "yeni kod kapsamı %0" ile kırmızıydı: Sonar kapsamı yalnızca Domain/Application
   birim testlerinden okuyor ve yeni `RealtimeEvent` kaydının birim testi yoktu. `RealtimeEventTests` (2 test) eklendi.
+- Batuhan KÖKSAL'ın bildirimiyle: Wi-Fi'dan mobil veriye geçişte eski soket kapanma olayı vermeden susuyor, uygulama
+  bağlantıyı açık sanıyordu. İstemciye sessizlik denetimi eklendi: sunucudan 30 sn ileti gelmezse (sunucu 15 sn'de bir
+  ping atar) bağlantı bırakılıp yeniden kuruluyor. 3 yeni test (sessiz bağlantı, ping'le canlı kalma, yanıtsız deneme).
 - Gerçek telefonda iki cihazla deneme yapılmadı; PR birleşmeden önce Expo ile denenmesi önerilir.
 - **İnceleyen:** [ ]
