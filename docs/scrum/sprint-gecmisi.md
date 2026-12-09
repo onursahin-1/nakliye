@@ -2,7 +2,7 @@
 
 **22 Ekim–10 Aralık 2026 · 8 Aralık itibarıyla**
 
-Faz 1 planı iki haftalık altı sprint öngörüyordu. Ekip ilerlemeyi perşembeden perşembeye izlediği için aşağıdaki kronoloji haftalık dönemleri kullanır. Henüz süren yedinci hafta 7 Aralık’a kadar gerçekleşen işleri ve Batuhan’ın 9 Aralık kaydını kapsar. Sınır günlerindeki çıktıların günü ayrıca belirtilmiştir.
+Faz 1 planı iki haftalık altı sprint öngörüyordu. Ekip ilerlemeyi perşembeden perşembeye izlediği için aşağıdaki kronoloji haftalık dönemleri kullanır. Henüz süren yedinci hafta 7 Aralık’a kadar gerçekleşen işleri kapsar. Sınır günlerindeki çıktıların günü ayrıca belirtilmiştir.
 
 | Sprint | Dönem | Haftanın belgelenen çıktısı |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Faz 1 planı iki haftalık altı sprint öngörüyordu. Ekip ilerlemeyi perşemb
 | 4 | 12–19 Kasım | Faz 3’e geçiş: sözlü aktarım notu, gereksinim–uygulama kontrolü, test ve ekran incelemeleri |
 | 5 | 19–26 Kasım | Eşleşme sonrası akışlar, testler, hata düzeltmeleri ve demo hazırlığı |
 | 6 | 26 Kasım–3 Aralık | Faz 3 demosu, demo sonrası eksik ve manuel test listeleri, tasarım seçenekleri |
-| 7 | 3–10 Aralık | Ödeme eşzamanlılığı, yeni mobil arayüz, K8, TC-50 ve teklif kabulü düzeltmesi; Paket 2 NFR irdelemesi, SignalR incelemesi |
+| 7 | 3–10 Aralık | Ödeme eşzamanlılığı, yeni mobil arayüz, K8, TC-50 ve teklif kabulü düzeltmesi |
 
 ## Haftalık kayıtlar
 
@@ -79,7 +79,6 @@ Meryem Can’ın 11 Kasım durum raporu ve YZ kullanım beyanı taslağı, Faz 2
 
 - **Ebubekir Çavdar.** NFR-04 kapsamında eşzamanlı isteklerde aynı iş için ödemenin iki kez hareket etmesini önleyen değişikliği 6 Aralık’ta kaydetti. Veritabanı migration’ı 3 Aralık tarihini taşıyor. Mobil tasarım raporu 5 Aralık tarihli. Yeni ana ekran, koyu harita, bilet biçimli ilan kartları ve sekme çubuğu 6 Aralık’ta, logo, Archivo yazı tipi ve panel görünümü 7 Aralık’ta depoya girdi. [Ödeme düzeltmesi](https://github.com/onursahin-1/nakliye/commit/d7da50025eecbf263c79fc11a18ca7457baf72ef) · [Mobil tasarım](https://github.com/onursahin-1/nakliye/commit/cd73467a12b3e4e3536b8cfc60ad1b87361d15cb) · [Logo ve panel](https://github.com/onursahin-1/nakliye/commit/2d9f9bf394e2dcafbed4587ce7b6d0922ac561af)
 - **Meryem Can.** 7 Aralık’ta #26, #27 ve #28 ana dala birleşti. İlki K8 denetimindeki `ws` ve `cross-spawn` bağımlılıklarını güncelledi. İkincisi TC-50 seçicilerini yeni arayüze uyarladı. Üçüncüsü teklif kabulünde bağlantı koptuğunda aynı şoförün işlemi güvenle tekrarlamasını sağladı (H28), TC-72’yi rapora işledi ve TC-73/74 kapsamını ekledi. Aynı PR’da kod sahibi ve onaylayan alanları, geriye dönük DIR kayıtları ve Scrum şablonları da eklendi. [K8](https://github.com/onursahin-1/nakliye/pull/26) · [TC-50](https://github.com/onursahin-1/nakliye/pull/27) · [H28 ve süreç kayıtları](https://github.com/onursahin-1/nakliye/pull/28)
-- **Batuhan Köksal.** 9 Aralık’ta Faz 2 Paket 2’yi gözden geçirdi: altı NFR iyileştirme önerisini kodla karşılaştırıp karara bağladı, ISO/IEC 25010:2023 adlarını doğruladı, NFR-08’i Esneklik’e taşıdı ve emniyet için NFR-09’u ekledi. Aynı gün Meryem’in SignalR PR’ını inceledi: kodu okudu, backend birim testlerini (403) ve mobil testleri (340) yerelde çalıştırdı, sessiz kopan bağlantının fark edilmemesi riskini bildirdi. Onay, iki telefonla yapılacak testten sonra verilecek. Her iki işte Claude kullanıldı. [NFR irdelemesi](https://github.com/onursahin-1/nakliye/pull/41) · [DIR kaydı](../dir/2026-12-09-paket2-nfr-irdelemesi.md)
 
 ## Meryem Can’ın proje boyunca üstlendiği işler
 

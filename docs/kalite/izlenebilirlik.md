@@ -47,7 +47,7 @@ Bu tablo Faz 1 gereksinimlerini (FR-01–FR-20, NFR-01–NFR-08) ve 9 Aralık'ta
 | NFR-06 | Bakım: McCabe ≤ 10, backend kapsam ≥ %70 | CI kapıları: CA1502 ve ESLint `complexity` (McCabe), K7 (kapsam); [McCabe raporu](mccabe-raporu.md) | ✓ |
 | NFR-07 | Esneklik: Android 10+ ve iOS 16+; sunucu tek komutla (Docker Compose) kurulur | sunucu kurulumu: `e2e.yml` ve `perf.yml` her çalışmada `docker compose up` ile | ◐ |
 | NFR-08 | Esneklik (değiştirilebilirlik): harita, bildirim, ödeme arayüz arkasında | TC-56, TC-58 | ✓ |
-| NFR-09 | Emniyet: geçerli ADR belgesi olmayan şoför tehlikeli maddeli ilana talep gönderemez | TC-08 (`TC08_DriverWithoutAdr_DoesNotGetAnAdrListing`), FR-08 kuralı | ✓ |
+| NFR-09 | Emniyet: geçerli ADR belgesi olmayan şoför tehlikeli maddeli ilana talep gönderemez | TC-08 (`TC08_DriverWithoutAdr_DoesNotGetAnAdrListing`; testin adı listeye atıf yapar, asıl denetimi talebin 400 ile reddedilmesi), FR-08 kuralı | ✓ |
 
 ## Faz 1 belgesindeki tutarsızlıklar
 

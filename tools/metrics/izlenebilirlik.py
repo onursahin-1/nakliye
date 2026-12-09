@@ -61,7 +61,7 @@ NFR = {
                "sunucu kurulumu: `e2e.yml` ve `perf.yml` her çalışmada `docker compose up` ile"),
     "NFR-08": ("Esneklik (değiştirilebilirlik): harita, bildirim, ödeme arayüz arkasında", ""),
     "NFR-09": ("Emniyet: geçerli ADR belgesi olmayan şoför tehlikeli maddeli ilana talep gönderemez",
-               "TC-08 (`TC08_DriverWithoutAdr_DoesNotGetAnAdrListing`), FR-08 kuralı"),
+               "TC-08 (`TC08_DriverWithoutAdr_DoesNotGetAnAdrListing`; testin adı listeye atıf yapar, asıl denetimi talebin 400 ile reddedilmesi), FR-08 kuralı"),
 }
 # Otomatik testle tam karşılanmayanlar: NFR-04'te ödeme servisi hatası test edilmiyor; NFR-05'in 3 dakika hedefi
 # kullanıcı testi ister; NFR-07'de sunucu kurulumu CI'da doğrulanıyor ama cihaz testi yapılmadı.
