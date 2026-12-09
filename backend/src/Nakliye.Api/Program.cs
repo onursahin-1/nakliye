@@ -3,10 +3,13 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Nakliye.Api.Endpoints;
 using Nakliye.Api.Errors;
+using Nakliye.Api.Realtime;
 using Nakliye.Api.Security;
+using Nakliye.Application.Abstractions;
 using Nakliye.Infrastructure;
 using Nakliye.Infrastructure.Auth;
 using Nakliye.Infrastructure.Persistence;
@@ -34,6 +37,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         // Askıya alınan veya silinen hesabın token'ı süresi dolmadan da reddedilir.
         options.Events = new JwtBearerEvents
         {
+            // WebSocket bağlantısı Authorization başlığı taşıyamaz: token yalnızca anlık olay kanalında sorgu dizesinden okunur.
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"].ToString();
+                if (token.Length > 0 && context.HttpContext.Request.Path.StartsWithSegments(EventsHub.Path, StringComparison.Ordinal))
+                {
+                    context.Token = token;
+                }
+
+                return Task.CompletedTask;
+            },
             OnTokenValidated = async context =>
             {
                 var userId = context.Principal is null ? null : JwtTokenIssuer.ReadUserId(context.Principal);
@@ -47,6 +61,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization(options =>
     options.AddPolicy(AdminEndpoints.AdminPolicy, policy => policy.RequireAuthenticatedUser().RequireRole("admin")));
+
+// Anlık olaylar (SignalR): kayıttan sonra ilgili kullanıcıya "verin değişti" sinyali; yoklama yedek olarak sürer.
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IUserIdProvider, SubjectUserIdProvider>();
+builder.Services.AddSingleton<IRealtimeSignal, HubRealtimeSignal>();
 
 // Kod isteme/doğrulama için IP başına dakikalık sınır (R7: SMS bombardımanı ve kaba kuvvet denemesi).
 builder.Services.AddRateLimiter(options =>
@@ -119,6 +138,7 @@ app.MapRatingEndpoints();
 app.MapDisputeEndpoints();
 app.MapMessageEndpoints();
 app.MapNotificationEndpoints();
+app.MapHub<EventsHub>(EventsHub.Path);
 
 await app.RunAsync();
 

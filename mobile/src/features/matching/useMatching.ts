@@ -3,6 +3,7 @@ import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { MY_LISTINGS_KEY } from '@/features/listings/useListings';
+import { useRefreshInterval } from '@/features/realtime/realtimeStore';
 import { useAuthStore } from '@/stores/authStore';
 
 import type { PickedFile } from '@/features/onboarding/api';
@@ -14,7 +15,7 @@ export const MY_REQUESTS_KEY = ['matching', 'myRequests'] as const;
 export const MY_JOBS_KEY = ['matching', 'myJobs'] as const;
 const listingRequestsKey = (listingId: string) => ['matching', 'listingRequests', listingId] as const;
 
-/** Bildirimler (FR-16) gelene kadar listeler kısa aralıklarla yenilenir. */
+/** Anlık olay kanalı kapalıyken listeler bu aralıkla yenilenir; açıkken 2 dk'da bir (yedek). */
 const REFRESH_MS = 30_000;
 
 /**
@@ -22,7 +23,8 @@ const REFRESH_MS = 30_000;
  * onaylanırsa liste eski (işsiz) hâliyle açılıyor, onaylı talebe dokunan şoför yayından kalkmış ilana gidiyordu.
  */
 export function useMyRequests(enabled = true) {
-  return useQuery({ queryKey: MY_REQUESTS_KEY, queryFn: matchingApi.myRequests, enabled, refetchInterval: REFRESH_MS, refetchOnMount: 'always' });
+  const refetchInterval = useRefreshInterval(REFRESH_MS);
+  return useQuery({ queryKey: MY_REQUESTS_KEY, queryFn: matchingApi.myRequests, enabled, refetchInterval, refetchOnMount: 'always' });
 }
 
 export function useSendRequest() {
@@ -42,7 +44,8 @@ export function useWithdrawRequest() {
 }
 
 export function useListingRequests(listingId: string, enabled = true) {
-  return useQuery({ queryKey: listingRequestsKey(listingId), queryFn: () => matchingApi.listingRequests(listingId), enabled, refetchInterval: REFRESH_MS });
+  const refetchInterval = useRefreshInterval(REFRESH_MS);
+  return useQuery({ queryKey: listingRequestsKey(listingId), queryFn: () => matchingApi.listingRequests(listingId), enabled, refetchInterval });
 }
 
 export function useAnswerRequest(listingId: string) {

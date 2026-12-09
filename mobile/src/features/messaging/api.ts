@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiRequest } from '@/api/client';
 import { buildPhotoForm } from '@/features/matching/api';
+import { useRefreshInterval } from '@/features/realtime/realtimeStore';
 import type { PickedFile } from '@/features/onboarding/api';
 import { withAccessToken } from '@/stores/authStore';
 
@@ -22,7 +23,7 @@ export type SentMessage = { message: MessageView; paymentWarning: boolean };
 
 export const MESSAGE_MAX = 2000;
 
-/** Açık yazışma kısa aralıklarla yenilenir; ekran dışındayken yeni mesaj bildirimle (FR-16) haber verilir. */
+/** Anlık olay kanalı kapalıyken açık yazışma bu aralıkla yenilenir; açıkken yeni mesaj sinyalle hemen gelir. */
 const REFRESH_MS = 10_000;
 
 const id = (value: string) => encodeURIComponent(value);
@@ -42,7 +43,8 @@ export const messagingApi = {
 const key = (jobId: string) => ['messaging', jobId] as const;
 
 export function useConversation(jobId: string) {
-  return useQuery({ queryKey: key(jobId), queryFn: () => messagingApi.get(jobId), refetchInterval: REFRESH_MS });
+  const refetchInterval = useRefreshInterval(REFRESH_MS);
+  return useQuery({ queryKey: key(jobId), queryFn: () => messagingApi.get(jobId), refetchInterval });
 }
 
 export function useSendMessage(jobId: string) {
