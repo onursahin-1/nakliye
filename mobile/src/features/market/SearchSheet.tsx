@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/ui/Text';
@@ -18,6 +18,7 @@ import {
   type MarketSearch,
   type Place,
 } from './searchModel';
+import { Tappable } from '@/ui/Tappable';
 
 type Props = {
   visible: boolean;
@@ -46,16 +47,16 @@ function SheetBody({ search, gps, provinces, onApply, onClose }: Omit<Props, 'vi
 
   return (
     <View style={styles.backdrop}>
-      <Pressable accessibilityLabel="Pencereyi kapat" onPress={onClose} style={styles.flex} />
+      <Tappable feedback="none" accessibilityLabel="Pencereyi kapat" onPress={onClose} style={styles.flex} />
       <SafeAreaView edges={['bottom']} style={styles.sheet}>
         <View style={styles.handle} />
         <View style={styles.titleRow}>
           <Text accessibilityRole="header" style={styles.title}>
             Arama ayarları
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={onClose} hitSlop={10} style={styles.close}>
+          <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel="Kapat" onPress={onClose} hitSlop={10} style={styles.close}>
             <CloseIcon size={22} color={colors.text} />
-          </Pressable>
+          </Tappable>
         </View>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Section title="BAŞLANGIÇ">
@@ -124,7 +125,7 @@ type ChoiceProps = { title: string; sub: string; on: boolean; disabled?: boolean
 
 function Choice({ title, sub, on, disabled = false, onPress }: ChoiceProps) {
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="radio"
       accessibilityLabel={title}
       accessibilityState={{ checked: on, disabled }}
@@ -135,20 +136,20 @@ function Choice({ title, sub, on, disabled = false, onPress }: ChoiceProps) {
       <Text style={styles.muted} numberOfLines={1}>
         {sub}
       </Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
 function Destination({ place, onPick, onClear }: { place: Place | null; onPick: () => void; onClear: () => void }) {
   return (
     <View style={styles.destination}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Varış: ${place?.label ?? 'Seçilmedi'}`} onPress={onPick} style={styles.flex}>
+      <Tappable accessibilityRole="button" accessibilityLabel={`Varış: ${place?.label ?? 'Seçilmedi'}`} onPress={onPick} style={styles.flex}>
         <Text style={[styles.destinationText, !place && styles.placeholder]}>{place?.label ?? 'Varış seç (il ya da ilçe)'}</Text>
-      </Pressable>
+      </Tappable>
       {place ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Varışı kaldır" onPress={onClear} hitSlop={8} style={styles.clear}>
+        <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel="Varışı kaldır" onPress={onClear} hitSlop={8} style={styles.clear}>
           <CloseIcon size={14} color={colors.text} />
-        </Pressable>
+        </Tappable>
       ) : null}
     </View>
   );
@@ -160,7 +161,7 @@ function Chips<T>({ label, options, value, onPick }: ChipsProps<T>) {
   return (
     <View accessibilityLabel={label} style={styles.chips}>
       {options.map((o) => (
-        <Pressable
+        <Tappable
           key={o.label}
           accessibilityRole="radio"
           accessibilityLabel={`${label}: ${o.label}`}
@@ -168,7 +169,7 @@ function Chips<T>({ label, options, value, onPick }: ChipsProps<T>) {
           onPress={() => onPick(o.value)}
           style={[styles.chip, o.value === value && styles.on]}>
           <Text style={[styles.chipText, o.value === value && styles.onText]}>{o.label}</Text>
-        </Pressable>
+        </Tappable>
       ))}
     </View>
   );

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Redirect, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { BackButton, ErrorNote, ProgressSteps, Screen, textStyles } from '@/ui/components';
 import { BuildingIcon, ChevronRightIcon, TruckIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
+import { Tappable } from '@/ui/Tappable';
 
 type SelectableRole = 'driver' | 'shipper';
 
@@ -77,7 +78,7 @@ export function RoleScreen() {
 
       <View style={styles.options}>
         {OPTIONS.map((option) => (
-          <Pressable
+          <Tappable
             key={option.role}
             accessibilityRole="button"
             accessibilityState={{ disabled: register.isPending }}
@@ -93,7 +94,7 @@ export function RoleScreen() {
             <View style={styles.chevron}>
               <ChevronRightIcon size={20} color={colors.textMuted} />
             </View>
-          </Pressable>
+          </Tappable>
         ))}
       </View>
 

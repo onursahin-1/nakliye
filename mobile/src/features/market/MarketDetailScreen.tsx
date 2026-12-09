@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -16,6 +16,7 @@ import { withSuffix } from '@/ui/turkishSuffix';
 import type { Coordinates, MarketDetail, MarketListing } from './api';
 import { fitLine, nearText } from './searchModel';
 import { useMarketDetail } from './useMarket';
+import { Tappable } from '@/ui/Tappable';
 
 type Props = { id: string; origin: Coordinates | null };
 
@@ -155,7 +156,7 @@ function ReturnLoads({ data, onOpen }: { data: MarketDetail; onOpen: (listing: M
       </View>
       {data.returnLoads.length === 0 ? <Text style={styles.muted}>Teslimden sonraki 3 gün için şimdilik uygun dönüş yükü yok.</Text> : null}
       {data.returnLoads.map((load) => (
-        <Pressable
+        <Tappable
           key={load.id}
           accessibilityRole="button"
           accessibilityLabel={`Dönüş yükü: ${load.pickup.province} → ${load.delivery.province}`}
@@ -168,7 +169,7 @@ function ReturnLoads({ data, onOpen }: { data: MarketDetail; onOpen: (listing: M
             <Text style={styles.muted}>{windowText(load.pickup.from, load.pickup.to)}</Text>
           </View>
           <Text style={styles.returnNet}>{money(load.driverPayout)}</Text>
-        </Pressable>
+        </Tappable>
       ))}
     </View>
   );

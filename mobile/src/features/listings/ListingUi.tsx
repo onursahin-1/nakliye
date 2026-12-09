@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/ui/Text';
 import { BackButton } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
+import { Tappable } from '@/ui/Tappable';
 
 /** İlan formu ve ilan detayının ortak parçaları (tasarım: pano 23–29). */
 
@@ -80,9 +81,9 @@ export function SectionTitle({ children, action, actionLabel, onAction }: { chil
     <View style={styles.sectionRow}>
       <Text style={styles.section}>{children}</Text>
       {action && onAction ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={actionLabel ?? action} onPress={onAction} hitSlop={10} style={styles.action}>
+        <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel={actionLabel ?? action} onPress={onAction} hitSlop={10} style={styles.action}>
           <Text style={styles.actionText}>{action}</Text>
-        </Pressable>
+        </Tappable>
       ) : null}
     </View>
   );

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/ui/Text';
@@ -16,6 +16,8 @@ import { colors, radius, shadow } from '@/ui/theme';
 import type { Job, MyRequest } from './api';
 import { JOB_STATUS, REQUEST_STATUS, remainingText } from './matchingModel';
 import { useMyJobs, useMyRequests } from './useMatching';
+import { Appear } from '@/ui/Appear';
+import { SkeletonList } from '@/ui/Skeleton';
 
 type Group = 'active' | 'waiting' | 'past';
 
@@ -61,7 +63,11 @@ export function MyRequestsScreen() {
           <Stat label="Tamamlanan iş" value={String(week.completed)} />
         </View>
 
-        {mine.isPending ? <ActivityIndicator style={styles.top} color={colors.ink} /> : null}
+        {mine.isPending ? (
+          <View style={styles.top}>
+            <SkeletonList count={3} label="Talepler yükleniyor" />
+          </View>
+        ) : null}
         {mine.error ? <ErrorNote>{mine.error instanceof ApiError ? mine.error.message : 'Talepler yüklenemedi.'}</ErrorNote> : null}
         {mine.data?.length === 0 ? <Text style={[styles.muted, styles.top]}>Henüz bir ilana talep göndermedin. Yük pazarında bir ilan açıp “İşi al”a dokun.</Text> : null}
 
@@ -71,8 +77,10 @@ export function MyRequestsScreen() {
               <Text style={styles.groupTitle}>
                 {upper(GROUP_TITLES[group])} · {groups[group].length}
               </Text>
-              {groups[group].map((request) => (
-                <RequestTicket key={request.id} request={request} job={jobOf(request)} group={group} now={now} onOpen={() => open(request)} />
+              {groups[group].map((request, i) => (
+                <Appear key={request.id} index={i}>
+                  <RequestTicket request={request} job={jobOf(request)} group={group} now={now} onOpen={() => open(request)} />
+                </Appear>
               ))}
             </View>
           ) : null,
