@@ -10,6 +10,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { createQueryClient } from '@/api/queryClient';
 import { useOfflineSync } from '@/features/matching/useMatching';
+import { TAB_ROUTES, TAB_SCREEN_OPTIONS } from '@/features/navigation/TabBar';
 import { usePushNotifications } from '@/features/notifications/push';
 import { useAuthStore } from '@/stores/authStore';
 import { FONT_FILES } from '@/ui/fontFiles';
@@ -75,15 +76,15 @@ function RootStack({ signedIn }: { signedIn: boolean }) {
         <Stack.Screen name="ilan/[id]" />
         <Stack.Screen name="ilan/duzenle/[id]" />
         <Stack.Screen name="ilan/soforler/[id]" />
-        <Stack.Screen name="pazar/index" />
         <Stack.Screen name="pazar/[id]" />
-        <Stack.Screen name="taleplerim" />
+        {/* Sekmeler: yerinde solarak değişir, yeni sayfa gibi kaymaz. */}
+        {TAB_ROUTES.map((name) => (
+          <Stack.Screen key={name} name={name} options={TAB_SCREEN_OPTIONS} />
+        ))}
         <Stack.Screen name="is/[id]" />
         <Stack.Screen name="profil/[id]" />
         <Stack.Screen name="mesajlar/[id]" />
         <Stack.Screen name="donus/[id]" />
-        <Stack.Screen name="bildirimler" />
-        <Stack.Screen name="hesap" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="giris" />

@@ -23,6 +23,17 @@ export function tabsFor(role: string | undefined, active: boolean): Tab[] {
   return [HOME, INBOX, ACCOUNT];
 }
 
+/**
+ * Sekme ekranlarının geçişi. Sekmeler yığında ayrı ekran olduğu için varsayılan "yeni sayfa" kayması
+ * (sağdan itme, geri dönüşte sola kayma) kullanılıyordu. Sekmeli uygulamalardaki gibi ekran yerinde, kısa bir
+ * solmayla değişir (iOS'ta 200 ms; Android kendi solma süresini kullanır). Kenardan kaydırıp önceki sekmeye
+ * dönme kapalı: sekmeler arasında geri gitme yok, Android geri tuşu ana sayfaya döner.
+ */
+export const TAB_SCREEN_OPTIONS = { animation: 'fade', animationDuration: 200, gestureEnabled: false } as const;
+
+/** Yığında sekme olarak açılan ekranların rota adları (ana sayfa yığının kökü, hiç itilmez). */
+export const TAB_ROUTES = ['pazar/index', 'taleplerim', 'bildirimler', 'hesap'] as const;
+
 /** Sekme ekranlarında içeriğin çubuğun altında kalmaması için bırakılacak boşluk. */
 export const TAB_BAR_SPACE = 112;
 
