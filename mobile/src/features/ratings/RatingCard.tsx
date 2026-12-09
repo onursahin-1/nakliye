@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -11,6 +11,7 @@ import { colors, radius } from '@/ui/theme';
 import type { JobRating, RatingView } from './api';
 import { COMMENT_MAX, type Criterion, type RateeRole, type RatingDraft, criteriaFor, draftError, emptyDraft, starsText, toInput } from './ratingModel';
 import { useGiveRating, useJobRating } from './useRatings';
+import { Tappable } from '@/ui/Tappable';
 
 type Props = { jobId: string; completed: boolean; rateeId: string; rateeRole: RateeRole; rateeName: string };
 
@@ -85,7 +86,7 @@ export function StarInput({ label, value, onChange }: { label: string; value: nu
       <Text style={styles.starLabel}>{label}</Text>
       <View style={styles.stars}>
         {[1, 2, 3, 4, 5].map((score) => (
-          <Pressable
+          <Tappable
             key={score}
             accessibilityRole="button"
             accessibilityLabel={`${label}: ${score} yıldız`}
@@ -93,7 +94,7 @@ export function StarInput({ label, value, onChange }: { label: string; value: nu
             onPress={() => onChange(score)}
             style={styles.starButton}>
             <Text style={[styles.star, score <= value && styles.starOn]}>{score <= value ? '★' : '☆'}</Text>
-          </Pressable>
+          </Tappable>
         ))}
       </View>
     </View>

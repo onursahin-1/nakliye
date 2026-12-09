@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuthStore } from '@/stores/authStore';
 import { BellIcon, BriefcaseIcon, HomeIcon, SearchIcon, UserIcon } from '@/ui/icons';
 import { colors, shadow } from '@/ui/theme';
+import { Tappable } from '@/ui/Tappable';
 
 export type TabHref = '/' | '/pazar' | '/taleplerim' | '/bildirimler' | '/hesap';
 
@@ -51,7 +52,8 @@ export function TabBar({ active }: { active: TabHref }) {
         {tabs.map((tab) => {
           const on = tab.href === active;
           return (
-            <Pressable
+            <Tappable
+              haptic="selection"
               key={tab.href}
               accessibilityRole="button"
               accessibilityLabel={tab.label}
@@ -59,7 +61,7 @@ export function TabBar({ active }: { active: TabHref }) {
               onPress={() => go(tab.href)}
               style={styles.item}>
               <View style={[styles.dot, on && styles.dotOn]}>{tab.icon(on ? colors.accentText : colors.inkMuted)}</View>
-            </Pressable>
+            </Tappable>
           );
         })}
       </View>

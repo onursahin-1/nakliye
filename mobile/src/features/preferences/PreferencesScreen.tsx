@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -15,6 +15,7 @@ import type { AdrDocumentState, PreferencesView } from './api';
 import { allowedCargo, evaluateForm, formActions, fromView, normalizePlate, type PreferencesForm } from './preferencesModel';
 import { ADR, CARGO, DISTANCE_PRESETS, DISTANCE_STEP, REGIONS, TRAILERS, distanceText, trailerLabel } from './texts';
 import { usePreferences, useSavePreferences } from './usePreferences';
+import { Tappable } from '@/ui/Tappable';
 
 /** UC-01: şoförün aracı ve yük tercihleri (tasarım: Yük tercihlerim, pano 16). */
 export function PreferencesScreen() {
@@ -132,9 +133,9 @@ function VehicleSection({ view, form, editing, setEditing, update }: VehicleProp
                 {normalizePlate(form.plate)} · {form.capacity} ton
               </Text>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Aracı düzenle" onPress={() => setEditing(true)} hitSlop={12}>
+            <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel="Aracı düzenle" onPress={() => setEditing(true)} hitSlop={12}>
               <Text style={styles.link}>Düzenle</Text>
-            </Pressable>
+            </Tappable>
           </View>
         )}
       </View>
@@ -182,9 +183,9 @@ function VehicleEditor({ view, form, update, onDone }: SectionProps & { view: Pr
         ))}
       </View>
       {view.vehicle || ready ? (
-        <Pressable accessibilityRole="button" onPress={onDone} style={styles.done} hitSlop={6}>
+        <Tappable feedback="fade" accessibilityRole="button" onPress={onDone} style={styles.done} hitSlop={6}>
           <Text style={styles.link}>Tamam</Text>
-        </Pressable>
+        </Tappable>
       ) : null}
     </View>
   );
@@ -233,7 +234,7 @@ function AdrSection({ state, validUntil, form, update }: AdrProps) {
       <View style={styles.card}>
         <View style={styles.grid}>
           {ADR.map((adr) => (
-            <Pressable
+            <Tappable
               key={adr.type}
               accessibilityRole="checkbox"
               accessibilityLabel={`ADR sınıf ${adr.number} ${adr.label}`}
@@ -243,7 +244,7 @@ function AdrSection({ state, validUntil, form, update }: AdrProps) {
               style={[styles.adr, unlocked && form.adr.includes(adr.type) && styles.chipOn, !unlocked && styles.off]}>
               <Text style={styles.adrNumber}>Sınıf {adr.number}</Text>
               <Text style={styles.adrLabel}>{adr.label}</Text>
-            </Pressable>
+            </Tappable>
           ))}
         </View>
         {unlocked ? (
@@ -260,9 +261,9 @@ function AdrSection({ state, validUntil, form, update }: AdrProps) {
               <Text style={[styles.cardMeta, styles.flex]}>{ADR_LOCKED[state]}</Text>
             </View>
             {state === 'pending' ? null : (
-              <Pressable accessibilityRole="button" onPress={() => router.push('/belgelerim')} style={styles.done} hitSlop={6}>
+              <Tappable feedback="fade" accessibilityRole="button" onPress={() => router.push('/belgelerim')} style={styles.done} hitSlop={6}>
                 <Text style={styles.link}>ADR belgesi yükle</Text>
-              </Pressable>
+              </Tappable>
             )}
           </View>
         )}
@@ -347,13 +348,13 @@ type ChipProps = { label: string; on: boolean; role: 'radio' | 'checkbox'; onPre
 
 function Chip({ label, on, role, onPress }: ChipProps) {
   return (
-    <Pressable
+    <Tappable
       accessibilityRole={role}
       accessibilityState={{ checked: on }}
       onPress={onPress}
       style={[styles.chip, on && styles.chipOn]}>
       <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -361,7 +362,7 @@ type SwitchRowProps = { label: string; hint: string; on: boolean; disabled: bool
 
 function SwitchRow({ label, hint, on, disabled, onPress }: SwitchRowProps) {
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: on, disabled }}
@@ -375,15 +376,15 @@ function SwitchRow({ label, hint, on, disabled, onPress }: SwitchRowProps) {
       <View style={[styles.track, on && styles.trackOn]}>
         <View style={[styles.thumb, on && styles.thumbOn]} />
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 
 function StepButton({ label, a11y, onPress }: { label: string; a11y: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={styles.stepButton} hitSlop={4}>
+    <Tappable accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={styles.stepButton} hitSlop={4}>
       <Text style={styles.stepText}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { API_URL } from '@/api/client';
 import { useAuthStore } from '@/stores/authStore';
 import { CloseIcon } from '@/ui/icons';
 import { colors, radius } from '@/ui/theme';
+import { Tappable } from '@/ui/Tappable';
 
 type LoadState = 'loading' | 'shown' | 'error';
 
@@ -18,9 +19,9 @@ export function PhotoButton({ path, label }: { path: string; label: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={12} onPress={() => setOpen(true)}>
+      <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel={label} hitSlop={12} onPress={() => setOpen(true)}>
         <Text style={styles.link}>Fotoğrafı gör</Text>
-      </Pressable>
+      </Tappable>
       {open ? <PhotoViewer path={path} label={label} onClose={() => setOpen(false)} /> : null}
     </>
   );
@@ -43,9 +44,9 @@ function PhotoViewer({ path, label, onClose }: { path: string; label: string; on
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fotoğrafı kapat" onPress={onClose} style={styles.close}>
+        <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel="Fotoğrafı kapat" onPress={onClose} style={styles.close}>
           <CloseIcon size={24} color="#FFFFFF" />
-        </Pressable>
+        </Tappable>
         {token ? (
           <Image
             key={token}

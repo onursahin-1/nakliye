@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { whenText } from '@/features/home/homeModel';
@@ -10,6 +10,7 @@ import { colors, radius, shadow } from '@/ui/theme';
 
 import type { MarketListing } from './api';
 import { closeText } from './searchModel';
+import { Tappable } from '@/ui/Tappable';
 
 type Props = { listing: MarketListing; position: string; now: Date; onPress: () => void };
 
@@ -17,12 +18,12 @@ type Props = { listing: MarketListing; position: string; now: Date; onPress: () 
 export function MapCard({ listing, position, now, onPress }: Props) {
   const route = `${listing.pickup.province} → ${listing.delivery.province}`;
   return (
-    <Pressable
+    <Tappable
       testID={`market-${listing.id}`}
       accessibilityRole="button"
       accessibilityLabel={`${route}, ${listing.pickup.district} → ${listing.delivery.district}, ${money(listing.driverPayout)}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      style={styles.card}>
       <View style={styles.top}>
         <Text style={styles.near}>{closeText(listing.distanceToPickupKm)}</Text>
         <Text style={styles.position}>{position}</Text>
@@ -53,14 +54,14 @@ export function MapCard({ listing, position, now, onPress }: Props) {
           <ArrowRightIcon size={22} color={colors.accent} />
         </View>
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 
 /** Sıradaki ilanın kartın yanında görünen ucu; dokununca o ilan seçilir. */
 export function MapPeek({ listing, onPress }: { listing: MarketListing; onPress: () => void }) {
   return (
-    <Pressable
+    <Tappable
       testID={`peek-${listing.id}`}
       accessibilityRole="button"
       accessibilityLabel={`Sıradaki ilan: ${listing.pickup.province} → ${listing.delivery.province}`}
@@ -72,13 +73,12 @@ export function MapPeek({ listing, onPress }: { listing: MarketListing; onPress:
       <Text style={styles.peekRoute} numberOfLines={1} ellipsizeMode="clip">
         {listing.pickup.district}
       </Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
 const styles = StyleSheet.create({
   card: { padding: 18, gap: 6, borderRadius: radius.sheet + 4, backgroundColor: colors.accent, ...shadow, shadowOpacity: 0.3 },
-  pressed: { opacity: 0.9 },
   flex: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   near: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.ink, color: colors.accent, fontSize: 13, fontWeight: '800' },

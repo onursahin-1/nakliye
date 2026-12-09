@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text, TextInput } from '@/ui/Text';
@@ -8,6 +8,7 @@ import { colors, radius } from '@/ui/theme';
 
 import type { District, Province } from './api';
 import { normalizeSearch } from './ListingUi';
+import { Tappable } from '@/ui/Tappable';
 
 const LIMIT = 50;
 
@@ -70,9 +71,9 @@ export function PlaceSheet({ visible, title, provinces, selectedId, onSelect, on
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={close} hitSlop={10} style={styles.close}>
+          <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel="Kapat" onPress={close} hitSlop={10} style={styles.close}>
             <CloseIcon size={22} color={colors.text} />
-          </Pressable>
+          </Tappable>
         </View>
         <TextInput
           accessibilityLabel="İl ya da ilçe ara"
@@ -114,30 +115,30 @@ type RowProps = { row: Row; selectedId: number | null; onBack: () => void; onBro
 function PlaceRow({ row, selectedId, onBack, onBrowse, onPick }: RowProps) {
   if (row.kind === 'back') {
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel="Tüm iller" onPress={onBack} style={styles.row}>
+      <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel="Tüm iller" onPress={onBack} style={styles.row}>
         <ChevronLeftIcon size={18} color={colors.link} />
         <Text style={styles.back}>Tüm iller</Text>
-      </Pressable>
+      </Tappable>
     );
   }
   if (row.kind === 'province') {
     const p = row.province;
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={`${p.name} ilçeleri`} onPress={() => onBrowse(p)} style={styles.row}>
+      <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel={`${p.name} ilçeleri`} onPress={() => onBrowse(p)} style={styles.row}>
         <Text style={styles.name}>{p.name}</Text>
         <Text style={styles.side}>{p.districts.length} ilçe</Text>
         <ChevronRightIcon size={16} color={colors.textMuted} />
-      </Pressable>
+      </Tappable>
     );
   }
   const d = row.district;
   const on = d.id === selectedId;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${d.name}, ${d.provinceName}`} accessibilityState={{ selected: on }} onPress={() => onPick(d)} style={styles.row}>
+    <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel={`${d.name}, ${d.provinceName}`} accessibilityState={{ selected: on }} onPress={() => onPick(d)} style={styles.row}>
       <Text style={[styles.name, on && styles.on]}>{d.name}</Text>
       <Text style={styles.side}>{d.provinceName}</Text>
       {on ? <CheckIcon size={18} color={colors.link} /> : null}
-    </Pressable>
+    </Tappable>
   );
 }
 

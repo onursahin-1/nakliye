@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, type TextInputProps, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, type TextInputProps, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { TextInput, Text } from '@/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AlertIcon, ChevronLeftIcon, LockIcon } from './icons';
 import { colors, radius, shadow } from './theme';
+import { Tappable } from './Tappable';
 
 /**
  * Kayıt akışı ekranlarının ortak iskeleti.
@@ -58,9 +59,9 @@ export function ProgressSteps({ current, total = 4 }: { current: number; total?:
 
 export function BackButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.back} hitSlop={8}>
+    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.back} hitSlop={8}>
       <ChevronLeftIcon size={20} color={colors.text} />
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -69,7 +70,7 @@ type PrimaryButtonProps = { label: string; onPress: () => void; disabled?: boole
 export function PrimaryButton({ label, onPress, disabled = false, loading = false }: PrimaryButtonProps) {
   const inactive = disabled || loading;
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
@@ -80,7 +81,7 @@ export function PrimaryButton({ label, onPress, disabled = false, loading = fals
       ) : (
         <Text style={[styles.primaryText, inactive && styles.primaryTextDisabled]}>{label}</Text>
       )}
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -122,7 +123,7 @@ type SecondaryButtonProps = { label: string; onPress: () => void; icon?: ReactNo
 export function SecondaryButton({ label, onPress, icon, disabled = false, loading = false }: SecondaryButtonProps) {
   const inactive = disabled || loading;
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy: loading }}
@@ -131,7 +132,7 @@ export function SecondaryButton({ label, onPress, icon, disabled = false, loadin
       style={[styles.secondary, inactive && styles.secondaryDisabled]}>
       {loading ? <ActivityIndicator color={colors.text} /> : icon}
       <Text style={[styles.secondaryText, inactive && styles.primaryTextDisabled]}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 

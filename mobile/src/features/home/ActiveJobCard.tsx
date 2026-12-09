@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { clock, km, money } from '@/features/listings/format';
@@ -7,6 +7,7 @@ import { ArrowUpRightIcon, TruckSolidIcon } from '@/ui/icons';
 import { colors, radius, shadow } from '@/ui/theme';
 
 import { JOB_STAGE, upper, whenText } from './homeModel';
+import { Tappable } from '@/ui/Tappable';
 
 /**
  * Ana ekrandaki koyu "aktif iş" kartı: güzergah, durumun ilerleme çubuğu, mesafe, varış ve emanetteki tutar.
@@ -20,7 +21,7 @@ export function ActiveJobCard({ job, role, onOpen }: { job: Job; role: 'driver' 
   const left = `${Math.round(stage.progress * 100)}%` as const;
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Aktif iş: ${route}, ${stage.label}. İşi aç`} onPress={onOpen} style={styles.card}>
+    <Tappable accessibilityRole="button" accessibilityLabel={`Aktif iş: ${route}, ${stage.label}. İşi aç`} onPress={onOpen} style={styles.card}>
       <View style={styles.head}>
         <View style={styles.flex}>
           <Text style={styles.kicker}>{upper(`Aktif iş · ${stage.label}`)}</Text>
@@ -54,7 +55,7 @@ export function ActiveJobCard({ job, role, onOpen }: { job: Job; role: 'driver' 
         <Stat label={job.estimatedArrivalAt ? 'Tahmini varış' : 'Teslim en geç'} value={whenText(arrival)} />
         <Stat label={role === 'driver' ? 'Emanette' : 'Navlun'} value={money(amount)} accent alignEnd />
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 

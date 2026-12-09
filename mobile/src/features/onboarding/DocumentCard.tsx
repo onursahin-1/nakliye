@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Alert, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Keyboard, Platform, StyleSheet, View } from 'react-native';
 
 import { Text, TextInput } from '@/ui/Text';
 import { ErrorNote, Pill, SecondaryButton } from '@/ui/components';
@@ -12,6 +12,7 @@ import { openDocumentFile } from './documentFile';
 import { DOCUMENT_TEXTS } from './documentTexts';
 import { draftActions, evaluateDraft, type Draft, type DraftState, type DraftUpdate } from './draftModel';
 import { PickError, pickFile, pickPhoto, takePhoto } from './filePicker';
+import { Tappable } from '@/ui/Tappable';
 
 type Props = {
   slot: DocumentSlot;
@@ -160,9 +161,9 @@ function UploadedSummary({ slot, canChange, onChange }: { slot: DocumentSlot; ca
           <Text style={styles.summaryMeta}>{historyText(slot)}</Text>
         </View>
         {canChange ? (
-          <Pressable accessibilityRole="button" onPress={onChange} style={styles.change} hitSlop={6}>
+          <Tappable feedback="fade" accessibilityRole="button" onPress={onChange} style={styles.change} hitSlop={6}>
             <Text style={styles.changeText}>Değiştir</Text>
-          </Pressable>
+          </Tappable>
         ) : null}
       </View>
       <FileLinks slot={slot} />
@@ -201,7 +202,8 @@ export function FileLinks({ slot }: { slot: DocumentSlot }) {
         {indexes.map((index) => {
           const label = current.fileCount === 1 ? 'Belgeyi aç' : texts.fileLabels[index];
           return (
-            <Pressable
+            <Tappable
+              feedback="fade"
               key={index}
               accessibilityRole="button"
               accessibilityLabel={`${texts.title}: ${current.fileCount === 1 ? 'belgeyi aç' : `${label.toLocaleLowerCase('tr-TR')} aç`}`}
@@ -211,7 +213,7 @@ export function FileLinks({ slot }: { slot: DocumentSlot }) {
               hitSlop={12}
               style={styles.fileLink}>
               <Text style={styles.link}>{opening === index ? 'Açılıyor…' : label}</Text>
-            </Pressable>
+            </Tappable>
           );
         })}
       </View>
@@ -252,9 +254,9 @@ function DraftEditor({ slot, draft, state, onChange }: EditorProps) {
         />
       ))}
       {state.canAddPage ? (
-        <Pressable accessibilityRole="button" onPress={() => onChange(draftActions.addPage)} hitSlop={12}>
+        <Tappable feedback="fade" accessibilityRole="button" onPress={() => onChange(draftActions.addPage)} hitSlop={12}>
           <Text style={styles.link}>+ İkinci sayfa ekle</Text>
-        </Pressable>
+        </Tappable>
       ) : null}
       {pickError ? <ErrorNote>{pickError}</ErrorNote> : null}
       <EditorFooter slot={slot} draft={draft} state={state} onChange={onChange} />
@@ -272,9 +274,9 @@ function EditorFooter({ slot, draft, state, onChange }: EditorProps) {
     <View style={styles.footer}>
       {status ? <Text style={styles.status}>{status}</Text> : <View />}
       {actionLabel ? (
-        <Pressable accessibilityRole="button" onPress={() => onChange(() => draftActions.clear(slot))} hitSlop={12}>
+        <Tappable feedback="fade" accessibilityRole="button" onPress={() => onChange(() => draftActions.clear(slot))} hitSlop={12}>
           <Text style={styles.link}>{actionLabel}</Text>
-        </Pressable>
+        </Tappable>
       ) : null}
     </View>
   );
@@ -327,13 +329,13 @@ function ValidityField({ slot, draft, state, onChange }: EditorProps) {
           />
         </View>
         {slot.validityRequired ? null : (
-          <Pressable
+          <Tappable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: draft.noExpiry }}
             onPress={() => onChange(draftActions.toggleNoExpiry)}
             style={[styles.chip, draft.noExpiry && styles.chipOn]}>
             <Text style={[styles.chipText, draft.noExpiry && styles.chipTextOn]}>Süresiz</Text>
-          </Pressable>
+          </Tappable>
         )}
       </View>
       {state.dateError ? <Text style={styles.dateError}>{state.dateError}</Text> : null}
@@ -361,9 +363,9 @@ function FileSlot({ label, showLabel, optional, file, onCamera, onFiles, onRemov
           {showLabel ? `${label} · ` : ''}
           {file.mimeType === 'application/pdf' ? file.name : 'Fotoğraf seçildi'}
         </Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${label} dosyasını kaldır`} onPress={onRemove} hitSlop={13}>
+        <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel={`${label} dosyasını kaldır`} onPress={onRemove} hitSlop={13}>
           <CloseIcon size={18} color={colors.textMuted} />
-        </Pressable>
+        </Tappable>
       </View>
     );
   }
@@ -374,9 +376,9 @@ function FileSlot({ label, showLabel, optional, file, onCamera, onFiles, onRemov
         <View style={styles.slotHeader}>
           <Text style={styles.fieldLabel}>{label}</Text>
           {optional ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={`${label} sayfasını kaldır`} onPress={onRemove} hitSlop={12}>
+            <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel={`${label} sayfasını kaldır`} onPress={onRemove} hitSlop={12}>
               <Text style={styles.link}>Kaldır</Text>
-            </Pressable>
+            </Tappable>
           ) : null}
         </View>
       ) : null}

@@ -1,6 +1,6 @@
 /// <reference types="node" />
 /**
- * NFR-05: dokunma hedefi denetimi. Kaynak kodu TypeScript derleyicisiyle okur; her Pressable / TouchableOpacity için
+ * NFR-05: dokunma hedefi denetimi. Kaynak kodu TypeScript derleyicisiyle okur; her Pressable / Tappable / TouchableOpacity için
  * stilini (aynı dosyadaki StyleSheet.create) ve hitSlop değerini bulup dokunulabilir alanı hesaplar.
  * Ekranı çizmeden çalışır; bu yüzden içerik yüksekliği bilinmez ve en kötü durum (20 px satır) varsayılır.
  */
@@ -31,7 +31,8 @@ const SIZE_KEYS = new Set([
   'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight',
 ]);
 
-const TOUCHABLES = new Set(['Pressable', 'TouchableOpacity', 'TouchableHighlight']);
+// Tappable: uygulamanın basma efektli Pressable'ı (src/ui/Tappable.tsx).
+const TOUCHABLES = new Set(['Pressable', 'Tappable', 'TouchableOpacity', 'TouchableHighlight']);
 
 const AXES = {
   vertical: { size: 'height', min: 'minHeight', pad: 'paddingVertical', start: 'paddingTop', end: 'paddingBottom' },

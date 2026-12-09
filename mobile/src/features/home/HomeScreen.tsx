@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -26,6 +26,7 @@ import { ActiveJobCard } from './ActiveJobCard';
 import { activeJobOf, firstName, initials } from './homeModel';
 import { NearCard } from './NearCard';
 import { HOME_RADIUS_KM, useNearbyLoads } from './useNearby';
+import { Tappable } from '@/ui/Tappable';
 
 export const ROLE_LABELS: Record<UserInfo['role'], string> = {
   driver: 'Şoför',
@@ -180,9 +181,9 @@ function TopRow({ user, onInbox, onAccount }: { user: UserInfo; onInbox: () => v
       <View style={styles.bell}>
         <NotificationBell onOpen={onInbox} />
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Hesap bilgilerim" onPress={onAccount} style={styles.avatar}>
+      <Tappable accessibilityRole="button" accessibilityLabel="Hesap bilgilerim" onPress={onAccount} style={styles.avatar}>
         <Text style={styles.avatarText}>{initials(user.fullName, ROLE_LABELS[user.role])}</Text>
-      </Pressable>
+      </Tappable>
     </View>
   );
 }
@@ -251,10 +252,10 @@ function Hero({ user, stage, near, listingCount, onGo, onMap }: HeroProps) {
 
 function DarkPill({ label, onPress, icon = false }: { label: string; onPress: () => void; icon?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.pill}>
+    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.pill}>
       {icon ? <MapIcon size={20} color={colors.inkText} /> : null}
       <Text style={styles.pillText}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -322,9 +323,9 @@ function NearList({ items, now, onOpen, onAll }: { items: MarketListing[]; now: 
         <NearCard key={listing.id} listing={listing} now={now} onPress={() => onOpen(listing)} />
       ))}
       {items.length > NEAR_LIMIT ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Tümünü gör, ${items.length} ilan`} onPress={onAll} style={styles.all}>
+        <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel={`Tümünü gör, ${items.length} ilan`} onPress={onAll} style={styles.all}>
           <Text style={styles.allText}>Tümünü gör · {items.length}</Text>
-        </Pressable>
+        </Tappable>
       ) : null}
     </View>
   );
@@ -336,7 +337,7 @@ function RangeTabs({ range, onRange }: { range: DateRange; onRange: (range: Date
       {RANGE_TABS.map((tab) => {
         const on = tab.value === range;
         return (
-          <Pressable
+          <Tappable
             key={tab.value}
             accessibilityRole="tab"
             accessibilityLabel={tab.label}
@@ -344,7 +345,7 @@ function RangeTabs({ range, onRange }: { range: DateRange; onRange: (range: Date
             onPress={() => onRange(tab.value)}
             style={[styles.segmentItem, on && styles.segmentOn]}>
             <Text style={[styles.segmentText, on && styles.segmentTextOn]}>{tab.label}</Text>
-          </Pressable>
+          </Tappable>
         );
       })}
     </View>
@@ -365,9 +366,9 @@ function Note({ title, text, action, onAction }: { title: string; text: string; 
     <View style={styles.note}>
       <Text style={styles.noteTitle}>{title}</Text>
       <Text style={styles.muted}>{text}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={onAction} style={styles.noteAction}>
+      <Tappable accessibilityRole="button" accessibilityLabel={action} onPress={onAction} style={styles.noteAction}>
         <Text style={styles.noteActionText}>{action}</Text>
-      </Pressable>
+      </Tappable>
     </View>
   );
 }

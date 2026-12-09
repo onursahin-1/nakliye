@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { colors } from '@/ui/theme';
+import { Tappable } from '@/ui/Tappable';
 
 /** Bir satırın yüksekliği; çarkta beş satır görünür, seçili olan ortadadır. */
 export const WHEEL_ROW = 44;
@@ -95,14 +96,15 @@ function WheelItem({ label, value, offset, selected, onPress }: { label: string;
   const d = Math.min(Math.abs(offset), 3);
   const tilt = Math.max(-60, Math.min(60, -offset * 22));
   return (
-    <Pressable
+    <Tappable
+      feedback="none"
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.item, { opacity: OPACITY[d], transform: [{ perspective: 300 }, { rotateX: `${tilt}deg` }] }]}>
       <Text style={[styles.text, { fontSize: SIZES[Math.min(d, 2)], color: COLORS[Math.min(d, 2)] }, d === 0 && styles.bold]}>{value}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 

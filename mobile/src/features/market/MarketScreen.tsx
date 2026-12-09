@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/ui/Text';
@@ -21,6 +21,7 @@ import { MarketMap } from './MarketMap';
 import { SearchSheet } from './SearchSheet';
 import { destinationRadiusLabel, searchFromParams, RANGES, SORTS, toParams, type MarketSearch, type Place } from './searchModel';
 import { useMarketSearch, useStartPlace, type StartPlace } from './useMarket';
+import { Tappable } from '@/ui/Tappable';
 
 type View_ = 'list' | 'map';
 
@@ -165,7 +166,7 @@ function rangeSummary(search: MarketSearch): string {
 function Summary({ search, onPress }: { search: MarketSearch; onPress: () => void }) {
   const origin = search.origin;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.summary}>
+    <Tappable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.summary}>
       <SummaryRow kind="A" label={origin?.source === 'gps' ? 'Başlangıç · konumundan' : 'Başlangıç'} value={origin?.label ?? 'Seçilmedi'} badge={`+${search.radiusKm} km`} />
       <SummaryRow
         kind="B"
@@ -177,7 +178,7 @@ function Summary({ search, onPress }: { search: MarketSearch; onPress: () => voi
         <Text style={styles.summaryDate}>Yükleme: {rangeSummary(search)}</Text>
         <Text style={styles.link}>Değiştir</Text>
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -201,7 +202,7 @@ function SearchPill({ search, onPress }: { search: MarketSearch; onPress: () => 
   const where = search.origin ? `${search.origin.province} çevresi` : 'Başlangıç seç';
   const to = search.destination ? ` → ${search.destination.province}` : '';
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.searchPill}>
+    <Tappable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.searchPill}>
       <SearchIcon size={22} strokeWidth={2.4} color={colors.accent} />
       <View style={styles.flex}>
         <Text style={styles.searchTitle} numberOfLines={1}>
@@ -212,7 +213,7 @@ function SearchPill({ search, onPress }: { search: MarketSearch; onPress: () => 
           {search.radiusKm} km · {rangeSummary(search)}
         </Text>
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -221,7 +222,7 @@ function Tabs({ view, onChange, dark = false }: { view: View_; onChange: (view: 
     const on = view === value;
     const color = on ? (dark ? colors.accentText : colors.inkText) : dark ? night.text : colors.textSecondary;
     return (
-      <Pressable
+      <Tappable
         accessibilityRole="tab"
         accessibilityLabel={label}
         accessibilityState={{ selected: on }}
@@ -229,7 +230,7 @@ function Tabs({ view, onChange, dark = false }: { view: View_; onChange: (view: 
         style={[styles.tab, dark && styles.tabCompact, on && (dark ? styles.tabOnDark : styles.tabOn)]}>
         {value === 'list' ? <ListIcon size={18} color={color} /> : <MapIcon size={18} color={color} />}
         <Text style={[styles.tabText, { color }]}>{label}</Text>
-      </Pressable>
+      </Tappable>
     );
   };
   return (
@@ -251,7 +252,7 @@ function MatchChip({ search, onChange, dark = false, count }: { search: MarketSe
   const textColor = on ? look.on.text : look.text;
   const label = count === undefined ? 'Tercihlerime uygun' : `Tercihlerime uygun · ${count}`;
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="switch"
       accessibilityLabel="Tercihlerime uygun"
       accessibilityState={{ checked: on }}
@@ -259,7 +260,7 @@ function MatchChip({ search, onChange, dark = false, count }: { search: MarketSe
       style={[styles.pill, look.base, on && look.on.box]}>
       {on ? <CheckIcon size={15} color={textColor} /> : null}
       <Text style={[styles.pillText, { color: textColor }]}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -270,7 +271,7 @@ function Filters({ search, onChange }: { search: MarketSearch; onChange: (patch:
       {SORTS.map((s) => {
         const on = search.sort === s.value;
         return (
-          <Pressable
+          <Tappable
             key={s.value}
             accessibilityRole="radio"
             accessibilityLabel={`Sırala: ${s.label}`}
@@ -278,7 +279,7 @@ function Filters({ search, onChange }: { search: MarketSearch; onChange: (patch:
             onPress={() => onChange({ sort: s.value })}
             style={[styles.pill, on && styles.sortOn]}>
             <Text style={[styles.pillText, on && styles.sortTextOn]}>{s.label}</Text>
-          </Pressable>
+          </Tappable>
         );
       })}
     </ScrollView>
@@ -390,9 +391,9 @@ function Empty({ search, hidden, onChange }: { search: MarketSearch; hidden: num
 
 function SecondaryLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.secondary}>
+    <Tappable accessibilityRole="button" onPress={onPress} style={styles.secondary}>
       <Text style={styles.secondaryText}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
