@@ -42,5 +42,20 @@ bir yokluyordu (devir notu, madde 1). Bu çalışmayla sunucu, kayıt veritaban�
 - Batuhan KÖKSAL'ın bildirimiyle: Wi-Fi'dan mobil veriye geçişte eski soket kapanma olayı vermeden susuyor, uygulama
   bağlantıyı açık sanıyordu. İstemciye sessizlik denetimi eklendi: sunucudan 30 sn ileti gelmezse (sunucu 15 sn'de bir
   ping atar) bağlantı bırakılıp yeniden kuruluyor. 3 yeni test (sessiz bağlantı, ping'le canlı kalma, yanıtsız deneme).
-- Gerçek telefonda iki cihazla deneme yapılmadı; PR birleşmeden önce Expo ile denenmesi önerilir.
+
+### Gerçek cihaz testi (9 Aralık 2026)
+
+Mac’te web uygulamasında şoför, telefonda Expo üzerinden işveren hesabıyla aynı iş üzerinde dört adım denendi.
+
+| Adım | Gözlem | Sonuç |
+| --- | --- | --- |
+| Şoförün iş talebi | İşverenin telefonunda bildirim ve kırmızı nokta anında göründü. | Geçti |
+| Teklif ve eşleşme | Şoföre bildirim anında geldi. İşin durumunda “Eşleşti” yazıyordu. | Geçti |
+| Çift yönlü mesajlaşma | Her iki hesaptan gönderilen mesajlar karşı ekranda anında göründü. | Geçti |
+| Wi-Fi kesintisi sonrası mesaj | Wi-Fi tekrar açıldıktan sonra Mac’ten gönderilen mesaj telefonda 1–2 saniyede göründü. 30 saniyelik hedef karşılandı. | Geçti |
+
+1–2 saniye, mesajın gönderilmesinden ekranda görünmesine kadar gözlenen süredir. SignalR bağlantısının yeniden kurulma süresi ayrıca ölçülmedi.
+
+Meryem CAN’ın bildirdiği test sonuçları YZ desteğiyle belgelendi.
+
 - **İnceleyen:** [ ]
