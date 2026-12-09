@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -13,6 +13,7 @@ import { colors, radius } from '@/ui/theme';
 
 import { type Profile, useProfile } from './api';
 import { BADGE_LABELS, filterComments, memberSinceText, STAR_FILTERS, type StarFilter } from './profileModel';
+import { Tappable } from '@/ui/Tappable';
 
 /** UC-15: karşı tarafın profili. Telefon ve plaka eşleşmeden önce de sonra da burada gösterilmez. */
 export function ProfileScreen({ id }: { id: string }) {
@@ -97,7 +98,7 @@ function Comments({ profile }: { profile: Profile }) {
       <SectionTitle>YORUMLAR</SectionTitle>
       <View style={styles.chips}>
         {STAR_FILTERS.map((f) => (
-          <Pressable
+          <Tappable
             key={String(f.value)}
             accessibilityRole="radio"
             accessibilityState={{ checked: filter === f.value }}
@@ -105,7 +106,7 @@ function Comments({ profile }: { profile: Profile }) {
             onPress={() => setFilter(f.value)}
             style={[styles.chip, filter === f.value && styles.chipOn]}>
             <Text style={[styles.chipText, filter === f.value && styles.chipTextOn]}>{f.label}</Text>
-          </Pressable>
+          </Tappable>
         ))}
       </View>
       {shown.length === 0 ? <Text style={styles.muted}>Bu puanda yorum yok.</Text> : null}

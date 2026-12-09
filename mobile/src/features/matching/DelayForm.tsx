@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { dateTime } from '@/features/listings/format';
 import { PrimaryButton, SecondaryButton, TextField } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
+import { Tappable } from '@/ui/Tappable';
 
 /** UC-12 3a: tahmini varış "şimdiden ne kadar sonra" seçilir; saat girmekten hızlıdır, yolda kullanılır. */
 export const DELAY_OPTIONS: { label: string; minutes: number }[] = [
@@ -34,7 +35,7 @@ export function DelayForm({ busy, onSubmit, onCancel, now = () => new Date() }: 
       <Text style={styles.text}>Ne kadar gecikeceksin?</Text>
       <View style={styles.chips}>
         {DELAY_OPTIONS.map((option) => (
-          <Pressable
+          <Tappable
             key={option.minutes}
             accessibilityRole="radio"
             accessibilityState={{ checked: minutes === option.minutes }}
@@ -42,7 +43,7 @@ export function DelayForm({ busy, onSubmit, onCancel, now = () => new Date() }: 
             onPress={() => setMinutes(option.minutes)}
             style={[styles.chip, minutes === option.minutes && styles.chipOn]}>
             <Text style={[styles.chipText, minutes === option.minutes && styles.chipTextOn]}>{option.label}</Text>
-          </Pressable>
+          </Tappable>
         ))}
       </View>
       <Text style={styles.text}>Tahmini varış: {dateTime(eta)}</Text>

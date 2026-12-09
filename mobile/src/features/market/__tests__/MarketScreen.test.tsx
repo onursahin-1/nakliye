@@ -141,6 +141,25 @@ describe('Yük pazarı (UC-03)', () => {
     expect(screen.queryByTestId('market-market-1')).toBeNull();
   });
 
+  it('slides the list / map background to the chosen view once the tabs are measured', async () => {
+    await open({ 'GET /market/listings': { status: 200, body: { profileReady: true, items: [sampleMarketListing()], hiddenCount: 0 } } });
+    await screen.findByText('Güzergahına uygun 1 ilan');
+    const measure = async (name: string, x: number) =>
+      fireEvent(screen.getByRole('tab', { name }), 'layout', { nativeEvent: { layout: { x, y: 4, width: 150, height: 44 } } });
+
+    // Ölçülmeden önce seçili sekme kendi zeminini taşır; ölçülünce tek bir kayan zemin çizilir.
+    expect(screen.queryByTestId('view-pill')).toBeNull();
+    await measure('Liste', 4);
+    await measure('Harita', 158);
+    expect(screen.getByTestId('view-pill')).toBeTruthy();
+
+    // Haritaya geçince koyu üst çubuktaki seçim de ölçülür ve zemin listeden haritaya kayar.
+    await fireEvent.press(screen.getByRole('tab', { name: 'Harita' }));
+    await measure('Liste', 4);
+    await measure('Harita', 90);
+    expect(screen.getByTestId('view-pill')).toBeTruthy();
+  });
+
   it('shows the server error', async () => {
     await open({ 'GET /market/listings': { status: 403, body: { status: 403, code: 'forbidden', detail: 'Hesabın onaylanınca yük arayabilirsin.' } } });
 

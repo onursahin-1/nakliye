@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
 import { listingStyles } from '@/features/listings/ListingUi';
-import { ErrorNote, PrimaryButton, SecondaryButton } from '@/ui/components';
+import { ErrorNote, PrimaryButton, SecondaryButton, useSuccessHold } from '@/ui/components';
 
 import type { MyRequest, RequestStatus } from './api';
 import { remainingText } from './matchingModel';
@@ -40,22 +40,34 @@ export function RequestFooter({ listingId, fits }: { listingId: string; fits: bo
   const mine = useMyRequests();
   const request = mine.data?.find((r) => r.listingId === listingId);
   const kind = footerKind(request, fits);
+  // Talep gidince onay animasyonu bitene kadar "İşi al" bölümü yerinde kalır, sonra "Talebin iletildi"ye geçer.
+  const [sent, celebrate] = useSuccessHold();
+  const onSent = () => celebrate(true);
 
+  if (sent) return <Open listingId={listingId} loading={false} changed={false} done onSent={onSent} />;
   if (kind === 'pending') return <Pending request={request!} />;
   if (kind === 'offer') return <Offer request={request!} />;
   if (kind === 'accepted') return <Accepted jobId={request!.jobId!} />;
-  if (kind === 'open') return <Open listingId={listingId} loading={mine.isPending} changed={request?.status === 'superseded'} />;
+  if (kind === 'open') return <Open listingId={listingId} loading={mine.isPending} changed={request?.status === 'superseded'} onSent={onSent} />;
   return <Locked text={LOCKED_TEXT[kind]} />;
 }
 
 /** `changed`: işveren ilanı talepten sonra değiştirdi (UC-09); şoför yeni koşullarla yeniden gönderir. */
-function Open({ listingId, loading, changed }: { listingId: string; loading: boolean; changed: boolean }) {
-  const send = useSendRequest();
+type OpenProps = { listingId: string; loading: boolean; changed: boolean; done?: boolean; onSent: () => void };
+
+function Open({ listingId, loading, changed, done = false, onSent }: OpenProps) {
+  const send = useSendRequest(onSent);
   return (
     <View>
       {changed ? <Text style={listingStyles.hint}>İşveren ilanı değiştirdi. Yeni tarih, yük ve ücrete bakıp istersen yeniden gönder.</Text> : null}
       {send.error ? <ErrorNote>{errorText(send.error)}</ErrorNote> : null}
-      <PrimaryButton label="İşi al" loading={loading || send.isPending} onPress={() => send.mutate(listingId)} />
+      <PrimaryButton
+        label="İşi al"
+        loading={loading || send.isPending}
+        done={done}
+        doneLabel="Talep gönderildi"
+        onPress={() => send.mutate(listingId)}
+      />
     </View>
   );
 }

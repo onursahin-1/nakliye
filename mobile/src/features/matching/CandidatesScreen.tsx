@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -7,12 +7,14 @@ import { FormLayout, TopBar } from '@/features/listings/ListingUi';
 import { trailerLabel } from '@/features/preferences/texts';
 import { ProfileLink } from '@/features/profiles/ProfileLink';
 import { averageText } from '@/features/ratings/ratingModel';
-import { ErrorNote, Pill, PrimaryButton, SecondaryButton } from '@/ui/components';
+import { ErrorNote, useSuccessHold, Pill, PrimaryButton, SecondaryButton } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
 
 import type { Candidate } from './api';
 import { REQUEST_STATUS } from './matchingModel';
 import { useCandidates, useSendOffer } from './useMatching';
+import { Appear } from '@/ui/Appear';
+import { SkeletonList } from '@/ui/Skeleton';
 
 /** Şoförle ilan için kayıt yoksa ya da yeniden teklif gönderilebiliyorsa düğme gösterilir. */
 const OFFERABLE = new Set<Candidate['requestStatus']>([null, 'expired', 'withdrawn', 'rejected', 'superseded']);
@@ -21,7 +23,9 @@ const OFFERABLE = new Set<Candidate['requestStatus']>([null, 'expired', 'withdra
 export function CandidatesScreen({ listingId }: { listingId: string }) {
   const router = useRouter();
   const list = useCandidates(listingId);
-  const offer = useSendOffer(listingId);
+  // Teklif gidince onay animasyonu bitene kadar o şoförün butonu yerinde kalır (durumu hemen "bekliyor"a döner).
+  const [sentTo, celebrate] = useSuccessHold<string>();
+  const offer = useSendOffer(listingId, celebrate);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const items = list.data ?? [];
 
@@ -29,12 +33,18 @@ export function CandidatesScreen({ listingId }: { listingId: string }) {
     <FormLayout>
       <TopBar title="Uygun şoförler" backLabel="İlana dön" onBack={back} />
       <Text style={styles.lead}>Dorsesi, belgeleri ve tercihleri ilanına uyan, bu tarihlerde boş şoförler. Teklif 2 saat geçerli; ilk kabul eden işi alır.</Text>
-      {list.isPending ? <ActivityIndicator style={styles.top} color={colors.accent} /> : null}
+      {list.isPending ? (
+        <View style={styles.top}>
+          <SkeletonList count={3} label="Şoförler yükleniyor" />
+        </View>
+      ) : null}
       {list.error ?? offer.error ? <ErrorNote>{errorText(list.error ?? offer.error)}</ErrorNote> : null}
       {list.isSuccess && items.length === 0 ? <Empty onEdit={() => router.push({ pathname: '/ilan/duzenle/[id]', params: { id: listingId } })} /> : null}
       <View style={styles.list}>
-        {items.map((candidate) => (
-          <CandidateCard key={candidate.driverId} candidate={candidate} busy={offer.isPending} onOffer={() => offer.mutate(candidate.driverId)} />
+        {items.map((candidate, i) => (
+          <Appear key={candidate.driverId} index={i}>
+            <CandidateCard candidate={candidate} busy={offer.isPending} sent={sentTo === candidate.driverId} onOffer={() => offer.mutate(candidate.driverId)} />
+          </Appear>
         ))}
       </View>
     </FormLayout>
@@ -45,7 +55,9 @@ function errorText(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Şoförler yüklenemedi.';
 }
 
-function CandidateCard({ candidate, busy, onOffer }: { candidate: Candidate; busy: boolean; onOffer: () => void }) {
+type CandidateCardProps = { candidate: Candidate; busy: boolean; sent: boolean; onOffer: () => void };
+
+function CandidateCard({ candidate, busy, sent, onOffer }: CandidateCardProps) {
   const status = candidate.requestStatus;
   const ownRequest = status === 'pending' && candidate.requestDirection === 'driverRequest';
   return (
@@ -58,7 +70,9 @@ function CandidateCard({ candidate, busy, onOffer }: { candidate: Candidate; bus
         {trailerLabel(candidate.trailer)} · {String(candidate.capacityTons).replace('.', ',')} t · {averageText(candidate.rating, candidate.ratingCount)}
       </Text>
       {ownRequest ? <Text style={styles.muted}>Bu şoför zaten talep gönderdi; ilan detayından onaylayabilirsin.</Text> : null}
-      {OFFERABLE.has(status) ? <PrimaryButton label="Teklif gönder" loading={busy} onPress={onOffer} /> : null}
+      {OFFERABLE.has(status) || sent ? (
+        <PrimaryButton label="Teklif gönder" loading={busy && !sent} done={sent} doneLabel="Teklif gönderildi" onPress={onOffer} />
+      ) : null}
     </View>
   );
 }

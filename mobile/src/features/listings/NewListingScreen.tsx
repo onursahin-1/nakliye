@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -31,6 +31,7 @@ import { ReviewStep } from './ReviewStep';
 import { RouteStep } from './RouteStep';
 import { ScheduleStep } from './ScheduleStep';
 import { useCreateListing, usePlaces, useQuote } from './useListings';
+import { Tappable } from '@/ui/Tappable';
 
 const STEPS = [
   { title: 'Nereden nereye?', next: 'Devam: Zaman', hint: 'Gün ve saatleri bir sonraki adımda seçeceksin.' },
@@ -200,9 +201,9 @@ function Published({ result, onHome, onAnother }: { result: PublishResult; onHom
       ) : null}
       <View style={styles.spacer} />
       <PrimaryButton label="İlanlarıma dön" onPress={onHome} />
-      <Pressable accessibilityRole="button" onPress={onAnother} style={styles.secondary}>
+      <Tappable accessibilityRole="button" onPress={onAnother} style={styles.secondary}>
         <Text style={styles.secondaryText}>Yeni ilan oluştur</Text>
-      </Pressable>
+      </Tappable>
     </Screen>
   );
 }

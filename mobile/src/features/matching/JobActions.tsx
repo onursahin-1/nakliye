@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -15,6 +15,7 @@ import { DelayForm } from './DelayForm';
 import { DisputeStep, DisputeSummary } from './DisputePanel';
 import { OFFLINE_LABELS, type QueuedStep, useOfflineQueue, withPendingSteps } from './offlineQueue';
 import { type DeliveryAction, useDeliveryStep } from './useMatching';
+import { Tappable } from '@/ui/Tappable';
 
 type Role = 'driver' | 'shipper';
 type Run = (action: DeliveryAction) => void;
@@ -213,9 +214,9 @@ function DisputeForm({ busy, run, onCancel }: { busy: boolean; run: Run; onCance
 
 function ReasonChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={label} onPress={onPress} style={[styles.chip, selected && styles.chipOn]}>
+    <Tappable accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={label} onPress={onPress} style={[styles.chip, selected && styles.chipOn]}>
       <Text style={[styles.chipText, selected && styles.chipTextOn]}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 
 import { Text, TextInput } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -12,6 +12,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { BackButton, ErrorNote, PrimaryButton, ProgressSteps, Screen, textStyles } from '@/ui/components';
 import { colors, radius } from '@/ui/theme';
 import { withSuffix } from '@/ui/turkishSuffix';
+import { Tappable } from '@/ui/Tappable';
 
 type Problem = { message: string; locked: boolean };
 
@@ -147,7 +148,7 @@ function ResendButton({ target, disabled, onPress }: ResendButtonProps) {
   const inactive = disabled || remaining > 0;
 
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive }}
       disabled={inactive}
@@ -156,7 +157,7 @@ function ResendButton({ target, disabled, onPress }: ResendButtonProps) {
       <Text style={[styles.resendText, inactive && styles.resendTextDisabled]}>
         {remaining > 0 ? `Kodu tekrar gönder · ${formatSeconds(remaining)}` : 'Kodu tekrar gönder'}
       </Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
