@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ADR, trailerLabel } from '@/features/preferences/texts';
@@ -9,6 +9,7 @@ import { money, routeText } from './format';
 import { Card, Divider, Row, RouteTimeline, SectionTitle } from './ListingUi';
 import { cargoLabel, parseMoney, parseNumber, split, type ListingDraft, type StopDraft } from './listingModel';
 import { windowLine } from './scheduleModel';
+import { Tappable } from '@/ui/Tappable';
 
 type Props = {
   draft: ListingDraft;
@@ -40,9 +41,9 @@ export function ReviewStep({ draft, quote, pickup, delivery, now, onEdit }: Prop
           delivery={stopSummary('Teslim', draft.delivery, delivery, now)}
           middle={quote ? routeText(quote) : 'Mesafe hesaplanıyor…'}
         />
-        <Pressable accessibilityRole="button" accessibilityLabel="Saatleri düzenle" onPress={() => onEdit(1)} hitSlop={8} style={styles.link}>
+        <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel="Saatleri düzenle" onPress={() => onEdit(1)} hitSlop={8} style={styles.link}>
           <Text style={styles.linkText}>Saatleri düzenle</Text>
-        </Pressable>
+        </Tappable>
       </Card>
 
       <Card>

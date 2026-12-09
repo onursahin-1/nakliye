@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { colors, radius } from '@/ui/theme';
@@ -9,6 +9,7 @@ import { Mark } from './ListingUi';
 import { transitProblem, type ListingDraft, type StopDraft } from './listingModel';
 import { dayTitle, lengthText, minutesOf, timeline, transitLine, type Timeline } from './scheduleModel';
 import { TimeSheet } from './TimeSheet';
+import { Tappable } from '@/ui/Tappable';
 
 type StopKey = 'pickup' | 'delivery';
 
@@ -60,7 +61,7 @@ type CardProps = { kind: 'A' | 'B'; name: string; stop: StopDraft; now: Date; da
 function WindowCard({ kind, name, stop, now, danger = false, onPress }: CardProps) {
   const length = minutesOf(stop.to) - minutesOf(stop.from);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${name} zamanını değiştir`} onPress={onPress} style={[styles.card, danger && styles.cardDanger]}>
+    <Tappable accessibilityRole="button" accessibilityLabel={`${name} zamanını değiştir`} onPress={onPress} style={[styles.card, danger && styles.cardDanger]}>
       <View style={styles.cardHead}>
         <Mark kind={kind} size={28} />
         <Text style={styles.cardName}>{name.toLocaleUpperCase('tr-TR')}</Text>
@@ -71,7 +72,7 @@ function WindowCard({ kind, name, stop, now, danger = false, onPress }: CardProp
         {stop.from} <Text style={styles.timeDash}>–</Text> {stop.to}
       </Text>
       <Text style={styles.length}>{length > 0 ? `${lengthText(length)} ${name.toLocaleLowerCase('tr-TR')} aralığı` : 'Bitiş, başlangıçtan önce olamaz'}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 

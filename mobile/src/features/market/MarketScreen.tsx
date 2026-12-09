@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/ui/Text';
@@ -13,6 +13,7 @@ import { TAB_BAR_SPACE, TabBar } from '@/features/navigation/TabBar';
 import { StatusShade } from '@/ui/StatusShade';
 import { ErrorNote, PrimaryButton } from '@/ui/components';
 import { CheckIcon, ListIcon, MapIcon, SearchIcon } from '@/ui/icons';
+import { slideTo, useReduceMotion } from '@/ui/motion';
 import { colors, night, radius, shadow } from '@/ui/theme';
 
 import type { MarketListing, MarketPage } from './api';
@@ -21,6 +22,9 @@ import { MarketMap } from './MarketMap';
 import { SearchSheet } from './SearchSheet';
 import { destinationRadiusLabel, searchFromParams, RANGES, SORTS, toParams, type MarketSearch, type Place } from './searchModel';
 import { useMarketSearch, useStartPlace, type StartPlace } from './useMarket';
+import { Tappable } from '@/ui/Tappable';
+import { Appear } from '@/ui/Appear';
+import { SkeletonList } from '@/ui/Skeleton';
 
 type View_ = 'list' | 'map';
 
@@ -165,7 +169,7 @@ function rangeSummary(search: MarketSearch): string {
 function Summary({ search, onPress }: { search: MarketSearch; onPress: () => void }) {
   const origin = search.origin;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.summary}>
+    <Tappable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.summary}>
       <SummaryRow kind="A" label={origin?.source === 'gps' ? 'Başlangıç · konumundan' : 'Başlangıç'} value={origin?.label ?? 'Seçilmedi'} badge={`+${search.radiusKm} km`} />
       <SummaryRow
         kind="B"
@@ -177,7 +181,7 @@ function Summary({ search, onPress }: { search: MarketSearch; onPress: () => voi
         <Text style={styles.summaryDate}>Yükleme: {rangeSummary(search)}</Text>
         <Text style={styles.link}>Değiştir</Text>
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -201,7 +205,7 @@ function SearchPill({ search, onPress }: { search: MarketSearch; onPress: () => 
   const where = search.origin ? `${search.origin.province} çevresi` : 'Başlangıç seç';
   const to = search.destination ? ` → ${search.destination.province}` : '';
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.searchPill}>
+    <Tappable accessibilityRole="button" accessibilityLabel="Arama ayarlarını değiştir" onPress={onPress} style={styles.searchPill}>
       <SearchIcon size={22} strokeWidth={2.4} color={colors.accent} />
       <View style={styles.flex}>
         <Text style={styles.searchTitle} numberOfLines={1}>
@@ -212,32 +216,74 @@ function SearchPill({ search, onPress }: { search: MarketSearch; onPress: () => 
           {search.radiusKm} km · {rangeSummary(search)}
         </Text>
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 
+/** Son seçili görünüm: Liste ve Harita ayrı ekranlarda çizildiği için seçim zemini eski taraftan başlayıp kayar. */
+let lastView: View_ | null = null;
+
+/** Liste / Harita seçimi: koyu (haritada sarı) zemin seçilen tarafa yaylanarak kayar (tasarım taslağı: "Kayan seçim"). */
 function Tabs({ view, onChange, dark = false }: { view: View_; onChange: (view: View_) => void; dark?: boolean }) {
+  const pill = useSlidingPill(view);
   const tab = (value: View_, label: string) => {
     const on = view === value;
     const color = on ? (dark ? colors.accentText : colors.inkText) : dark ? night.text : colors.textSecondary;
     return (
-      <Pressable
+      <Tappable
         accessibilityRole="tab"
         accessibilityLabel={label}
         accessibilityState={{ selected: on }}
         onPress={() => onChange(value)}
-        style={[styles.tab, dark && styles.tabCompact, on && (dark ? styles.tabOnDark : styles.tabOn)]}>
+        onLayout={(event) => pill.measure(value, event)}
+        style={[styles.tab, dark && styles.tabCompact, on && !pill.ready && (dark ? styles.tabOnDark : styles.tabOn)]}>
         {value === 'list' ? <ListIcon size={18} color={color} /> : <MapIcon size={18} color={color} />}
         <Text style={[styles.tabText, { color }]}>{label}</Text>
-      </Pressable>
+      </Tappable>
     );
   };
   return (
     <View accessibilityRole="tablist" style={[styles.tabs, dark && styles.tabsDark]}>
+      {pill.ready ? (
+        <Animated.View
+          testID="view-pill"
+          pointerEvents="none"
+          style={[styles.pillBg, dark ? styles.tabOnDark : styles.tabOn, { left: pill.left, width: pill.width }]}
+        />
+      ) : null}
       {tab('list', 'Liste')}
       {tab('map', 'Harita')}
     </View>
   );
+}
+
+type Box = { x: number; width: number };
+
+/** Sekmeler ölçülünce zemin son görünümün yerinden seçilene kayar; ölçülene kadar seçili sekme kendi zeminini taşır. */
+function useSlidingPill(view: View_) {
+  const reduce = useReduceMotion();
+  const [left] = useState(() => new Animated.Value(0));
+  const [width] = useState(() => new Animated.Value(0));
+  const [boxes, setBoxes] = useState<Partial<Record<View_, Box>>>({});
+  const ready = boxes.list !== undefined && boxes.map !== undefined;
+
+  useEffect(() => {
+    if (!ready) return;
+    const from = boxes[lastView ?? view]!;
+    const to = boxes[view]!;
+    left.setValue(from.x);
+    width.setValue(from.width);
+    // Genişlik yerel sürücüde canlandırılamaz; iki değer de JS tarafında birlikte kayar.
+    slideTo(left, to.x, reduce, false);
+    slideTo(width, to.width, reduce, false);
+    lastView = view;
+  }, [ready, view, boxes, reduce, left, width]);
+
+  const measure = (key: View_, event: LayoutChangeEvent) => {
+    const { x, width: w } = event.nativeEvent.layout;
+    setBoxes((current) => (current[key]?.x === x && current[key]?.width === w ? current : { ...current, [key]: { x, width: w } }));
+  };
+  return { ready, left, width, measure };
 }
 
 const CHIP = {
@@ -251,7 +297,7 @@ function MatchChip({ search, onChange, dark = false, count }: { search: MarketSe
   const textColor = on ? look.on.text : look.text;
   const label = count === undefined ? 'Tercihlerime uygun' : `Tercihlerime uygun · ${count}`;
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="switch"
       accessibilityLabel="Tercihlerime uygun"
       accessibilityState={{ checked: on }}
@@ -259,7 +305,7 @@ function MatchChip({ search, onChange, dark = false, count }: { search: MarketSe
       style={[styles.pill, look.base, on && look.on.box]}>
       {on ? <CheckIcon size={15} color={textColor} /> : null}
       <Text style={[styles.pillText, { color: textColor }]}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -270,7 +316,7 @@ function Filters({ search, onChange }: { search: MarketSearch; onChange: (patch:
       {SORTS.map((s) => {
         const on = search.sort === s.value;
         return (
-          <Pressable
+          <Tappable
             key={s.value}
             accessibilityRole="radio"
             accessibilityLabel={`Sırala: ${s.label}`}
@@ -278,7 +324,7 @@ function Filters({ search, onChange }: { search: MarketSearch; onChange: (patch:
             onPress={() => onChange({ sort: s.value })}
             style={[styles.pill, on && styles.sortOn]}>
             <Text style={[styles.pillText, on && styles.sortTextOn]}>{s.label}</Text>
-          </Pressable>
+          </Tappable>
         );
       })}
     </ScrollView>
@@ -333,7 +379,9 @@ function Found({ page, search, now, onOpen }: ResultsProps & { page: MarketPage 
       {search.matchOnly && page.hiddenCount > 0 ? <Text style={styles.small}>{page.hiddenCount} ilan aracına ya da tercihlerine uymadığı için gizlendi.</Text> : null}
       <View style={styles.list}>
         {page.items.map((listing, i) => (
-          <MarketCard key={listing.id} listing={listing} now={now} highlight={i === 0 && listing.fits} onPress={() => onOpen(listing)} />
+          <Appear key={listing.id} index={i}>
+            <MarketCard listing={listing} now={now} highlight={i === 0 && listing.fits} onPress={() => onOpen(listing)} />
+          </Appear>
         ))}
       </View>
     </View>
@@ -343,8 +391,8 @@ function Found({ page, search, now, onOpen }: ResultsProps & { page: MarketPage 
 function Loading({ text }: { text: string }) {
   return (
     <View style={styles.loading}>
-      <ActivityIndicator color={colors.ink} />
       <Text style={styles.small}>{text}</Text>
+      <SkeletonList count={3} label={text} />
     </View>
   );
 }
@@ -390,9 +438,9 @@ function Empty({ search, hidden, onChange }: { search: MarketSearch; hidden: num
 
 function SecondaryLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.secondary}>
+    <Tappable accessibilityRole="button" onPress={onPress} style={styles.secondary}>
       <Text style={styles.secondaryText}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -418,6 +466,7 @@ const styles = StyleSheet.create({
   tabOn: { backgroundColor: colors.ink },
   tabCompact: { flex: 0, minWidth: 0 },
   tabOnDark: { backgroundColor: colors.accent },
+  pillBg: { position: 'absolute', top: 4, bottom: 4, borderRadius: radius.md + 2 },
   tabText: { fontSize: 15, fontWeight: '700' },
   filtersScroll: { flexGrow: 0, marginTop: 12, marginHorizontal: -20 },
   filters: { paddingHorizontal: 20, gap: 8 },
@@ -439,7 +488,7 @@ const styles = StyleSheet.create({
   countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
   count: { flexShrink: 1, fontSize: 19, fontWeight: '800', letterSpacing: -0.3, color: colors.text },
   list: { gap: 12 },
-  loading: { marginTop: 32, alignItems: 'center', gap: 10 },
+  loading: { marginTop: 24, gap: 10 },
   panel: { padding: 18, borderRadius: radius.sheet - 4, backgroundColor: colors.surface, ...shadow },
   panelTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
   panelText: { fontSize: 14, lineHeight: 20, color: colors.textMuted },

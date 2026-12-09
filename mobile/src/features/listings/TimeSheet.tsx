@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/ui/Text';
@@ -9,6 +9,7 @@ import { dayLabel } from './format';
 import { DAY_COUNT, dayDate, type StopDraft } from './listingModel';
 import { HOURS, joinTime, lengthText, MINUTES, minuteIndex, shortDayName, splitTime } from './scheduleModel';
 import { WHEEL_ROW, Wheel } from './Wheel';
+import { Tappable } from '@/ui/Tappable';
 
 export type TimeWindow = Pick<StopDraft, 'day' | 'from' | 'to'>;
 
@@ -44,17 +45,18 @@ function SheetBody({ title, now, value, onSave, onClose }: Omit<Props, 'visible'
 
   return (
     <View style={styles.backdrop}>
-      <Pressable accessibilityLabel="Pencereyi kapat" onPress={onClose} style={styles.flex} />
+      <Tappable feedback="none" accessibilityLabel="Pencereyi kapat" onPress={onClose} style={styles.flex} />
       <SafeAreaView edges={['bottom']} style={styles.sheet}>
         <View style={styles.handle} />
         <View style={styles.topBar}>
-          <Pressable accessibilityRole="button" onPress={onClose} hitSlop={8} style={styles.side}>
+          <Tappable feedback="fade" accessibilityRole="button" onPress={onClose} hitSlop={8} style={styles.side}>
             <Text style={styles.cancel}>Vazgeç</Text>
-          </Pressable>
+          </Tappable>
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
-          <Pressable
+          <Tappable
+            feedback="fade"
             accessibilityRole="button"
             accessibilityState={{ disabled: !valid }}
             disabled={!valid}
@@ -62,7 +64,7 @@ function SheetBody({ title, now, value, onSave, onClose }: Omit<Props, 'visible'
             hitSlop={8}
             style={[styles.side, styles.sideRight]}>
             <Text style={[styles.done, !valid && styles.doneOff]}>Tamam</Text>
-          </Pressable>
+          </Tappable>
         </View>
 
         <DayStrip now={now} day={day} onPick={setDay} />
@@ -112,7 +114,7 @@ function DayStrip({ now, day, onPick }: { now: Date; day: number; onPick: (day: 
         const on = i === day;
         const name = shortDayName(now, i);
         return (
-          <Pressable
+          <Tappable
             key={i}
             accessibilityRole="radio"
             accessibilityLabel={`${name} ${d.day} ${d.month}`}
@@ -122,7 +124,7 @@ function DayStrip({ now, day, onPick }: { now: Date; day: number; onPick: (day: 
             <Text style={[styles.dayName, on && styles.dayTextOn]}>{name}</Text>
             <Text style={[styles.dayNum, on && styles.dayTextOn]}>{d.day}</Text>
             <Text style={[styles.dayMonth, on && styles.dayTextOn]}>{d.month}</Text>
-          </Pressable>
+          </Tappable>
         );
       })}
     </ScrollView>

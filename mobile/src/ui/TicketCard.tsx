@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/Text';
 
 import { TruckSolidIcon } from './icons';
 import { colors, radius } from './theme';
+import { Tappable } from '@/ui/Tappable';
 
 export type TicketStop = { code: string; place: string };
 
@@ -38,12 +39,12 @@ export function TicketCard(props: Props) {
   const tone = props.tone ?? 'plain';
   const dark = tone === 'dark';
   return (
-    <Pressable
+    <Tappable
       testID={props.testID}
       accessibilityRole="button"
       accessibilityLabel={props.accessibilityLabel}
       onPress={props.onPress}
-      style={({ pressed }) => [styles.ticket, props.dimmed && styles.dimmed, pressed && styles.pressed]}>
+      style={[styles.ticket, props.dimmed && styles.dimmed]}>
       <View style={[styles.main, dark && styles.mainDark]}>
         <TicketTop note={props.note} badge={props.badge} when={props.when} dark={dark} />
         <TicketRoute from={props.from} to={props.to} middle={props.middle} dark={dark} />
@@ -51,7 +52,7 @@ export function TicketCard(props: Props) {
         {props.children}
       </View>
       <TicketStub stub={props.stub} tone={tone} />
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -136,7 +137,6 @@ const NOTCH = 18;
 const styles = StyleSheet.create({
   ticket: { minHeight: 96, flexDirection: 'row', borderRadius: radius.sheet - 4, overflow: 'hidden' },
   dimmed: { opacity: 0.78 },
-  pressed: { opacity: 0.8 },
   flex: { flex: 1 },
   main: { flex: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 6, backgroundColor: colors.surface },
   mainDark: { backgroundColor: colors.ink },

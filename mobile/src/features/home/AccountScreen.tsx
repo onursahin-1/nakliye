@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,6 +14,7 @@ import { colors, radius, shadow } from '@/ui/theme';
 
 import { initials } from './homeModel';
 import { ROLE_LABELS, STAGE_TEXT, stageOf } from './HomeScreen';
+import { Tappable } from '@/ui/Tappable';
 
 type LinkHref = '/tercihler' | '/belgelerim' | '/basvuru' | '/belgeler';
 
@@ -110,9 +111,9 @@ export function AccountScreen() {
         <Text testID="api-health" style={styles.health}>
           {healthText(health.status, health.data)}
         </Text>
-        <Pressable accessibilityRole="button" onPress={() => void signOut()} style={styles.signOut}>
+        <Tappable accessibilityRole="button" onPress={() => void signOut()} style={styles.signOut}>
           <Text style={styles.signOutText}>Çıkış yap</Text>
-        </Pressable>
+        </Tappable>
       </ScrollView>
       <StatusShade />
       <TabBar active="/hesap" />
@@ -122,14 +123,14 @@ export function AccountScreen() {
 
 function LinkRow({ label, hint, icon, onPress }: { label: string; hint: string; icon: React.ReactNode; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.linkRow}>
+    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.linkRow}>
       <View style={styles.linkIcon}>{icon}</View>
       <View style={styles.flex}>
         <Text style={styles.linkTitle}>{label}</Text>
         <Text style={styles.linkHint}>{hint}</Text>
       </View>
       <ChevronRightIcon size={18} color={colors.textMuted} />
-    </Pressable>
+    </Tappable>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -14,6 +14,9 @@ import { colors, radius } from '@/ui/theme';
 import type { NotificationItem } from './api';
 import { useInbox, useMarkRead, useReadAll } from './api';
 import { notificationTarget } from './targets';
+import { Tappable } from '@/ui/Tappable';
+import { Appear } from '@/ui/Appear';
+import { SkeletonList } from '@/ui/Skeleton';
 
 /** FR-16: bildirim kutusu. Dokunulan bildirim okundu olur ve ilgili ekran açılır. */
 export function NotificationsScreen() {
@@ -32,16 +35,24 @@ export function NotificationsScreen() {
   return (
     <InboxFrame>
       <TopBar title="Bildirimler" backLabel="Ana ekrana dön" onBack={back} />
-      {inbox.isPending ? <ActivityIndicator style={styles.top} color={colors.accent} /> : null}
+      {inbox.isPending ? (
+        <View style={styles.top}>
+          <SkeletonList count={3} label="Bildirimler yükleniyor" />
+        </View>
+      ) : null}
       {inbox.error ? <ErrorNote>{inbox.error instanceof ApiError ? inbox.error.message : 'Bildirimler yüklenemedi.'}</ErrorNote> : null}
       {inbox.data?.items.length === 0 ? <EmptyInbox /> : null}
       {unread > 0 ? (
-        <Pressable accessibilityRole="button" onPress={() => readAll.mutate()} style={styles.readAll}>
+        <Tappable feedback="fade" accessibilityRole="button" onPress={() => readAll.mutate()} style={styles.readAll}>
           <Text style={styles.readAllText}>Tümünü okundu yap ({unread})</Text>
-        </Pressable>
+        </Tappable>
       ) : null}
       <View style={styles.list}>
-        {inbox.data?.items.map((item) => <NotificationRow key={item.id} item={item} onOpen={() => open(item)} />)}
+        {inbox.data?.items.map((item, i) => (
+          <Appear key={item.id} index={i}>
+            <NotificationRow item={item} onOpen={() => open(item)} />
+          </Appear>
+        ))}
       </View>
     </InboxFrame>
   );
@@ -75,7 +86,7 @@ function EmptyInbox() {
 function NotificationRow({ item, onOpen }: { item: NotificationItem; onOpen: () => void }) {
   const unread = !item.readAt;
   return (
-    <Pressable
+    <Tappable
       testID={`notification-${item.id}`}
       accessibilityRole="button"
       accessibilityLabel={unread ? `Okunmamış: ${item.title}` : item.title}
@@ -88,7 +99,7 @@ function NotificationRow({ item, onOpen }: { item: NotificationItem; onOpen: () 
         <Text style={styles.time}>{dateTime(item.createdAt)}</Text>
       </View>
       <ChevronRightIcon size={18} color={colors.textMuted} />
-    </Pressable>
+    </Tappable>
   );
 }
 

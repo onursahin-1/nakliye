@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
-import { ActivityIndicator, type TextInputProps, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Animated, type TextInputProps, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { TextInput, Text } from '@/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AlertIcon, ChevronLeftIcon, LockIcon } from './icons';
+import { AlertIcon, CheckIcon, ChevronLeftIcon, LockIcon } from './icons';
+import { useReduceMotion } from './motion';
 import { colors, radius, shadow } from './theme';
+import { Tappable } from './Tappable';
 
 /**
  * Kayıt akışı ekranlarının ortak iskeleti.
@@ -58,18 +60,28 @@ export function ProgressSteps({ current, total = 4 }: { current: number; total?:
 
 export function BackButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.back} hitSlop={8}>
+    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.back} hitSlop={8}>
       <ChevronLeftIcon size={20} color={colors.text} />
-    </Pressable>
+    </Tappable>
   );
 }
 
-type PrimaryButtonProps = { label: string; onPress: () => void; disabled?: boolean; loading?: boolean };
+type PrimaryButtonProps = {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+  /** İşlem başarılı: buton yeşil daireye dönüşür, onay işareti zıplayarak çıkar (tasarım taslağı: "Gönderme onayı"). */
+  done?: boolean;
+  /** Bittiğinde ekran okuyucunun okuyacağı metin ("Talep gönderildi" gibi). */
+  doneLabel?: string;
+};
 
-export function PrimaryButton({ label, onPress, disabled = false, loading = false }: PrimaryButtonProps) {
+export function PrimaryButton({ label, onPress, disabled = false, loading = false, done = false, doneLabel }: PrimaryButtonProps) {
+  if (done) return <DoneMark label={doneLabel ?? label} />;
   const inactive = disabled || loading;
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
@@ -80,7 +92,76 @@ export function PrimaryButton({ label, onPress, disabled = false, loading = fals
       ) : (
         <Text style={[styles.primaryText, inactive && styles.primaryTextDisabled]}>{label}</Text>
       )}
-    </Pressable>
+    </Tappable>
+  );
+}
+
+/** Onay dairesinin ekranda kalma süresi; ardından ekran yeni durumuna (ör. "Talebin iletildi") geçer. */
+export const SUCCESS_HOLD_MS = 1100;
+
+/**
+ * Başarılı bir gönderimden sonra onay animasyonunun bitmesini bekletmek için: `celebrate(key)` çağrılınca
+ * `SUCCESS_HOLD_MS` boyunca `key` döner, sonra `null`. Ekran bu sürede eski bölümü (`done` butonu) göstermeye devam
+ * eder. `key` hangi öğenin gönderildiğini söyler (ör. teklif verilen şoför); tek öğede `true` verilir.
+ */
+export function useSuccessHold<T = true>(ms = SUCCESS_HOLD_MS): [T | null, (key: T) => void] {
+  const [held, setHeld] = useState<T | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const celebrate = useCallback(
+    (key: T) => {
+      setHeld(() => key);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setHeld(null), ms);
+    },
+    [ms],
+  );
+  return [held, celebrate];
+}
+
+/** Butonun yerini alan onay: tam genişlikten daireye daralır, rengi yeşile döner, onay işareti zıplar. */
+function DoneMark({ label }: { label: string }) {
+  const reduce = useReduceMotion();
+  const [width, setWidth] = useState(0);
+  const [shrink] = useState(() => new Animated.Value(0));
+  const [pop] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    AccessibilityInfo.announceForAccessibility(label);
+  }, [label]);
+
+  useEffect(() => {
+    if (width === 0) return;
+    if (reduce) {
+      shrink.setValue(1);
+      pop.setValue(1);
+      return;
+    }
+    // Genişlik ve renk yerel sürücüde canlandırılamaz (JS); onay işareti yerel sürücüde zıplar.
+    Animated.timing(shrink, { toValue: 1, duration: 320, useNativeDriver: false }).start();
+    Animated.spring(pop, { toValue: 1, delay: 220, speed: 14, bounciness: 14, useNativeDriver: true }).start();
+  }, [width, reduce, shrink, pop]);
+
+  const size = styles.primary.height;
+  return (
+    <View
+      accessible
+      accessibilityLabel={label}
+      style={styles.doneWrap}
+      onLayout={(event) => width === 0 && setWidth(event.nativeEvent.layout.width)}>
+      <Animated.View
+        style={[
+          styles.done,
+          width > 0 && {
+            width: shrink.interpolate({ inputRange: [0, 1], outputRange: [width, size] }),
+            backgroundColor: shrink.interpolate({ inputRange: [0, 1], outputRange: [colors.accent, colors.success] }),
+          },
+        ]}>
+        <Animated.View style={{ opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }}>
+          <CheckIcon size={26} color={colors.surface} />
+        </Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -122,7 +203,7 @@ type SecondaryButtonProps = { label: string; onPress: () => void; icon?: ReactNo
 export function SecondaryButton({ label, onPress, icon, disabled = false, loading = false }: SecondaryButtonProps) {
   const inactive = disabled || loading;
   return (
-    <Pressable
+    <Tappable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy: loading }}
@@ -131,7 +212,7 @@ export function SecondaryButton({ label, onPress, icon, disabled = false, loadin
       style={[styles.secondary, inactive && styles.secondaryDisabled]}>
       {loading ? <ActivityIndicator color={colors.text} /> : icon}
       <Text style={[styles.secondaryText, inactive && styles.primaryTextDisabled]}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -175,6 +256,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryDisabled: { backgroundColor: colors.border },
+  doneWrap: { height: 56, alignItems: 'center', justifyContent: 'center' },
+  done: { width: '100%', height: 56, borderRadius: 28, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   primaryText: { fontSize: 17, fontWeight: '800', color: colors.accentText },
   primaryTextDisabled: { color: colors.disabled },
   errorNote: {

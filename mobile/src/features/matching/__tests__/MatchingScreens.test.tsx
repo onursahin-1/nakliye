@@ -13,6 +13,7 @@ import { renderWithQuery } from '@/test/render';
 import { router } from '@/test/routerMock';
 
 import { sampleJob, sampleListingRequest, sampleMyRequest } from '@/test/matchingSamples';
+import { SUCCESS_HOLD_MS } from '@/ui/components';
 
 jest.mock('expo-router', () => jest.requireActual('@/test/routerMock').expoRouterMock());
 
@@ -39,7 +40,11 @@ describe('UC-04 ekranları', () => {
 
     await fireEvent.press(await screen.findByRole('button', { name: 'İşi al' }));
 
-    expect(await screen.findByText(/Talebin işverene iletildi/)).toBeTruthy();
+    // Önce onay animasyonu: buton "Talep gönderildi" dairesine döner; liste yenilense de bölüm yerinde kalır.
+    expect(await screen.findByLabelText('Talep gönderildi')).toBeTruthy();
+    expect(screen.queryByText(/Talebin işverene iletildi/)).toBeNull();
+    // Animasyon bitince (SUCCESS_HOLD_MS) bekleyen talep bölümü gelir.
+    expect(await screen.findByText(/Talebin işverene iletildi/, {}, { timeout: SUCCESS_HOLD_MS + 1000 })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Talebi geri çek' }));
     expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith('/me/requests/request-1/withdraw') && init?.method === 'POST')).toBe(true);
   });

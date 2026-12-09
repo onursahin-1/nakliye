@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text, TextInput } from '@/ui/Text';
 import { ChevronRightIcon } from '@/ui/icons';
@@ -12,6 +12,7 @@ import type { ListingDraft, StopDraft } from './listingModel';
 import { checkPin } from './mapPickerModel';
 import { MapPicker } from './MapPicker';
 import { PlaceSheet } from './PlaceSheet';
+import { Tappable } from '@/ui/Tappable';
 
 type StopKey = 'pickup' | 'delivery';
 
@@ -72,7 +73,7 @@ function StopBlock({ kind, title, stop, district, provinces, onChange }: StopPro
       </View>
       <View style={styles.fields}>
         <Text style={styles.blockTitle}>{title.toLocaleUpperCase('tr-TR')}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${place ?? 'İl ya da ilçe seç'}`} onPress={() => setSheet('place')} style={styles.place}>
+        <Tappable accessibilityRole="button" accessibilityLabel={`${title}: ${place ?? 'İl ya da ilçe seç'}`} onPress={() => setSheet('place')} style={styles.place}>
           <View style={styles.flex}>
             <Text style={styles.placeLabel}>İl / ilçe</Text>
             <Text style={[styles.placeValue, !place && styles.placeholder]} numberOfLines={1}>
@@ -80,7 +81,7 @@ function StopBlock({ kind, title, stop, district, provinces, onChange }: StopPro
             </Text>
           </View>
           <ChevronRightIcon size={16} color={colors.textMuted} />
-        </Pressable>
+        </Tappable>
         <View style={styles.addressBox}>
           <Text style={styles.placeLabel}>Açık adres</Text>
           <TextInput
@@ -127,13 +128,13 @@ function StopBlock({ kind, title, stop, district, provinces, onChange }: StopPro
 function PinRow({ district, pin, onOpen }: { district: District; pin: Pin | null; onOpen: () => void }) {
   const away = pin ? checkPin(district, pin).km : 0;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={pin ? 'Konumu değiştir' : 'Haritada düzelt'} onPress={onOpen} style={styles.pin}>
+    <Tappable accessibilityRole="button" accessibilityLabel={pin ? 'Konumu değiştir' : 'Haritada düzelt'} onPress={onOpen} style={styles.pin}>
       <View style={[styles.pinDot, pin && styles.pinDotOn]} />
       <Text style={styles.pinText} numberOfLines={1}>
         {pin ? `Haritadan seçildi · merkeze ${decimal(away)} km` : 'Konum: ilçe merkezi'}
       </Text>
       <Text style={styles.link}>{pin ? 'Değiştir' : 'Haritada düzelt'}</Text>
-    </Pressable>
+    </Tappable>
   );
 }
 

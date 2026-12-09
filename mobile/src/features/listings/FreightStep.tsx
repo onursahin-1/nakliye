@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text, TextInput } from '@/ui/Text';
 import { trailerLabel } from '@/features/preferences/texts';
@@ -8,6 +8,7 @@ import type { QuoteView } from './api';
 import { money } from './format';
 import { Divider, Row } from './ListingUi';
 import { freightText, parseMoney, split, suggestedFreight, verdict, type ListingDraft, type PriceVerdict } from './listingModel';
+import { Tappable } from '@/ui/Tappable';
 
 type Props = {
   draft: ListingDraft;
@@ -106,7 +107,7 @@ function Suggest({ draft, price, onChange }: { draft: ListingDraft; price: Price
   const trailer = draft.trailer ? trailerLabel(draft.trailer) : 'Dorse';
   return (
     <View style={styles.suggest}>
-      <Pressable
+      <Tappable
         accessibilityRole="button"
         accessibilityLabel="Önerilen fiyatı kullan"
         onPress={() => onChange((d) => ({ ...d, freight: freightText(String(suggested)) }))}
@@ -114,7 +115,7 @@ function Suggest({ draft, price, onChange }: { draft: ListingDraft; price: Price
         <Text style={styles.suggestText}>
           Önerilen fiyatı kullan <Text style={styles.suggestValue}>{money(suggested)}</Text>
         </Text>
-      </Pressable>
+      </Tappable>
       <Text style={styles.small}>
         {trailer} için km başı {money(price.ratePerKm)}
         {draft.adr ? ' + ADR eki' : ''}, ±%15
