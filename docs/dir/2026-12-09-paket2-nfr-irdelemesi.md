@@ -2,7 +2,7 @@
 
 - **Tarih:** 9 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, Claude Code ajan modunda
-- **Kullanan:** Batuhan KÖKSAL (inceleme bekliyor)
+- **Kullanan:** Batuhan KÖKSAL
 - **Dal:** `docs/paket-2-nfr-irdelemesi`
 
 ## Ne için kullanıldı?
@@ -44,7 +44,12 @@ yalnızca 9 Aralık'taki gözden geçirmeyi kapsar.
 - Kanıt olarak gösterilen her dosya ve test adı depoda arandı ve bulundu (`AuthService` kilit mesajı,
   `AccessTokenMinutes: 15`, `TC08_DriverWithoutAdr_DoesNotGetAnAdrListing`,
   `Upload_WhenStorageFails_KeepsPreviousDocumentAndLeavesNoOrphans`, `perf.yml`, `e2e.yml`).
-- Testler bu çalışmada yeniden çalıştırılmadı; yalnızca belge ve tablo betiği değişti, uygulama kodu değişmedi.
+- Uygulama kodu değişmedi. Aynı gün Docker kurulduktan sonra backend entegrasyon testleri yerelde çalıştırıldı:
+  100/100 geçti; kanıt olarak gösterilen TC-08 ve depolama hatası testi bunların içinde.
+- **Bağımsız inceleme (Meryem Can, PR #41):** Belgedeki iddiaları depoyla tek tek karşılaştırdı (token süresi, kilit,
+  TC-70, TC-74, k6 parametreleri, erişilebilirlik etiketi sayısı, TC-08'in 400 beklemesi), izlenebilirlik tablosunu
+  betikle yeniden üretip aynı çıktıyı aldı ve ISO/IEC 25010:2023 eşlemesini doğru buldu. Üç engelleyici olmayan not
+  verdi; ikisi PR'da düzeltildi (sprint geçmişi kaydı çıkarıldı, TC-08'in denetimi açıkça yazıldı). PR'ı onayladı.
 - Kişisel veri yapay zekâya verilmedi.
 
 ## DIR puanı (öz değerlendirme önerisi)
@@ -53,9 +58,9 @@ yalnızca 9 Aralık'taki gözden geçirmeyi kapsar.
 | --- | --- | --- |
 | D | 3 | Görev ve kapsam (Paket 2'nin üç eksiği, kod değiştirmeme) açıktı; kabul ölçütleri Claude'un planından geldi |
 | I | 2 | Kararlar Batuhan'ındı ama tek turda, önerilen seçenekler sorgulanmadan seçildi (B4 eksik) |
-| R | 3 | Kanıtlar depoda doğrulandı, kaynak sınırı yazıldı; doğrulamayı Claude yaptı, Batuhan bağımsız tekrar etmedi (C4 eksik) |
+| R | 4 | Kanıtlar depoda doğrulandı, kaynak sınırı yazıldı; ekip üyesi bağımsız doğruladı ve notları işlendi. Batuhan kanıtları kendisi tekrar etmedi |
 
-**Floor(0,8 × 3 × 2 × 3) = 14 · Bant 2.** Batuhan kanıtlardan en az birkaçını kendisi açıp kontrol eder ve inceleyen
-onaylarsa R 4'e çıkabilir. Puan, Batuhan ve inceleyenin onayıyla kesinleşir.
+**Floor(0,8 × 3 × 2 × 4) = 19 · Bant 2.** İlk öneri R 3 ile 14'tü; bağımsız inceleme sonrası R 4'e çıkarıldı.
+Paket 2'nin 11 Kasım puanı (9) değişmedi. Puan ekip onayıyla kesinleşir.
 
-- **İnceleyen:** [ ]
+- **İnceleyen:** [x] Meryem Can, 9 Aralık 2026 (PR #41 onayı)
