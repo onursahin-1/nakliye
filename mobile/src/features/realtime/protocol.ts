@@ -68,6 +68,8 @@ export function parseFrame(data: string, awaitingHandshake: boolean): Frame {
 
 /** http(s)://sunucu → ws(s)://sunucu/hubs/olaylar?access_token=… (WebSocket başlık taşıyamaz). */
 export function hubUrl(apiUrl: string, accessToken: string): string {
-  const base = apiUrl.replace(/\/+$/, '').replace(/^http/, 'ws');
+  let end = apiUrl.length;
+  while (end > 0 && apiUrl[end - 1] === '/') end -= 1;
+  const base = apiUrl.slice(0, end).replace(/^http/, 'ws');
   return `${base}${HUB_PATH}?access_token=${encodeURIComponent(accessToken)}`;
 }

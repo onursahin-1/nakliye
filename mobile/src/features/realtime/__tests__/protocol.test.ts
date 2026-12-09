@@ -45,6 +45,6 @@ describe('SignalR JSON protocol', () => {
 
   it('turns the api address into the websocket hub address with the token', () => {
     expect(hubUrl('http://192.168.1.20:8080/', 'a b')).toBe('ws://192.168.1.20:8080/hubs/olaylar?access_token=a%20b');
-    expect(hubUrl('https://api.example.com', 't')).toBe('wss://api.example.com/hubs/olaylar?access_token=t');
+    expect(hubUrl('https://api.example.com//', 't')).toBe('wss://api.example.com/hubs/olaylar?access_token=t');
   });
 });
