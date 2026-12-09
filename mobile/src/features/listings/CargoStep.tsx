@@ -8,6 +8,7 @@ import { colors, radius } from '@/ui/theme';
 import { SectionTitle } from './ListingUi';
 import { cargoLabel, cleanNumber, MAX_WEIGHT, pickCargo, trailersFor, weightProblem, type ListingDraft } from './listingModel';
 import { Tappable } from '@/ui/Tappable';
+import { Toggle } from '@/ui/Toggle';
 
 type Props = { draft: ListingDraft; onChange: (update: (draft: ListingDraft) => ListingDraft) => void };
 
@@ -150,9 +151,7 @@ function Adr({ draft, onChange }: Props) {
           <Text style={styles.optionTitle}>Tehlikeli madde (ADR)</Text>
           <Text style={styles.muted}>Yalnızca geçerli ADR belgesi olan şoförler görür</Text>
         </View>
-        <View style={[styles.track, draft.adr && styles.trackOn]}>
-          <View style={[styles.thumb, draft.adr && styles.thumbOn]} />
-        </View>
+        <Toggle on={draft.adr} width={50} height={30} trackOff={colors.inputBorder} thumbOff={colors.text} thumbOn={colors.text} />
       </Tappable>
       {draft.adr ? (
         <View style={styles.adrGrid}>
@@ -230,10 +229,6 @@ const styles = StyleSheet.create({
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent },
   adrCard: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   switchRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  track: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.inputBorder, padding: 3 },
-  trackOn: { backgroundColor: colors.accent },
-  thumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.text },
-  thumbOn: { marginLeft: 20 },
   adrGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 12 },
   adrCell: {
     width: '31%',

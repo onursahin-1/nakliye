@@ -16,6 +16,7 @@ import { allowedCargo, evaluateForm, formActions, fromView, normalizePlate, type
 import { ADR, CARGO, DISTANCE_PRESETS, DISTANCE_STEP, REGIONS, TRAILERS, distanceText, trailerLabel } from './texts';
 import { usePreferences, useSavePreferences } from './usePreferences';
 import { Tappable } from '@/ui/Tappable';
+import { Toggle } from '@/ui/Toggle';
 
 /** UC-01: şoförün aracı ve yük tercihleri (tasarım: Yük tercihlerim, pano 16). */
 export function PreferencesScreen() {
@@ -373,9 +374,7 @@ function SwitchRow({ label, hint, on, disabled, onPress }: SwitchRowProps) {
         <Text style={styles.cardTitle}>{label}</Text>
         <Text style={styles.cardMeta}>{hint}</Text>
       </View>
-      <View style={[styles.track, on && styles.trackOn]}>
-        <View style={[styles.thumb, on && styles.thumbOn]} />
-      </View>
+      <Toggle on={on} />
     </Tappable>
   );
 }
@@ -444,10 +443,6 @@ const styles = StyleSheet.create({
   chipTextOn: { color: colors.link },
   off: { opacity: 0.45 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  track: { width: 46, height: 28, borderRadius: 14, backgroundColor: colors.border, padding: 3 },
-  trackOn: { backgroundColor: colors.accent },
-  thumb: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.textSecondary },
-  thumbOn: { marginLeft: 18, backgroundColor: colors.accentText },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   adr: {
     width: '31%',

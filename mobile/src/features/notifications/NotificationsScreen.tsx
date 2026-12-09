@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
@@ -15,6 +15,8 @@ import type { NotificationItem } from './api';
 import { useInbox, useMarkRead, useReadAll } from './api';
 import { notificationTarget } from './targets';
 import { Tappable } from '@/ui/Tappable';
+import { Appear } from '@/ui/Appear';
+import { SkeletonList } from '@/ui/Skeleton';
 
 /** FR-16: bildirim kutusu. Dokunulan bildirim okundu olur ve ilgili ekran açılır. */
 export function NotificationsScreen() {
@@ -33,7 +35,11 @@ export function NotificationsScreen() {
   return (
     <InboxFrame>
       <TopBar title="Bildirimler" backLabel="Ana ekrana dön" onBack={back} />
-      {inbox.isPending ? <ActivityIndicator style={styles.top} color={colors.accent} /> : null}
+      {inbox.isPending ? (
+        <View style={styles.top}>
+          <SkeletonList count={3} label="Bildirimler yükleniyor" />
+        </View>
+      ) : null}
       {inbox.error ? <ErrorNote>{inbox.error instanceof ApiError ? inbox.error.message : 'Bildirimler yüklenemedi.'}</ErrorNote> : null}
       {inbox.data?.items.length === 0 ? <EmptyInbox /> : null}
       {unread > 0 ? (
@@ -42,7 +48,11 @@ export function NotificationsScreen() {
         </Tappable>
       ) : null}
       <View style={styles.list}>
-        {inbox.data?.items.map((item) => <NotificationRow key={item.id} item={item} onOpen={() => open(item)} />)}
+        {inbox.data?.items.map((item, i) => (
+          <Appear key={item.id} index={i}>
+            <NotificationRow item={item} onOpen={() => open(item)} />
+          </Appear>
+        ))}
       </View>
     </InboxFrame>
   );

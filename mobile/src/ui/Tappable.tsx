@@ -1,7 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
   Platform,
   Pressable,
@@ -12,9 +11,11 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { motion, useReduceMotion } from './motion';
+
 /**
  * Basma efekti:
- * - `scale`: buton, kart, çip. Basınca hafifçe küçülür, bırakınca yaylanarak geri gelir (iOS / Material 3 hissi).
+ * - `scale`: buton, kart, çip. Basınca %92'ye küçülüp 1 px iner, bırakınca belirgin zıplayarak geri gelir ("B · Canlı").
  * - `fade`: metin bağlantısı, tam genişlikte liste satırı, küçük simge. Küçülmesi tuhaf durur; solar.
  * - `none`: pencere dışına dokunup kapatma gibi görünmeyen alanlar.
  */
@@ -27,8 +28,7 @@ export type TappableProps = Omit<PressableProps, 'style'> & {
   haptic?: 'selection' | 'none';
 };
 
-/** Basılı ölçek. Küçük farklar daha modern durur; büyük kartta bile göze batmaz. */
-export const PRESSED_SCALE = 0.96;
+export const PRESSED_SCALE = motion.pressScale;
 export const PRESSED_OPACITY = 0.55;
 
 const SELECTION_ROLES = new Set(['tab', 'radio', 'switch', 'checkbox']);
@@ -52,7 +52,7 @@ export function Tappable({
   ...rest
 }: TappableProps) {
   // Animasyon değeri ve türevleri bir kez oluşturulur (useRef.current'ı çizimde okumamak için useState).
-  const [{ progress, scale, opacity }] = useState(createPressAnimation);
+  const [{ progress, scale, drop, opacity }] = useState(createPressAnimation);
   const [pressed, setPressed] = useState(false);
   const reduceMotion = useReduceMotion();
   const mode: PressFeedback = feedback === 'scale' && reduceMotion ? 'fade' : feedback;
@@ -62,10 +62,10 @@ export function Tappable({
     if (mode === 'none') return;
     if (to === 1) {
       // Basış anında hızlı ve sekmeden; parmak altında hemen hissedilsin.
-      Animated.timing(progress, { toValue: 1, duration: 90, useNativeDriver: true }).start();
+      Animated.timing(progress, { toValue: 1, duration: motion.pressInMs, useNativeDriver: true }).start();
     } else {
-      // Bırakışta hafif yaylanma.
-      Animated.spring(progress, { toValue: 0, speed: 24, bounciness: mode === 'scale' ? 8 : 0, useNativeDriver: true }).start();
+      // Bırakışta belirgin zıplama; solmada zıplama yok.
+      Animated.spring(progress, { toValue: 0, ...(mode === 'scale' ? motion.release : { speed: 24, bounciness: 0 }), useNativeDriver: true }).start();
     }
   };
 
@@ -84,7 +84,7 @@ export function Tappable({
     onPress?.(event);
   };
 
-  const pressStyle = mode === 'scale' ? { transform: [{ scale }] } : mode === 'fade' ? { opacity } : null;
+  const pressStyle = mode === 'scale' ? { transform: [{ translateY: drop }, { scale }] } : mode === 'fade' ? { opacity } : null;
   const base = typeof style === 'function' ? style({ pressed }) : style;
 
   return (
@@ -106,22 +106,8 @@ function createPressAnimation() {
   return {
     progress,
     scale: progress.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_SCALE] }),
+    drop: progress.interpolate({ inputRange: [0, 1], outputRange: [0, motion.pressDrop] }),
     opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_OPACITY] }),
   };
 }
 
-function useReduceMotion() {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((value) => alive && setReduce(value))
-      .catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => {
-      alive = false;
-      subscription?.remove();
-    };
-  }, []);
-  return reduce;
-}

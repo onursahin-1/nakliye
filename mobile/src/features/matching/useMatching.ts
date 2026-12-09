@@ -25,11 +25,18 @@ export function useMyRequests(enabled = true) {
   return useQuery({ queryKey: MY_REQUESTS_KEY, queryFn: matchingApi.myRequests, enabled, refetchInterval: REFRESH_MS, refetchOnMount: 'always' });
 }
 
-export function useSendRequest() {
+/**
+ * `onSent`: talep gidince, liste yenilenmeden ÖNCE çağrılır. Ekran onay animasyonunu burada başlatır; yenileme
+ * bitince "İşi al" bölümü yerini "Talebin iletildi"ye bırakacağı için `mutate(…, { onSuccess })` geç kalır.
+ */
+export function useSendRequest(onSent?: () => void) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (listingId: string) => matchingApi.request(listingId),
-    onSuccess: () => client.invalidateQueries({ queryKey: MY_REQUESTS_KEY }),
+    onSuccess: () => {
+      onSent?.();
+      return client.invalidateQueries({ queryKey: MY_REQUESTS_KEY });
+    },
   });
 }
 
@@ -66,10 +73,12 @@ export function useCandidates(listingId: string) {
 }
 
 /** UC-10 adım 4: teklif gider; liste ve ilanın talepleri yenilenir. */
-export function useSendOffer(listingId: string) {
+/** `onSent(driverId)`: teklif gidince, aday listesi yenilenmeden önce çağrılır (onay animasyonu için). */
+export function useSendOffer(listingId: string, onSent?: (driverId: string) => void) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (driverId: string) => matchingApi.offer(listingId, driverId),
+    onSuccess: (_data, driverId) => onSent?.(driverId),
     onSettled: () =>
       Promise.all([client.invalidateQueries({ queryKey: candidatesKey(listingId) }), client.invalidateQueries({ queryKey: listingRequestsKey(listingId) })]),
   });

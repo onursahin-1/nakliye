@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -27,6 +27,8 @@ import { activeJobOf, firstName, initials } from './homeModel';
 import { NearCard } from './NearCard';
 import { HOME_RADIUS_KM, useNearbyLoads } from './useNearby';
 import { Tappable } from '@/ui/Tappable';
+import { Appear } from '@/ui/Appear';
+import { SkeletonList } from '@/ui/Skeleton';
 
 export const ROLE_LABELS: Record<UserInfo['role'], string> = {
   driver: 'Şoför',
@@ -319,8 +321,10 @@ function errorText(error: Error | null): string {
 function NearList({ items, now, onOpen, onAll }: { items: MarketListing[]; now: Date; onOpen: (listing: MarketListing) => void; onAll: () => void }) {
   return (
     <View style={styles.list}>
-      {items.slice(0, NEAR_LIMIT).map((listing) => (
-        <NearCard key={listing.id} listing={listing} now={now} onPress={() => onOpen(listing)} />
+      {items.slice(0, NEAR_LIMIT).map((listing, i) => (
+        <Appear key={listing.id} index={i}>
+          <NearCard listing={listing} now={now} onPress={() => onOpen(listing)} />
+        </Appear>
       ))}
       {items.length > NEAR_LIMIT ? (
         <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel={`Tümünü gör, ${items.length} ilan`} onPress={onAll} style={styles.all}>
@@ -355,8 +359,8 @@ function RangeTabs({ range, onRange }: { range: DateRange; onRange: (range: Date
 function Loading({ text }: { text: string }) {
   return (
     <View style={styles.loading}>
-      <ActivityIndicator color={colors.ink} />
       <Text style={styles.muted}>{text}</Text>
+      <SkeletonList count={2} label={text} />
     </View>
   );
 }
@@ -427,7 +431,7 @@ const styles = StyleSheet.create({
   segmentText: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
   segmentTextOn: { color: colors.inkText },
   list: { gap: 12 },
-  loading: { paddingVertical: 28, alignItems: 'center', gap: 10 },
+  loading: { paddingVertical: 20, gap: 10 },
   muted: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
   note: { padding: 18, gap: 8, borderRadius: radius.sheet - 4, backgroundColor: colors.surface, ...shadow },
   noteTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
