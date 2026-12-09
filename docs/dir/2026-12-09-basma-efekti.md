@@ -40,6 +40,7 @@ bunları uygulamaya geçirdi.
 | Eski soluklaşma (3 kart) | Kaldırıldı | Küçülmeyle üst üste binmesin |
 | Kayan göstergeler | Son seçimi modül düzeyinde hatırlar | Sekmeler ve Liste/Harita ayrı ekranlarda çizilir; yeni çizim eski yerden başlamalı |
 | Yükleniyor | Liste ekranlarında iskelet; ayrıntı ekranlarında dönen ikon kaldı | Liste şekli tahmin edilebilir; ayrıntı sayfalarının şekli değişken |
+| Soluk öğede solma (PR #40 incelemesi, Meryem) | Solma öğenin kendi saydamlığıyla çarpılır; küçülme öğenin kendi dönüşümüne eklenir | "Hareketi azalt" açıkken pasif buton, kilitli ADR çipi, pasif arama seçeneği ve soluk bilet tam parlak görünüyordu |
 | Gönderme onayı zamanı | Liste yenilenmeden önce başlar, 1,1 sn tutulur | Yenileme bitince bölüm değiştiği için `mutate(…, { onSuccess })` geç kalıyordu |
 
 ## Doğrulama

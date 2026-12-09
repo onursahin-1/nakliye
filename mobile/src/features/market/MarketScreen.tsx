@@ -246,6 +246,7 @@ function Tabs({ view, onChange, dark = false }: { view: View_; onChange: (view: 
     <View accessibilityRole="tablist" style={[styles.tabs, dark && styles.tabsDark]}>
       {pill.ready ? (
         <Animated.View
+          testID="view-pill"
           pointerEvents="none"
           style={[styles.pillBg, dark ? styles.tabOnDark : styles.tabOn, { left: pill.left, width: pill.width }]}
         />

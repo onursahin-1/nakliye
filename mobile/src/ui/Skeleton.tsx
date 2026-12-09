@@ -35,7 +35,7 @@ function SkeletonCard() {
   }, [reduce, width, sweep]);
 
   return (
-    <View style={styles.card} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+    <View testID="skeleton-card" style={styles.card} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
       {BARS.map((w, i) => (
         <View key={i} style={[styles.bar, i === 0 && styles.barTitle, { width: w }]} />
       ))}

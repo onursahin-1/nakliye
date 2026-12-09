@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import {
   Animated,
   Platform,
   Pressable,
+  StyleSheet,
   type GestureResponderEvent,
   type PressableProps,
   type PressableStateCallbackType,
@@ -52,7 +53,8 @@ export function Tappable({
   ...rest
 }: TappableProps) {
   // Animasyon değeri ve türevleri bir kez oluşturulur (useRef.current'ı çizimde okumamak için useState).
-  const [{ progress, scale, drop, opacity }] = useState(createPressAnimation);
+  const [press] = useState(createPressAnimation);
+  const { progress } = press;
   const [pressed, setPressed] = useState(false);
   const reduceMotion = useReduceMotion();
   const mode: PressFeedback = feedback === 'scale' && reduceMotion ? 'fade' : feedback;
@@ -84,8 +86,10 @@ export function Tappable({
     onPress?.(event);
   };
 
-  const pressStyle = mode === 'scale' ? { transform: [{ translateY: drop }, { scale }] } : mode === 'fade' ? { opacity } : null;
   const base = typeof style === 'function' ? style({ pressed }) : style;
+  const { pressStyle, baseOpacity } = pressStyleFor(mode, base, press);
+  // Öğenin kendi saydamlığı (pasif, kilitli, soluk) solmanın çarpanı olur; boyamadan önce güncellenir.
+  useLayoutEffect(() => press.baseOpacity.setValue(baseOpacity), [press, baseOpacity]);
 
   return (
     <AnimatedPressable
@@ -103,11 +107,30 @@ export function Tappable({
 
 function createPressAnimation() {
   const progress = new Animated.Value(0);
+  const baseOpacity = new Animated.Value(1);
   return {
     progress,
+    baseOpacity,
     scale: progress.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_SCALE] }),
     drop: progress.interpolate({ inputRange: [0, 1], outputRange: [0, motion.pressDrop] }),
-    opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_OPACITY] }),
+    opacity: Animated.multiply(progress.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_OPACITY] }), baseOpacity),
   };
+}
+
+type PressAnimation = ReturnType<typeof createPressAnimation>;
+
+/**
+ * Basma stilini öğenin kendi stiliyle birleştirir; onun görünümünü ezmez:
+ * - solma: öğenin kendi saydamlığıyla çarpılır (%40 soluk pasif buton basınca %22'ye iner, %100'e çıkmaz);
+ * - küçülme: öğenin kendi dönüşümü (transform) varsa onun ardına eklenir.
+ */
+export function pressStyleFor(mode: PressFeedback, base: StyleProp<ViewStyle>, press: PressAnimation) {
+  const flat = StyleSheet.flatten(base) ?? {};
+  const baseOpacity = typeof flat.opacity === 'number' ? flat.opacity : 1;
+  if (mode === 'scale') {
+    const own = Array.isArray(flat.transform) ? flat.transform : [];
+    return { baseOpacity, pressStyle: { transform: [...own, { translateY: press.drop }, { scale: press.scale }] } };
+  }
+  return { baseOpacity, pressStyle: mode === 'fade' ? { opacity: press.opacity } : null };
 }
 

@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
-import { StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
 
 import { Tappable } from '@/ui/Tappable';
 
@@ -55,6 +55,42 @@ describe('Tappable (basma efekti)', () => {
     expect(flat('Değiştir').transform).toBeUndefined();
     expect(flat('Pencereyi kapat').opacity).toBeUndefined();
     expect(flat('Pencereyi kapat').transform).toBeUndefined();
+  });
+
+  it('keeps a dimmed item dimmed when it fades (PR #40 incelemesi)', async () => {
+    // Pasif ikincil buton, kilitli ADR çipi, soluk bilet: kendi saydamlığı solmanın çarpanı olmalı, 1'e dönmemeli.
+    await render(
+      <Tappable feedback="fade" accessibilityRole="button" accessibilityLabel="Kilitli" style={{ opacity: 0.4 }}>
+        <Text>Kilitli</Text>
+      </Tappable>,
+    );
+
+    expect(flat('Kilitli').opacity).toBeCloseTo(0.4);
+  });
+
+  it('keeps a dimmed item dimmed when "reduce motion" turns the shrink into a fade', async () => {
+    // Tek bileşen tek kez sorar; ayar sonraki testlere sızmasın.
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValueOnce(true);
+    await render(
+      <Tappable accessibilityRole="button" accessibilityLabel="Pasif" disabled style={{ opacity: 0.45 }}>
+        <Text>Pasif</Text>
+      </Tappable>,
+    );
+    await act(() => Promise.resolve());
+
+    expect(flat('Pasif').transform).toBeUndefined();
+    expect(flat('Pasif').opacity).toBeCloseTo(0.45);
+  });
+
+  it('adds the shrink after the item’s own transform instead of replacing it', async () => {
+    await render(
+      <Tappable accessibilityRole="button" accessibilityLabel="Döndürülmüş" style={{ transform: [{ rotate: '90deg' }] }}>
+        <Text>Döndürülmüş</Text>
+      </Tappable>,
+    );
+
+    expect(flat('Döndürülmüş').transform[0]).toEqual({ rotate: '90deg' });
+    expect(flat('Döndürülmüş').transform).toHaveLength(3);
   });
 
   it('passes the pressed state to style and children functions like Pressable', async () => {
