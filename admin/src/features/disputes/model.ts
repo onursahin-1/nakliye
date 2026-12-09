@@ -16,6 +16,24 @@ export const DECISION_LABELS: Record<DisputeDecision, string> = {
   refundToShipper: 'İşverene iade',
 }
 
+/** Durum geçmişinde her adımın adı; yönetici kanıt fotoğrafının hangi adıma ait olduğunu görür (H27). */
+export const EVENT_LABELS: Record<string, string> = {
+  matched: 'Eşleşti',
+  loaded: 'Yüklendi',
+  inTransit: 'Yola çıktı',
+  delivered: 'Teslim edildi',
+  completed: 'Teslim onaylandı',
+  disputed: 'İtiraz açıldı',
+  cancelled: 'İptal edildi',
+}
+
+/** Fotoğraf düğmesinin adı: "Yükleme fotoğrafını göster", "Teslim fotoğrafını göster". */
+export function photoButtonLabel(status: string): string {
+  if (status === 'loaded') return 'Yükleme fotoğrafını göster'
+  if (status === 'delivered') return 'Teslim fotoğrafını göster'
+  return 'Fotoğrafı göster'
+}
+
 export const SIDE_LABELS: Record<Side | 'admin', string> = { driver: 'Şoför', shipper: 'İşveren', admin: 'Yönetici' }
 
 export type DecisionForm = { decision: DisputeDecision | null; amount: string; reason: string }

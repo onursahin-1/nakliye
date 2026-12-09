@@ -30,6 +30,8 @@ import {
   money,
   parseAmount,
   REASON_LABELS,
+  EVENT_LABELS,
+  photoButtonLabel,
   SIDE_LABELS,
   splitOf,
   type DecisionForm,
@@ -132,12 +134,17 @@ function EventItem({ jobId, event }: { jobId: string; event: JobEvent }) {
   const [open, setOpen] = useState(false)
   return (
     <li>
-      <strong>{SIDE_LABELS[event.actor]}</strong> <span className="muted">· {formatDateTime(event.at)}</span>
+      <strong>{EVENT_LABELS[event.status] ?? event.status}</strong>{' '}
+      <span className="muted">
+        · {SIDE_LABELS[event.actor]} · {formatDateTime(event.at)}
+      </span>
       {event.note ? <div>{event.note}</div> : null}
       {event.hasPhoto && !open ? (
-        <button type="button" className="link-button" onClick={() => setOpen(true)}>
-          Fotoğrafı göster
-        </button>
+        <div>
+          <button type="button" className="link-button" onClick={() => setOpen(true)}>
+            {photoButtonLabel(event.status)}
+          </button>
+        </div>
       ) : null}
       {event.hasPhoto && open ? <EventPhoto jobId={jobId} eventId={event.id} /> : null}
     </li>
