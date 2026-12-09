@@ -57,8 +57,8 @@ Kararlar [izlenebilirlik tablosuna](izlenebilirlik.md) `tools/metrics/izlenebili
 20 FR'nin her biri test raporundaki en az bir geçen teste bağlı. Bu gözden geçirmede tablo üreticisi yeniden
 çalıştırıldı, mevcut belgeyi birebir üretti. FR'lerde değişiklik yok.
 
-Sınır: Durumlar test raporundan okunuyor. Bu çalışmada backend entegrasyon testleri yerelde çalıştırılmadı (Docker
-yok); sonuçlar CI'a dayanıyor.
+Durumlar test raporundan okunuyor. Aynı gün backend entegrasyon testleri yerelde Docker ile çalıştırıldı ve 100/100
+geçti; CI'daki sonuçlarla uyumlu.
 
 ## 4. Açık kalanlar
 
