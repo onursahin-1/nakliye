@@ -27,7 +27,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-11-22 | FR-06 OSRM yol mesafesi, NFR-05 44 px dokunma hedefleri, NFR-02 HTTPS/HSTS | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-fr06-nfr02-nfr05.md](2026-11-22-fr06-nfr02-nfr05.md) |
 | 2026-11-22 | UC-06 5a yorum moderasyonu (panel), mobilde fotoğraf görüntüleme, OWASP ZAP taraması | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-moderasyon-fotograf-zap.md](2026-11-22-moderasyon-fotograf-zap.md) |
 | 2026-11-22 | Use case akışlarını tamamlama (süre servisi, varış/gecikme, makbuz), çift ödeme düzeltmesi | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-uc-akis-tamamlama.md](2026-11-22-uc-akis-tamamlama.md) |
-| 2026-11-22 | Uç yetki denetimi, askıdaki işveren (H15), UC-11 dönüş yükü bildirimi, UC-12 4a çevrimdışı kuyruk | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-denetim-ve-akislar.md](2026-11-22-denetim-ve-akislar.md) |
+| 2026-11-22 | Uç yetki denetimi, askıdaki işveren (H15), UC-11 dönüş yükü bildirimi, UC-12 4a çevrimdışı kuyruk, devir notu (22–24 Kasım) | Claude (Anthropic) | Berat Kaan TUNALI | [2026-11-22-denetim-ve-akislar.md](2026-11-22-denetim-ve-akislar.md) |
 | 2026-11-25 | Faz 3 taslak demo sunumu, demo videosu, proje raporu, beyan güncellemesi (Paket 12, DIR 38) | Claude (Anthropic), Opus 5.5 | Berat Kaan TUNALI | [2026-11-25-faz3-sunum.md](2026-11-25-faz3-sunum.md) |
 | 2026-12-06 | NFR-04 ödeme hareketleri ve iş satırı çakışması (geriye dönük kayıt) | Claude Code (Anthropic) | Ebubekir ÇAVDAR | [2026-12-06-nfr04-odeme-cakismasi.md](2026-12-06-nfr04-odeme-cakismasi.md) |
 | 2026-12-06 | Yeni mobil tasarım, logo, yazı tipi, panel görünümü (geriye dönük kayıt) | Claude Code (Anthropic) | Ebubekir ÇAVDAR | [2026-12-06-yeni-tasarim-logo-panel.md](2026-12-06-yeni-tasarim-logo-panel.md) |
@@ -40,3 +40,20 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-08 | İlanlarım listesinde iptal/süresi dolan ilanlar sona (UC-09) | Claude (Anthropic) | Meryem CAN | [2026-12-08-ilanlarim-siralama.md](2026-12-08-ilanlarim-siralama.md) |
 | 2026-12-08 | SonarCloud iş akışı, kurulum belgesi ve bitti tanımı maddesi | Claude (Anthropic) | Meryem CAN | [2026-12-08-sonarcloud.md](2026-12-08-sonarcloud.md) |
 | 2026-12-09 | Entegrasyon testlerinde rastgele plaka çakışmasını önleme (CI #136) | Claude (Anthropic) | Meryem CAN | [2026-12-09-benzersiz-plaka.md](2026-12-09-benzersiz-plaka.md) |
+
+## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
+
+Formül, ISTUN DIR Rehberi V2'deki gibi: **DIR Skoru = Floor(0,8 × D × I × R)**, her boyut 1–5.
+Bantlar: 0–10 Bant 1 (Pasif Devretme & İhmal) · 11–35 Bant 2 (Yüzeysel & Temel Sorumluluk) ·
+36–60 Bant 3 (Etkin & Dengeli Yönetişim) · 61–100 Bant 4 (Üst Düzey Sorumluluk).
+Kişisel veri yapay zekâya verilmedi.
+
+1–9 numaralı paketler 11 Kasım tarihli Faz 2 YZ kullanım beyanındaki puanlarıyla geçerli; Paket 5, inceleme ekiyle 21'den 28'e güncellendi ([2026-11-11-paket5-risk-inceleme-eki.md](2026-11-11-paket5-risk-inceleme-eki.md)). Faz 3'te eklenen
+paketler aşağıda; puanları Claude önerdi, paket sahibi **Onay** sütununa adını yazarak onaylar ya da düzeltir.
+R çoğunda 3: inceleme yapıldı ama Faz 3 sonuna kadar GitHub'da kaydı yoktu.
+
+| No | İş paketi | Kayıtlar | D | I | R | Skor | Bant | Onay |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | Kod: puanlama, itiraz, mesajlaşma, dönüş yükü, profil | 2026-11-21-*, 2026-11-22-uc-akis-tamamlama | 4 | 4 | 3 | 38 | Bant 3 | |
+| 11 | Kod incelemesi, 27 hatanın düzeltilmesi, uçtan uca test | 2026-11-22-denetim-ve-akislar, 2026-11-22-fr06-nfr02-nfr05, 2026-11-22-moderasyon-fotograf-zap | 4 | 4 | 4 | 51 | Bant 3 | |
+| 12 | Faz 3 sunumu, proje raporu ve beyan güncellemesi | 2026-11-25-faz3-sunum | 3 | 4 | 4 | 38 | Bant 3 | Meryem CAN (inceleme) |
