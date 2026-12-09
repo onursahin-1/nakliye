@@ -41,6 +41,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-08 | SonarCloud iş akışı, kurulum belgesi ve bitti tanımı maddesi | Claude (Anthropic) | Meryem CAN | [2026-12-08-sonarcloud.md](2026-12-08-sonarcloud.md) |
 | 2026-12-09 | Entegrasyon testlerinde rastgele plaka çakışmasını önleme (CI #136) | Claude (Anthropic) | Meryem CAN | [2026-12-09-benzersiz-plaka.md](2026-12-09-benzersiz-plaka.md) |
 | 2026-12-09 | Kullanıcının kendi belgesini görüntülemesi, belge durum etiketleri ve Belgelerim bağlantısı (UC-07, UC-01 4a) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-09-belge-goruntuleme.md](2026-12-09-belge-goruntuleme.md) |
+| 2026-12-09 | Sekme geçişinde sayfa kayması yerine solma | Claude (Anthropic) | Onur ŞAHİN | [2026-12-09-sekme-gecisi.md](2026-12-09-sekme-gecisi.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
 
