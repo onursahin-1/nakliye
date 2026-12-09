@@ -46,7 +46,7 @@ yalnızca 9 Aralık'taki gözden geçirmeyi kapsar.
   `Upload_WhenStorageFails_KeepsPreviousDocumentAndLeavesNoOrphans`, `perf.yml`, `e2e.yml`).
 - Uygulama kodu değişmedi. Aynı gün Docker kurulduktan sonra backend entegrasyon testleri yerelde çalıştırıldı:
   100/100 geçti; kanıt olarak gösterilen TC-08 ve depolama hatası testi bunların içinde.
-- **Bağımsız inceleme (Meryem Can, PR #41):** Belgedeki iddiaları depoyla tek tek karşılaştırdı (token süresi, kilit,
+- **Bağımsız inceleme (Meryem Can, PR #41; karşılaştırmalar Claude desteğiyle yapıldı):** Belgedeki iddiaları depoyla tek tek karşılaştırdı (token süresi, kilit,
   TC-70, TC-74, k6 parametreleri, erişilebilirlik etiketi sayısı, TC-08'in 400 beklemesi), izlenebilirlik tablosunu
   betikle yeniden üretip aynı çıktıyı aldı ve ISO/IEC 25010:2023 eşlemesini doğru buldu. Üç engelleyici olmayan not
   verdi; ikisi PR'da düzeltildi (sprint geçmişi kaydı çıkarıldı, TC-08'in denetimi açıkça yazıldı). PR'ı onayladı.
@@ -58,9 +58,10 @@ yalnızca 9 Aralık'taki gözden geçirmeyi kapsar.
 | --- | --- | --- |
 | D | 3 | Görev ve kapsam (Paket 2'nin üç eksiği, kod değiştirmeme) açıktı; kabul ölçütleri Claude'un planından geldi |
 | I | 2 | Kararlar Batuhan'ındı ama tek turda, önerilen seçenekler sorgulanmadan seçildi (B4 eksik) |
-| R | 4 | Kanıtlar depoda doğrulandı, kaynak sınırı yazıldı; ekip üyesi bağımsız doğruladı ve notları işlendi. Batuhan kanıtları kendisi tekrar etmedi |
+| R | 4 | Kanıtlar depoda doğrulandı, kaynak sınırı yazıldı; ekip üyesi bağımsız doğruladı (Claude desteğiyle) ve notları işlendi. Batuhan kanıtları kendisi tekrar etmedi |
 
-**Floor(0,8 × 3 × 2 × 4) = 19 · Bant 2.** İlk öneri R 3 ile 14'tü; bağımsız inceleme sonrası R 4'e çıkarıldı.
-Paket 2'nin 11 Kasım puanı (9) değişmedi. Puan ekip onayıyla kesinleşir.
+**Floor(0,8 × 3 × 2 × 4) = 19 · Bant 2.** İlk öneri R 3 ile 14'tü; bağımsız inceleme sonrası R 4 önerildi. İnceleme
+de Claude desteğiyle yapıldığı için R'nin 4'te kalıp kalmayacağına ekip karar verecek; R 3 kalırsa DIR 14 olur.
+Paket 2'nin 11 Kasım puanı (9) değişmedi.
 
 - **İnceleyen:** [x] Meryem Can, 9 Aralık 2026 (PR #41 onayı)
