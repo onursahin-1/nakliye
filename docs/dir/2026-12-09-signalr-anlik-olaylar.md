@@ -2,7 +2,7 @@
 
 - **Tarih:** 9 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `feature/UC-13-signalr-anlik-bildirim`
 
 ## Ne için kullanıldı?
@@ -50,7 +50,7 @@ Mac’te web uygulamasında şoför, telefonda Expo üzerinden işveren hesabıy
 | Adım | Gözlem | Sonuç |
 | --- | --- | --- |
 | Şoförün iş talebi | İşverenin telefonunda bildirim ve kırmızı nokta anında göründü. | Geçti |
-| Teklif ve eşleşme | Şoföre bildirim anında geldi. İşin durumunda “Eşleşti” yazıyordu. | Geçti |
+| Talep onayı ve eşleşme | İşveren talebi onaylayınca şoföre bildirim anında geldi. İşin durumunda “Eşleşti” yazıyordu. | Geçti |
 | Çift yönlü mesajlaşma | Her iki hesaptan gönderilen mesajlar karşı ekranda anında göründü. | Geçti |
 | Wi-Fi kesintisi sonrası mesaj | Wi-Fi tekrar açıldıktan sonra Mac’ten gönderilen mesaj telefonda 1–2 saniyede göründü. 30 saniyelik hedef karşılandı. | Geçti |
 
@@ -58,4 +58,4 @@ Mac’te web uygulamasında şoför, telefonda Expo üzerinden işveren hesabıy
 
 Meryem CAN’ın bildirdiği test sonuçları YZ desteğiyle belgelendi.
 
-- **İnceleyen:** [ ]
+- **İnceleyen:** Onur ŞAHİN (PR #38'i 9 Aralık 2026'da onayladı)
