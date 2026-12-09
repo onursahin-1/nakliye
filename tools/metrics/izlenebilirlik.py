@@ -48,19 +48,24 @@ UC_FR = {
     "UC-15": ["FR-13"],
 }
 
+# Adlar ve ISO/IEC 25010:2023 karşılıkları 9 Aralık Paket 2 gözden geçirmesinde güncellendi (docs/kalite/nfr-irdelemesi.md).
 NFR = {
-    "NFR-01": ("Performans: arama p95 < 2 sn (10.000 ilan)", ""),
-    "NFR-02": ("Güvenlik: TLS, OTP + JWT, rol bazlı yetki", ""),
+    "NFR-01": ("Performans: arama p95 < 2 sn (10.000 ilan, 50 eşzamanlı kullanıcı, CI'da ubuntu-latest)", ""),
+    "NFR-02": ("Güvenlik: TLS, OTP + JWT (erişim token'ı 15 dk), 3 hatalı kodda 10 dk kilit, her uçta rol bazlı yetki", ""),
     "NFR-03": ("KVKK: belgeler şifreli, telefon eşleşmeden önce gizli", ""),
-    "NFR-04": ("Güvenilirlik: tek ödeme, tek eşleşme (transaction)", ""),
-    "NFR-05": ("Kullanılabilirlik: 3 dk içinde iş bulma; 44 px dokunma hedefi", ""),
+    "NFR-04": ("Güvenilirlik: tek ödeme, tek eşleşme (transaction); hata anında işlem geri alınır, veri kaybolmaz", ""),
+    "NFR-05": ("Etkileşim yeteneği: 3 dk içinde iş bulma; 44 px dokunma hedefi; etkileşimli öğelerde erişilebilirlik etiketi", ""),
     "NFR-06": ("Bakım: McCabe ≤ 10, backend kapsam ≥ %70",
                "CI kapıları: CA1502 ve ESLint `complexity` (McCabe), K7 (kapsam); [McCabe raporu](mccabe-raporu.md)"),
-    "NFR-07": ("Taşınabilirlik: Android 10+ ve iOS 16+", ""),
-    "NFR-08": ("Uyumluluk: harita, bildirim, ödeme arayüz arkasında", ""),
+    "NFR-07": ("Esneklik: Android 10+ ve iOS 16+; sunucu tek komutla (Docker Compose) kurulur",
+               "sunucu kurulumu: `e2e.yml` ve `perf.yml` her çalışmada `docker compose up` ile"),
+    "NFR-08": ("Esneklik (değiştirilebilirlik): harita, bildirim, ödeme arayüz arkasında", ""),
+    "NFR-09": ("Emniyet: geçerli ADR belgesi olmayan şoför tehlikeli maddeli ilana talep gönderemez",
+               "TC-08 (`TC08_DriverWithoutAdr_DoesNotGetAnAdrListing`), FR-08 kuralı"),
 }
-# Otomatik testle tam karşılanmayanlar: NFR-05'in 3 dakika hedefi kullanıcı testi ister, NFR-07 cihaz testi ister.
-PARTIAL = {"NFR-05": "◐", "NFR-07": "✗"}
+# Otomatik testle tam karşılanmayanlar: NFR-04'te ödeme servisi hatası test edilmiyor; NFR-05'in 3 dakika hedefi
+# kullanıcı testi ister; NFR-07'de sunucu kurulumu CI'da doğrulanıyor ama cihaz testi yapılmadı.
+PARTIAL = {"NFR-04": "◐", "NFR-05": "◐", "NFR-07": "◐"}
 
 
 def test_rows() -> list[tuple[str, str]]:
@@ -82,13 +87,15 @@ def main() -> None:
     rows = test_rows()
     print("""# İzlenebilirlik: gereksinim → use case → test
 
-Bu tablo Faz 1 gereksinimlerini (FR-01–FR-20, NFR-01–NFR-08) use case'lere ve [test raporundaki](test-raporu.md) test
-durumlarına bağlar. Gereksinim–use case eşlemesi Faz 1 Çıktıları belgesinin 3.1 tablosundan alındı. Test sütunları test
-raporunun 2. bölümündeki matristen `tools/metrics/izlenebilirlik.py` ile üretildi.
+Bu tablo Faz 1 gereksinimlerini (FR-01–FR-20, NFR-01–NFR-08) ve 9 Aralık'ta eklenen NFR-09'u use case'lere ve
+[test raporundaki](test-raporu.md) test durumlarına bağlar. Gereksinim–use case eşlemesi Faz 1 Çıktıları belgesinin
+3.1 tablosundan alındı. Test sütunları test raporunun 2. bölümündeki matristen `tools/metrics/izlenebilirlik.py` ile
+üretildi. NFR'lerin ISO/IEC 25010:2023 karşılıkları ve Faz 2 iyileştirme önerilerine verilen kararlar:
+[NFR irdelemesi](nfr-irdelemesi.md).
 
 - **Doğrudan:** Test raporunda gereksinim ID'siyle anılan TC'ler.
 - **Use case üzerinden:** Gereksinimin use case'lerini sınayan diğer TC'ler.
-- **Durum:** ✓ otomatik test geçiyor · ◐ kısmen (protokol hazır, uygulanmadı) · ✗ test yok
+- **Durum:** ✓ otomatik test geçiyor · ◐ kısmen (bir kısmı test ediliyor ya da protokol hazır, uygulanmadı) · ✗ test yok
 
 ## Fonksiyonel gereksinimler
 
@@ -128,10 +135,16 @@ olduğuna ürün sahibi karar vermeli; bu belge gereksinim tablosunu esas aldı.
 
 ## Açık kalanlar
 
+- **NFR-01:** Yük testi yalnızca arama ucunu ölçüyor. İlan detayı ve talep onayı için yanıt süresi hedefi planlandı,
+  ölçülmedi.
+- **NFR-04:** Depolama hatası (`Upload_WhenStorageFails_KeepsPreviousDocumentAndLeavesNoOrphans`) ve bağlantı kopması
+  (TC-74) test ediliyor. Ödeme servisinin hata verdiği durumu sınayan test yok.
 - **NFR-05:** 44 px dokunma hedefi otomatik test ediliyor (TC-59). "İlk kez kullanan şoför 3 dakikada iş bulur" hedefi
-  gerçek kullanıcıyla ölçülmedi (TC-49, [protokol](kullanilabilirlik-testi.md)).
+  gerçek kullanıcıyla ölçülmedi (TC-49, [protokol](kullanilabilirlik-testi.md)). Erişilebilirlik etiketleri mobilde
+  kullanılıyor ama bir lint kuralıyla zorunlu tutulmuyor.
 - **NFR-07:** Uygulama Android 10+ ve iOS 16+ cihazlarda denenmedi. Testler web derlemesi ve Jest ile çalışıyor;
-  telefonda elle protokol [hazır](uctan-uca-testi.md), sonuç tablosu boş.
+  telefonda elle protokol [hazır](uctan-uca-testi.md), sonuç tablosu boş. Sunucunun tek komutla kurulması CI'da her
+  uçtan uca ve yük testi çalışmasında doğrulanıyor.
 - **TC-50** (uçtan uca, 7 senaryo) bütün çekirdek akışı kapsadığı için tabloda ayrıca yazılmadı.""")
 
 
