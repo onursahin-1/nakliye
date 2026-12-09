@@ -85,7 +85,7 @@ Ayrıntılı sonuçlar, izlenebilirlik ve hata kayıtları: [`docs/kalite/test-r
 
 1. **Gerçek zamanlı güncelleme (Faz 1'de SignalR):** Şu an ekranlar 30 saniyede bir ve uygulama öne gelince
    yenileniyor; mesajlar da öyle. Ya SignalR hub'ı (mesajlar, iş durumu, bildirim sayısı) eklenmeli ya da bu
-   değişiklik DIR'e karar olarak yazılmalı.
+   değişiklik DIR'e karar olarak yazılmalı. *(9 Aralık 2026: SignalR kanalı eklendi, bkz. [DIR](dir/2026-12-09-signalr-anlik-olaylar.md).)*
 2. **FR izlenebilirliği:** Test raporu use case bazında tam; ama FR-09, 10, 12, 13, 15, 17, 18, 19 numarasıyla
    geçmiyor. Faz 1'deki FR listesiyle rapora "FR → UC → test" sütunu eklenmeli.
 3. **Uçtan uca testte kalmayanlar:** Yük tercihleri ekranı (şu an API ile ayarlanıyor), dönüş yükü listesi ekranı,

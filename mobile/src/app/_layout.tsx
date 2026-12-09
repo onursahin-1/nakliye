@@ -12,6 +12,7 @@ import { createQueryClient } from '@/api/queryClient';
 import { useOfflineSync } from '@/features/matching/useMatching';
 import { TAB_ROUTES, TAB_SCREEN_OPTIONS } from '@/features/navigation/TabBar';
 import { usePushNotifications } from '@/features/notifications/push';
+import { useRealtime } from '@/features/realtime/useRealtime';
 import { useAuthStore } from '@/stores/authStore';
 import { FONT_FILES } from '@/ui/fontFiles';
 import { LaunchScreen } from '@/ui/LaunchScreen';
@@ -51,6 +52,7 @@ export default function RootLayout() {
       {/* FR-16: anlık bildirim yalnızca telefonda; web'de expo-notifications'ın bu API'leri yok (H18). */}
       {Platform.OS === 'web' ? null : <PushNotifications />}
       <OfflineSteps />
+      <Realtime />
       {fontsReady ? <RootStack signedIn={signedIn} /> : null}
       <LaunchScreen ready={fontsReady && status !== 'loading'} fontsReady={fontsReady} />
     </QueryClientProvider>
@@ -98,6 +100,12 @@ function RootStack({ signedIn }: { signedIn: boolean }) {
 /** FR-16: anlık bildirim kaydı ve bildirime dokununca ekran açma (sorgu istemcisinin içinde çalışır). */
 function PushNotifications() {
   usePushNotifications();
+  return null;
+}
+
+/** Anlık olay kanalı (SignalR): sunucudaki değişiklikte ilgili listeler hemen yenilenir. */
+function Realtime() {
+  useRealtime();
   return null;
 }
 

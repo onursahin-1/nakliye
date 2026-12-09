@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiRequest } from '@/api/client';
+import { useRefreshInterval } from '@/features/realtime/realtimeStore';
 import { withAccessToken } from '@/stores/authStore';
 
 /** Backend sözleşmesi (FR-16). Tür, dokununca hangi ekranın açılacağını belirler. */
@@ -38,7 +39,7 @@ export type Inbox = { unread: number; items: NotificationItem[] };
 
 export const INBOX_KEY = ['notifications'] as const;
 
-/** Anlık bildirim gelmese de (izin yok, Expo Go) zil rozeti bu aralıkla güncellenir. */
+/** Anlık olay kanalı kapalıyken (ağ, eski sunucu) zil rozeti bu aralıkla güncellenir; açıkken 2 dk'da bir. */
 const REFRESH_MS = 30_000;
 
 const id = (value: string) => encodeURIComponent(value);
@@ -54,7 +55,8 @@ export const notificationsApi = {
 };
 
 export function useInbox() {
-  return useQuery({ queryKey: INBOX_KEY, queryFn: notificationsApi.inbox, refetchInterval: REFRESH_MS });
+  const refetchInterval = useRefreshInterval(REFRESH_MS);
+  return useQuery({ queryKey: INBOX_KEY, queryFn: notificationsApi.inbox, refetchInterval });
 }
 
 /** Okundu işareti ekranda hemen görünür; sunucu yanıtı gelince liste yeniden alınır. */

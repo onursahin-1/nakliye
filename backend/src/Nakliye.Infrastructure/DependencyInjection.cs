@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Accounts;
@@ -23,6 +24,7 @@ using Nakliye.Infrastructure.Notifications;
 using Nakliye.Infrastructure.Payments;
 using Nakliye.Infrastructure.Persistence;
 using Nakliye.Infrastructure.Places;
+using Nakliye.Infrastructure.Realtime;
 using Nakliye.Infrastructure.Pricing;
 using Nakliye.Infrastructure.Routing;
 using Nakliye.Infrastructure.Scheduling;
@@ -42,8 +44,12 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString(ConnectionStringName)
             ?? throw new InvalidOperationException($"'ConnectionStrings:{ConnectionStringName}' ayarı eksik.");
 
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(connectionString, npgsql => npgsql.UseNetTopologySuite()));
+        // Anlık sinyal kanalı: API kendi SignalR uygulamasını kaydeder; diğer yerlerde boş kanal kullanılır.
+        services.TryAddSingleton<IRealtimeSignal, NullRealtimeSignal>();
+        services.AddScoped<RealtimeSignalInterceptor>();
+        services.AddDbContext<AppDbContext>((provider, options) => options
+            .UseNpgsql(connectionString, npgsql => npgsql.UseNetTopologySuite())
+            .AddInterceptors(provider.GetRequiredService<RealtimeSignalInterceptor>()));
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, SystemClock>();

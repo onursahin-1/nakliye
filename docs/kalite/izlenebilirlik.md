@@ -29,10 +29,10 @@ Bu tablo Faz 1 gereksinimlerini (FR-01–FR-20, NFR-01–NFR-08) ve 9 Aralık'ta
 | FR-13 | Karşılıklı puan ve yorum, profilde açık | M | UC-06, UC-15 | — | TC-09, TC-36, TC-37, TC-48, TC-54, TC-61 | ✓ |
 | FR-14 | İş başına bir puan, yalnız tamamlanan iş | M | UC-06 | TC-09 | TC-36, TC-37, TC-54, TC-61 | ✓ |
 | FR-15 | Dönüş yükü önerisi | C | UC-03, UC-11 | — | TC-07, TC-08, TC-19, TC-42, TC-68, TC-71, TC-72 | ✓ |
-| FR-16 | Anlık bildirim (yeni ilan, onay, ödeme) | S | UC-02, UC-04, UC-05 | TC-51, TC-52, TC-53, TC-54, TC-55, TC-56, TC-57, TC-68 | TC-01, TC-02, TC-03, TC-04, 05, TC-08, TC-16, 17, TC-20 – 28, TC-29 – 35, TC-64, TC-66, TC-71 | ✓ |
+| FR-16 | Anlık bildirim (yeni ilan, onay, ödeme) | S | UC-02, UC-04, UC-05 | TC-51, TC-52, TC-53, TC-54, TC-55, TC-56, TC-57, TC-68, TC-75 | TC-01, TC-02, TC-03, TC-04, 05, TC-08, TC-16, 17, TC-20 – 28, TC-29 – 35, TC-64, TC-66, TC-71 | ✓ |
 | FR-17 | Eşleşme öncesi ilan düzenleme/iptal, bildirim | S | UC-09 | — | TC-38, TC-39 | ✓ |
 | FR-18 | İş durumu iki tarafa güncel görünür | S | UC-05, UC-12 | — | TC-04, 05, TC-29 – 35, TC-54, TC-62, TC-64, TC-65, TC-66, TC-69, TC-73 | ✓ |
-| FR-19 | Uygulama içi mesajlaşma | C | UC-13 | — | TC-43, TC-44, TC-55, TC-62, TC-71 | ✓ |
+| FR-19 | Uygulama içi mesajlaşma | C | UC-13 | — | TC-43, TC-44, TC-55, TC-62, TC-71, TC-75 | ✓ |
 | FR-20 | Yönetici hesap yönetimi | M | UC-08 | TC-12 – 14 | — | ✓ |
 
 ## Fonksiyonel olmayan gereksinimler
@@ -41,7 +41,7 @@ Bu tablo Faz 1 gereksinimlerini (FR-01–FR-20, NFR-01–NFR-08) ve 9 Aralık'ta
 | --- | --- | --- | :---: |
 | NFR-01 | Performans: arama p95 < 2 sn (10.000 ilan, 50 eşzamanlı kullanıcı, CI'da ubuntu-latest) | TC-11 | ✓ |
 | NFR-02 | Güvenlik: TLS, OTP + JWT (erişim token'ı 15 dk), 3 hatalı kodda 10 dk kilit, her uçta rol bazlı yetki | TC-60, TC-63, TC-70 | ✓ |
-| NFR-03 | KVKK: belgeler şifreli, telefon eşleşmeden önce gizli | TC-10, TC-48, TC-63 | ✓ |
+| NFR-03 | KVKK: belgeler şifreli, telefon eşleşmeden önce gizli | TC-10, TC-48, TC-63, TC-75 | ✓ |
 | NFR-04 | Güvenilirlik: tek ödeme, tek eşleşme (transaction); hata anında işlem geri alınır, veri kaybolmaz | TC-03, TC-67, TC-74 | ◐ |
 | NFR-05 | Etkileşim yeteneği: 3 dk içinde iş bulma; 44 px dokunma hedefi; etkileşimli öğelerde erişilebilirlik etiketi | TC-49, TC-59 | ◐ |
 | NFR-06 | Bakım: McCabe ≤ 10, backend kapsam ≥ %70 | CI kapıları: CA1502 ve ESLint `complexity` (McCabe), K7 (kapsam); [McCabe raporu](mccabe-raporu.md) | ✓ |
