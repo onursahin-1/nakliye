@@ -28,7 +28,7 @@
 | Yük testi (TC-11) | k6 | 5.827 istek | 6.664 istek (11 Aralık, `main`) | Geçti (p95: 21 Kasım 781 ms · 25 Kasım 1,24 sn · 11 Aralık 836 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | — | Yapılmadı (protokol hazır) |
 | Uçtan uca (TC-50) | Playwright · mobilin ve yönetici panelinin web derlemesi + Docker Compose ile gerçek sunucu | 7 senaryo | 7 senaryo, 6 dosya (11 Aralık, PR #44, 5,9 dk) | Geçti |
-| Telefonda uçtan uca | Elle protokol | — | SignalR için 4 adım (9 Aralık) | Kısmen ([Bölüm 1.1](#11-test-kategorileri-faz-5)) |
+| Telefonda uçtan uca | Elle protokol | — | SignalR için 4 adım, 2 kişi, 4 cihaz (9 Aralık) | Kısmen ([Bölüm 1.1](#11-test-kategorileri-faz-5)) |
 
 Birim kapsamı 10 Aralık'ta satır %91,96, dal %85,29 (21 Kasım: %91,8 ve %85,3).
 
@@ -68,7 +68,7 @@ gruplandı. Sayılar 10 Aralık `main` CI çalışmasından (Playwright: 11 Aral
 
 | Test | Kim | Cihaz | Sonuç |
 | --- | --- | --- | --- |
-| SignalR gerçek cihaz testi (9 Aralık, TC-75 kapsamı) | 1 kişi (Meryem CAN) | 2: iPhone 13 (iOS) üzerinde Expo Go'da işveren + MacBook Pro (M4 Pro, macOS) üzerinde web derlemesinde şoför | 4/4 adım geçti ([DIR](../dir/2026-12-09-signalr-anlik-olaylar.md)) |
+| SignalR gerçek cihaz testi (9 Aralık, TC-75 kapsamı) | 2 kişi, birbirinden bağımsız (Meryem CAN; yaklaşık 1 saat sonra Onur ŞAHİN) | 4: iPhone 13 + MacBook Pro M4 Pro (Meryem); iPhone 17 Pro + Monster dizüstü bilgisayar (Onur). Telefonda Expo Go'da işveren, bilgisayarda web derlemesinde şoför | İki testte de 4/4 adım geçti ([DIR](../dir/2026-12-09-signalr-anlik-olaylar.md)); Onur'un sonucu Meryem'in beyanıyla (12 Aralık) |
 | Telefonda uçtan uca protokol ([uctan-uca-testi.md](uctan-uca-testi.md)) | — | — | Uygulanmadı; sonuç tablosu boş |
 | TC-49 kullanılabilirlik ([kullanilabilirlik-testi.md](kullanilabilirlik-testi.md)) | 5 katılımcı planlı | Telefonda Expo Go | Uygulanmadı |
 | Ekip içi elle keşif testi (exploratory) | Ekip üyeleri | 6 telefon: iPhone 13 (Meryem CAN), iPhone 17 Pro (Onur ŞAHİN), iPhone 11 (Batuhan KÖKSAL), 1 iPhone ve 2 Android (modeller eklenecek); web derlemesi üyelerin kendi tarayıcılarında | Mobil ve web ekranları çalışmaya başladığından beri her yeni ya da değişen özellikte ve hata aramak için tekrarlandı: mesajlaşma, düğmeler, ilan yükleme, belge yükleme, onay akışları. Bulunan sorunlar ve kullanılabilirlik gözlemleri arayüz değişikliklerine yol açtı. Adım, tarih ve sonuç kaydı tutulmadı (Meryem CAN'ın beyanı, 12 Aralık 2026) |
