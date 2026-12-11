@@ -45,8 +45,8 @@ Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tar
 
 | Boyut | Puan | Gerekçe |
 | --- | --- | --- |
-| İşi tanımlama (D) | 4/5 | Faz 5 kapsamını (McCabe, test kategorileri, DIR inceleyenleri) ders yönergesinden Meryem çıkardı; yük testini `main` üzerinde o başlattı. |
+| İşi tanımlama (D) | 5/5 | Faz 5 kapsamını ve kabul ölçütlerini Meryem yazdı: McCabe için sınır ve kapsam, testlerin kategorilere ayrılması, her kategoride sayı ve elle testlerde kişi/cihaz sayısı; DIR puanlarını artırma planı ve ekip üyelerine düşen açık işler. |
 | Yönlendirme (I) | 4/5 | Meryem iki düzeltme yaptırdı (21 Kasım ölçümünün Faz 3 dönemi olduğu, SignalR testindeki cihazlar); inceleme sonrası altı değişiklik işlendi. |
 | Kontrol (R) | 4/5 | Onur iki PR'da sayıları CI günlükleriyle tek tek karşılaştırdığını yazdı; bulduğu iki tutarsızlık ve dört öneri birleştirmeden önce düzeltildi. |
 
-**DIR 51/100 (Bant 3).** 0,8 × 4 × 4 × 4 = 51,2; ders rehberine göre aşağı yuvarlanan skor 51'dir.
+**DIR 64/100 (Bant 4).** 0,8 × 5 × 4 × 4 = 64,0; ders rehberine göre aşağı yuvarlanan skor 64'tür.

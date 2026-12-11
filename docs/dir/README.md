@@ -71,8 +71,8 @@ Numaralar Faz 5 paketlemesinde değişebilir. R puanı, onaylayan üyenin neyi k
 
 | No | İş paketi | Kayıtlar | D | I | R | Skor | Bant | Onay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 15 | CI ve güvenlik bakımı: K8 ws/cross-spawn (PR #26), temizlik ve arm64 ayarı (PR #33), SonarCloud (PR #31), benzersiz plaka (PR #35), Microsoft.Bcl.Cryptography sabitlemesi (PR #44) | 2026-12-07-k8-ws-cross-spawn, 2026-12-08-temizlik-arm64, 2026-12-08-sonarcloud, 2026-12-09-benzersiz-plaka, 2026-12-11-bcl-cryptography | 4 | 3 | 3 | 28 | Bant 2 | Meryem CAN (12 Aralık) |
-| 16 | Forum eksikleri ve izlenebilirlik: forum eksikleri, H28 ve TC-72–74 (PR #28), izlenebilirlik tablosu (PR #30) | 2026-12-07-forum-eksikleri, 2026-12-08-izlenebilirlik | 4 | 3 | 4 | 38 | Bant 3 | Meryem CAN (12 Aralık) |
-| 17 | İlanlarım ve TC-50: TC-50 seçicileri (PR #27), İlanlarım bilet kartı (PR #32), iptal ve süresi dolan ilanların sona alınması (PR #34) | 2026-12-07-tc50-yeni-tasarim, 2026-12-08-ilanlarim-bilet-kart, 2026-12-08-ilanlarim-siralama | 4 | 3 | 3 | 28 | Bant 2 | Meryem CAN (12 Aralık) |
+| 15 | CI ve güvenlik bakımı: K8 ws/cross-spawn (PR #26), temizlik ve arm64 ayarı (PR #33), SonarCloud (PR #31), benzersiz plaka (PR #35), Microsoft.Bcl.Cryptography sabitlemesi (PR #44) | 2026-12-07-k8-ws-cross-spawn, 2026-12-08-temizlik-arm64, 2026-12-08-sonarcloud, 2026-12-09-benzersiz-plaka, 2026-12-11-bcl-cryptography | 4 | 4 | 3 | 38 | Bant 3 | Meryem CAN (12 Aralık) |
+| 16 | Forum eksikleri ve izlenebilirlik: forum eksikleri, H28 ve TC-72–74 (PR #28), izlenebilirlik tablosu (PR #30) | 2026-12-07-forum-eksikleri, 2026-12-08-izlenebilirlik | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
+| 17 | İlanlarım ve TC-50: TC-50 seçicileri (PR #27), İlanlarım bilet kartı (PR #32), iptal ve süresi dolan ilanların sona alınması (PR #34) | 2026-12-07-tc50-yeni-tasarim, 2026-12-08-ilanlarim-bilet-kart, 2026-12-08-ilanlarim-siralama | 4 | 4 | 3 | 38 | Bant 3 | Meryem CAN (12 Aralık) |
 | 18 | SignalR anlık olay kanalı: SignalR (PR #38), DIR inceleyen düzeltmesi (PR #43) | 2026-12-09-signalr-anlik-olaylar | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
-| 19 | Faz 5 kalite belgeleri: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45) | 2026-12-11-faz5-mccabe-test | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
+| 19 | Faz 5 kalite belgeleri: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45) | 2026-12-11-faz5-mccabe-test | 5 | 4 | 4 | 64 | Bant 4 | Meryem CAN (12 Aralık) |
