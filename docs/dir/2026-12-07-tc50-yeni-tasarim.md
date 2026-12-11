@@ -24,3 +24,16 @@ görünür olana sınırlandı. Uygulama kodu ve test senaryolarının adımlar�
   yerelde koşturulmadı.
 - **CI:** PR'da "Uçtan uca test" işi.
 - **İnceleyen:** Ebubekir ÇAVDAR (PR #27'yi 7 Aralık 2026'da GitHub'da onayladı)
+
+## DIR puanı (Paket 17)
+
+Bu kayıt, Meryem'in Aralık çalışmalarından **Paket 17 · İlanlarım ve TC-50** paketinin parçasıdır: TC-50 seçicileri (PR #27), İlanlarım bilet kartı (PR #32), iptal ve süresi dolan ilanların sona alınması (PR #34).
+Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tarafından onaylandı.
+
+| Boyut | Puan | Gerekçe |
+| --- | --- | --- |
+| İşi tanımlama (D) | 4/5 | İşverenin İlanlarım listesinin yeni kart tasarımına geçmesini ve iptal/süresi dolan ilanların listenin sonuna alınmasını Meryem istedi. |
+| Yönlendirme (I) | 3/5 | Değişiklikler tek ya da iki turda tamamlandı. |
+| Kontrol (R) | 3/5 | PR'lar başka üyelerce onaylandı (Ebubekir #27 ve #32, Onur #34); onaylarda neyin kontrol edildiğini yazan not yok. |
+
+**DIR 28/100 (Bant 2).** 0,8 × 4 × 3 × 3 = 28,8; ders rehberine göre aşağı yuvarlanan skor 28'dir.

@@ -20,3 +20,16 @@ Devir notundaki küçük açık maddeler ve telefon denemesinde çıkan bir kuru
 - Panel: lint temiz, Vitest 10 dosya / 73 test geçti, derleme başarılı.
 - Docker ayarı Meryem'in M serisi Mac'inde aynı imajla elle denendi (API `/health/ready` → Healthy). Değişiklikten sonra `docker compose up` yeniden denenmedi.
 - **İnceleyen:** Berat Kaan TUNALI (PR #33'ü 8 Aralık 2026'da GitHub'da onayladı)
+
+## DIR puanı (Paket 15)
+
+Bu kayıt, Meryem'in Aralık çalışmalarından **Paket 15 · CI ve güvenlik bakımı** paketinin parçasıdır: K8 ws/cross-spawn (PR #26), temizlik ve arm64 ayarı (PR #33), SonarCloud (PR #31), benzersiz plaka (PR #35), Microsoft.Bcl.Cryptography sabitlemesi (PR #44).
+Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tarafından onaylandı.
+
+| Boyut | Puan | Gerekçe |
+| --- | --- | --- |
+| İşi tanımlama (D) | 4/5 | SonarCloud'u CI'a eklemeye Meryem karar verdi; kapı eşiğini (K7 engeller, Sonar kapsamı bilgi amaçlı) Onur'la birlikte belirledi. Bağımlılık güncellemelerinin kapsamını ve gönderimini o onayladı. |
+| Yönlendirme (I) | 3/5 | İşler birkaç turda ilerledi (SonarCloud'da proje formu çalışmadığı için kuruluş yolu değişti, "Analizi yürüt" izni sonradan eklendi), ama çoğu tek turda tamamlandı. |
+| Kontrol (R) | 3/5 | PR'lar başka üyelerce onaylandı (Ebubekir #26 ve #31, Kaan #33, Onur #31, #35 ve #44). Neyin kontrol edildiğini yazan not yalnızca #31 ve #44'te var. |
+
+**DIR 28/100 (Bant 2).** 0,8 × 4 × 3 × 3 = 28,8; ders rehberine göre aşağı yuvarlanan skor 28'dir.

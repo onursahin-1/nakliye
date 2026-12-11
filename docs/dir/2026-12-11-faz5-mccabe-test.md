@@ -37,3 +37,16 @@ yapıyorsunuz" sorusuna karşılık test raporundaki testler kalite özellikleri
   %91,96/%85,29); #30, #31, #34 ve #35 için İnceleyen satırlarının GitHub onaylarıyla aynı olduğunu doğruladı;
   paket sabitlemesini ve PR'daki CI, ZAP ve TC-50 çalışmalarını kontrol etti. İki düzeltme istedi: CI çalışmasının
   tarihi Türkiye saatiyle 10 Aralık, Playwright sonucu `main`'den değil bir PR çalışmasından. İkisi de düzeltildi.
+
+## DIR puanı (Paket 19)
+
+Bu kayıt, Meryem'in Aralık çalışmalarından **Paket 19 · Faz 5 kalite belgeleri** paketinin parçasıdır: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45).
+Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tarafından onaylandı.
+
+| Boyut | Puan | Gerekçe |
+| --- | --- | --- |
+| İşi tanımlama (D) | 4/5 | Faz 5 kapsamını (McCabe, test kategorileri, DIR inceleyenleri) ders yönergesinden Meryem çıkardı; yük testini `main` üzerinde o başlattı. |
+| Yönlendirme (I) | 4/5 | Meryem iki düzeltme yaptırdı (21 Kasım ölçümünün Faz 3 dönemi olduğu, SignalR testindeki cihazlar); inceleme sonrası altı değişiklik işlendi. |
+| Kontrol (R) | 4/5 | Onur iki PR'da sayıları CI günlükleriyle tek tek karşılaştırdığını yazdı; bulduğu iki tutarsızlık ve dört öneri birleştirmeden önce düzeltildi. |
+
+**DIR 51/100 (Bant 3).** 0,8 × 4 × 4 × 4 = 51,2; ders rehberine göre aşağı yuvarlanan skor 51'dir.

@@ -59,3 +59,16 @@ MacBook Pro’da (M4 Pro, macOS) web uygulamasında şoför, iPhone 13’te Expo
 Meryem CAN’ın bildirdiği test sonuçları YZ desteğiyle belgelendi.
 
 - **İnceleyen:** Onur ŞAHİN (PR #38'i 9 Aralık 2026'da onayladı)
+
+## DIR puanı (Paket 18)
+
+Bu kayıt, Meryem'in Aralık çalışmalarından **Paket 18 · SignalR anlık olay kanalı** paketinin parçasıdır: SignalR (PR #38), DIR inceleyen düzeltmesi (PR #43).
+Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tarafından onaylandı.
+
+| Boyut | Puan | Gerekçe |
+| --- | --- | --- |
+| İşi tanımlama (D) | 4/5 | Yoklama yerine anlık bildirimin yapılmasına, kapsamına ve gerçek cihaz testine Meryem karar verdi. |
+| Yönlendirme (I) | 4/5 | Çok turlu: CA1502 eşiği aşılınca kod `HubAccessToken`'a taşındı, SonarCloud kapsamı için `RealtimeEventTests` eklendi, Batuhan'ın Wi-Fi'dan mobil veriye geçiş düzeltmesi alındı. |
+| Kontrol (R) | 3/5 | Meryem iPhone 13 ve MacBook Pro'da 4 adımlık testi yaptı (4/4). PR'ı Onur onayladı; onayda neyin kontrol edildiğini yazan not yok. |
+
+**DIR 38/100 (Bant 3).** 0,8 × 4 × 4 × 3 = 38,4; ders rehberine göre aşağı yuvarlanan skor 38'dir.
