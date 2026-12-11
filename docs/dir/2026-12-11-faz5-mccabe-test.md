@@ -18,6 +18,7 @@ yapıyorsunuz" sorusuna karşılık test raporundaki testler kalite özellikleri
 | `docs/kalite/mccabe-yz-karsilastirma.md` | `tools/metrics/mccabe_yz.py` yeniden çalıştırıldı |
 | `docs/kalite/mccabe-raporu.md` | Faz 5 güncellemesi: 21 Kasım ile 11 Aralık karşılaştırması, eşikteki fonksiyonlar, SignalR'da kapının yakaladığı aşım |
 | `docs/kalite/test-raporu.md` | Özet tablosu 10 Aralık `main` CI sayılarıyla; yeni Bölüm 1.1: fonksiyonel, fonksiyonel olmayan ve elle testler |
+| `docs/kalite/test-raporu.md` (PR #45) | 11 Aralık `main` yük testi sonucu (çalışma 48888893356: 6.664 istek, p95 836 ms, hata %0) eklendi; testi Meryem başlattı |
 | `docs/dir/2026-12-09-signalr-anlik-olaylar.md` | Gerçek cihaz testindeki cihazlar Meryem'in beyanıyla eklendi: iPhone 13 (Expo Go) ve MacBook Pro M4 Pro (web) |
 | `docs/dir/2026-12-0{7,8,9}-*.md` (12 dosya) | Boş "İnceleyen" alanları, ilgili PR'ı GitHub'da onaylayan kişiyle dolduruldu |
 
@@ -25,8 +26,8 @@ yapıyorsunuz" sorusuna karşılık test raporundaki testler kalite özellikleri
 
 - Test sayıları CI çalışması [#48422560645](https://github.com/onursahin-1/nakliye/actions/runs/48422560645)
   (10 Aralık 01:39 TSİ, `main`) günlüklerinden: birim 403, mimari 4, entegrasyon 103, Jest 363 (57 dosya), Vitest 74 (10 dosya),
-  kapsam satır %91,96 dal %85,29. Playwright 7/7: PR #44'ün e2e çalışması 48830708204 (11 Aralık; ilk sürümde PR #38'in 9 Aralık çalışması yazılmıştı, inceleme notu üzerine değiştirildi). k6: `perf.yml` çalışması 45619092672
-  (25 Kasım, `main`).
+  kapsam satır %91,96 dal %85,29. Playwright 7/7: PR #44'ün e2e çalışması 48830708204 (11 Aralık; ilk sürümde PR #38'in 9 Aralık çalışması yazılmıştı, inceleme notu üzerine değiştirildi). k6: `perf.yml` çalışmaları 45619092672
+  (25 Kasım, `main`) ve 48888893356 (11 Aralık, `main` `79d292e`).
 - İnceleyen adları ve tarihleri GitHub PR inceleme kayıtlarından (APPROVED) alındı. Onay, inceleyenin neyi
   kontrol ettiğini göstermez; R puanı için inceleyenin kendi notu gerekir.
 - Elle testlerde yalnızca kayıtlı olan (SignalR, 9 Aralık) yazıldı; kayda geçmemiş denemeler eklenmedi.

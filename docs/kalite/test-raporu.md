@@ -25,7 +25,7 @@
 | Mobil bileşen ve model | Jest + RN Testing Library | 309 | 363 (57 dosya) | Geçti |
 | Yönetici paneli | Vitest + Testing Library | 73 | 74 (10 dosya) | Geçti |
 | Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | 120 kural | Geçti ([rapor](guvenlik-taramasi.md)) |
-| Yük testi (TC-11) | k6 | 5.827 istek | 4.326 istek (25 Kasım, `main`) | Geçti (p95 781 ms; 25 Kasım p95 1,24 sn) |
+| Yük testi (TC-11) | k6 | 5.827 istek | 6.664 istek (11 Aralık, `main`) | Geçti (p95: 21 Kasım 781 ms · 25 Kasım 1,24 sn · 11 Aralık 836 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | — | Yapılmadı (protokol hazır) |
 | Uçtan uca (TC-50) | Playwright · mobilin ve yönetici panelinin web derlemesi + Docker Compose ile gerçek sunucu | 7 senaryo | 7 senaryo, 6 dosya (11 Aralık, PR #44, 5,9 dk) | Geçti |
 | Telefonda uçtan uca | Elle protokol | — | SignalR için 4 adım (9 Aralık) | Kısmen ([Bölüm 1.1](#11-test-kategorileri-faz-5)) |
@@ -57,7 +57,7 @@ gruplandı. Sayılar 10 Aralık `main` CI çalışmasından (Playwright: 11 Aral
 
 | Kalite özelliği | Test | Ne ölçer | Sonuç |
 | --- | --- | --- | --- |
-| Performans verimliliği (NFR-01) | TC-11, k6 (`perf.yml`) | 10.000 ilan, 50 eşzamanlı kullanıcı, 60 sn yük araması; hedef p95 < 2 sn | 21 Kasım p95 781 ms (5.827 istek); 25 Kasım `main` p95 1,24 sn (4.326 istek), hata %0 |
+| Performans verimliliği (NFR-01) | TC-11, k6 (`perf.yml`) | 10.000 ilan, 50 eşzamanlı kullanıcı, 60 sn yük araması; hedef p95 < 2 sn | 21 Kasım p95 781 ms (5.827 istek); 25 Kasım `main` p95 1,24 sn (4.326 istek); 11 Aralık `main` p95 836 ms (6.664 istek), hata %0 |
 | Güvenlik (NFR-02, NFR-03) | TC-63 OWASP ZAP; TC-10, TC-48, TC-60, TC-70 entegrasyon; K8 bağımlılık denetimi; SonarCloud | Enjeksiyon/XSS taraması, eşleşme öncesi telefon gizliliği, güvenlik başlıkları, her ucun yetki istemesi, bilinen açıklı paket | ZAP 120/120; testler geçiyor |
 | Güvenilirlik (NFR-04) | TC-03, TC-67, TC-74 | Aynı anda iki onay/eşleşme → tek iş, tek ödeme; bağlantı kopunca tekrar deneme para hareket ettirmez | Geçti |
 | Bakım yapılabilirlik (NFR-06) | CA1502 + ESLint `complexity`, K7 kapsam, mimari testleri | McCabe ≤ 10, kapsam ≥ %70, katman kuralları | 0 aşım ([McCabe](mccabe-raporu.md)); kapsam %91,96 |
@@ -173,11 +173,16 @@ geçiş) kişi ve cihaz bilgisi kayda geçirilmediği için bu tabloya alınmad�
 | Arama | 25–200 km yarıçap, 7 gün, dört sıralama, rastgele başlangıç |
 | Ortam | GitHub Actions `ubuntu-26.04`, Docker Compose (API + PostGIS + SeaweedFS), 21 Kasım 2026 ([çalışma](https://github.com/onursahin-1/nakliye/actions/runs/44940072251)) |
 | Sonuç | 5.827 istek (≈ 97 istek/sn) · hata %0 · medyan 483 ms · p90 714 ms · **p95 781 ms** · p99 1,01 sn · en fazla 3,02 sn |
+| Faz 5 tekrarı | 11 Aralık 2026, `main` (`79d292e`: SignalR, NFR-04 düzeltmesi, yeni tasarım dahil), aynı koşullar ([çalışma](https://github.com/onursahin-1/nakliye/actions/runs/48888893356)) |
+| Sonuç (11 Aralık) | 6.664 istek (≈ 111 istek/sn) · hata %0 · medyan 398 ms · p90 749 ms · **p95 836 ms** · p99 1,04 sn · en fazla 2,91 sn · 3 eşiğin 3'ü geçti |
 
 - **Değerlendirme:**
-  - NFR-01 (p95 < 2 sn) karşılanıyor.
+  - NFR-01 (p95 < 2 sn) karşılanıyor. 11 Aralık tekrarında (SignalR ve sonraki eklemelerden sonra) da karşılanıyor:
+    p95 836 ms, hata %0.
+  - Üç ölçümde p95 781 ms, 1,24 sn ve 836 ms çıktı. Ölçümler paylaşımlı CI makinelerinde yapıldığı için koşular
+    arasında bu büyüklükte fark beklenebilir; eğilim çıkarmak için aynı makinede tekrarlı ölçüm gerekir.
   - Yarıçap sorgusu PostGIS GiST indeksini (`ST_DWithin`) kullanıyor.
-  - En yavaş istekler (≈ 3 sn) testin ilk saniyelerinde, bağlantı havuzu ısınırken görüldü.
+  - En yavaş istekler (≈ 3 sn) testin ilk saniyelerinde, bağlantı havuzu ısınırken görüldü (21 Kasım ölçümü).
 - **Sınırlar:**
   - Bu ölçüm paylaşımlı bir CI makinesinde yapıldı, üretim donanımında değil.
   - Şoför tercihleri boş olduğu için uygunluk karşılaştırması en hafif hâliyle çalıştı.
