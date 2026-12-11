@@ -40,10 +40,22 @@
 ## Ekibin katkısı ve doğrulaması
 
 - Taslaklar ve kararlar ekip tarafından onaylandı.
-- [Ekibin gözden geçirdiği ve değiştirdiği noktaları buraya yazın.]
+- Ekip kararlarıyla değişenler: onay bekleyen şoför de tercih kaydedebilsin diye UC-01'in ön koşulu değişti; mesafe
+  kademeleri yerine "tek seferde en fazla" mesafe kullanıldı; "gece sürüşü" çıkarıldı; "Dökme sıvı" yük türü eklendi.
 - Tüm testler yerelde çalıştırıldı: backend 267 (birim 207, entegrasyon 56, mimari 4), mobil 129, yönetici paneli 58 test;
   panel gerçek API ile tarayıcıda denendi.
 
 ## DIR alanları
 
-[Dersteki DIR şablonunun alanlarını ve skorunu buraya ekleyin.]
+Bu kayıt, Onur'un 25–27 Ekim kod çalışmalarını kapsayan **Paket 13**'ün parçasıdır. Paketin altı kaydı
+(repo iskeleti, UC-07, UC-08, UC-01, UC-02, UC-03) tek puan alır. Puanlar ve gerekçeler Onur'un 12 Aralık 2026 teyididir.
+
+| Boyut | Puan | Onur'un gerekçesi |
+| --- | --- | --- |
+| İşi tanımlama (D) | 4/5 | Kapsamı ve sırayı ben belirledim; kararları ekiple verdik, Claude seçenekleri ve gerekçelerini sundu. |
+| Yönlendirme (I) | 4/5 | Çok turlu çalıştım; elle denemede çıkan sorunları düzelttirdim, UC-02 formunu kendi denememden sonra yeniden yaptırdım. |
+| Kontrol (R) | 3/5 | Testler yerelde geçti, akışları web'de gerçek API ile denedim; ama PR #1–#4 GitHub'da onaysız birleşti, use case sahiplerinin incelemesi kayda geçmedi. |
+
+**DIR 38/100 (Bant 3).** 0,8 × 4 × 4 × 3 = 38,4; ders rehberine göre aşağı yuvarlanan skor 38'dir.
+
+- **İnceleyen:** GitHub'da kayıtlı inceleme yok; PR #2 onaysız birleşti (8 Aralık 2026).

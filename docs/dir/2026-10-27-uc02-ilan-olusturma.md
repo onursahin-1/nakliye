@@ -52,9 +52,22 @@ Onur'un elle testinden gelen geri bildirim: form çok uzundu, saat seçimi açı
 
 - Kararlar ve taslaklar ekip tarafından onaylandı.
 - Km başı ücretler örnek değerlerdir; ürün sahibi (Batuhan KÖKSAL) güncel piyasa fiyatlarıyla `appsettings.json` → `Pricing` bölümünü güncellemeli.
-- [Ebubekir'in incelemesi ve değiştirdiği noktalar buraya yazılacak.]
+- Onur'un elle testinden sonra form yeniden yaptırıldı (yukarıdaki "Revizyon: ilan formu v2" bölümü): 5 adım, tek arama
+  kutusu, kaydırmalı saat çarkı, ilan detayı ve iki hata düzeltmesi.
+- Ebubekir'in incelemesi GitHub'da kayda geçmedi; PR #3 onaysız birleşti (8 Aralık 2026).
 - Testler: backend 306 (kapsam %89), mobil 171 (kapsam %95,6), yönetici paneli 58.
 
 ## DIR alanları
 
-[Dersteki DIR şablonunun alanlarını ve skorunu buraya ekleyin.]
+Bu kayıt, Onur'un 25–27 Ekim kod çalışmalarını kapsayan **Paket 13**'ün parçasıdır. Paketin altı kaydı
+(repo iskeleti, UC-07, UC-08, UC-01, UC-02, UC-03) tek puan alır. Puanlar ve gerekçeler Onur'un 12 Aralık 2026 teyididir.
+
+| Boyut | Puan | Onur'un gerekçesi |
+| --- | --- | --- |
+| İşi tanımlama (D) | 4/5 | Kapsamı ve sırayı ben belirledim; kararları ekiple verdik, Claude seçenekleri ve gerekçelerini sundu. |
+| Yönlendirme (I) | 4/5 | Çok turlu çalıştım; elle denemede çıkan sorunları düzelttirdim, UC-02 formunu kendi denememden sonra yeniden yaptırdım. |
+| Kontrol (R) | 3/5 | Testler yerelde geçti, akışları web'de gerçek API ile denedim; ama PR #1–#4 GitHub'da onaysız birleşti, use case sahiplerinin incelemesi kayda geçmedi. |
+
+**DIR 38/100 (Bant 3).** 0,8 × 4 × 4 × 3 = 38,4; ders rehberine göre aşağı yuvarlanan skor 38'dir.
+
+- **İnceleyen:** GitHub'da kayıtlı inceleme yok (use case sahibi Ebubekir ÇAVDAR); PR #3 onaysız birleşti (8 Aralık 2026).

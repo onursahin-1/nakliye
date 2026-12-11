@@ -64,3 +64,5 @@ R çoğunda 3: inceleme yapıldı ama Faz 3 sonuna kadar GitHub'da kaydı yoktu.
 | 10 | Kod: puanlama, itiraz, mesajlaşma, dönüş yükü, profil | 2026-11-21-*, 2026-11-22-uc-akis-tamamlama | 4 | 4 | 3 | 38 | Bant 3 | |
 | 11 | Kod incelemesi, 27 hatanın düzeltilmesi, uçtan uca test | 2026-11-22-denetim-ve-akislar, 2026-11-22-fr06-nfr02-nfr05, 2026-11-22-moderasyon-fotograf-zap | 4 | 4 | 4 | 51 | Bant 3 | |
 | 12 | Faz 3 sunumu, proje raporu ve beyan güncellemesi | 2026-11-25-faz3-sunum | 3 | 4 | 4 | 38 | Bant 3 | Meryem CAN (inceleme) |
+| 13 | Kod: repo iskeleti, UC-07, UC-08, UC-01, UC-02, UC-03 (25–27 Ekim) | 2026-10-25-*, 2026-10-26-*, 2026-10-27-* | 4 | 4 | 3 | 38 | Bant 3 | Onur ŞAHİN (12 Aralık) |
+| 14 | Kod: belge görüntüleme, sekme geçişi, basma efekti ve animasyonlar (9 Aralık) | 2026-12-09-belge-goruntuleme, 2026-12-09-sekme-gecisi, 2026-12-09-basma-efekti | 4 | 4 | 4 | 51 | Bant 3 | Onur ŞAHİN (12 Aralık) |
