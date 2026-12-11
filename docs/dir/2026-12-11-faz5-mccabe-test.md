@@ -18,7 +18,7 @@ yapıyorsunuz" sorusuna karşılık test raporundaki testler kalite özellikleri
 | `docs/kalite/mccabe-yz-karsilastirma.md` | `tools/metrics/mccabe_yz.py` yeniden çalıştırıldı |
 | `docs/kalite/mccabe-raporu.md` | Faz 5 güncellemesi: 21 Kasım ile 11 Aralık karşılaştırması, eşikteki fonksiyonlar, SignalR'da kapının yakaladığı aşım |
 | `docs/kalite/test-raporu.md` | Özet tablosu 10 Aralık `main` CI sayılarıyla; yeni Bölüm 1.1: fonksiyonel, fonksiyonel olmayan ve elle testler |
-| `docs/kalite/test-raporu.md` (birleştirmeden sonra) | 11 Aralık `main` yük testi sonucu (çalışma 48888893356: 6.664 istek, p95 836 ms, hata %0) eklendi; testi Meryem başlattı |
+| `docs/kalite/test-raporu.md` (PR #45) | 11 Aralık `main` yük testi sonucu (çalışma 48888893356: 6.664 istek, p95 836 ms, hata %0) eklendi; testi Meryem başlattı |
 | `docs/dir/2026-12-09-signalr-anlik-olaylar.md` | Gerçek cihaz testindeki cihazlar Meryem'in beyanıyla eklendi: iPhone 13 (Expo Go) ve MacBook Pro M4 Pro (web) |
 | `docs/dir/2026-12-0{7,8,9}-*.md` (12 dosya) | Boş "İnceleyen" alanları, ilgili PR'ı GitHub'da onaylayan kişiyle dolduruldu |
 

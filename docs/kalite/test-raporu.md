@@ -182,7 +182,7 @@ geçiş) kişi ve cihaz bilgisi kayda geçirilmediği için bu tabloya alınmad�
   - Üç ölçümde p95 781 ms, 1,24 sn ve 836 ms çıktı. Ölçümler paylaşımlı CI makinelerinde yapıldığı için koşular
     arasında bu büyüklükte fark beklenebilir; eğilim çıkarmak için aynı makinede tekrarlı ölçüm gerekir.
   - Yarıçap sorgusu PostGIS GiST indeksini (`ST_DWithin`) kullanıyor.
-  - En yavaş istekler (≈ 3 sn) testin ilk saniyelerinde, bağlantı havuzu ısınırken görüldü.
+  - En yavaş istekler (≈ 3 sn) testin ilk saniyelerinde, bağlantı havuzu ısınırken görüldü (21 Kasım ölçümü).
 - **Sınırlar:**
   - Bu ölçüm paylaşımlı bir CI makinesinde yapıldı, üretim donanımında değil.
   - Şoför tercihleri boş olduğu için uygunluk karşılaştırması en hafif hâliyle çalıştı.
