@@ -2,7 +2,7 @@
 
 - **Tarih:** 9 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Onur ŞAHİN (inceleme bekliyor)
+- **Kullanan:** Onur ŞAHİN
 - **Dal:** `fix/sekme-gecisi`
 
 ## Ne için kullanıldı?
@@ -30,4 +30,4 @@ varsayılan sayfa kayması uygulanıyor.
 
 - Mobil: `tsc --noEmit`, `expo lint` ve 326 Jest testi geçti.
 - Geçişin görünümü testle denetlenemez; telefonda (iOS ve Android) elle bakılmalı.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Meryem CAN (PR #39'u 9 Aralık 2026'da GitHub'da onayladı)

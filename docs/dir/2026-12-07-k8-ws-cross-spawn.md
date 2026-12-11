@@ -2,7 +2,7 @@
 
 - **Tarih:** 7 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `fix/K8-ws-cross-spawn`
 
 ## Ne için kullanıldı?
@@ -35,4 +35,4 @@ K8 adımı kırık olduğu için 6–7 Aralık'taki yeni mobil tasarım commit'l
 
 - **Yerelde (Node 22):** `npm run audit` geçti; `typecheck` ve `lint` temiz; 50 dosyada 318 test geçti.
 - **CI:** PR'da çalışacak.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Ebubekir ÇAVDAR (PR #26'yı 7 Aralık 2026'da GitHub'da onayladı)

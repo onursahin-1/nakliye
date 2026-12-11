@@ -2,7 +2,7 @@
 
 - **Tarih:** 8 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `feature/UC-09-ilanlarim-siralama`
 
 ## Ne için kullanıldı?
@@ -18,4 +18,4 @@ PR 32'nin telefon denemesinde iptal edilen ilanın listenin en üstünde durduğ
 ## Doğrulama
 
 - Mobil: tip kontrolü ve lint temiz; `ShipperListings.test` 5/5 geçti.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Onur ŞAHİN (PR #34'ü 8 Aralık 2026'da GitHub'da onayladı)

@@ -1,8 +1,12 @@
-# Faz 4 (iii) · Modül bazında McCabe karmaşıklığı
+# Faz 4 (iii) · Modül bazında McCabe karmaşıklığı (Faz 5'te güncellendi)
 
-- **Tarih:** 21 Kasım 2026
-- **Ölçülen kod:** `feature/FR-16-bildirimler` dalı (UC-01–UC-15 ve FR-16 bildirimler)
-- **Hazırlayan:** Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-mccabe.md`)
+- **İlk ölçüm:** 21 Kasım 2026 (Faz 3 dönemi, 11–26 Kasım; Faz 4 (iii) için önceden yapıldı), `feature/FR-16-bildirimler` dalı (UC-01–UC-15 ve FR-16 bildirimler). Hazırlayan
+  Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-mccabe.md`)
+- **Güncel ölçüm (Faz 5 i):** 11 Aralık 2026, `main` dalı (commit `7026824`: SignalR, NFR-04, yeni tasarım ve
+  belge görüntüleme dahil). Hazırlayan Meryem CAN (Claude yardımıyla; DIR kaydı `docs/dir/2026-12-11-faz5-mccabe-test.md`)
+- **Neden güncellendi:** Dersin genel proje yönergesinde modül bazında McCabe Faz 4'ün (iii) çıktısıdır. Ölçüm
+  Faz 3 döneminde repoya girmiş, ancak Faz 4 teslim raporuna eklenmemişti; Faz 5'in (i) "Faz 4 çıktılarının gözden geçirilmesi ve iyileştirilmesi"
+  maddesi kapsamında ölçüm son koda göre yenilendi ve iki ölçüm karşılaştırıldı.
 - **Ham tablolar:** [`mccabe-olcum.md`](mccabe-olcum.md). Yeniden üretmek için:
 
 ```bash
@@ -39,24 +43,29 @@ Projede iki ölçüm var:
 
 ## 2. Sonuçlar
 
-**1.984 fonksiyon, 13.830 satır kod (NLOC). Hiçbir fonksiyon 10'u aşmıyor.**
+**Güncel ölçüm (11 Aralık 2026, `main`): 2.402 fonksiyon, 16.802 satır kod (NLOC), 65 modül. Hiçbir fonksiyon 10'u aşmıyor.**
 
 | Bant | 1–4 | 5–7 | 8–10 | > 10 |
 | --- | ---: | ---: | ---: | ---: |
-| Fonksiyon | 1.796 (%90,5) | 158 (%8,0) | 30 (%1,5) | 0 |
+| 21 Kasım (1.984 fonksiyon) | 1.796 (%90,5) | 158 (%8,0) | 30 (%1,5) | 0 |
+| 11 Aralık (2.402 fonksiyon) | 2.166 (%90,2) | 194 (%8,1) | 42 (%1,7) | 0 |
 
-Katman ve uygulama bazında:
+Katman ve uygulama bazında (11 Aralık; parantez içinde 21 Kasım):
 
 | Bölüm | Fonksiyon | Ort. CCN | En yüksek | 8–10 arası |
 | --- | ---: | ---: | ---: | ---: |
-| Backend · Domain | 167 | 1,39 | 6 | 0 |
-| Backend · Application | 248 | 2,73 | 8 | 5 |
-| Backend · Infrastructure | 165 | 1,67 | 8 | 2 |
-| Backend · Api | 47 | 1,77 | 4 | 0 |
-| Mobil | 1.069 | 1,98 | 10 | 18 |
-| Yönetici paneli | 288 | 2,11 | 10 | 5 |
+| Backend · Domain | 170 (167) | 1,39 (1,39) | 6 (6) | 0 (0) |
+| Backend · Application | 277 (248) | 2,68 (2,73) | 8 (8) | 6 (5) |
+| Backend · Infrastructure | 189 (165) | 1,82 (1,67) | 10 (8) | 3 (2) |
+| Backend · Api | 55 (47) | 1,84 (1,77) | 5 (4) | 0 (0) |
+| Mobil | 1.407 (1.069) | 2,02 (1,98) | 10 (10) | 28 (18) |
+| Yönetici paneli | 304 (288) | 2,11 (2,11) | 10 (10) | 5 (5) |
 
-Klasör düzeyindeki ayrıntı (58 modül) ham tablolarda.
+İki ölçüm arasında eklenenler: NFR-04 ödeme çakışması düzeltmesi, yeni mobil tasarım, İlanlarım bilet kartı, belge
+görüntüleme, arayüz animasyonları ve SignalR anlık olay kanalı (`Backend · Api · Realtime` yeni modül, en yüksek 3).
+418 fonksiyon eklendi; bantların oranı yüzde 0,3'ten fazla değişmedi.
+
+Klasör düzeyindeki ayrıntı (65 modül) ham tablolarda.
 
 ## 3. Yorum
 
@@ -75,7 +84,9 @@ Klasör düzeyindeki ayrıntı (58 modül) ham tablolarda.
 - Bu kod okunması kolay olsa da her koşul ayrı bir ekran durumu demek ve ayrı bir test gerektiriyor. Bileşen testleri
   bu durumları tek tek kapsıyor (ör. `MarketScreen.test.tsx`: sonuç yok, konum izni yok, uygun olmayan ilan).
 
-**Eşiğe en yakın fonksiyonlar (CCN 10):**
+**Eşiğe en yakın fonksiyonlar (CCN 10):** 11 Aralık ölçümünde beş fonksiyon 10'da: `MarketQuery.SearchAsync`
+(backend, yük arama sorgusu), `historyText` (panel), `Results`, `PrimaryButton` ve `ProgressNotes` (mobil). Tam liste
+[`mccabe-olcum.md`](mccabe-olcum.md) içinde. İlk ölçümdeki iki örnek:
 
 | Fonksiyon | Neden 10 | Öneri |
 | --- | --- | --- |
@@ -125,6 +136,13 @@ Dört yolun dördü de birim testlerle kapsanıyor. Süre koşulu ayrıca sını
   aşan fonksiyon yok. İlk ölçümden (UC-14 dalı, 1.672 fonksiyon) bu yana UC-09, UC-10, UC-11, UC-13, UC-15 ve FR-16
   eklendi; ortalama ve bantların oranı neredeyse aynı kaldı. Yeni bildirim modülü (98 fonksiyon) en fazla 7.
 - Eşiğe yakın iki fonksiyon için öneriler yukarıda. Bu sprintte biri düzeltildi.
+- **Faz 5 karşılaştırması:** 21 Kasım'dan 11 Aralık'a fonksiyon sayısı %21 arttı (1.984 → 2.402), 10'u aşan fonksiyon
+  yine yok, 1–4 bandının oranı %90,5'ten %90,2'ye indi. Kapı bu dönemde gerçek bir aşımı da yakaladı: SignalR eklenirken
+  `Program.cs` üst düzey kodu 11'e çıktı, CI kırmızı oldu ve token okuma `HubAccessToken` sınıfına taşındı
+  (DIR `2026-12-09-signalr-anlik-olaylar.md`). Böylece kapının hata yakaladığı üç durum var: H8, H12 ve SignalR.
+- **YZ ile karşılaştırma:** [`mccabe-yz-karsilastirma.md`](mccabe-yz-karsilastirma.md). Ölçülen kodun tamamı YZ
+  kullanımı beyan edilmiş işlerden geldiği için YZ'siz bir karşılaştırma grubu yok; tablo yalnızca YZ destekli kodun
+  eşiğin altında kaldığını gösterir.
 
 ## Kaynaklar
 

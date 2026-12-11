@@ -45,6 +45,8 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-09 | Paket 2'nin gözden geçirilmesi: NFR'lerin ISO/IEC 25010:2023 eşlemesi, altı öneriye kararlar, NFR-09 emniyet (öneri DIR 19, R ekipçe kesinleşecek; inceleyen Meryem Can) | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-12-09-paket2-nfr-irdelemesi.md](2026-12-09-paket2-nfr-irdelemesi.md) |
 | 2026-12-09 | Dokunma efektleri (B · Canlı) ve arayüz animasyonları: kayan göstergeler, anahtar, liste girişi, iskelet, gönderme onayı | Claude (Anthropic) | Onur ŞAHİN | [2026-12-09-basma-efekti.md](2026-12-09-basma-efekti.md) |
 | 2026-12-09 | SignalR ile anlık olay kanalı: sunucu hub'ı, kayıt sonrası sinyal, mobil bağlantı (FR-16, UC-13) | Claude (Anthropic) | Meryem CAN | [2026-12-09-signalr-anlik-olaylar.md](2026-12-09-signalr-anlik-olaylar.md) |
+| 2026-12-11 | Faz 5: McCabe ölçümünün yenilenmesi, test kategorileri, DIR inceleyen alanları | Claude (Anthropic) | Meryem CAN | [2026-12-11-faz5-mccabe-test.md](2026-12-11-faz5-mccabe-test.md) |
+| 2026-12-11 | NuGet güvenlik açığı: Microsoft.Bcl.Cryptography 10.0.16'ya sabitlendi | Claude (Anthropic) | Meryem CAN | [2026-12-11-bcl-cryptography.md](2026-12-11-bcl-cryptography.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
 

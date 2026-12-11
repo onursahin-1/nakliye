@@ -2,7 +2,7 @@
 
 - **Tarih:** 8 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `feature/UC-09-ilanlarim-yeni-tasarim`
 
 ## Ne için kullanıldı?
@@ -27,4 +27,4 @@ ekranındaki "İlanlarım" listesi eski kartta kalmıştı (devir notunda açık
 
 - Mobil (yerelde, Node 22): tip kontrolü ve lint temiz; Jest 50 paket, 321 test geçti.
 - Ekran gerçek cihazda ya da tarayıcıda görsel olarak denenmedi.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Ebubekir ÇAVDAR (PR #32'yi 8 Aralık 2026'da GitHub'da onayladı)

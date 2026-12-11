@@ -1,0 +1,38 @@
+# DIR kaydı: Faz 5 için McCabe ölçümünün yenilenmesi, test kategorileri ve DIR inceleyen alanları
+
+- **Tarih:** 11 Aralık 2026
+- **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
+- **Kullanan:** Meryem CAN
+- **Dal:** `claude/project-thread-ehqyhq`
+
+## Ne için kullanıldı?
+
+Dersin genel proje yönergesinde Faz 4 (iii) "modül bazında McCabe karmaşıklığının hesaplanması ve yorumlanması",
+Faz 5 (i) ise "Faz 4 çıktılarının gözden geçirilmesi ve iyileştirilmesi"dir. Faz 4 teslim raporuna McCabe
+eklenmemişti; repodaki 21 Kasım ölçümü (Faz 3 döneminde yapılmıştı) (`mccabe-raporu.md`) son koda göre yenilendi. Ayrıca derste "hangi testleri
+yapıyorsunuz" sorusuna karşılık test raporundaki testler kalite özelliklerine göre kategorilere ayrıldı.
+
+| Dosya | Yapılan |
+| --- | --- |
+| `docs/kalite/mccabe-olcum.md` | `tools/metrics/mccabe.py` (lizard 1.26.1) `main` `7026824` üzerinde yeniden çalıştırıldı: 2.402 fonksiyon, 65 modül, 10'u aşan yok |
+| `docs/kalite/mccabe-yz-karsilastirma.md` | `tools/metrics/mccabe_yz.py` yeniden çalıştırıldı |
+| `docs/kalite/mccabe-raporu.md` | Faz 5 güncellemesi: 21 Kasım ile 11 Aralık karşılaştırması, eşikteki fonksiyonlar, SignalR'da kapının yakaladığı aşım |
+| `docs/kalite/test-raporu.md` | Özet tablosu 10 Aralık `main` CI sayılarıyla; yeni Bölüm 1.1: fonksiyonel, fonksiyonel olmayan ve elle testler |
+| `docs/dir/2026-12-09-signalr-anlik-olaylar.md` | Gerçek cihaz testindeki cihazlar Meryem'in beyanıyla eklendi: iPhone 13 (Expo Go) ve MacBook Pro M4 Pro (web) |
+| `docs/dir/2026-12-0{7,8,9}-*.md` (12 dosya) | Boş "İnceleyen" alanları, ilgili PR'ı GitHub'da onaylayan kişiyle dolduruldu |
+
+## Kaynaklar ve doğrulama
+
+- Test sayıları CI çalışması [#48422560645](https://github.com/onursahin-1/nakliye/actions/runs/48422560645)
+  (10 Aralık 01:39 TSİ, `main`) günlüklerinden: birim 403, mimari 4, entegrasyon 103, Jest 363 (57 dosya), Vitest 74 (10 dosya),
+  kapsam satır %91,96 dal %85,29. Playwright 7/7: PR #44'ün e2e çalışması 48830708204 (11 Aralık; ilk sürümde PR #38'in 9 Aralık çalışması yazılmıştı, inceleme notu üzerine değiştirildi). k6: `perf.yml` çalışması 45619092672
+  (25 Kasım, `main`).
+- İnceleyen adları ve tarihleri GitHub PR inceleme kayıtlarından (APPROVED) alındı. Onay, inceleyenin neyi
+  kontrol ettiğini göstermez; R puanı için inceleyenin kendi notu gerekir.
+- Elle testlerde yalnızca kayıtlı olan (SignalR, 9 Aralık) yazıldı; kayda geçmemiş denemeler eklenmedi.
+- Yeni test çalıştırılmadı; yalnızca belge ve ölçüm.
+- **İnceleyen:** Onur ŞAHİN (PR #44'ü 12 Aralık 2026'da onayladı). Notu: test raporundaki sayıları CI #48422560645
+  günlükleriyle karşılaştırdı (birim 403, mimari 4, entegrasyon 103, Jest 363/57 dosya, Vitest 74/10 dosya, kapsam
+  %91,96/%85,29); #30, #31, #34 ve #35 için İnceleyen satırlarının GitHub onaylarıyla aynı olduğunu doğruladı;
+  paket sabitlemesini ve PR'daki CI, ZAP ve TC-50 çalışmalarını kontrol etti. İki düzeltme istedi: CI çalışmasının
+  tarihi Türkiye saatiyle 10 Aralık, Playwright sonucu `main`'den değil bir PR çalışmasından. İkisi de düzeltildi.

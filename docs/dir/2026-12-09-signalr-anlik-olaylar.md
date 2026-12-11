@@ -45,7 +45,7 @@ bir yokluyordu (devir notu, madde 1). Bu çalışmayla sunucu, kayıt veritaban�
 
 ### Gerçek cihaz testi (9 Aralık 2026)
 
-Mac’te web uygulamasında şoför, telefonda Expo üzerinden işveren hesabıyla aynı iş üzerinde dört adım denendi.
+MacBook Pro’da (M4 Pro, macOS) web uygulamasında şoför, iPhone 13’te Expo Go üzerinden işveren hesabıyla aynı iş üzerinde dört adım denendi.
 
 | Adım | Gözlem | Sonuç |
 | --- | --- | --- |

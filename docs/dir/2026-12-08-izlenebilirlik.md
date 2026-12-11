@@ -2,7 +2,7 @@
 
 - **Tarih:** 8 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `docs/izlenebilirlik`
 
 ## Ne için kullanıldı?
@@ -28,4 +28,4 @@ birleştirilerek her FR ve NFR için hangi testin onu sınadığını gösteren 
 
 - Betik yeniden çalıştırıldığında aynı dosyayı üretiyor (`python3 tools/metrics/izlenebilirlik.py > docs/kalite/izlenebilirlik.md`).
 - FR-01–FR-05 test raporunda doğrudan anılmıyor; yalnızca use case testleriyle kapsanıyor. Tabloda böyle gösterildi.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Onur ŞAHİN (PR #30'u 8 Aralık 2026'da GitHub'da onayladı)

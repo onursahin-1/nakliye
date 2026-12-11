@@ -2,7 +2,7 @@
 
 - **Tarih:** 9 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Onur ŞAHİN (inceleme bekliyor)
+- **Kullanan:** Onur ŞAHİN
 - **Dal:** `feat/basma-efekti`
 
 ## Ne için kullanıldı?
@@ -47,4 +47,4 @@ bunları uygulamaya geçirdi.
 
 - Mobil: `tsc --noEmit` ve `expo lint` temiz; Jest testleri geçti (yeni: `Tappable` ve animasyon bileşenleri testleri; NFR-05 denetimi yeni bileşende de çalışıyor; UC-04 testi onay animasyonunu da denetliyor).
 - Animasyonun görünümü ve titreşim testle denetlenemez; telefonda elle bakılmalı.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Meryem CAN (PR #40'ı 9 Aralık 2026'da GitHub'da onayladı)

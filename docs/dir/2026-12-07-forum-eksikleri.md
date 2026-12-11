@@ -2,7 +2,7 @@
 
 - **Tarih:** 7 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `feature/UC-10-forum-eksikleri`
 
 ## Ne için kullanıldı?
@@ -33,4 +33,4 @@ eklendi, sayı ya da kayıt uydurulmadı.
 
 - **Mobil (yerelde, Node 22):** yeni testler dahil `OfferScreens.test` 7/7, `offlineQueue.test` 5/5; tam sonuç PR'da.
 - **Backend:** bu ortamda .NET yok; birim ve entegrasyon testleri CI'da çalışacak.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Berat Kaan TUNALI (PR #28'i 7 Aralık 2026'da GitHub'da onayladı)

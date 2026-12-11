@@ -2,7 +2,7 @@
 
 - **Tarih:** 8 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `chore/temizlik-ve-arm64`
 
 ## Ne için kullanıldı?
@@ -19,4 +19,4 @@ Devir notundaki küçük açık maddeler ve telefon denemesinde çıkan bir kuru
 
 - Panel: lint temiz, Vitest 10 dosya / 73 test geçti, derleme başarılı.
 - Docker ayarı Meryem'in M serisi Mac'inde aynı imajla elle denendi (API `/health/ready` → Healthy). Değişiklikten sonra `docker compose up` yeniden denenmedi.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Berat Kaan TUNALI (PR #33'ü 8 Aralık 2026'da GitHub'da onayladı)
