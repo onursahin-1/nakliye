@@ -62,7 +62,7 @@ gruplandı. Sayılar 10 Aralık `main` CI çalışmasından (Playwright: 11 Aral
 | Güvenilirlik (NFR-04) | TC-03, TC-67, TC-74 | Aynı anda iki onay/eşleşme → tek iş, tek ödeme; bağlantı kopunca tekrar deneme para hareket ettirmez | Geçti |
 | Bakım yapılabilirlik (NFR-06) | CA1502 + ESLint `complexity`, K7 kapsam, mimari testleri | McCabe ≤ 10, kapsam ≥ %70, katman kuralları | 0 aşım ([McCabe](mccabe-raporu.md)); kapsam %91,96 |
 | Etkileşim yeteneği (NFR-05) | TC-59 (otomatik), TC-49 (elle) | 44 px dokunma hedefi; 3 dakikada iş bulma | TC-59 geçti; TC-49 yapılmadı |
-| Taşınabilirlik (NFR-07) | — | Android 10+ ve iOS 16+ | Cihaz matrisiyle denenmedi |
+| Taşınabilirlik (NFR-07) | Elle keşif testi (C bölümü) | Android 10+ ve iOS 16+ | Ekip üyelerinin telefonlarında (4 iPhone, 2 Android) elle denendi; sürüm matrisiyle yapılandırılmış bir test ve kayıt yok |
 
 **C. Elle testler**
 
@@ -71,9 +71,11 @@ gruplandı. Sayılar 10 Aralık `main` CI çalışmasından (Playwright: 11 Aral
 | SignalR gerçek cihaz testi (9 Aralık, TC-75 kapsamı) | 1 kişi (Meryem CAN) | 2: iPhone 13 (iOS) üzerinde Expo Go'da işveren + MacBook Pro (M4 Pro, macOS) üzerinde web derlemesinde şoför | 4/4 adım geçti ([DIR](../dir/2026-12-09-signalr-anlik-olaylar.md)) |
 | Telefonda uçtan uca protokol ([uctan-uca-testi.md](uctan-uca-testi.md)) | — | — | Uygulanmadı; sonuç tablosu boş |
 | TC-49 kullanılabilirlik ([kullanilabilirlik-testi.md](kullanilabilirlik-testi.md)) | 5 katılımcı planlı | Telefonda Expo Go | Uygulanmadı |
+| Ekip içi elle keşif testi (exploratory) | Ekip üyeleri | 6 telefon: iPhone 13 (Meryem CAN), iPhone 17 Pro (Onur ŞAHİN), iPhone 11 (Batuhan KÖKSAL), 1 iPhone ve 2 Android (modeller eklenecek); web derlemesi üyelerin kendi tarayıcılarında | Mobil ve web ekranları çalışmaya başladığından beri her yeni ya da değişen özellikte ve hata aramak için tekrarlandı: mesajlaşma, düğmeler, ilan yükleme, belge yükleme, onay akışları. Bulunan sorunlar ve kullanılabilirlik gözlemleri arayüz değişikliklerine yol açtı. Adım, tarih ve sonuç kaydı tutulmadı (Meryem CAN'ın beyanı, 12 Aralık 2026) |
 
-Ekip üyelerinin kendi geliştirmeleri sırasında telefonda yaptığı denemeler (ör. UC-04/05, Wi-Fi'dan mobil veriye
-geçiş) kişi ve cihaz bilgisi kayda geçirilmediği için bu tabloya alınmadı.
+Ekip içi keşif testleri cihaz çeşitliliği sağladı ama adım ve sonuç kaydı tutulmadığı için tekrarlanabilir bir test
+sayılmaz; yapılandırılmış telefon testi için [uctan-uca-testi.md](uctan-uca-testi.md) protokolü uygulanmalı ve sonuç
+tablosuna cihaz modeli ve işletim sistemi sürümüyle yazılmalı.
 
 ## 2. İzlenebilirlik matrisi
 

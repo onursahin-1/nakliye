@@ -34,6 +34,6 @@ Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tar
 | --- | --- | --- |
 | İşi tanımlama (D) | 4/5 | İşverenin İlanlarım listesinin yeni kart tasarımına geçmesini ve iptal/süresi dolan ilanların listenin sonuna alınmasını Meryem istedi. |
 | Yönlendirme (I) | 4/5 | Meryem'in beyanı (12 Aralık): yeni kartı ve sıralamayı ekranda gördükten sonra ekran görüntüleriyle düzeltme istedi; TC-50 uçtan uca testlerini kendisi çalıştırıp sonucunu kontrol etti. |
-| Kontrol (R) | 3/5 | PR'lar başka üyelerce onaylandı (Ebubekir #27 ve #32, Onur #34); onaylarda neyin kontrol edildiğini yazan not yok. |
+| Kontrol (R) | 4/5 | PR'lar başka üyelerce onaylandı (Ebubekir #27 ve #32, Onur #34). Meryem'in beyanına göre (12 Aralık) ekip uygulamayı 6 telefonda (4 iPhone, 2 Android) ve tarayıcılarda her değişiklikten sonra elle denedi; kayıt tutulmadı (test raporu Bölüm 1.1 C). |
 
-**DIR 38/100 (Bant 3).** 0,8 × 4 × 4 × 3 = 38,4; ders rehberine göre aşağı yuvarlanan skor 38'dir.
+**DIR 51/100 (Bant 3).** 0,8 × 4 × 4 × 4 = 51,2; ders rehberine göre aşağı yuvarlanan skor 51'dir.
