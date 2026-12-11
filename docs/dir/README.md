@@ -55,7 +55,7 @@ Bantlar: 0–10 Bant 1 (Pasif Devretme & İhmal) · 11–35 Bant 2 (Yüzeysel & 
 36–60 Bant 3 (Etkin & Dengeli Yönetişim) · 61–100 Bant 4 (Üst Düzey Sorumluluk).
 Kişisel veri yapay zekâya verilmedi.
 
-1–9 numaralı paketler 11 Kasım tarihli Faz 2 YZ kullanım beyanındaki puanlarıyla geçerli; Paket 5, inceleme ekiyle 21'den 28'e güncellendi ([2026-11-11-paket5-risk-inceleme-eki.md](2026-11-11-paket5-risk-inceleme-eki.md)). Faz 3'te eklenen
+1–9 numaralı paketler 11 Kasım tarihli Faz 2 YZ kullanım beyanındaki puanlarıyla geçerli; Paket 5, inceleme ekiyle 21'den 28'e güncellendi ([2026-11-11-paket5-risk-inceleme-eki.md](2026-11-11-paket5-risk-inceleme-eki.md)). Paket 7, 12 Aralık'ta 28'den 38'e güncellendi (aşağıda, Faz 5). Faz 3'te eklenen
 paketler aşağıda; puanları Claude önerdi, paket sahibi **Onay** sütununa adını yazarak onaylar ya da düzeltir.
 R çoğunda 3: inceleme yapıldı ama Faz 3 sonuna kadar GitHub'da kaydı yoktu.
 
@@ -64,3 +64,12 @@ R çoğunda 3: inceleme yapıldı ama Faz 3 sonuna kadar GitHub'da kaydı yoktu.
 | 10 | Kod: puanlama, itiraz, mesajlaşma, dönüş yükü, profil | 2026-11-21-*, 2026-11-22-uc-akis-tamamlama | 4 | 4 | 3 | 38 | Bant 3 | |
 | 11 | Kod incelemesi, 27 hatanın düzeltilmesi, uçtan uca test | 2026-11-22-denetim-ve-akislar, 2026-11-22-fr06-nfr02-nfr05, 2026-11-22-moderasyon-fotograf-zap | 4 | 4 | 4 | 51 | Bant 3 | |
 | 12 | Faz 3 sunumu, proje raporu ve beyan güncellemesi | 2026-11-25-faz3-sunum | 3 | 4 | 4 | 38 | Bant 3 | Meryem CAN (inceleme) |
+
+## DIR skorları: Faz 5 güncellemeleri ve yeni paketler
+
+Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sahibi onaylar.
+
+| No | İş paketi | Kayıtlar | D | I | R | Skor | Bant | Onay |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 7 (güncelleme) | Kod: kayıt, onay, tercihler, ilan ve yük arama (UC-07, 08, 01, 02, 03) ve repo iskeleti. 11 Kasım: 4/3/3 = 28 (Bant 2); I, UC-02 formunun Onur'un denemesinden sonra yeniden yapılmasıyla 4 | 2026-10-25-*, 2026-10-26-*, 2026-10-27-* | 4 | 4 | 3 | 38 | Bant 3 | Onur ŞAHİN (12 Aralık) |
+| 14 | Kod: belge görüntüleme, sekme geçişi, basma efekti ve animasyonlar (9 Aralık) | 2026-12-09-belge-goruntuleme, 2026-12-09-sekme-gecisi, 2026-12-09-basma-efekti | 4 | 4 | 4 | 51 | Bant 3 | Onur ŞAHİN (12 Aralık) |

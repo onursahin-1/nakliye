@@ -15,9 +15,27 @@
 ## Ekibin katkısı ve doğrulaması
 
 - Teknoloji yığını ve mimari karar ekip tarafından verildi; YZ alternatifleri ve gerekçeleri sundu.
-- [Ekibin gözden geçirdiği ve değiştirdiği noktaları buraya yazın.]
+- İskelet 25 Ekim'de doğrudan `main` dalına yazıldı; ekibin ayrı bir gözden geçirme kaydı yok.
+- Aynı gün Onur'un eklediği değişiklikler: ekip üyeleri README ve DIR kayıtlarına eklendi (`cdf2305`); `main` koruması
+  yerine "dal + PR" takım kuralı yazıldı (`268efae`); 15 tabloluk veri modeli (`123d8df`), K7 kapsam ve K8 bağımlılık
+  güvenliği kapıları (`d2e15cb`) ve use case süre kuralları (`d7c67d1`) eklendi.
 - Tüm testler yerelde ve CI'da çalıştırılarak doğrulandı.
 
 ## DIR alanları
 
-[Dersteki DIR şablonunun alanlarını ve skorunu buraya ekleyin.]
+Bu kayıt, 11 Kasım YZ kullanım beyanındaki **Paket 7**'nin parçasıdır ("Kod: kayıt, onay, tercihler, ilan ve yük
+arama — UC-07, 08, 01, 02, 03"). Paketin altı kaydı (repo iskeleti, UC-07, UC-08, UC-01, UC-02, UC-03) tek puan alır.
+
+**Paket 7 güncellemesi: 28 → 38.** 11 Kasım beyanında D 4 · I 3 · R 3 → DIR 28 (Bant 2) önerilmişti. 12 Aralık 2026'da
+Onur'un teyidiyle I 3'ten 4'e çıktı: UC-02 ilan formu, Onur'un elle testinden sonra yeniden yaptırıldı (5 adım, tek arama
+kutusu, saat çarkı, ilan detayı; UC-02 kaydındaki "Revizyon: ilan formu v2" bölümü). D ve R değişmedi.
+
+| Boyut | Puan | Onur'un gerekçesi |
+| --- | --- | --- |
+| İşi tanımlama (D) | 4/5 | Kapsamı ve sırayı ben belirledim; kararları ekiple verdik, Claude seçenekleri ve gerekçelerini sundu. |
+| Yönlendirme (I) | 4/5 | Çok turlu çalıştım; elle denemede çıkan sorunları düzelttirdim, UC-02 formunu kendi denememden sonra yeniden yaptırdım. |
+| Kontrol (R) | 3/5 | Testler yerelde geçti, akışları web'de gerçek API ile denedim; ama PR #1–#4 GitHub'da onaysız birleşti, use case sahiplerinin incelemesi kayda geçmedi. |
+
+**DIR 38/100 (Bant 3).** 0,8 × 4 × 4 × 3 = 38,4; ders rehberine göre aşağı yuvarlanan skor 38'dir (önceki: 28, Bant 2).
+
+- **İnceleyen:** GitHub'da kayıtlı inceleme yok; iskelet PR açılmadan `main`'e yazıldı.

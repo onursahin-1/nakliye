@@ -31,3 +31,17 @@ varsayılan sayfa kayması uygulanıyor.
 - Mobil: `tsc --noEmit`, `expo lint` ve 326 Jest testi geçti.
 - Geçişin görünümü testle denetlenemez; telefonda (iOS ve Android) elle bakılmalı.
 - **İnceleyen:** Meryem CAN (PR #39'u 9 Aralık 2026'da GitHub'da onayladı)
+
+## DIR puanı (Paket 14)
+
+Bu kayıt, Onur'un 9 Aralık arayüz ve belge düzeltmelerini kapsayan **Paket 14**'ün parçasıdır: belge görüntüleme
+(PR #37), sekme geçişi (PR #39), basma efekti ve animasyonlar (PR #40). Puanlar ve gerekçeler Onur'un 12 Aralık 2026
+teyididir.
+
+| Boyut | Puan | Onur'un gerekçesi |
+| --- | --- | --- |
+| İşi tanımlama (D) | 4/5 | Sorunları telefonda kendim buldum (açılmayan vergi levhası, kayan sekme geçişi) ve yönü ben seçtim: basma efektinde tasarım tuvalindeki üç yönden B · Canlı'yı ve altı animasyonun hepsini. |
+| Yönlendirme (I) | 4/5 | Çok turlu çalıştım; Meryem'in PR #40 incelemesinde bulduğu saydamlık sorunu ve çakışma düzeltildi. |
+| Kontrol (R) | 4/5 | Testler ve CI geçti; üç PR'ı da Meryem onayladı, #39 ve #40'ta neyi kontrol ettiğini yazarak. Animasyonların görünümü telefonda ayrıca elle denenmedi. |
+
+**DIR 51/100 (Bant 3).** 0,8 × 4 × 4 × 4 = 51,2; ders rehberine göre aşağı yuvarlanan skor 51'dir.
