@@ -25,7 +25,7 @@
 | Mobil bileşen ve model | Jest + RN Testing Library | 309 | 363 (57 dosya) | Geçti |
 | Yönetici paneli | Vitest + Testing Library | 73 | 74 (10 dosya) | Geçti |
 | Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | 120 kural | Geçti ([rapor](guvenlik-taramasi.md)) |
-| Yük testi (TC-11) | k6 | 5.827 istek | 6.664 istek (11 Aralık, `main`) | Geçti (p95 781 ms → 836 ms) |
+| Yük testi (TC-11) | k6 | 5.827 istek | 6.664 istek (11 Aralık, `main`) | Geçti (p95: 21 Kasım 781 ms · 25 Kasım 1,24 sn · 11 Aralık 836 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | — | Yapılmadı (protokol hazır) |
 | Uçtan uca (TC-50) | Playwright · mobilin ve yönetici panelinin web derlemesi + Docker Compose ile gerçek sunucu | 7 senaryo | 7 senaryo, 6 dosya (11 Aralık, PR #44, 5,9 dk) | Geçti |
 | Telefonda uçtan uca | Elle protokol | — | SignalR için 4 adım (9 Aralık) | Kısmen ([Bölüm 1.1](#11-test-kategorileri-faz-5)) |
