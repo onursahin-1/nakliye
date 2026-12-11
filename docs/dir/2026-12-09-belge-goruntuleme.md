@@ -2,7 +2,7 @@
 
 - **Tarih:** 9 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Onur ŞAHİN (inceleme bekliyor)
+- **Kullanan:** Onur ŞAHİN
 - **Dal:** `fix/UC-07-belge-goruntuleme`
 
 ## Ne için kullanıldı?
@@ -36,4 +36,4 @@ düzeltmeyi ve testlerini yazdı. İncelerken bulunan iki küçük sorun da ayn�
 - Backend: çalışma ortamında .NET olmadığı için derlenemedi; `OnboardingServiceTests`'e `ReviewedAt` denetimi eklendi,
   doğrulama CI'da.
 - Gerçek telefonda ve tarayıcıda elle denenmedi.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Meryem CAN (PR #37'yi 9 Aralık 2026'da GitHub'da onayladı)

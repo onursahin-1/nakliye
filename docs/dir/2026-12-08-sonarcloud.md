@@ -2,7 +2,7 @@
 
 - **Tarih:** 8 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `ci/sonarcloud`
 
 ## Ne için kullanıldı?
@@ -29,4 +29,4 @@ YZ iş akışını, kurulum belgesini ve PR şablonundaki maddeyi hazırladı.
 ## Doğrulama
 
 - YAML sözdizimi denetlendi. İş akışı gerçek token olmadan çalıştırılamadı; ilk gerçek çalışma kurulumdan sonra olacak.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Ebubekir ÇAVDAR ve Onur ŞAHİN (PR #31'i 8 ve 9 Aralık 2026'da GitHub'da onayladı)

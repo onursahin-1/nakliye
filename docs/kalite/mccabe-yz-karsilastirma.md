@@ -4,7 +4,7 @@ Araç: lizard · Eşik: 10 · Yöntem ve sınırlar: `tools/metrics/mccabe_yz.py
 
 | Grup | Fonksiyon | NLOC | Ort. CCN | Medyan | En yüksek | 8–10 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| YZ beyanlı | 2282 | 15983 | 2.03 | 1 | 10 | 38 (%1.7) |
+| YZ beyanlı | 2402 | 16802 | 2.04 | 1 | 10 | 42 (%1.7) |
 | Kayıt var, araç beyanı bekliyor | 0 | — | — | — | — | — |
 | DIR kaydı yok | 0 | — | — | — | — | — |
 
@@ -14,7 +14,7 @@ Araç: lizard · Eşik: 10 · Yöntem ve sınırlar: `tools/metrics/mccabe_yz.py
 
 | Kişi | Grup | Fonksiyon | NLOC | Ort. CCN | Medyan | En yüksek | 8–10 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| berat | YZ beyanlı | 1780 | 12489 | 2.05 | 1 | 10 | 27 (%1.5) |
-| ebubekir | YZ beyanlı | 182 | 1489 | 2.25 | 1 | 8 | 5 (%2.7) |
-| meryem | YZ beyanlı | 1 | 13 | 6.00 | 6 | 6 | 0 (%0.0) |
-| onur | YZ beyanlı | 319 | 1992 | 1.84 | 1 | 9 | 6 (%1.9) |
+| berat | YZ beyanlı | 1755 | 12446 | 2.06 | 1 | 10 | 29 (%1.7) |
+| ebubekir | YZ beyanlı | 171 | 1470 | 2.33 | 1 | 9 | 5 (%2.9) |
+| meryem | YZ beyanlı | 54 | 336 | 2.09 | 2 | 8 | 1 (%1.9) |
+| onur | YZ beyanlı | 422 | 2550 | 1.84 | 1 | 9 | 7 (%1.7) |

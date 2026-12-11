@@ -2,7 +2,7 @@
 
 - **Tarih:** 9 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `test/benzersiz-plaka`
 
 ## Ne için kullanıldı?
@@ -23,4 +23,4 @@ sayıyı çekince plaka çakışıyordu. PR 33'ün kodu backend'e dokunmuyordu; 
 ## Doğrulama
 
 - Bulut ortamında .NET yok; testler CI'da (Backend işi) çalışacak.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Onur ŞAHİN (PR #35'i 9 Aralık 2026'da GitHub'da onayladı)

@@ -1,8 +1,11 @@
 # Faz 4 · Sistematik test ve kalite güvencesi raporu
 
-- **Tarih:** 21 Kasım 2026
-- **Ölçülen kod:** `feature/uc-akis-tamamlama` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05)
-- **Hazırlayan:** Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-test.md`)
+- **İlk sürüm:** 21 Kasım 2026, `feature/uc-akis-tamamlama` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05).
+  Hazırlayan Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-test.md`)
+- **Faz 5 güncellemesi:** 11 Aralık 2026, `main` dalı (commit `7026824`). Sayılar `main` üzerindeki son CI
+  çalışmasından ([#48422560645](https://github.com/onursahin-1/nakliye/actions/runs/48422560645), 9 Aralık) alındı;
+  testler kategorilere ayrıldı (Bölüm 1.1). Hazırlayan Meryem CAN (Claude yardımıyla; DIR kaydı
+  `docs/dir/2026-12-11-faz5-mccabe-test.md`)
 - **İlgili belgeler:**
   - [McCabe raporu](mccabe-raporu.md)
   - [Kullanılabilirlik testi protokolü](kullanilabilirlik-testi.md)
@@ -11,23 +14,63 @@
 
 ## 1. Özet
 
-| Seviye | Araç | Test | Sonuç |
-| --- | --- | ---: | --- |
-| Birim (Domain + Application) | xUnit | 395 | Geçti |
-| Mimari (katman kuralları) | NetArchTest | 4 | Geçti |
-| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 99 | Geçti* |
-| Mobil bileşen ve model | Jest + RN Testing Library | 309 | Geçti |
-| Yönetici paneli | Vitest + Testing Library | 73 | Geçti |
-| Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | Geçti ([rapor](guvenlik-taramasi.md)) |
-| Yük testi (TC-11) | k6 | 5.827 istek | Geçti (p95 781 ms) |
-| Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | Planlı (protokol hazır) |
-| Uçtan uca (TC-50) | Playwright · mobilin ve yönetici panelinin web derlemesi + Docker Compose ile gerçek sunucu | 7 senaryo, 3 ekrana kadar aynı anda | Geçti (≈ 7 dk) |
-| Telefonda uçtan uca | Elle protokol | — | Planlı ([protokol](uctan-uca-testi.md)) |
+| Seviye | Araç | Test (21 Kasım) | Test (9 Aralık, `main`) | Sonuç |
+| --- | --- | ---: | ---: | --- |
+| Birim (Domain + Application) | xUnit | 395 | 403 | Geçti |
+| Mimari (katman kuralları) | NetArchTest | 4 | 4 | Geçti |
+| Entegrasyon (API + gerçek PostgreSQL/PostGIS) | xUnit + Testcontainers | 99 | 103 | Geçti* |
+| Mobil bileşen ve model | Jest + RN Testing Library | 309 | 363 (57 dosya) | Geçti |
+| Yönetici paneli | Vitest + Testing Library | 73 | 74 (10 dosya) | Geçti |
+| Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | 120 kural | Geçti ([rapor](guvenlik-taramasi.md)) |
+| Yük testi (TC-11) | k6 | 5.827 istek | 4.326 istek (25 Kasım, `main`) | Geçti (p95 781 ms; 25 Kasım p95 1,24 sn) |
+| Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | — | Yapılmadı (protokol hazır) |
+| Uçtan uca (TC-50) | Playwright · mobilin ve yönetici panelinin web derlemesi + Docker Compose ile gerçek sunucu | 7 senaryo | 7 senaryo, 6 dosya (9 Aralık, 5,9 dk) | Geçti |
+| Telefonda uçtan uca | Elle protokol | — | SignalR için 4 adım (9 Aralık) | Kısmen ([Bölüm 1.1](#11-test-kategorileri-faz-5)) |
+
+Birim kapsamı 9 Aralık'ta satır %91,96, dal %85,29 (21 Kasım: %91,8 ve %85,3).
 
 \* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 99/99 geçti; 76 ucun hepsi en az bir testte çağrılıyor (TC-71); birim kapsamı satır %91,8, dal %85,3.
 
 Her PR'da çalışan kalite kapıları: derleme, 0 uyarı, McCabe ≤ 10, kapsam ≥ %70 (K7), her ucun entegrasyon testi (TC-71), uçtan uca test (TC-50), bağımlılık güvenliği (K8),
 mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştirilmez.
+
+## 1.1 Test kategorileri (Faz 5)
+
+Hangi testin hangi kalite özelliğini ölçtüğünü göstermek için testler ISO/IEC 25010 kalite özelliklerine göre
+gruplandı. Sayılar 9 Aralık `main` CI çalışmasından; elle testlerde kişi ve cihaz sayısı ayrıca yazıldı.
+
+**A. Fonksiyonel testler (otomatik, her PR'da)**
+
+| Tür | Ne işe yarar | Sayı |
+| --- | --- | ---: |
+| Birim (xUnit) | Domain kuralları ve uygulama servisleri tek başına: sınır değer, denklik, durum geçişi (TC-01–TC-48 çoğu) | 403 |
+| Mimari (NetArchTest) | Katman bağımlılık kuralları (Domain → hiçbir şey, Application → Domain) | 4 |
+| Entegrasyon (xUnit + Testcontainers) | API uçları gerçek PostgreSQL/PostGIS ile: yetki, 404/403/409, PostGIS yarıçap sorgusu, bildirim akışı, SignalR kanalı | 103 |
+| Mobil (Jest + RN Testing Library) | Ekran durumları, form kuralları, çevrimdışı kuyruk, SignalR istemcisi | 363 (57 dosya) |
+| Yönetici paneli (Vitest) | Başvuru ve itiraz karar ekranları, metinler | 74 (10 dosya) |
+| Uçtan uca (Playwright, TC-50) | Kullanıcı yolculukları web derlemesinde gerçek sunucuyla: şoför, işveren, iki telefon, itiraz, panel başvurusu, teklif ve düzenleme | 7 senaryo |
+
+**B. Fonksiyonel olmayan testler**
+
+| Kalite özelliği | Test | Ne ölçer | Sonuç |
+| --- | --- | --- | --- |
+| Performans verimliliği (NFR-01) | TC-11, k6 (`perf.yml`) | 10.000 ilan, 50 eşzamanlı kullanıcı, 60 sn yük araması; hedef p95 < 2 sn | 21 Kasım p95 781 ms (5.827 istek); 25 Kasım `main` p95 1,24 sn (4.326 istek), hata %0 |
+| Güvenlik (NFR-02, NFR-03) | TC-63 OWASP ZAP; TC-10, TC-48, TC-60, TC-70 entegrasyon; K8 bağımlılık denetimi; SonarCloud | Enjeksiyon/XSS taraması, eşleşme öncesi telefon gizliliği, güvenlik başlıkları, her ucun yetki istemesi, bilinen açıklı paket | ZAP 120/120; testler geçiyor |
+| Güvenilirlik (NFR-04) | TC-03, TC-67, TC-74 | Aynı anda iki onay/eşleşme → tek iş, tek ödeme; bağlantı kopunca tekrar deneme para hareket ettirmez | Geçti |
+| Bakım yapılabilirlik (NFR-06) | CA1502 + ESLint `complexity`, K7 kapsam, mimari testleri | McCabe ≤ 10, kapsam ≥ %70, katman kuralları | 0 aşım ([McCabe](mccabe-raporu.md)); kapsam %91,96 |
+| Etkileşim yeteneği (NFR-05) | TC-59 (otomatik), TC-49 (elle) | 44 px dokunma hedefi; 3 dakikada iş bulma | TC-59 geçti; TC-49 yapılmadı |
+| Taşınabilirlik (NFR-07) | — | Android 10+ ve iOS 16+ | Cihaz matrisiyle denenmedi |
+
+**C. Elle testler**
+
+| Test | Kim | Cihaz | Sonuç |
+| --- | --- | --- | --- |
+| SignalR gerçek cihaz testi (9 Aralık, TC-75 kapsamı) | 1 kişi (Meryem CAN) | 2: iPhone 13 (iOS) üzerinde Expo Go'da işveren + MacBook Pro (M4 Pro, macOS) üzerinde web derlemesinde şoför | 4/4 adım geçti ([DIR](../dir/2026-12-09-signalr-anlik-olaylar.md)) |
+| Telefonda uçtan uca protokol ([uctan-uca-testi.md](uctan-uca-testi.md)) | — | — | Uygulanmadı; sonuç tablosu boş |
+| TC-49 kullanılabilirlik ([kullanilabilirlik-testi.md](kullanilabilirlik-testi.md)) | 5 katılımcı planlı | Telefonda Expo Go | Uygulanmadı |
+
+Ekip üyelerinin kendi geliştirmeleri sırasında telefonda yaptığı denemeler (ör. UC-04/05, Wi-Fi'dan mobil veriye
+geçiş) kişi ve cihaz bilgisi kayda geçirilmediği için bu tabloya alınmadı.
 
 ## 2. İzlenebilirlik matrisi
 

@@ -2,7 +2,7 @@
 
 - **Tarih:** 7 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
-- **Kullanan:** Meryem CAN (inceleme bekliyor)
+- **Kullanan:** Meryem CAN
 - **Dal:** `test/TC-50-yeni-tasarim`
 
 ## Ne için kullanıldı?
@@ -23,4 +23,4 @@ görünür olana sınırlandı. Uygulama kodu ve test senaryolarının adımlar�
 - **Yerelde:** `tsc --noEmit` temiz, `playwright test --list` 7 senaryoyu buluyor. Docker olmadığı için senaryolar
   yerelde koşturulmadı.
 - **CI:** PR'da "Uçtan uca test" işi.
-- **İnceleyen:** [ ]
+- **İnceleyen:** Ebubekir ÇAVDAR (PR #27'yi 7 Aralık 2026'da GitHub'da onayladı)
