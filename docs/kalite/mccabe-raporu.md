@@ -1,11 +1,11 @@
 # Faz 4 (iii) · Modül bazında McCabe karmaşıklığı (Faz 5'te güncellendi)
 
-- **İlk ölçüm:** 21 Kasım 2026, `feature/FR-16-bildirimler` dalı (UC-01–UC-15 ve FR-16 bildirimler). Hazırlayan
+- **İlk ölçüm:** 21 Kasım 2026 (Faz 3 dönemi, 11–26 Kasım; Faz 4 (iii) için önceden yapıldı), `feature/FR-16-bildirimler` dalı (UC-01–UC-15 ve FR-16 bildirimler). Hazırlayan
   Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-mccabe.md`)
 - **Güncel ölçüm (Faz 5 i):** 11 Aralık 2026, `main` dalı (commit `7026824`: SignalR, NFR-04, yeni tasarım ve
   belge görüntüleme dahil). Hazırlayan Meryem CAN (Claude yardımıyla; DIR kaydı `docs/dir/2026-12-11-faz5-mccabe-test.md`)
-- **Neden güncellendi:** Dersin genel proje yönergesinde modül bazında McCabe Faz 4'ün (iii) çıktısıdır. Faz 4
-  teslim raporuna ölçüm eklenmemişti; Faz 5'in (i) "Faz 4 çıktılarının gözden geçirilmesi ve iyileştirilmesi"
+- **Neden güncellendi:** Dersin genel proje yönergesinde modül bazında McCabe Faz 4'ün (iii) çıktısıdır. Ölçüm
+  Faz 3 döneminde repoya girmiş, ancak Faz 4 teslim raporuna eklenmemişti; Faz 5'in (i) "Faz 4 çıktılarının gözden geçirilmesi ve iyileştirilmesi"
   maddesi kapsamında ölçüm son koda göre yenilendi ve iki ölçüm karşılaştırıldı.
 - **Ham tablolar:** [`mccabe-olcum.md`](mccabe-olcum.md). Yeniden üretmek için:
 

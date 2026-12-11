@@ -9,7 +9,7 @@
 
 Dersin genel proje yönergesinde Faz 4 (iii) "modül bazında McCabe karmaşıklığının hesaplanması ve yorumlanması",
 Faz 5 (i) ise "Faz 4 çıktılarının gözden geçirilmesi ve iyileştirilmesi"dir. Faz 4 teslim raporuna McCabe
-eklenmemişti; repodaki 21 Kasım ölçümü (`mccabe-raporu.md`) son koda göre yenilendi. Ayrıca derste "hangi testleri
+eklenmemişti; repodaki 21 Kasım ölçümü (Faz 3 döneminde yapılmıştı) (`mccabe-raporu.md`) son koda göre yenilendi. Ayrıca derste "hangi testleri
 yapıyorsunuz" sorusuna karşılık test raporundaki testler kalite özelliklerine göre kategorilere ayrıldı.
 
 | Dosya | Yapılan |

@@ -1,6 +1,6 @@
 # Faz 4 · Sistematik test ve kalite güvencesi raporu
 
-- **İlk sürüm:** 21 Kasım 2026, `feature/uc-akis-tamamlama` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05).
+- **İlk sürüm:** 21 Kasım 2026 (Faz 3 dönemi), `feature/uc-akis-tamamlama` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05).
   Hazırlayan Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-test.md`)
 - **Faz 5 güncellemesi:** 11 Aralık 2026, `main` dalı (commit `7026824`). Sayılar `main` üzerindeki son CI
   çalışmasından ([#48422560645](https://github.com/onursahin-1/nakliye/actions/runs/48422560645), 9 Aralık) alındı;
