@@ -30,6 +30,6 @@ Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tar
 | --- | --- | --- |
 | İşi tanımlama (D) | 4/5 | SonarCloud'u CI'a eklemeye Meryem karar verdi; kapı eşiğini (K7 engeller, Sonar kapsamı bilgi amaçlı) Onur'la birlikte belirledi. Bağımlılık güncellemelerinin kapsamını ve gönderimini o onayladı. |
 | Yönlendirme (I) | 3/5 | İşler birkaç turda ilerledi (SonarCloud'da proje formu çalışmadığı için kuruluş yolu değişti, "Analizi yürüt" izni sonradan eklendi), ama çoğu tek turda tamamlandı. |
-| Kontrol (R) | 3/5 | PR'lar başka üyelerce onaylandı (Ebubekir #26 ve #31, Kaan #33, Onur #31, #35 ve #44). Neyin kontrol edildiğini yazan not yalnızca #31 ve #44'te var. |
+| Kontrol (R) | 3/5 | PR'lar başka üyelerce onaylandı (Ebubekir #26 ve #31, Kaan #33, Onur #31, #35 ve #44). Neyin kontrol edildiğini yazan not #31, #35 (12 Aralık) ve #44'te var; #26 ve #33'te yok. |
 
 **DIR 28/100 (Bant 2).** 0,8 × 4 × 3 × 3 = 28,8; ders rehberine göre aşağı yuvarlanan skor 28'dir.

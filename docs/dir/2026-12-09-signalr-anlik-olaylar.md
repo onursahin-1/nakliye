@@ -69,6 +69,6 @@ Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tar
 | --- | --- | --- |
 | İşi tanımlama (D) | 4/5 | Yoklama yerine anlık bildirimin yapılmasına, kapsamına ve gerçek cihaz testine Meryem karar verdi. |
 | Yönlendirme (I) | 4/5 | Çok turlu: CA1502 eşiği aşılınca kod `HubAccessToken`'a taşındı, SonarCloud kapsamı için `RealtimeEventTests` eklendi, Batuhan'ın Wi-Fi'dan mobil veriye geçiş düzeltmesi alındı. |
-| Kontrol (R) | 3/5 | Meryem iPhone 13 ve MacBook Pro'da 4 adımlık testi yaptı (4/4). PR'ı Onur onayladı; onayda neyin kontrol edildiğini yazan not yok. |
+| Kontrol (R) | 4/5 | Meryem iPhone 13 ve MacBook Pro'da 4 adımlık testi yaptı (4/4). Onur PR #38'i onayladı ve 12 Aralık'ta PR'a neyi kontrol ettiğini yazdı: hub'a yalnızca token'la bağlanılabildiğini, talep ve eşleşme sonrası sinyali gösteren entegrasyon testini, CI'da backend, SonarCloud, ZAP ve TC-50'yi. PR #43 için de not ekledi. |
 
-**DIR 38/100 (Bant 3).** 0,8 × 4 × 4 × 3 = 38,4; ders rehberine göre aşağı yuvarlanan skor 38'dir.
+**DIR 51/100 (Bant 3).** 0,8 × 4 × 4 × 4 = 51,2; ders rehberine göre aşağı yuvarlanan skor 51'dir.
