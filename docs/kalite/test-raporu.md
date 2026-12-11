@@ -2,8 +2,11 @@
 
 - **İlk sürüm:** 21 Kasım 2026 (Faz 3 dönemi), `feature/uc-akis-tamamlama` dalı (UC-01 – UC-15, FR-06, FR-16, NFR-02, NFR-05).
   Hazırlayan Berat Kaan TUNALI (Claude yardımıyla; DIR kaydı `docs/dir/2026-11-21-faz4-test.md`)
-- **Faz 5 güncellemesi:** 11 Aralık 2026, `main` dalı (commit `7026824`). Sayılar `main` üzerindeki son CI
-  çalışmasından ([#48422560645](https://github.com/onursahin-1/nakliye/actions/runs/48422560645), 9 Aralık) alındı;
+- **Faz 5 güncellemesi:** 11 Aralık 2026, `main` dalı (commit `7026824`). Birim, mimari, entegrasyon, Jest, Vitest
+  ve kapsam sayıları `main` üzerindeki son CI çalışmasından ([#48422560645](https://github.com/onursahin-1/nakliye/actions/runs/48422560645),
+  10 Aralık 01:39 TSİ) alındı. Uçtan uca test `main` push'unda çalışmadığı için Playwright sonucu PR #44'ün
+  çalışmasından ([#48830708204](https://github.com/onursahin-1/nakliye/actions/runs/48830708204), 11 Aralık; kod
+  `main` + yalnızca paket sabitlemesi);
   testler kategorilere ayrıldı (Bölüm 1.1). Hazırlayan Meryem CAN (Claude yardımıyla; DIR kaydı
   `docs/dir/2026-12-11-faz5-mccabe-test.md`)
 - **İlgili belgeler:**
@@ -14,7 +17,7 @@
 
 ## 1. Özet
 
-| Seviye | Araç | Test (21 Kasım) | Test (9 Aralık, `main`) | Sonuç |
+| Seviye | Araç | Test (21 Kasım) | Test (10 Aralık, `main`) | Sonuç |
 | --- | --- | ---: | ---: | --- |
 | Birim (Domain + Application) | xUnit | 395 | 403 | Geçti |
 | Mimari (katman kuralları) | NetArchTest | 4 | 4 | Geçti |
@@ -24,10 +27,10 @@
 | Güvenlik (DAST) | OWASP ZAP API taraması | 120 kural, 699 URL | 120 kural | Geçti ([rapor](guvenlik-taramasi.md)) |
 | Yük testi (TC-11) | k6 | 5.827 istek | 4.326 istek (25 Kasım, `main`) | Geçti (p95 781 ms; 25 Kasım p95 1,24 sn) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | — | Yapılmadı (protokol hazır) |
-| Uçtan uca (TC-50) | Playwright · mobilin ve yönetici panelinin web derlemesi + Docker Compose ile gerçek sunucu | 7 senaryo | 7 senaryo, 6 dosya (9 Aralık, 5,9 dk) | Geçti |
+| Uçtan uca (TC-50) | Playwright · mobilin ve yönetici panelinin web derlemesi + Docker Compose ile gerçek sunucu | 7 senaryo | 7 senaryo, 6 dosya (11 Aralık, PR #44, 5,9 dk) | Geçti |
 | Telefonda uçtan uca | Elle protokol | — | SignalR için 4 adım (9 Aralık) | Kısmen ([Bölüm 1.1](#11-test-kategorileri-faz-5)) |
 
-Birim kapsamı 9 Aralık'ta satır %91,96, dal %85,29 (21 Kasım: %91,8 ve %85,3).
+Birim kapsamı 10 Aralık'ta satır %91,96, dal %85,29 (21 Kasım: %91,8 ve %85,3).
 
 \* Entegrasyon sayısı TC-07 (3 durum), TC-08, TC-10, FR-16 (TC-56), OSRM (TC-58) ve NFR-02 (TC-60) ile birlikte. PR #20 CI'ında 99/99 geçti; 76 ucun hepsi en az bir testte çağrılıyor (TC-71); birim kapsamı satır %91,8, dal %85,3.
 
@@ -37,7 +40,7 @@ mimari testleri, lint ve bütün testler. Bir adım kırmızıysa PR birleştiri
 ## 1.1 Test kategorileri (Faz 5)
 
 Hangi testin hangi kalite özelliğini ölçtüğünü göstermek için testler ISO/IEC 25010 kalite özelliklerine göre
-gruplandı. Sayılar 9 Aralık `main` CI çalışmasından; elle testlerde kişi ve cihaz sayısı ayrıca yazıldı.
+gruplandı. Sayılar 10 Aralık `main` CI çalışmasından (Playwright: 11 Aralık, PR #44); elle testlerde kişi ve cihaz sayısı ayrıca yazıldı.
 
 **A. Fonksiyonel testler (otomatik, her PR'da)**
 
