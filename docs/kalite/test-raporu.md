@@ -81,7 +81,7 @@ geçiş) kişi ve cihaz bilgisi kayda geçirilmediği için bu tabloya alınmad�
 
 | TC | UC / gereksinim | Teknik | Durum | Test (sınıf / dosya) |
 | --- | --- | --- | --- | --- |
-| TC-01 | UC-04, FR-11 | Sınır değer (pay oranı −0,01 · 0 · 0,10 · 0,11) | ✓ | `JobTests` |
+| TC-01 | UC-04, FR-11 | Sınır değer: platform komisyon oranı (−0,01 · 0 · 0,10 · 0,11) | ✓ | `JobTests` |
 | TC-02 | UC-04 | Denklik (navlun 0, −100) | ✓ | `JobTests` |
 | TC-03 | UC-04, NFR-04 | Kara kutu: aynı ilana iki eşleşme | ✓ | `MatchingServiceTests`, `TwoApprovalsAtTheSameTime_OnlyOneMatchIsCreated` |
 | TC-04, 05 | UC-05 | Durum geçişi | ✓ | `JobTests` |
@@ -97,7 +97,7 @@ geçiş) kişi ve cihaz bilgisi kayda geçirilmediği için bu tabloya alınmad�
 | TC-18 | UC-07 | Durum: rol değişince ana ekran | ✓ | mobil `routing.test` (şoförden işverene geçiş) |
 | TC-19 | UC-03 | Denklik: uygun / uymayan ilan | ✓ | `MarketServiceTests`, `MarketEndpointsTests` |
 | TC-20 – 28 | UC-04 | Talep, geri çekme, onay, ret, süre | ✓ | `MatchingServiceTests` |
-| TC-29 – 35 | UC-05, UC-12 | Durum geçişi, 48 saat otomatik onay | ✓ | `DeliveryServiceTests` |
+| TC-29 – 35 | UC-05, UC-12, FR-11 | Durum geçişi, 48 saat otomatik onay; emanetteki ödeme yalnızca teslim onayında serbest kalır, onaydan önce ve itirazda para hareket etmez | ✓ | `DeliveryServiceTests` |
 | TC-36 | UC-06 | Sınır değer: 7 gün, 7 gün + 1 dk; puan 0/6; yorum 1000/1001 | ✓ | `RatingServiceTests` |
 | TC-37 | UC-06 | Misilleme önlemi: karşı tarafın puanı gizli | ✓ | `ReceivedRating_StaysHidden_UntilTheUserRates` |
 | TC-38 | UC-09 | UC-02 kuralları düzenlemede; eşleşmiş ilan 409 (1a) | ✓ | `ListingRevisionTests` |
@@ -138,6 +138,8 @@ geçiş) kişi ve cihaz bilgisi kayda geçirilmediği için bu tabloya alınmad�
 | TC-73 | UC-12 4a | Durum: bağlantısız kaydedilen adımlar uygulama arka planda kapatılınca kaybolmaz; sonraki açılışta cihaz deposundan aynı sırayla ve cihaz zamanıyla gönderilir, gönderilenler depodan silinir (telefonda; web'de kuyruk kalıcı değil) | ✓ | mobil `offlineQueue.test` (*keeps the waiting steps when the app is killed…*) |
 | TC-74 | UC-10 adım 6, NFR-04 | Hata durumu: teklif kabulünde bağlantı koptu. Şoför hata metnini görür, teklifte kalır, yeniden dener. Sunucuda kabul tamamlanmışsa tekrar aynı işi döndürür (süre dolmuş olsa bile); ikinci iş ya da ikinci emanet yok; başka şoför 404 | ✓ | `AcceptingTheSameOfferAgain_AfterALostResponse_ReturnsTheSameJob_AndMovesNoMoney`, `Shipper_OffersTheJob_AndTheDriverAccepts` (entegrasyon), mobil `OfferScreens.test` (H28) |
 | TC-75 | FR-16, UC-13, NFR-03, R2 | Durum + güvenlik, gerçek veritabanıyla: anlık olay kanalı (SignalR, `/hubs/olaylar`). Kayıttan sonra yalnızca ilgili kullanıcıya içeriksiz sinyal gider (talep → işveren, mesaj → karşı taraf, başka kullanıcıya gitmez); token'sız bağlantı 401. Mobil: el sıkışma, sinyal, ping, kopunca artan aralıkla yeniden bağlanma, çıkışta kapanma; kanal açıkken yoklama 2 dk'ya iner | ✓ | `MatchingEndpointsTests.Realtime` (entegrasyon), mobil `realtime/__tests__` (protocol, connection, useRealtime) |
+| TC-76 | UC-02, FR-06 | Sınır değer ve denklik: önerilen fiyat km başı ücret ve aralıkla hesaplanıp 10'a yuvarlanır; ADR ek ücreti; en düşük navlunun altına inmez; geçersiz aralık reddedilir | ✓ | `FreightPricingTests` (`Suggest_*`) |
+| TC-77 | UC-09, FR-17, FR-16 | Durum: eşleşme öncesi iptal edilen ya da düzenlenen ilan, bekleyen talebi olan şoföre bildirilir | ✓ | `RevisedOrCancelledListing_NotifiesRequestingDrivers`, `RevisedListing_NotifiesRequestingDrivers` |
 
 ## 3. Uygulanan teknikler
 
