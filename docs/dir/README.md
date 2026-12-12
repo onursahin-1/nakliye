@@ -61,7 +61,7 @@ R çoğunda 3: inceleme yapıldı ama Faz 3 sonuna kadar GitHub'da kaydı yoktu.
 
 | No | İş paketi | Kayıtlar | D | I | R | Skor | Bant | Onay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 10 | Kod: puanlama, itiraz, mesajlaşma, dönüş yükü, profil | 2026-11-21-*, 2026-11-22-uc-akis-tamamlama | 4 | 4 | 3 | 38 | Bant 3 | Berat Kaan TUNALI (12 Aralık) |
+| 10 | Kod: puanlama, itiraz, mesajlaşma, dönüş yükü, profil | 2026-11-21-*, 2026-11-22-uc-akis-tamamlama | 4 | 4 | 4 | 51 | Bant 3 | Berat Kaan TUNALI (12 Aralık); R 3 → 4, Onur ŞAHİN geriye dönük incelemesi (PR #47) |
 | 11 | Kod incelemesi, 27 hatanın düzeltilmesi, uçtan uca test | 2026-11-22-denetim-ve-akislar, 2026-11-22-fr06-nfr02-nfr05, 2026-11-22-moderasyon-fotograf-zap | 4 | 4 | 4 | 51 | Bant 3 | Berat Kaan TUNALI (12 Aralık) |
 | 12 | Faz 3 sunumu, proje raporu ve beyan güncellemesi | 2026-11-25-faz3-sunum | 3 | 4 | 4 | 38 | Bant 3 | Meryem CAN (inceleme) |
 
