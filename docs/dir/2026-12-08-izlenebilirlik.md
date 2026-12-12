@@ -39,6 +39,6 @@ Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tar
 | --- | --- | --- |
 | İşi tanımlama (D) | 4/5 | Forumdaki iddialarla repo arasındaki eksiklerden hangilerinin, hangi sırayla kapatılacağını Meryem seçti; kanıtı olmayan içeriğin (ör. kullanılmamış story point) yazılmamasına o karar verdi. |
 | Yönlendirme (I) | 4/5 | Meryem'in beyanı (12 Aralık): YZ'nin hazırladığı metinleri olduğu gibi kullanmadı; kendisi gözden geçirdi, eksik gördüğü yerlerde ekip arkadaşlarına danıştı ve onların geri bildirimiyle revize etti. |
-| Kontrol (R) | 4/5 | Kaan PR #28'deki H28 düzeltmesini kodda tek tek doğruladığını yazarak onayladı; PR #30'u Onur onayladı. Meryem izlenebilirlik tablosundaki eşlemeleri kendisi kontrol etti (beyanı, 12 Aralık). |
+| Kontrol (R) | 4/5 | Kaan PR #28'deki H28 düzeltmesini kodda tek tek doğruladığını yazarak onayladı; PR #30'u Onur onayladı. Meryem izlenebilirlik tablosundaki eşlemeleri kendisi kontrol etti (beyanı, 12 Aralık). Batuhan 12 Aralık'ta 8 FR satırını bağımsız olarak kontrol etti ve 3 eksik eşleme buldu (FR-06, FR-11, FR-17; düzeltme PR #48). Hatalar birleştirmeden sonra bulunduğu için R 5'e çıkarılmadı. |
 
 **DIR 51/100 (Bant 3).** 0,8 × 4 × 4 × 4 = 51,2; ders rehberine göre aşağı yuvarlanan skor 51'dir.
