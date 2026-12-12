@@ -57,7 +57,7 @@ Bantlar: 0–10 Bant 1 (Pasif Devretme & İhmal) · 11–35 Bant 2 (Yüzeysel & 
 36–60 Bant 3 (Etkin & Dengeli Yönetişim) · 61–100 Bant 4 (Üst Düzey Sorumluluk).
 Kişisel veri yapay zekâya verilmedi.
 
-1–9 numaralı paketler 11 Kasım tarihli Faz 2 YZ kullanım beyanındaki puanlarıyla geçerli; Paket 5, inceleme ekiyle 21'den 28'e güncellendi ([2026-11-11-paket5-risk-inceleme-eki.md](2026-11-11-paket5-risk-inceleme-eki.md)). Paket 7, 12 Aralık'ta 28'den 38'e güncellendi (aşağıda, Faz 5). Faz 3'te eklenen
+1–9 numaralı paketler 11 Kasım tarihli Faz 2 YZ kullanım beyanındaki puanlarıyla geçerli; Paket 5, inceleme ekiyle 21'den 28'e güncellendi ([2026-11-11-paket5-risk-inceleme-eki.md](2026-11-11-paket5-risk-inceleme-eki.md)). Paket 7, 12 Aralık'ta 28'den 38'e, 13 Aralık'ta 64'e güncellendi (aşağıda, Faz 5). Faz 3'te eklenen
 paketler aşağıda; puanları Claude önerdi, paket sahibi **Onay** sütununa adını yazarak onaylar ya da düzeltir.
 R çoğunda 3: inceleme yapıldı ama Faz 3 sonuna kadar GitHub'da kaydı yoktu.
 
@@ -73,5 +73,5 @@ Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sah
 
 | No | İş paketi | Kayıtlar | D | I | R | Skor | Bant | Onay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 7 (güncelleme) | Kod: kayıt, onay, tercihler, ilan ve yük arama (UC-07, 08, 01, 02, 03) ve repo iskeleti. 11 Kasım: 4/3/3 = 28 (Bant 2); I, UC-02 formunun Onur'un denemesinden sonra yeniden yapılmasıyla 4 | 2026-10-25-*, 2026-10-26-*, 2026-10-27-* | 4 | 4 | 3 | 38 | Bant 3 | Onur ŞAHİN (12 Aralık) |
+| 7 (güncelleme) | Kod: kayıt, onay, tercihler, ilan ve yük arama (UC-07, 08, 01, 02, 03) ve repo iskeleti. 11 Kasım: 4/3/3 = 28 (Bant 2); I, UC-02 formunun Onur'un denemesinden sonra yeniden yapılmasıyla 4; 13 Aralık: R, UC-03'ün use case sahibince incelenmesiyle (PR #50) 3'ten 5'e | 2026-10-25-*, 2026-10-26-*, 2026-10-27-* | 4 | 4 | 5 | 64 | Bant 4 | Onur ŞAHİN (13 Aralık) |
 | 14 | Kod: belge görüntüleme, sekme geçişi, basma efekti ve animasyonlar (9 Aralık) | 2026-12-09-belge-goruntuleme, 2026-12-09-sekme-gecisi, 2026-12-09-basma-efekti | 4 | 4 | 4 | 51 | Bant 3 | Onur ŞAHİN (12 Aralık) |
