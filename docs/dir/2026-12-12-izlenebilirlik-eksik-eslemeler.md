@@ -47,4 +47,4 @@ Uygulama kodu değişmedi.
 
 **Floor(0,8 × 3 × 3 × 4) = 28 · Bant 2.**
 
-- **İnceleyen:** [ ]
+- **İnceleyen:** [x] Meryem CAN (PR #48)
