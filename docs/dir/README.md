@@ -47,6 +47,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-09 | SignalR ile anlık olay kanalı: sunucu hub'ı, kayıt sonrası sinyal, mobil bağlantı (FR-16, UC-13) | Claude (Anthropic) | Meryem CAN | [2026-12-09-signalr-anlik-olaylar.md](2026-12-09-signalr-anlik-olaylar.md) |
 | 2026-12-11 | Faz 5: McCabe ölçümünün yenilenmesi, test kategorileri, DIR inceleyen alanları | Claude (Anthropic) | Meryem CAN | [2026-12-11-faz5-mccabe-test.md](2026-12-11-faz5-mccabe-test.md) |
 | 2026-12-11 | NuGet güvenlik açığı: Microsoft.Bcl.Cryptography 10.0.16'ya sabitlendi | Claude (Anthropic) | Meryem CAN | [2026-12-11-bcl-cryptography.md](2026-12-11-bcl-cryptography.md) |
+| 2026-12-12 | Web derlemesinde ince ikincil düğmeler (NFR-05, `SecondaryButton`) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-12-web-ince-dugmeler.md](2026-12-12-web-ince-dugmeler.md) |
 | 2026-12-13 | UC-03 kaydının use case sahibince incelenmesi: kurallar kodla karşılaştırıldı, akış yerelde denendi | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-10-27-uc03-yuk-arama.md](2026-10-27-uc03-yuk-arama.md) (İnceleme bölümü) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
