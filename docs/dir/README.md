@@ -47,6 +47,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-09 | SignalR ile anlık olay kanalı: sunucu hub'ı, kayıt sonrası sinyal, mobil bağlantı (FR-16, UC-13) | Claude (Anthropic) | Meryem CAN | [2026-12-09-signalr-anlik-olaylar.md](2026-12-09-signalr-anlik-olaylar.md) |
 | 2026-12-11 | Faz 5: McCabe ölçümünün yenilenmesi, test kategorileri, DIR inceleyen alanları | Claude (Anthropic) | Meryem CAN | [2026-12-11-faz5-mccabe-test.md](2026-12-11-faz5-mccabe-test.md) |
 | 2026-12-11 | NuGet güvenlik açığı: Microsoft.Bcl.Cryptography 10.0.16'ya sabitlendi | Claude (Anthropic) | Meryem CAN | [2026-12-11-bcl-cryptography.md](2026-12-11-bcl-cryptography.md) |
+| 2026-12-12 | Web derlemesinde ince ikincil düğmeler (NFR-05, `SecondaryButton`) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-12-web-ince-dugmeler.md](2026-12-12-web-ince-dugmeler.md) |
 | 2026-12-12 | İzlenebilirlik kontrolü: FR-06, FR-11, FR-17 eksik eşlemeleri, TC-76 ve TC-77, düzenleme bildirimi testi (öneri DIR 28) | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-12-12-izlenebilirlik-eksik-eslemeler.md](2026-12-12-izlenebilirlik-eksik-eslemeler.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
