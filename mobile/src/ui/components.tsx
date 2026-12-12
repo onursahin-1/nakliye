@@ -285,6 +285,8 @@ const styles = StyleSheet.create({
   secondary: {
     flex: 1,
     height: 44,
+    // Web'de flex: 1, "flex-basis: 0%" olur ve sütun içinde height'ı yok sayar; düğme yazı yüksekliğine (19 px) iner.
+    minHeight: 44,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.inputBorder,
