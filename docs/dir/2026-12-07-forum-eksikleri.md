@@ -34,3 +34,16 @@ eklendi, sayı ya da kayıt uydurulmadı.
 - **Mobil (yerelde, Node 22):** yeni testler dahil `OfferScreens.test` 7/7, `offlineQueue.test` 5/5; tam sonuç PR'da.
 - **Backend:** bu ortamda .NET yok; birim ve entegrasyon testleri CI'da çalışacak.
 - **İnceleyen:** Berat Kaan TUNALI (PR #28'i 7 Aralık 2026'da GitHub'da onayladı)
+
+## DIR puanı (Paket 16)
+
+Bu kayıt, Meryem'in Aralık çalışmalarından **Paket 16 · Forum eksikleri ve izlenebilirlik** paketinin parçasıdır: forum eksikleri, H28 ve TC-72–74 (PR #28), izlenebilirlik tablosu (PR #30).
+Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tarafından onaylandı.
+
+| Boyut | Puan | Gerekçe |
+| --- | --- | --- |
+| İşi tanımlama (D) | 4/5 | Forumdaki iddialarla repo arasındaki eksiklerden hangilerinin, hangi sırayla kapatılacağını Meryem belirledi; repoda kaydı olmayan sprint bilgilerinin ekip üyelerinden toplanmasını o istedi. |
+| Yönlendirme (I) | 4/5 | Meryem'in beyanı (12 Aralık): YZ'nin hazırladığı metinleri olduğu gibi kullanmadı; kendisi gözden geçirdi, eksik gördüğü yerlerde ekip arkadaşlarına danıştı ve onların geri bildirimiyle revize etti. |
+| Kontrol (R) | 4/5 | Kaan PR #28'deki H28 düzeltmesini kodda tek tek doğruladığını yazarak onayladı; PR #30'u Onur onayladı. Meryem izlenebilirlik tablosundaki eşlemeleri kendisi kontrol etti (beyanı, 12 Aralık). |
+
+**DIR 51/100 (Bant 3).** 0,8 × 4 × 4 × 4 = 51,2; ders rehberine göre aşağı yuvarlanan skor 51'dir.

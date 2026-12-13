@@ -42,12 +42,14 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-09 | Entegrasyon testlerinde rastgele plaka çakışmasını önleme (CI #136) | Claude (Anthropic) | Meryem CAN | [2026-12-09-benzersiz-plaka.md](2026-12-09-benzersiz-plaka.md) |
 | 2026-12-09 | Kullanıcının kendi belgesini görüntülemesi, belge durum etiketleri ve Belgelerim bağlantısı (UC-07, UC-01 4a) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-09-belge-goruntuleme.md](2026-12-09-belge-goruntuleme.md) |
 | 2026-12-09 | Sekme geçişinde sayfa kayması yerine solma | Claude (Anthropic) | Onur ŞAHİN | [2026-12-09-sekme-gecisi.md](2026-12-09-sekme-gecisi.md) |
-| 2026-12-09 | Paket 2'nin gözden geçirilmesi: NFR'lerin ISO/IEC 25010:2023 eşlemesi, altı öneriye kararlar, NFR-09 emniyet (öneri DIR 19, R ekipçe kesinleşecek; inceleyen Meryem Can) | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-12-09-paket2-nfr-irdelemesi.md](2026-12-09-paket2-nfr-irdelemesi.md) |
+| 2026-12-09 | Paket 2'nin gözden geçirilmesi: NFR'lerin ISO/IEC 25010:2023 eşlemesi, altı öneriye kararlar, NFR-09 emniyet (DIR 19, R 4 ekipçe kesinleşti 12 Aralık; inceleyen Meryem Can) | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-12-09-paket2-nfr-irdelemesi.md](2026-12-09-paket2-nfr-irdelemesi.md) |
 | 2026-12-09 | Dokunma efektleri (B · Canlı) ve arayüz animasyonları: kayan göstergeler, anahtar, liste girişi, iskelet, gönderme onayı | Claude (Anthropic) | Onur ŞAHİN | [2026-12-09-basma-efekti.md](2026-12-09-basma-efekti.md) |
 | 2026-12-09 | SignalR ile anlık olay kanalı: sunucu hub'ı, kayıt sonrası sinyal, mobil bağlantı (FR-16, UC-13) | Claude (Anthropic) | Meryem CAN | [2026-12-09-signalr-anlik-olaylar.md](2026-12-09-signalr-anlik-olaylar.md) |
 | 2026-12-11 | Faz 5: McCabe ölçümünün yenilenmesi, test kategorileri, DIR inceleyen alanları | Claude (Anthropic) | Meryem CAN | [2026-12-11-faz5-mccabe-test.md](2026-12-11-faz5-mccabe-test.md) |
 | 2026-12-11 | NuGet güvenlik açığı: Microsoft.Bcl.Cryptography 10.0.16'ya sabitlendi | Claude (Anthropic) | Meryem CAN | [2026-12-11-bcl-cryptography.md](2026-12-11-bcl-cryptography.md) |
 | 2026-12-12 | Web derlemesinde ince ikincil düğmeler (NFR-05, `SecondaryButton`) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-12-web-ince-dugmeler.md](2026-12-12-web-ince-dugmeler.md) |
+| 2026-12-12 | İzlenebilirlik kontrolü: FR-06, FR-11, FR-17 eksik eşlemeleri, TC-76 ve TC-77, düzenleme bildirimi testi (öneri DIR 28) | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-12-12-izlenebilirlik-eksik-eslemeler.md](2026-12-12-izlenebilirlik-eksik-eslemeler.md) |
+| 2026-12-13 | UC-03 kaydının use case sahibince incelenmesi: kurallar kodla karşılaştırıldı, akış yerelde denendi | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-10-27-uc03-yuk-arama.md](2026-10-27-uc03-yuk-arama.md) (İnceleme bölümü) |
 | 2026-12-13 | Yeni ilan formunda B3 "koyu bilet" tasarımı: koyu başlık, Güzergah ve Zaman adımları (FR-06, UC-02) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-13-yeni-ilan-koyu-bilet.md](2026-12-13-yeni-ilan-koyu-bilet.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
@@ -57,22 +59,27 @@ Bantlar: 0–10 Bant 1 (Pasif Devretme & İhmal) · 11–35 Bant 2 (Yüzeysel & 
 36–60 Bant 3 (Etkin & Dengeli Yönetişim) · 61–100 Bant 4 (Üst Düzey Sorumluluk).
 Kişisel veri yapay zekâya verilmedi.
 
-1–9 numaralı paketler 11 Kasım tarihli Faz 2 YZ kullanım beyanındaki puanlarıyla geçerli; Paket 5, inceleme ekiyle 21'den 28'e güncellendi ([2026-11-11-paket5-risk-inceleme-eki.md](2026-11-11-paket5-risk-inceleme-eki.md)). Paket 7, 12 Aralık'ta 28'den 38'e güncellendi (aşağıda, Faz 5). Faz 3'te eklenen
+1–9 numaralı paketler 11 Kasım tarihli Faz 2 YZ kullanım beyanındaki puanlarıyla geçerli; Paket 5, inceleme ekiyle 21'den 28'e güncellendi ([2026-11-11-paket5-risk-inceleme-eki.md](2026-11-11-paket5-risk-inceleme-eki.md)). Paket 7, 12 Aralık'ta 28'den 38'e, 13 Aralık'ta 64'e güncellendi (aşağıda, Faz 5). Faz 3'te eklenen
 paketler aşağıda; puanları Claude önerdi, paket sahibi **Onay** sütununa adını yazarak onaylar ya da düzeltir.
 R çoğunda 3: inceleme yapıldı ama Faz 3 sonuna kadar GitHub'da kaydı yoktu.
 
 | No | İş paketi | Kayıtlar | D | I | R | Skor | Bant | Onay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 10 | Kod: puanlama, itiraz, mesajlaşma, dönüş yükü, profil | 2026-11-21-*, 2026-11-22-uc-akis-tamamlama | 4 | 4 | 3 | 38 | Bant 3 | |
-| 11 | Kod incelemesi, 27 hatanın düzeltilmesi, uçtan uca test | 2026-11-22-denetim-ve-akislar, 2026-11-22-fr06-nfr02-nfr05, 2026-11-22-moderasyon-fotograf-zap | 4 | 4 | 4 | 51 | Bant 3 | |
+| 10 | Kod: puanlama, itiraz, mesajlaşma, dönüş yükü, profil | 2026-11-21-*, 2026-11-22-uc-akis-tamamlama | 4 | 4 | 4 | 51 | Bant 3 | Berat Kaan TUNALI (12 Aralık); R 3 → 4, Onur ŞAHİN geriye dönük incelemesi (PR #47) |
+| 11 | Kod incelemesi, 27 hatanın düzeltilmesi, uçtan uca test | 2026-11-22-denetim-ve-akislar, 2026-11-22-fr06-nfr02-nfr05, 2026-11-22-moderasyon-fotograf-zap | 4 | 4 | 4 | 51 | Bant 3 | Berat Kaan TUNALI (12 Aralık) |
 | 12 | Faz 3 sunumu, proje raporu ve beyan güncellemesi | 2026-11-25-faz3-sunum | 3 | 4 | 4 | 38 | Bant 3 | Meryem CAN (inceleme) |
 
 ## DIR skorları: Faz 5 güncellemeleri ve yeni paketler
 
-Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sahibi onaylar.
+Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sahibi onaylar. R puanı, onaylayan üyenin neyi kontrol ettiğini PR'a yazmasıyla yükselir.
 
 | No | İş paketi | Kayıtlar | D | I | R | Skor | Bant | Onay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 7 (güncelleme) | Kod: kayıt, onay, tercihler, ilan ve yük arama (UC-07, 08, 01, 02, 03) ve repo iskeleti. 11 Kasım: 4/3/3 = 28 (Bant 2); I, UC-02 formunun Onur'un denemesinden sonra yeniden yapılmasıyla 4 | 2026-10-25-*, 2026-10-26-*, 2026-10-27-* | 4 | 4 | 3 | 38 | Bant 3 | Onur ŞAHİN (12 Aralık) |
+| 7 (güncelleme) | Kod: kayıt, onay, tercihler, ilan ve yük arama (UC-07, 08, 01, 02, 03) ve repo iskeleti. 11 Kasım: 4/3/3 = 28 (Bant 2); I, UC-02 formunun Onur'un denemesinden sonra yeniden yapılmasıyla 4; 13 Aralık: R, UC-03'ün use case sahibince incelenmesiyle (PR #50) 3'ten 5'e | 2026-10-25-*, 2026-10-26-*, 2026-10-27-* | 4 | 4 | 5 | 64 | Bant 4 | Onur ŞAHİN (13 Aralık) |
 | 14 | Kod: belge görüntüleme, sekme geçişi, basma efekti ve animasyonlar (9 Aralık) | 2026-12-09-belge-goruntuleme, 2026-12-09-sekme-gecisi, 2026-12-09-basma-efekti | 4 | 4 | 4 | 51 | Bant 3 | Onur ŞAHİN (12 Aralık) |
+| 15 | CI ve güvenlik bakımı: K8 ws/cross-spawn (PR #26), temizlik ve arm64 ayarı (PR #33), SonarCloud (PR #31), benzersiz plaka (PR #35), Microsoft.Bcl.Cryptography sabitlemesi (PR #44) | 2026-12-07-k8-ws-cross-spawn, 2026-12-08-temizlik-arm64, 2026-12-08-sonarcloud, 2026-12-09-benzersiz-plaka, 2026-12-11-bcl-cryptography | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
+| 16 | Forum eksikleri ve izlenebilirlik: forum eksikleri, H28 ve TC-72–74 (PR #28), izlenebilirlik tablosu (PR #30) | 2026-12-07-forum-eksikleri, 2026-12-08-izlenebilirlik | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
+| 17 | İlanlarım ve TC-50: TC-50 seçicileri (PR #27), İlanlarım bilet kartı (PR #32), iptal ve süresi dolan ilanların sona alınması (PR #34) | 2026-12-07-tc50-yeni-tasarim, 2026-12-08-ilanlarim-bilet-kart, 2026-12-08-ilanlarim-siralama | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
+| 18 | SignalR anlık olay kanalı: SignalR (PR #38), DIR inceleyen düzeltmesi (PR #43) | 2026-12-09-signalr-anlik-olaylar | 4 | 4 | 5 | 64 | Bant 4 | Meryem CAN (12 Aralık) |
+| 19 | Faz 5 kalite belgeleri: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45) | 2026-12-11-faz5-mccabe-test | 5 | 4 | 5 | 80 | Bant 4 | Meryem CAN (12 Aralık) |
 | 20 | Tasarım ve kod: Yeni ilan formunda B3 "koyu bilet" (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |
