@@ -55,4 +55,32 @@ kutusu, saat çarkı, ilan detayı; UC-02 kaydındaki "Revizyon: ilan formu v2" 
 
 **DIR 64/100 (Bant 4).** 0,8 × 4 × 4 × 5 = 64 (13 Aralık 2026, R 3 → 5; önceki: 38, Bant 3; 11 Kasım: 28, Bant 2).
 
-- **İnceleyen:** GitHub'da kayıtlı inceleme yok; kod doğrudan `main`'e yazıldı (`3531a29`), PR #1 onaysız birleşti (23 Kasım 2026).
+- **İnceleyen:** Meryem CAN, 13 Aralık 2026; aşağıdaki inceleme. GitHub'da PR incelemesi yoktu; kod doğrudan `main`'e yazıldı (`3531a29`), PR #1 onaysız birleşti (23 Kasım 2026), inceleme sonradan yapıldı. D, I, R puanları Onur'un.
+
+## İnceleme: Meryem CAN (13 Aralık 2026)
+
+İnceleme iki parçalı ve UC-02, UC-03 incelemeleriyle aynı yöntemle yapıldı. Kaydın kurallarını koddaki karşılıklarıyla
+Claude (Opus 5.5, Claude Code) karşılaştırdı (`main` 4a49683); Meryem akışı yerelde (Mac, Docker Compose + mobilin web
+derlemesi + yönetici paneli, Chrome) kendisi denedi. Deneme verisi yalnızca yerel veritabanındaydı (deneme şoförü
+"Ahmet Deneme", +90 532 *** ** 01).
+
+**Kayıttaki kurallar ve kod (Claude karşılaştırdı):**
+
+| Kural | Sonuç |
+| --- | --- |
+| Yönetici oturumu 12 saat, yenilemeyle uzamaz | Var (`AdminSessionHours: 12`), test `AdminSession_IsNotExtendedByRefresh` |
+| Yönetici uçları yalnızca `admin` rolüne açık | Var, testler `AdminEndpoints_AreClosedToOtherRoles`, `NonAdmin_CannotDecide` |
+| Ret gerekçesi en az 5 karakter | Var (`Document.MinReasonLength = 5`) |
+| Belge bazında karar; hepsi onaylıysa hesap açılır | Var, testler `ApplicationReviewTests`, `Admin_ReviewsDocuments_AndApprovingEverything_ActivatesDriver` |
+| İki yönetici aynı başvuruya karar verirse ikincisi 409 | Var, testler `SecondDecision_OnFinishedApplication_IsConflict`, `ConcurrentDecision_IsReportedAsDecidedByAnotherAdmin` |
+| VKN kontrol hanesi | Var, test `VknTests` |
+
+**Uygulamada deneme (Meryem):**
+
+| Adım | Sonuç |
+| --- | --- |
+| Panele yönetici numarasıyla (555 000 00 00) giriş | Onay kuyruğunda Ahmet Deneme, Şoför, numara maskeli (+90 532 *** ** 01) ✓ |
+| Ehliyet onay, SRC gerekçeyle ret | Uygulamada SRC "Reddedildi" ve gerekçe göründü; sekmeye dönünce sayfa yenilemeden güncellendi ✓ |
+| SRC yeniden yükleme, panelde onay | Panelde karar geçmişi (önceki ret ve yönetici) göründü, onaylı ehliyet "yeniden incelenmez" diye kilitliydi, dosya "şifreli depodan geçici olarak açıldı", karar seçilmeden "Kararı gönder" pasifti; onaydan sonra uygulamada "Hesabın aktif" ✓ |
+
+Kodun ayrıntısını Meryem okumadı; karşılaştırmayı Claude yaptı. Kayıtta değişen yer yok.
