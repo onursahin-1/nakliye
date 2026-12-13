@@ -82,4 +82,4 @@ Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sah
 | 17 | İlanlarım ve TC-50: TC-50 seçicileri (PR #27), İlanlarım bilet kartı (PR #32), iptal ve süresi dolan ilanların sona alınması (PR #34) | 2026-12-07-tc50-yeni-tasarim, 2026-12-08-ilanlarim-bilet-kart, 2026-12-08-ilanlarim-siralama | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
 | 18 | SignalR anlık olay kanalı: SignalR (PR #38), DIR inceleyen düzeltmesi (PR #43) | 2026-12-09-signalr-anlik-olaylar | 4 | 4 | 5 | 64 | Bant 4 | Meryem CAN (12 Aralık) |
 | 19 | Faz 5 kalite belgeleri: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45) | 2026-12-11-faz5-mccabe-test | 5 | 4 | 5 | 80 | Bant 4 | Meryem CAN (12 Aralık) |
-| 20 | Tasarım ve kod: Yeni ilan formunda B3 "koyu bilet" (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |
+| 20 | Tasarım ve kod: B3 "koyu bilet" — Yeni ilan (PR #53), İlan detayı, talep kabulü, Hesabım (PR #55) (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |

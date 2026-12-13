@@ -11,7 +11,8 @@ export type TicketStop = { code: string; place: string };
 type Props = {
   testID?: string;
   accessibilityLabel: string;
-  onPress: () => void;
+  /** Yoksa bilet dokunulmaz bir özet olarak çizilir (ilan detayının başı). */
+  onPress?: () => void;
   from: TicketStop;
   to: TicketStop;
   /** Sol üstteki vurgulu yazı ("12 km yakında", "Yanıt bekliyor"). */
@@ -38,13 +39,8 @@ type Props = {
 export function TicketCard(props: Props) {
   const tone = props.tone ?? 'plain';
   const dark = tone === 'dark';
-  return (
-    <Tappable
-      testID={props.testID}
-      accessibilityRole="button"
-      accessibilityLabel={props.accessibilityLabel}
-      onPress={props.onPress}
-      style={[styles.ticket, props.dimmed && styles.dimmed]}>
+  const content = (
+    <>
       <View style={[styles.main, dark && styles.mainDark]}>
         <TicketTop note={props.note} badge={props.badge} when={props.when} dark={dark} />
         <TicketRoute from={props.from} to={props.to} middle={props.middle} dark={dark} />
@@ -52,6 +48,23 @@ export function TicketCard(props: Props) {
         {props.children}
       </View>
       <TicketStub stub={props.stub} tone={tone} />
+    </>
+  );
+  if (!props.onPress) {
+    return (
+      <View testID={props.testID} accessible accessibilityLabel={props.accessibilityLabel} style={[styles.ticket, props.dimmed && styles.dimmed]}>
+        {content}
+      </View>
+    );
+  }
+  return (
+    <Tappable
+      testID={props.testID}
+      accessibilityRole="button"
+      accessibilityLabel={props.accessibilityLabel}
+      onPress={props.onPress}
+      style={[styles.ticket, props.dimmed && styles.dimmed]}>
+      {content}
     </Tappable>
   );
 }

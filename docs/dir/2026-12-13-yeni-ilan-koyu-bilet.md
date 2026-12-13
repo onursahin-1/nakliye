@@ -3,7 +3,7 @@
 - **Tarih:** 12–13 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
 - **Kullanan:** Onur ŞAHİN
-- **Dal:** `mobil/b3-koyu-bilet` (PR #53)
+- **Dal:** `mobil/b3-koyu-bilet` (PR #53), `mobil/b3-detay-kabul-hesap` (PR #55)
 
 ## Ne için kullanıldı?
 
@@ -12,7 +12,7 @@ taslak istedi. YZ önce üç tasarım yönü çizdi: A "Sarı başlık", B "Koyu
 ve iki tur daha geliştirilmesini istedi (B2, B3). B3'ü kabul etti, ama "nereden nereye" ve "ne zaman" adımlarının
 daha iyi olmasını istedi. Bu iki adım yeniden çizildi (B3+), Onur onayladı ve YZ tasarımı koda geçirdi.
 
-Bu PR yalnızca **Yeni ilan** akışını kapsar. İlan detayı, talep kabulü ve Hesabım ekranları ayrı bir PR'da gelecek.
+PR #53 **Yeni ilan** akışını kapsar. **İlan detayı, talep kabulü ve Hesabım** ekranları PR #55'te aynı tasarıma geçirildi.
 
 | Dosya | İçerik |
 | --- | --- |
@@ -21,6 +21,18 @@ Bu PR yalnızca **Yeni ilan** akışını kapsar. İlan detayı, talep kabulü v
 | `mobile/src/features/listings/ScheduleStep.tsx` | Yükleme/Teslim sekmesi, 14 günlük gün kartları, hazır saat aralıkları, özel saat, yol planı kartı |
 | `mobile/src/features/listings/NewListingScreen.tsx` | Yeni başlığın beş adıma bağlanması; adım değişince sayfanın en üstten açılması |
 | `mobile/src/features/listings/__tests__/NewListingScreen.test.tsx` | Testler yeni yapıya göre güncellendi; iki yeni test |
+
+### PR #55: İlan detayı, talep kabulü, Hesabım
+
+- İlan detayı: koyu başlıkta durum rozeti ve "N şoför bu yükü istiyor"; sarı koçanlı ilan bileti; yayın → şoför seçimi →
+  yükleme → teslim adımlarını gösteren "Yolculuk" kartı; "İlanı düzenle" ve "İptal et".
+- Talepler bilet biçimli kartlarda ("Kabul et", "Reddet"). Kabul alttan açılan bir pencerede; üç madde uygulamanın
+  önceki onay metniyle aynı (navlun emanete alınır, ilan diğer şoförlere kapanır, telefonlar açılır).
+- Hesabım: koyu başlıkta ad, rol, telefon; hesap durumunun koçanında işverende "N ilan yayında", şoförde "N süren iş".
+- Taslakta olup girmeyenler: talep kartında şoför puanı ve pazarlıklı teklif (API talep listesinde puan göndermiyor);
+  "diğer talep sahibine bildirilir" maddesi (uygulamanın bunu yaptığı doğrulanmadı).
+- Doğrulama: Jest 367 testin 366'sı geçti (düşen yük pazarı testi ilgisiz, tek başına geçiyor), ESLint temiz; web'de
+  test işveren hesabıyla ilan detayı ve Hesabım denendi. Kabul penceresi yerelde gerçek talep olmadığı için testle doğrulandı.
 
 ## Kararlar
 
@@ -40,7 +52,7 @@ Bu PR yalnızca **Yeni ilan** akışını kapsar. İlan detayı, talep kabulü v
 - Web'de (390×844) yerel API ile beş adım elle denendi: Salıpazarı → Boyabat, ⇅, gün ve hazır aralık seçimi, yük,
   navlun ve kontrol. İlan yayınlanmadı.
 - Görsel taslaklar Onur'a her turda gösterildi; koda geçiş onun onayından sonra yapıldı.
-- **İnceleyen:** Ebubekir ÇAVDAR (UC-02 sahibi, PR #53)
+- **İnceleyen:** Ebubekir ÇAVDAR (UC-02 sahibi, PR #53 ve #55)
 
 ## DIR alanları (Paket 20, öneri)
 
