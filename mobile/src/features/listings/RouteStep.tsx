@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { Text, TextInput } from '@/ui/Text';
-import { ChevronRightIcon } from '@/ui/icons';
-import { colors, radius } from '@/ui/theme';
+import { CheckIcon, SearchIcon } from '@/ui/icons';
+import { colors, radius, shadow } from '@/ui/theme';
 
 import type { District, Pin, Province, QuoteView } from './api';
 import { decimal, km, routeText } from './format';
-import { listingStyles, Mark } from './ListingUi';
+import { Mark } from './ListingUi';
 import type { ListingDraft, StopDraft } from './listingModel';
 import { checkPin } from './mapPickerModel';
 import { MapPicker } from './MapPicker';
@@ -24,29 +25,22 @@ type Props = {
   quote: QuoteView | undefined;
   quoteLoading: boolean;
   onChange: (key: StopKey, update: (stop: StopDraft) => StopDraft) => void;
+  onSwap: () => void;
 };
 
-/** Adım 1: yükleme (A) ve teslim (B) yeri tek kartta, aralarında mesafe (tasarım: pano 23). */
-export function RouteStep({ draft, provinces, pickup, delivery, quote, quoteLoading, onChange }: Props) {
+/**
+ * Adım 1: yükleme (A) ve teslim (B) tek rota kartında, aralarında yerleri değiştiren düğme;
+ * altta mesafe ve yol süresi şeridi (tasarım: B3+ "Nereden nereye").
+ */
+export function RouteStep({ draft, provinces, pickup, delivery, quote, quoteLoading, onChange, onSwap }: Props) {
   return (
-    <View style={styles.card}>
-      <StopBlock
-        kind="A"
-        title="Yükleme yeri"
-        stop={draft.pickup}
-        district={pickup}
-        provinces={provinces}
-        onChange={(update) => onChange('pickup', update)}
-      />
-      <Connector quote={quote} loading={quoteLoading} />
-      <StopBlock
-        kind="B"
-        title="Teslim yeri"
-        stop={draft.delivery}
-        district={delivery}
-        provinces={provinces}
-        onChange={(update) => onChange('delivery', update)}
-      />
+    <View style={styles.root}>
+      <View style={styles.card}>
+        <StopBlock kind="A" title="Yükleme yeri" stop={draft.pickup} district={pickup} provinces={provinces} onChange={(update) => onChange('pickup', update)} />
+        <SwapRow disabled={!pickup && !delivery} onSwap={onSwap} />
+        <StopBlock kind="B" title="Teslim yeri" stop={draft.delivery} district={delivery} provinces={provinces} onChange={(update) => onChange('delivery', update)} />
+      </View>
+      <RouteStrip quote={quote} loading={quoteLoading} />
     </View>
   );
 }
@@ -64,34 +58,39 @@ function StopBlock({ kind, title, stop, district, provinces, onChange }: StopPro
   const [sheet, setSheet] = useState<'place' | 'map' | null>(null);
   const close = () => setSheet(null);
   const place = district ? `${district.provinceName} › ${district.name}` : null;
+  const a = kind === 'A';
 
   return (
     <View style={styles.block}>
       <View style={styles.rail}>
-        <Mark kind={kind} />
-        {kind === 'A' ? <View style={styles.dashed} /> : null}
+        <Mark kind={kind} size={36} />
+        {a ? <View style={styles.dashed} /> : null}
       </View>
       <View style={styles.fields}>
-        <Text style={styles.blockTitle}>{title.toLocaleUpperCase('tr-TR')}</Text>
-        <Tappable accessibilityRole="button" accessibilityLabel={`${title}: ${place ?? 'İl ya da ilçe seç'}`} onPress={() => setSheet('place')} style={styles.place}>
+        <Tappable
+          feedback="fade"
+          accessibilityRole="button"
+          accessibilityLabel={`${title}: ${place ?? 'İl ya da ilçe seç'}`}
+          onPress={() => setSheet('place')}
+          style={styles.place}>
           <View style={styles.flex}>
-            <Text style={styles.placeLabel}>İl / ilçe</Text>
+            <Text style={styles.caption}>{a ? 'YÜKLEME' : 'TESLİM'}</Text>
             <Text style={[styles.placeValue, !place && styles.placeholder]} numberOfLines={1}>
-              {place ?? 'İl ya da ilçe seç'}
+              {district ? `${district.provinceName} · ${district.name}` : 'İl ya da ilçe ara'}
             </Text>
           </View>
-          <ChevronRightIcon size={16} color={colors.textMuted} />
+          {district ? <CheckIcon size={20} color={colors.success} /> : <SearchIcon size={20} color={colors.textMuted} />}
         </Tappable>
-        <View style={styles.addressBox}>
-          <Text style={styles.placeLabel}>Açık adres</Text>
+        <View style={styles.address}>
+          <BuildingGlyph />
           <TextInput
             accessibilityLabel={`${title} açık adres`}
             value={stop.address}
             onChangeText={(address) => onChange((s) => ({ ...s, address }))}
-            placeholder="Sokak, numara, OSB, kapı"
-            placeholderTextColor={colors.disabledStrong}
+            placeholder="Açık adres: sokak, numara, OSB"
+            placeholderTextColor={colors.disabled}
             maxLength={300}
-            style={listingStyles.input}
+            style={styles.addressInput}
           />
         </View>
         {district ? <PinRow district={district} pin={stop.pin} onOpen={() => setSheet('map')} /> : null}
@@ -125,6 +124,39 @@ function StopBlock({ kind, title, stop, district, provinces, onChange }: StopPro
   );
 }
 
+/** A ile B arasındaki ince çizgi ve sağında yerleri değiştiren yuvarlak düğme. */
+function SwapRow({ disabled, onSwap }: { disabled: boolean; onSwap: () => void }) {
+  return (
+    <View style={styles.block}>
+      <View style={styles.rail}>
+        <View style={styles.dashedFull} />
+      </View>
+      <View style={styles.swapLine}>
+        <View style={styles.hairline} />
+        <Tappable
+          accessibilityRole="button"
+          accessibilityLabel="Yükleme ve teslim yerini değiştir"
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={onSwap}
+          style={[styles.swap, disabled && styles.swapDisabled]}>
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" />
+          </Svg>
+        </Tappable>
+      </View>
+    </View>
+  );
+}
+
+function BuildingGlyph() {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={colors.textMuted} strokeWidth={2} strokeLinecap="round">
+      <Path d="M3 21h18M5 21V8l7-5 7 5v13" />
+    </Svg>
+  );
+}
+
 function PinRow({ district, pin, onOpen }: { district: District; pin: Pin | null; onOpen: () => void }) {
   const away = pin ? checkPin(district, pin).km : 0;
   return (
@@ -145,22 +177,19 @@ export function distanceNote(quote: QuoteView): string {
     : `Kuş uçuşu ${km(quote.straightKm)} × 1,25 · gerçek yol biraz farklı olabilir`;
 }
 
-function Connector({ quote, loading }: { quote: QuoteView | undefined; loading: boolean }) {
-  const text = quote
-    ? routeText(quote)
-    : loading
-      ? 'Mesafe hesaplanıyor…'
-      : 'Mesafe iki yer seçilince hesaplanır';
+/** Koyu şerit: mesafe ve yol süresi; teslim saatini önerirken bu süre kullanılır. */
+function RouteStrip({ quote, loading }: { quote: QuoteView | undefined; loading: boolean }) {
+  const text = quote ? routeText(quote) : loading ? 'Mesafe hesaplanıyor…' : 'Mesafe iki yer seçilince hesaplanır';
   return (
-    <View style={styles.block}>
-      <View style={styles.rail}>
-        <View style={styles.dashed} />
-      </View>
-      <View style={styles.connector}>
-        <Text testID="route-summary" style={styles.chip}>
+    <View style={styles.strip}>
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={2} strokeLinecap="round">
+        <Path d="M4 19c4-1 4-13 8-14s4 13 8 14" />
+      </Svg>
+      <View style={styles.flex}>
+        <Text testID="route-summary" style={styles.stripText}>
           {text}
         </Text>
-        {quote ? <Text style={styles.small}>{distanceNote(quote)}</Text> : null}
+        <Text style={styles.stripSmall}>{quote ? distanceNote(quote) : 'Yol süresi, teslim saatinin yetişip yetişmediğini denetlemekte kullanılır.'}</Text>
       </View>
     </View>
   );
@@ -168,43 +197,29 @@ function Connector({ quote, loading }: { quote: QuoteView | undefined; loading: 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  card: { marginTop: 20, padding: 16, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  root: { marginTop: 16, gap: 14 },
+  card: { paddingHorizontal: 14, paddingVertical: 14, borderRadius: 24, backgroundColor: colors.surface, ...shadow },
   block: { flexDirection: 'row' },
-  rail: { width: 32, marginRight: 12, alignItems: 'center' },
+  rail: { width: 36, marginRight: 12, alignItems: 'center' },
   dashed: { flex: 1, width: 0, marginTop: 6, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: colors.inputBorder },
-  fields: { flex: 1, gap: 10 },
-  blockTitle: { lineHeight: 32, fontSize: 13, fontWeight: '700', letterSpacing: 0.8, color: colors.textSecondary },
-  place: {
-    minHeight: 56,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.inputBorder,
-    backgroundColor: colors.surfaceRaised,
-    paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  placeLabel: { fontSize: 12, color: colors.textMuted },
-  placeValue: { fontSize: 17, fontWeight: '600', color: colors.text },
+  dashedFull: { flex: 1, width: 0, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: colors.inputBorder },
+  fields: { flex: 1, gap: 8, paddingBottom: 2 },
+  place: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  caption: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, color: colors.textMuted },
+  placeValue: { fontSize: 18, fontWeight: '700', color: colors.text },
   placeholder: { color: colors.disabled, fontWeight: '500' },
-  addressBox: { gap: 6 },
+  address: { minHeight: 44, paddingLeft: 12, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  addressInput: { flex: 1, minHeight: 44, paddingRight: 12, fontSize: 15, color: colors.text },
   pin: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
   pinDot: { width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: colors.textMuted },
   pinDotOn: { borderColor: colors.success, backgroundColor: colors.success },
-  pinText: { flex: 1, fontSize: 14, color: colors.textSecondary },
-  link: { fontSize: 14, fontWeight: '600', color: colors.link },
-  connector: { flex: 1, paddingTop: 8, paddingBottom: 14, gap: 4, alignItems: 'flex-start' },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(47,111,176,0.3)',
-    backgroundColor: colors.shipperSoft,
-    fontSize: 13,
-    color: colors.textSecondary,
-  },
-  small: { fontSize: 12, color: colors.textMuted },
+  pinText: { flex: 1, fontSize: 13, color: colors.textSecondary },
+  link: { fontSize: 13, fontWeight: '700', color: colors.link },
+  swapLine: { flex: 1, height: 36, justifyContent: 'center' },
+  hairline: { height: 1, marginRight: 52, backgroundColor: colors.border },
+  swap: { position: 'absolute', right: 4, top: -4, width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  swapDisabled: { opacity: 0.35 },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: radius.xl, backgroundColor: colors.ink },
+  stripText: { fontSize: 16, fontWeight: '700', color: colors.inkText },
+  stripSmall: { marginTop: 2, fontSize: 13, lineHeight: 18, color: colors.inkMuted },
 });
