@@ -75,4 +75,4 @@ Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sah
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 7 (güncelleme) | Kod: kayıt, onay, tercihler, ilan ve yük arama (UC-07, 08, 01, 02, 03) ve repo iskeleti. 11 Kasım: 4/3/3 = 28 (Bant 2); I, UC-02 formunun Onur'un denemesinden sonra yeniden yapılmasıyla 4 | 2026-10-25-*, 2026-10-26-*, 2026-10-27-* | 4 | 4 | 3 | 38 | Bant 3 | Onur ŞAHİN (12 Aralık) |
 | 14 | Kod: belge görüntüleme, sekme geçişi, basma efekti ve animasyonlar (9 Aralık) | 2026-12-09-belge-goruntuleme, 2026-12-09-sekme-gecisi, 2026-12-09-basma-efekti | 4 | 4 | 4 | 51 | Bant 3 | Onur ŞAHİN (12 Aralık) |
-| 20 | Tasarım ve kod: Yeni ilan formunda B3 "koyu bilet" (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |
+| 20 | Tasarım ve kod: B3 "koyu bilet" — Yeni ilan (PR #53), İlan detayı, talep kabulü, Hesabım (PR #55) (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |
