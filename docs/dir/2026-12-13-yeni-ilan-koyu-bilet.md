@@ -42,7 +42,7 @@ Bu PR yalnızca **Yeni ilan** akışını kapsar. İlan detayı, talep kabulü v
 - Görsel taslaklar Onur'a her turda gösterildi; koda geçiş onun onayından sonra yapıldı.
 - **İnceleyen:** Ebubekir ÇAVDAR (UC-02 sahibi, PR #53)
 
-## DIR alanları (Paket 15, öneri)
+## DIR alanları (Paket 20, öneri)
 
 | Boyut | Puan | Gerekçe |
 | --- | --- | --- |
