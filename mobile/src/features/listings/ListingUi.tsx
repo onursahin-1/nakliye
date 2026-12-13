@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -41,7 +41,7 @@ export function FormLayout({ children, footer }: LayoutProps) {
  * en altta sabit düğme alanı (tasarım: B3 "koyu bilet").
  */
 export function WizardLayout({ header, children, footer, page }: LayoutProps & { header: ReactNode; page: number }) {
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // Adım değişince yeni adım en üstten, bilet görünür hâlde açılır.
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
