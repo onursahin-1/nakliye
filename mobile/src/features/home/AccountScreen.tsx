@@ -10,6 +10,8 @@ import { StatusShade } from '@/ui/StatusShade';
 import { useApiHealth } from '@/features/system/useApiHealth';
 import { useMyListings } from '@/features/listings/useListings';
 import { useMyJobs } from '@/features/matching/useMatching';
+import { trailerLabel } from '@/features/preferences/texts';
+import { usePreferences } from '@/features/preferences/usePreferences';
 import { useAuthStore } from '@/stores/authStore';
 import { ArrowRightIcon, ChevronRightIcon, FileIcon, TruckIcon, UserIcon } from '@/ui/icons';
 import { colors, radius, shadow } from '@/ui/theme';
@@ -82,6 +84,7 @@ export function AccountScreen() {
         <AccountHero user={user} />
 
         <View style={styles.body}>
+          {user.role === 'driver' && user.status !== 'suspended' ? <VehicleCard onEdit={() => router.push('/tercihler')} /> : null}
           {links.length > 0 || profile ? (
             <View style={styles.group}>
               {links.map((link, i) => (
@@ -127,6 +130,38 @@ export function AccountScreen() {
       <TabBar active="/hesap" />
     </View>
   );
+}
+
+/** Şoförün kayıtlı aracı: plaka levhası, dorse ve kapasite (UC-01; düzenleme "Yük tercihlerim"de). */
+function VehicleCard({ onEdit }: { onEdit: () => void }) {
+  const preferences = usePreferences();
+  const vehicle = preferences.data?.vehicle;
+  if (!vehicle) return null;
+  return (
+    <Tappable accessibilityRole="button" accessibilityLabel={`Aracım: ${vehicle.plate}, düzenle`} onPress={onEdit} style={[styles.group, styles.vehicle]}>
+      <View style={styles.plate}>
+        <View style={styles.plateBand}>
+          <Text style={styles.plateTr}>TR</Text>
+        </View>
+        <Text style={styles.plateText} numberOfLines={1}>
+          {plateText(vehicle.plate)}
+        </Text>
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.vehicleKicker}>ARACIM</Text>
+        <Text style={styles.vehicleLine}>{trailerLabel(vehicle.trailerType)}</Text>
+        <Text style={styles.vehicleSub}>{String(vehicle.capacityTons).replace('.', ',')} ton kapasite</Text>
+      </View>
+      <ChevronRightIcon size={20} color={colors.textMuted} />
+    </Tappable>
+  );
+}
+
+/** "34TST102" → "34 TST 102": il kodu, harfler ve sayılar arasına boşluk. */
+export function plateText(plate: string): string {
+  const compact = plate.replace(/\s+/g, '').toLocaleUpperCase('tr');
+  const match = /^(\d{2})([A-ZÇĞİÖŞÜ]{1,3})(\d{2,4})$/.exec(compact);
+  return match ? `${match[1]} ${match[2]} ${match[3]}` : plate;
 }
 
 function AccountHero({ user }: { user: UserInfo }) {
@@ -206,6 +241,14 @@ const styles = StyleSheet.create({
   stubLabel: { fontSize: 12, fontWeight: '700', color: colors.accentText, textAlign: 'center' },
   body: { paddingHorizontal: 20, paddingTop: 20, gap: 12 },
   group: { borderRadius: 24, backgroundColor: colors.surface, overflow: 'hidden', ...shadow },
+  vehicle: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
+  plate: { flexDirection: 'row', alignItems: 'stretch', height: 40, borderRadius: 6, borderWidth: 2, borderColor: colors.ink, overflow: 'hidden', backgroundColor: colors.surface },
+  plateBand: { width: 18, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 3, backgroundColor: colors.info },
+  plateTr: { fontSize: 8, fontWeight: '700', color: colors.surface },
+  plateText: { paddingHorizontal: 10, alignSelf: 'center', fontSize: 17, fontWeight: '800', letterSpacing: 0.6, color: colors.text },
+  vehicleKicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: colors.textMuted },
+  vehicleLine: { fontSize: 15, fontWeight: '600', color: colors.text },
+  vehicleSub: { fontSize: 13, color: colors.textMuted },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingHorizontal: 16, paddingVertical: 12 },
   linkDivider: { borderTopWidth: 1, borderTopColor: colors.border },
   linkIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

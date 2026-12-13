@@ -230,7 +230,7 @@ function Hero({ user, stage, near, listingCount, onGo, onMap }: HeroProps) {
         : 'Konumun alınıyor…';
     return (
       <View>
-        <Text accessibilityRole="header" style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
+        <Text accessibilityRole="header" style={[styles.title, title.length > 14 && styles.titleLong]}>
           {title}
         </Text>
         <View style={styles.heroFoot}>
@@ -407,6 +407,8 @@ const styles = StyleSheet.create({
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 16, fontWeight: '800', color: colors.accent },
   title: { marginTop: 26, fontSize: 44, lineHeight: 50, fontWeight: '800', letterSpacing: -1.6, color: colors.accentText },
+  /** Web'de adjustsFontSizeToFit çalışmadığı için uzun başlık baştan küçük yazılır, kesilmez. */
+  titleLong: { fontSize: 36, lineHeight: 42 },
   lead: { marginTop: 8, marginBottom: 16, fontSize: 16, lineHeight: 22, color: colors.accentText },
   heroFoot: { marginTop: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   where: { flex: 1, fontSize: 16, color: colors.accentText },

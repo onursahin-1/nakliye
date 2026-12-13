@@ -1,14 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
+import { money } from '@/features/listings/format';
 import { listingStyles } from '@/features/listings/ListingUi';
 import { ErrorNote, PrimaryButton, SecondaryButton, useSuccessHold } from '@/ui/components';
+import { colors } from '@/ui/theme';
 
 import type { MyRequest, RequestStatus } from './api';
 import { remainingText } from './matchingModel';
+import { SentSheet, type ListingSummary } from './SentSheet';
 import { useAnswerOffer, useMyRequests, useSendRequest, useWithdrawRequest } from './useMatching';
 
 type Kind = 'notFit' | 'pending' | 'offer' | 'accepted' | 'rejected' | 'cancelled' | 'open';
@@ -35,39 +38,87 @@ function errorText(error: unknown): string {
   return error instanceof ApiError ? error.message : 'İşlem tamamlanamadı. Tekrar dene.';
 }
 
-/** UC-04 adım 1–2: ilan detayının altındaki "İşi al" bölümü. */
-export function RequestFooter({ listingId, fits }: { listingId: string; fits: boolean }) {
+export type { ListingSummary };
+
+type FooterProps = { listingId: string; fits: boolean; payout?: number; summary?: ListingSummary };
+
+/** UC-04 adım 1–2: ilan detayının altındaki "İşi al" bölümü; talep gidince "Talebin iletildi" penceresi açılır. */
+export function RequestFooter({ listingId, fits, payout, summary }: FooterProps) {
+  const router = useRouter();
   const mine = useMyRequests();
+  const withdraw = useWithdrawRequest();
   const request = mine.data?.find((r) => r.listingId === listingId);
   const kind = footerKind(request, fits);
   // Talep gidince onay animasyonu bitene kadar "İşi al" bölümü yerinde kalır, sonra "Talebin iletildi"ye geçer.
   const [sent, celebrate] = useSuccessHold();
-  const onSent = () => celebrate(true);
+  const [sheet, setSheet] = useState(false);
+  const onSent = () => {
+    celebrate(true);
+    setSheet(true);
+  };
+  const open = { listingId, payout, onSent };
+  const shown = sheet && summary && kind === 'pending' ? request! : null;
+  const view = sent ? <Open {...open} loading={false} changed={false} done /> : <FooterBody kind={kind} request={request} open={open} loading={mine.isPending} />;
 
-  if (sent) return <Open listingId={listingId} loading={false} changed={false} done onSent={onSent} />;
+  return (
+    <>
+      {view}
+      {summary ? (
+        <SentSheet
+          request={shown}
+          summary={summary}
+          busy={withdraw.isPending}
+          onWithdraw={() => withdraw.mutate(shown!.id, { onSuccess: () => setSheet(false) })}
+          onMine={() => {
+            setSheet(false);
+            router.push('/taleplerim');
+          }}
+          onClose={() => setSheet(false)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+type OpenBase = { listingId: string; payout?: number; onSent: () => void };
+
+function FooterBody({ kind, request, open, loading }: { kind: Kind; request: MyRequest | undefined; open: OpenBase; loading: boolean }) {
   if (kind === 'pending') return <Pending request={request!} />;
   if (kind === 'offer') return <Offer request={request!} />;
   if (kind === 'accepted') return <Accepted jobId={request!.jobId!} />;
-  if (kind === 'open') return <Open listingId={listingId} loading={mine.isPending} changed={request?.status === 'superseded'} onSent={onSent} />;
+  if (kind === 'open') return <Open {...open} loading={loading} changed={request?.status === 'superseded'} />;
   return <Locked text={LOCKED_TEXT[kind]} />;
 }
 
 /** `changed`: işveren ilanı talepten sonra değiştirdi (UC-09); şoför yeni koşullarla yeniden gönderir. */
-type OpenProps = { listingId: string; loading: boolean; changed: boolean; done?: boolean; onSent: () => void };
+type OpenProps = OpenBase & { loading: boolean; changed: boolean; done?: boolean };
 
-function Open({ listingId, loading, changed, done = false, onSent }: OpenProps) {
+/** Solda şoföre geçecek tutar, sağda "İşi al". */
+function Open({ listingId, payout, loading, changed, done = false, onSent }: OpenProps) {
   const send = useSendRequest(onSent);
   return (
     <View>
       {changed ? <Text style={listingStyles.hint}>İşveren ilanı değiştirdi. Yeni tarih, yük ve ücrete bakıp istersen yeniden gönder.</Text> : null}
       {send.error ? <ErrorNote>{errorText(send.error)}</ErrorNote> : null}
-      <PrimaryButton
-        label="İşi al"
-        loading={loading || send.isPending}
-        done={done}
-        doneLabel="Talep gönderildi"
-        onPress={() => send.mutate(listingId)}
-      />
+      <View style={styles.bar}>
+        {payout !== undefined ? (
+          <View style={styles.payout}>
+            <Text style={styles.payoutLabel}>Sana geçecek</Text>
+            <Text style={styles.payoutValue} numberOfLines={1}>
+              {money(payout)}
+            </Text>
+          </View>
+        ) : null}
+        <View style={styles.flex}>
+          <PrimaryButton
+            label="İşi al"
+            loading={loading || send.isPending}
+            done={done}
+            doneLabel="Talep gönderildi"
+            onPress={() => send.mutate(listingId)}
+          />
+        </View>
+      </View>
     </View>
   );
 }
@@ -136,3 +187,11 @@ function Locked({ text }: { text: string }) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  payout: { flexShrink: 0 },
+  payoutLabel: { fontSize: 13, color: colors.textMuted },
+  payoutValue: { fontSize: 22, fontWeight: '800', letterSpacing: -0.6, color: colors.text },
+});

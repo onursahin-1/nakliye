@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +12,7 @@ import { TAB_BAR_SPACE, TabBar } from '@/features/navigation/TabBar';
 import { StatusShade } from '@/ui/StatusShade';
 import { ErrorNote } from '@/ui/components';
 import { TicketCard } from '@/ui/TicketCard';
-import { colors, radius, shadow } from '@/ui/theme';
+import { colors, radius } from '@/ui/theme';
 
 import type { Job, MyRequest } from './api';
 import { JOB_STATUS, REQUEST_STATUS, remainingText } from './matchingModel';
@@ -47,20 +48,24 @@ export function MyRequestsScreen() {
   const jobOf = (request: MyRequest) => jobs.data?.find((j) => j.id === request.jobId);
   const groups: Record<Group, MyRequest[]> = { active: [], waiting: [], past: [] };
   for (const request of mine.data ?? []) groups[groupOf(request, jobOf(request))].push(request);
+  const held = groups.active.reduce((sum, request) => sum + request.driverPayout, 0);
 
   return (
     <View style={styles.root}>
-      <ScrollView testID="screen-scroll" contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16 }]} showsVerticalScrollIndicator={false}>
-        <Text style={styles.date}>
-          {day.day} {day.month}, {day.dow}
-        </Text>
-        <Text accessibilityRole="header" style={styles.title}>
-          Taleplerim
-        </Text>
+      <ScrollView testID="screen-scroll" contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <View style={[styles.hero, { paddingTop: insets.top + 16 }]}>
+          <Text style={styles.date}>
+            {day.day} {day.month}, {day.dow}
+          </Text>
+          <Text accessibilityRole="header" style={styles.title}>
+            Taleplerim
+          </Text>
 
-        <View style={styles.stats}>
-          <Stat label="Bu hafta kazanç" value={money(week.earnings)} />
-          <Stat label="Tamamlanan iş" value={String(week.completed)} />
+          <View style={styles.stats}>
+            <Stat kicker="BU HAFTA" value={money(Math.round(week.earnings))} label="Bu hafta kazanç" />
+            <Stat kicker="EMANETTE" value={money(Math.round(held))} label={`${groups.active.length} süren iş`} divider />
+            <Stat kicker="BİTEN" value={String(week.completed)} label="Tamamlanan iş" divider narrow />
+          </View>
         </View>
 
         {mine.isPending ? (
@@ -86,19 +91,24 @@ export function MyRequestsScreen() {
           ) : null,
         )}
       </ScrollView>
-      <StatusShade />
+      <StatusBar style="light" />
+      <StatusShade color={colors.ink} />
       <TabBar active="/taleplerim" />
     </View>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+type StatProps = { kicker: string; value: string; label: string; divider?: boolean; narrow?: boolean };
+
+/** Koyu başlıktaki bilet bölmesi: küçük başlık, değer, açıklama. */
+function Stat({ kicker, value, label, divider = false, narrow = false }: StatProps) {
   return (
-    <View style={styles.stat}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+    <View style={[styles.stat, divider && styles.statDivider, narrow && styles.statNarrow]}>
+      <Text style={styles.statKicker}>{kicker}</Text>
+      <Text style={[styles.statValue, value.length > 7 && styles.statValueLong]} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
+      <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
 }
@@ -144,7 +154,7 @@ function RequestTicket({ request, job, group, now, onOpen }: TicketProps) {
       to={{ code: cityCode(route.deliveryProvince), place: route.deliveryDistrict }}
       middle={km(route.distanceKm)}
       line={`${cargoLabel(request.cargoType)} · ${String(request.weightTons).replace('.', ',')} t`}
-      stub={{ kicker: 'ŞOFÖRE', amount: money(request.driverPayout), sub: perKmOf(request) }}>
+      stub={{ kicker: group === 'active' ? 'EMANETTE' : 'ŞOFÖRE', amount: money(Math.round(request.driverPayout)), sub: perKmOf(request) }}>
       <Text style={[styles.company, dark && styles.companyDark]} numberOfLines={1}>
         {request.companyName}
       </Text>
@@ -156,12 +166,17 @@ function RequestTicket({ request, job, group, now, onOpen }: TicketProps) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE },
-  date: { fontSize: 15, color: colors.textMuted },
-  title: { fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1.4, color: colors.text },
-  stats: { marginTop: 18, flexDirection: 'row', gap: 12 },
-  stat: { flex: 1, padding: 16, gap: 4, borderRadius: radius.sheet - 6, backgroundColor: colors.surface, ...shadow },
-  statLabel: { fontSize: 14, color: colors.textMuted },
-  statValue: { fontSize: 24, fontWeight: '800', letterSpacing: -0.6, color: colors.text },
+  hero: { marginHorizontal: -20, paddingHorizontal: 20, paddingBottom: 24, backgroundColor: colors.ink, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+  date: { fontSize: 15, color: colors.inkMuted },
+  title: { fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1.4, color: colors.inkText },
+  stats: { marginTop: 18, flexDirection: 'row', borderRadius: radius.xl + 2, overflow: 'hidden', backgroundColor: colors.inkRaised },
+  stat: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, gap: 2 },
+  statDivider: { borderLeftWidth: 2, borderStyle: 'dashed', borderLeftColor: colors.ink },
+  statNarrow: { flex: 0.7 },
+  statKicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: colors.accent },
+  statLabel: { fontSize: 12, color: colors.inkMuted },
+  statValue: { fontSize: 24, fontWeight: '800', letterSpacing: -0.6, color: colors.inkText },
+  statValueLong: { fontSize: 19 },
   top: { marginTop: 24 },
   muted: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
   group: { marginTop: 24, gap: 12 },

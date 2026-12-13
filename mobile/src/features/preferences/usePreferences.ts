@@ -4,8 +4,8 @@ import { preferencesApi, type PreferencesInput } from './api';
 
 export const PREFERENCES_KEY = ['preferences'] as const;
 
-export function usePreferences() {
-  return useQuery({ queryKey: PREFERENCES_KEY, queryFn: preferencesApi.get });
+export function usePreferences(enabled = true) {
+  return useQuery({ queryKey: PREFERENCES_KEY, queryFn: preferencesApi.get, enabled });
 }
 
 export function useSavePreferences() {

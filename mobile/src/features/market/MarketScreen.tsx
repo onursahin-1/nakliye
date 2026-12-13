@@ -91,23 +91,26 @@ export function MarketScreen() {
     <View style={styles.root}>
       <ScrollView
         testID="screen-scroll"
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16 }]}
+        contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
-        <Text style={styles.date}>
-          {day.day} {day.month}, {day.dow}
-        </Text>
-        <Text accessibilityRole="header" style={styles.title}>
-          Yük panosu
-        </Text>
-        <Summary search={effective} onPress={() => setSheet(true)} />
-        <View style={styles.controls}>
-          <Tabs view={view} onChange={setView} />
+        <View style={[styles.hero, { paddingTop: insets.top + 16 }]}>
+          <Text style={styles.date}>
+            {day.day} {day.month}, {day.dow}
+          </Text>
+          <Text accessibilityRole="header" style={styles.title}>
+            Yük panosu
+          </Text>
+          <Summary search={effective} onPress={() => setSheet(true)} />
+          <View style={styles.controls}>
+            <Tabs view={view} onChange={setView} dark compact={false} />
+          </View>
         </View>
         <Filters search={search} onChange={update} />
         <Results {...resultProps} />
       </ScrollView>
-      <StatusShade />
+      <StatusBar style="light" />
+      <StatusShade color={colors.ink} />
       <TabBar active="/pazar" />
       {sheetView}
     </View>
@@ -224,7 +227,8 @@ function SearchPill({ search, onPress }: { search: MarketSearch; onPress: () => 
 let lastView: View_ | null = null;
 
 /** Liste / Harita seçimi: koyu (haritada sarı) zemin seçilen tarafa yaylanarak kayar (tasarım taslağı: "Kayan seçim"). */
-function Tabs({ view, onChange, dark = false }: { view: View_; onChange: (view: View_) => void; dark?: boolean }) {
+/** `dark`: koyu zemin üstünde; `compact`: haritadaki gibi yalnızca yazı kadar geniş. */
+function Tabs({ view, onChange, dark = false, compact = dark }: { view: View_; onChange: (view: View_) => void; dark?: boolean; compact?: boolean }) {
   const pill = useSlidingPill(view);
   const tab = (value: View_, label: string) => {
     const on = view === value;
@@ -236,7 +240,7 @@ function Tabs({ view, onChange, dark = false }: { view: View_; onChange: (view: 
         accessibilityState={{ selected: on }}
         onPress={() => onChange(value)}
         onLayout={(event) => pill.measure(value, event)}
-        style={[styles.tab, dark && styles.tabCompact, on && !pill.ready && (dark ? styles.tabOnDark : styles.tabOn)]}>
+        style={[styles.tab, compact && styles.tabCompact, on && !pill.ready && (dark ? styles.tabOnDark : styles.tabOn)]}>
         {value === 'list' ? <ListIcon size={18} color={color} /> : <MapIcon size={18} color={color} />}
         <Text style={[styles.tabText, { color }]}>{label}</Text>
       </Tappable>
@@ -449,8 +453,9 @@ const styles = StyleSheet.create({
   night: { flex: 1, backgroundColor: night.background },
   scroll: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE },
   flex: { flex: 1 },
-  date: { fontSize: 15, color: colors.textMuted },
-  title: { fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1.4, color: colors.text },
+  hero: { marginHorizontal: -20, paddingHorizontal: 20, paddingBottom: 20, backgroundColor: colors.ink, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+  date: { fontSize: 15, color: colors.inkMuted },
+  title: { fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1.4, color: colors.inkText },
   small: { fontSize: 13, color: colors.textMuted },
   link: { fontSize: 14, fontWeight: '700', color: colors.link },
   summary: { marginTop: 16, padding: 16, gap: 12, borderRadius: radius.sheet - 4, backgroundColor: colors.surface, ...shadow },
