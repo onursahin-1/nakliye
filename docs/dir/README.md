@@ -42,7 +42,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-09 | Entegrasyon testlerinde rastgele plaka çakışmasını önleme (CI #136) | Claude (Anthropic) | Meryem CAN | [2026-12-09-benzersiz-plaka.md](2026-12-09-benzersiz-plaka.md) |
 | 2026-12-09 | Kullanıcının kendi belgesini görüntülemesi, belge durum etiketleri ve Belgelerim bağlantısı (UC-07, UC-01 4a) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-09-belge-goruntuleme.md](2026-12-09-belge-goruntuleme.md) |
 | 2026-12-09 | Sekme geçişinde sayfa kayması yerine solma | Claude (Anthropic) | Onur ŞAHİN | [2026-12-09-sekme-gecisi.md](2026-12-09-sekme-gecisi.md) |
-| 2026-12-09 | Paket 2'nin gözden geçirilmesi: NFR'lerin ISO/IEC 25010:2023 eşlemesi, altı öneriye kararlar, NFR-09 emniyet (öneri DIR 19, R ekipçe kesinleşecek; inceleyen Meryem Can) | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-12-09-paket2-nfr-irdelemesi.md](2026-12-09-paket2-nfr-irdelemesi.md) |
+| 2026-12-09 | Paket 2'nin gözden geçirilmesi: NFR'lerin ISO/IEC 25010:2023 eşlemesi, altı öneriye kararlar, NFR-09 emniyet (DIR 19, R 4 ekipçe kesinleşti 12 Aralık; inceleyen Meryem Can) | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-12-09-paket2-nfr-irdelemesi.md](2026-12-09-paket2-nfr-irdelemesi.md) |
 | 2026-12-09 | Dokunma efektleri (B · Canlı) ve arayüz animasyonları: kayan göstergeler, anahtar, liste girişi, iskelet, gönderme onayı | Claude (Anthropic) | Onur ŞAHİN | [2026-12-09-basma-efekti.md](2026-12-09-basma-efekti.md) |
 | 2026-12-09 | SignalR ile anlık olay kanalı: sunucu hub'ı, kayıt sonrası sinyal, mobil bağlantı (FR-16, UC-13) | Claude (Anthropic) | Meryem CAN | [2026-12-09-signalr-anlik-olaylar.md](2026-12-09-signalr-anlik-olaylar.md) |
 | 2026-12-11 | Faz 5: McCabe ölçümünün yenilenmesi, test kategorileri, DIR inceleyen alanları | Claude (Anthropic) | Meryem CAN | [2026-12-11-faz5-mccabe-test.md](2026-12-11-faz5-mccabe-test.md) |
@@ -70,9 +70,14 @@ R çoğunda 3: inceleme yapıldı ama Faz 3 sonuna kadar GitHub'da kaydı yoktu.
 
 ## DIR skorları: Faz 5 güncellemeleri ve yeni paketler
 
-Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sahibi onaylar.
+Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sahibi onaylar. R puanı, onaylayan üyenin neyi kontrol ettiğini PR'a yazmasıyla yükselir.
 
 | No | İş paketi | Kayıtlar | D | I | R | Skor | Bant | Onay |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 7 (güncelleme) | Kod: kayıt, onay, tercihler, ilan ve yük arama (UC-07, 08, 01, 02, 03) ve repo iskeleti. 11 Kasım: 4/3/3 = 28 (Bant 2); I, UC-02 formunun Onur'un denemesinden sonra yeniden yapılmasıyla 4; 13 Aralık: R, UC-03'ün use case sahibince incelenmesiyle (PR #50) 3'ten 5'e | 2026-10-25-*, 2026-10-26-*, 2026-10-27-* | 4 | 4 | 5 | 64 | Bant 4 | Onur ŞAHİN (13 Aralık) |
 | 14 | Kod: belge görüntüleme, sekme geçişi, basma efekti ve animasyonlar (9 Aralık) | 2026-12-09-belge-goruntuleme, 2026-12-09-sekme-gecisi, 2026-12-09-basma-efekti | 4 | 4 | 4 | 51 | Bant 3 | Onur ŞAHİN (12 Aralık) |
+| 15 | CI ve güvenlik bakımı: K8 ws/cross-spawn (PR #26), temizlik ve arm64 ayarı (PR #33), SonarCloud (PR #31), benzersiz plaka (PR #35), Microsoft.Bcl.Cryptography sabitlemesi (PR #44) | 2026-12-07-k8-ws-cross-spawn, 2026-12-08-temizlik-arm64, 2026-12-08-sonarcloud, 2026-12-09-benzersiz-plaka, 2026-12-11-bcl-cryptography | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
+| 16 | Forum eksikleri ve izlenebilirlik: forum eksikleri, H28 ve TC-72–74 (PR #28), izlenebilirlik tablosu (PR #30) | 2026-12-07-forum-eksikleri, 2026-12-08-izlenebilirlik | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
+| 17 | İlanlarım ve TC-50: TC-50 seçicileri (PR #27), İlanlarım bilet kartı (PR #32), iptal ve süresi dolan ilanların sona alınması (PR #34) | 2026-12-07-tc50-yeni-tasarim, 2026-12-08-ilanlarim-bilet-kart, 2026-12-08-ilanlarim-siralama | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
+| 18 | SignalR anlık olay kanalı: SignalR (PR #38), DIR inceleyen düzeltmesi (PR #43) | 2026-12-09-signalr-anlik-olaylar | 4 | 4 | 5 | 64 | Bant 4 | Meryem CAN (12 Aralık) |
+| 19 | Faz 5 kalite belgeleri: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45) | 2026-12-11-faz5-mccabe-test | 5 | 4 | 5 | 80 | Bant 4 | Meryem CAN (12 Aralık) |

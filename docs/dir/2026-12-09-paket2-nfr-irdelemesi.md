@@ -60,8 +60,20 @@ yalnızca 9 Aralık'taki gözden geçirmeyi kapsar.
 | I | 2 | Kararlar Batuhan'ındı ama tek turda, önerilen seçenekler sorgulanmadan seçildi (B4 eksik) |
 | R | 4 | Kanıtlar depoda doğrulandı, kaynak sınırı yazıldı; ekip üyesi bağımsız doğruladı (Claude desteğiyle) ve notları işlendi. Batuhan kanıtları kendisi tekrar etmedi |
 
-**Floor(0,8 × 3 × 2 × 4) = 19 · Bant 2.** İlk öneri R 3 ile 14'tü; bağımsız inceleme sonrası R 4 önerildi. İnceleme
-de Claude desteğiyle yapıldığı için R'nin 4'te kalıp kalmayacağına ekip karar verecek; R 3 kalırsa DIR 14 olur.
-Paket 2'nin 11 Kasım puanı (9) değişmedi.
+**Floor(0,8 × 3 × 2 × 4) = 19 · Bant 2.** İlk öneri R 3 ile 14'tü. Paket 2'nin 11 Kasım puanı (9) değişmedi.
+
+### R = 4 kararı (ekip, 12 Aralık 2026)
+
+İncelemenin Claude desteğiyle yapılması nedeniyle açık bırakılan R, ekipçe **4** olarak kesinleşti. Gerekçe:
+
+| Ölçüt | Kanıt |
+| --- | --- |
+| İnceleme yazandan bağımsız | Meryem Can belgeyi yazmadı; PR #41'de iddiaları tek tek depoyla karşılaştırıp onayladı |
+| Karşılaştırmalar doğrulanabilir olgulara dayanıyor | Token süresi (`AccessTokenMinutes: 15`), kilit mesajı, TC-08'in 400 beklemesi, k6 parametreleri, erişilebilirlik etiketi sayısı; hepsi depoda arama ya da betik çıktısıyla kontrol edildi. YZ yalnızca aramayı hızlandırdı, sonucu repo verdi |
+| Tablo yeniden üretildi | `tools/metrics/izlenebilirlik.py` yeniden çalıştırıldı, çıktı belgeyle birebir aynı |
+| Bulgular işlendi | Üç engelleyici olmayan notun ikisi birleştirmeden önce düzeltildi |
+| Testler çalıştırıldı | Backend entegrasyon testleri yerelde 100/100 geçti (Doğrulama bölümü); kanıt gösterilen TC-08 ve depolama hatası testi bunların içinde |
+
+**Neden 5 değil:** Batuhan kanıtların tamamını kendisi tekrar etmedi; bağımsız inceleme de YZ desteğiyle yapıldı.
 
 - **İnceleyen:** [x] Meryem Can, 9 Aralık 2026 (PR #41 onayı)
