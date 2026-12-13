@@ -120,7 +120,7 @@ describe('NewListingScreen (UC-02)', () => {
     await press('Devam: Zaman');
 
     expect(screen.getByText('Ne zaman?')).toBeTruthy();
-    expect(screen.getByText('Bursa, Nilüfer → Ankara, Sincan · ≈ 383 km')).toBeTruthy();
+    expect(screen.getByLabelText('Şoförlerin göreceği bilet: Nilüfer → Sincan, ≈ 383 km, navlun girilmedi')).toBeTruthy();
     expect(screen.getByText('Yarın · 28 Ekim Çarşamba')).toBeTruthy();
     expect(screen.getByText('Yol ≈ 6 saat · en erken varış Çar 28 Eki 14:00')).toBeTruthy();
     await press('Devam: Yük bilgileri');
@@ -168,13 +168,14 @@ describe('NewListingScreen (UC-02)', () => {
     await waitFor(() => expect(screen.getByText('2 saat 30 dakikalık aralık')).toBeTruthy());
     await press('Tamam');
 
-    expect(screen.getAllByText('Perşembe · 29 Ekim')).toHaveLength(2);
+    expect(screen.getByText('Perşembe · 29 Ekim')).toBeTruthy();
     expect(screen.getByText('2 saat 30 dakikalık yükleme aralığı')).toBeTruthy();
     // Teslim (29 Eki 08:00–17:00) artık yetişmiyor: yükleme 12:30'da başlıyor, yol 6 saat.
     expect(screen.getAllByText(/teslim en erken 29 Eki 18:30/)).not.toHaveLength(0);
     expect(screen.getByRole('button', { name: 'Devam: Yük bilgileri' })).toBeDisabled();
     expect(screen.getByText('Teslim zamanını düzeltince devam edebilirsin.')).toBeTruthy();
 
+    await fireEvent.press(screen.getByRole('tab', { name: 'B · Teslim' }));
     await press('Teslim zamanını değiştir');
     await fireEvent.press(screen.getByRole('radio', { name: /^Cum 30 / }));
     await press('Tamam');
@@ -210,6 +211,7 @@ describe('NewListingScreen (UC-02)', () => {
     await fillRoute();
     await press('Devam: Zaman');
 
+    await fireEvent.press(screen.getByRole('tab', { name: 'B · Teslim' }));
     await press('Teslim zamanını değiştir');
     await fireEvent.press(screen.getByRole('radio', { name: /^Yarın / }));
     await press('Bitiş saati 09');
@@ -307,5 +309,40 @@ describe('NewListingScreen (UC-02)', () => {
 
     expect(await screen.findByText('Hesabın onaylanınca ilan yayınlayabilirsin.')).toBeTruthy();
     expect(screen.queryByText('İlanın yayında')).toBeNull();
+  });
+  it('swaps the loading and delivery places but keeps the times', async () => {
+    await open();
+    await fillRoute();
+
+    await press('Yükleme ve teslim yerini değiştir');
+
+    expect(screen.getByRole('button', { name: 'Yükleme yeri: Ankara › Sincan' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Teslim yeri: Bursa › Nilüfer' })).toBeTruthy();
+    expect(screen.getByLabelText('Yükleme yeri açık adres')).toHaveDisplayValue('Sincan 1. OSB, Ahi Evran Cd. 5');
+    await press('Devam: Zaman');
+    expect(screen.getByText('Yarın · 28 Ekim Çarşamba')).toBeTruthy();
+  });
+
+  it('sets a window with a day card and a ready range', async () => {
+    const fetchMock = await open();
+    await fillRoute();
+    await press('Devam: Zaman');
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'B · Teslim' }));
+    await fireEvent.press(screen.getByRole('radio', { name: /^Gün: Cum 30 / }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Öğleden sonra, 12:00–17:00' }));
+
+    expect(screen.getByText('Cuma · 30 Ekim')).toBeTruthy();
+    expect(screen.getByText('5 saatlik teslim aralığı')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Öğleden sonra, 12:00–17:00' })).toBeChecked();
+    await press('Devam: Yük bilgileri');
+    await fillCargo();
+    await press('Devam: Navlun');
+    await fireEvent.changeText(screen.getByLabelText('Navlun (TL)'), '18500');
+    await press('Devam: Kontrol et');
+    await press('İlanı yayınla');
+
+    await screen.findByText('İlanın yayında');
+    expect(body(fetchMock, '/listings').delivery).toMatchObject({ from: '2026-10-30T12:00:00+03:00', to: '2026-10-30T17:00:00+03:00' });
   });
 });

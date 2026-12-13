@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import { Text } from '@/ui/Text';
 import { BackButton } from '@/ui/components';
+import { ChevronLeftIcon, TruckSolidIcon } from '@/ui/icons';
+import { StatusShade } from '@/ui/StatusShade';
 import { colors, radius } from '@/ui/theme';
 import { Tappable } from '@/ui/Tappable';
 
@@ -33,35 +36,145 @@ export function FormLayout({ children, footer }: LayoutProps) {
   );
 }
 
-type HeaderProps = { step: number; title: string; subtitle?: string; backLabel: string; onBack: () => void };
+/**
+ * İlan formunun düzeni: en üstte kenardan kenara koyu başlık, altında kaydırılan adım içeriği,
+ * en altta sabit düğme alanı (tasarım: B3 "koyu bilet").
+ */
+export function WizardLayout({ header, children, footer, page }: LayoutProps & { header: ReactNode; page: number }) {
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // Adım değişince yeni adım en üstten, bilet görünür hâlde açılır.
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [page]);
+  return (
+    <View style={styles.safe}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView
+          ref={scroll}
+          testID="screen-scroll"
+          style={styles.flex}
+          contentContainerStyle={styles.wizardContent}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}>
+          {header}
+          <View style={styles.wizardBody}>{children}</View>
+        </ScrollView>
+        {footer ? (
+          <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.wizardFooter}>
+            {footer}
+          </SafeAreaView>
+        ) : null}
+      </KeyboardAvoidingView>
+      <StatusShade color={colors.ink} />
+    </View>
+  );
+}
 
-/** Geri düğmesi, "Yeni ilan · 2 / 5", adların yazdığı ilerleme çubuğu ve adım sorusu. */
-export function StepHeader({ step, title, subtitle, backLabel, onBack }: HeaderProps) {
+export type TicketEnd = { code: string; place: string };
+export type TicketPreviewData = { from: TicketEnd | null; to: TicketEnd | null; middle?: string; freight?: string };
+
+type HeaderProps = { step: number; backLabel: string; onBack: () => void; ticket: TicketPreviewData };
+
+/** Koyu başlık: geri düğmesi, "2 / 5 · Zaman", ilerleme çizgileri ve şoförlerin göreceği canlı bilet. */
+export function StepHeader({ step, backLabel, onBack, ticket }: HeaderProps) {
+  const insets = useSafeAreaInsets();
   const total = STEP_NAMES.length;
   return (
-    <View style={styles.header}>
-      <TopBar title="Yeni ilan" backLabel={backLabel} onBack={onBack} right={`${step + 1} / ${total}`} />
+    <View style={[styles.dark, { paddingTop: insets.top + 12 }]}>
+      <Waves />
+      <View style={styles.darkTop}>
+        <Tappable accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack} hitSlop={8} style={styles.darkBack}>
+          <ChevronLeftIcon size={22} color={colors.inkText} />
+        </Tappable>
+        <Text style={styles.darkTitle}>Yeni ilan</Text>
+        <Text style={styles.darkStep}>
+          {step + 1} / {total} · {STEP_NAMES[step]}
+        </Text>
+      </View>
       <View
         accessibilityRole="progressbar"
         accessibilityLabel={`Adım ${step + 1} / ${total}: ${STEP_NAMES[step]}`}
         accessibilityValue={{ min: 1, max: total, now: step + 1 }}
         style={styles.steps}>
         {STEP_NAMES.map((name, i) => (
-          <View key={name} style={styles.stepCell}>
-            <View style={[styles.stepBar, i <= step && styles.stepBarOn]} />
-            <Text style={[styles.stepName, i < step && styles.stepNameDone, i === step && styles.stepNameOn]} numberOfLines={1}>
-              {name}
-            </Text>
-          </View>
+          <View key={name} style={[styles.darkBar, i <= step && styles.stepBarOn]} />
         ))}
       </View>
-      <View>
-        <Text accessibilityRole="header" style={styles.title}>
-          {title}
+      <TicketPreview ticket={ticket} />
+    </View>
+  );
+}
+
+/** Adımın sorusu ("Ne zaman?") ve isteğe bağlı alt satırı. */
+export function StepTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <View>
+      <Text accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
+      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+    </View>
+  );
+}
+
+/** Form doldukça dolan bilet: seçilmeyen yer "?" ile, navlun girilmediyse "—" ile görünür. */
+function TicketPreview({ ticket }: { ticket: TicketPreviewData }) {
+  const { from, to, middle, freight } = ticket;
+  return (
+    <View accessible accessibilityLabel={ticketLabel(ticket)} style={styles.ticket}>
+      <View style={styles.ticketMain}>
+        <View style={styles.ticketCodes}>
+          <TicketCode end={from} />
+          <View style={styles.ticketDash} />
+          <TruckSolidIcon size={16} color={colors.ink} />
+          <View style={styles.ticketDash} />
+          <TicketCode end={to} />
+        </View>
+        <TicketPlaces from={from} to={to} middle={middle} />
+      </View>
+      <View style={styles.ticketStub}>
+        <Text style={styles.stubKicker}>NAVLUN</Text>
+        <Text style={[styles.stubAmount, freight ? styles.stubAmountOn : null]} numberOfLines={1} adjustsFontSizeToFit>
+          {freight ?? '—'}
         </Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
     </View>
+  );
+}
+
+function ticketLabel({ from, to, middle, freight }: TicketPreviewData): string {
+  const route = `${from ? from.place : 'yükleme yeri seçilmedi'} → ${to ? to.place : 'teslim yeri seçilmedi'}`;
+  return `Şoförlerin göreceği bilet: ${route}${middle ? `, ${middle}` : ''}, navlun ${freight ?? 'girilmedi'}`;
+}
+
+function TicketPlaces({ from, to, middle }: Omit<TicketPreviewData, 'freight'>) {
+  return (
+    <View style={styles.ticketPlaces}>
+      <Text style={styles.ticketPlace} numberOfLines={1}>
+        {from?.place ?? 'Yükleme yeri'}
+      </Text>
+      {middle ? <Text style={styles.ticketMiddle}>{middle}</Text> : null}
+      <Text style={[styles.ticketPlace, styles.right]} numberOfLines={1}>
+        {to?.place ?? 'Teslim yeri'}
+      </Text>
+    </View>
+  );
+}
+
+function TicketCode({ end }: { end: TicketEnd | null }) {
+  if (end) return <Text style={styles.ticketCode}>{end.code}</Text>;
+  return <Text style={[styles.ticketCode, styles.ticketUnknown]}>?</Text>;
+}
+
+/** Başlıktaki ince eş yükselti çizgileri (ana ekrandaki harita dokusunun koyu hâli). */
+function Waves() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 390 300" preserveAspectRatio="none" aria-hidden>
+      {[60, 130, 200, 270].map((y) => (
+        <Path key={y} d={`M-10 ${y} C 80 ${y - 28}, 160 ${y + 26}, 250 ${y - 6} S 360 ${y - 28}, 400 ${y - 8}`} stroke={colors.accent} strokeOpacity={0.1} strokeWidth={1.5} fill="none" />
+      ))}
+    </Svg>
   );
 }
 
@@ -185,18 +298,35 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
   footer: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
-  header: { gap: 16 },
+  wizardContent: { flexGrow: 1, paddingBottom: 28 },
+  wizardBody: { paddingHorizontal: 20, paddingTop: 22 },
+  wizardFooter: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, backgroundColor: colors.background },
+  dark: { paddingHorizontal: 20, paddingBottom: 22, gap: 14, backgroundColor: colors.ink, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, overflow: 'hidden' },
+  darkTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  darkBack: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.inkRaised, alignItems: 'center', justifyContent: 'center' },
+  darkTitle: { flex: 1, fontSize: 17, color: colors.inkMuted },
+  darkStep: { fontSize: 14, fontWeight: '700', color: colors.accent },
+  darkBar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.inkRaised },
+  ticket: { flexDirection: 'row', borderRadius: radius.xl, overflow: 'hidden' },
+  ticketMain: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, gap: 4, backgroundColor: colors.surface },
+  ticketCodes: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  ticketCode: { fontSize: 24, fontWeight: '800', letterSpacing: -0.8, color: colors.text },
+  ticketUnknown: { paddingHorizontal: 6, borderRadius: 6, overflow: 'hidden', backgroundColor: colors.accentSoft, color: colors.link },
+  ticketDash: { flex: 1, height: 0, borderTopWidth: 2, borderStyle: 'dashed', borderColor: colors.inputBorder },
+  ticketPlaces: { flexDirection: 'row', gap: 6 },
+  ticketPlace: { flex: 1, fontSize: 12, color: colors.textMuted },
+  ticketMiddle: { fontSize: 12, fontWeight: '700', color: colors.link },
+  right: { textAlign: 'right' },
+  ticketStub: { width: 88, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: colors.inkRaised, borderLeftWidth: 2, borderStyle: 'dashed', borderLeftColor: colors.ink },
+  stubKicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: colors.inkMuted },
+  stubAmount: { fontSize: 16, fontWeight: '800', color: colors.disabled },
+  stubAmountOn: { color: colors.accent },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   topTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '800', letterSpacing: -0.3, color: colors.text },
   topRight: { width: 44, textAlign: 'right', fontSize: 14, color: colors.textMuted },
   steps: { flexDirection: 'row', gap: 6 },
-  stepCell: { flex: 1, gap: 6 },
-  stepBar: { height: 4, borderRadius: 2, backgroundColor: colors.border },
   stepBarOn: { backgroundColor: colors.accent },
-  stepName: { fontSize: 12, color: colors.disabled },
-  stepNameDone: { color: colors.textSecondary },
-  stepNameOn: { color: colors.text, fontWeight: '700' },
-  title: { marginTop: 4, fontSize: 30, fontWeight: '800', letterSpacing: -0.8, lineHeight: 34, color: colors.text },
+  title: { fontSize: 32, fontWeight: '800', letterSpacing: -0.8, lineHeight: 38, color: colors.text },
   subtitle: { marginTop: 4, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   sectionRow: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   section: { fontSize: 13, fontWeight: '700', letterSpacing: 0.8, color: colors.textSecondary },

@@ -8,8 +8,10 @@ import { formatPhone } from '@/features/auth/phone';
 import { TAB_BAR_SPACE, TabBar } from '@/features/navigation/TabBar';
 import { StatusShade } from '@/ui/StatusShade';
 import { useApiHealth } from '@/features/system/useApiHealth';
+import { useMyListings } from '@/features/listings/useListings';
+import { useMyJobs } from '@/features/matching/useMatching';
 import { useAuthStore } from '@/stores/authStore';
-import { ChevronRightIcon, FileIcon, TruckIcon, UserIcon } from '@/ui/icons';
+import { ArrowRightIcon, ChevronRightIcon, FileIcon, TruckIcon, UserIcon } from '@/ui/icons';
 import { colors, radius, shadow } from '@/ui/theme';
 
 import { initials } from './homeModel';
@@ -52,79 +54,127 @@ export function healthText(status: 'pending' | 'error' | 'success', data: string
   return data === 'healthy' ? 'Sunucu ve veritabanı hazır' : 'Sunucu açık, veritabanı veya dosya deposu hazır değil';
 }
 
-/** "Hesabım" sekmesi: kim olduğu, hesap durumu, tercihler ve belgeler, herkese açık profil, sunucu durumu ve çıkış. */
+/** Hesap durumunun yanındaki koçan: işverende yayındaki ilan sayısı, şoförde süren işler. */
+function useStubCount(user: UserInfo): { value: number; label: string } | null {
+  const active = user.status === 'active';
+  const listings = useMyListings(active && user.role === 'shipper');
+  const jobs = useMyJobs(active && user.role === 'driver');
+  if (!active) return null;
+  if (user.role === 'shipper' && listings.data) return { value: listings.data.filter((l) => l.status === 'published').length, label: 'ilan yayında' };
+  if (user.role === 'driver' && jobs.data) return { value: jobs.data.filter((j) => ['matched', 'loaded', 'inTransit'].includes(j.status)).length, label: 'süren iş' };
+  return null;
+}
+
+/** "Hesabım" sekmesi (tasarım: B3): koyu başlıkta kim olduğu ve hesap durumu, altta bağlantılar, sunucu durumu ve çıkış. */
 export function AccountScreen() {
   const user = useAuthStore((state) => state.user);
   const signOut = useAuthStore((state) => state.signOut);
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const health = useApiHealth();
 
   if (!user) return null;
-  const stage = stageOf(user);
-  const ok = stage === 'active';
+  const links = accountLinks(user);
+  const profile = user.role !== 'admin' && stageOf(user) === 'active';
 
   return (
     <View style={styles.root}>
-      <ScrollView testID="screen-scroll" contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16 }]} showsVerticalScrollIndicator={false}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Hesabım
-        </Text>
+      <ScrollView testID="screen-scroll" contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <AccountHero user={user} />
 
-        <View style={styles.card}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initials(user.fullName, ROLE_LABELS[user.role])}</Text>
-          </View>
-          <View style={styles.flex}>
-            {user.fullName ? <Text style={styles.name}>{user.fullName}</Text> : null}
-            <Text style={styles.meta}>
-              {ROLE_LABELS[user.role]} · {formatPhone(user.phone)}
-            </Text>
-            <View testID="account-state" style={styles.state}>
-              <View style={[styles.dot, ok ? styles.dotOk : styles.dotWait]} />
-              <Text style={[styles.stateText, ok ? styles.stateOk : styles.stateWait]}>{STAGE_TEXT[stage].title}</Text>
+        <View style={styles.body}>
+          {links.length > 0 || profile ? (
+            <View style={styles.group}>
+              {links.map((link, i) => (
+                <LinkRow
+                  key={link.href}
+                  first={i === 0}
+                  label={link.label}
+                  hint={link.hint}
+                  icon={link.href === '/tercihler' ? <TruckIcon size={22} color={colors.accentText} /> : <FileIcon size={22} color={colors.accent} />}
+                  tone={link.href === '/tercihler' ? 'yellow' : 'dark'}
+                  onPress={() => router.push(link.href)}
+                />
+              ))}
+              {profile ? (
+                <LinkRow
+                  first={links.length === 0}
+                  label="Profilim"
+                  hint="Karşı tarafın gördüğü puanların ve yorumların"
+                  icon={<UserIcon size={22} color={colors.text} />}
+                  tone="light"
+                  onPress={() => router.push({ pathname: '/profil/[id]', params: { id: user.id } })}
+                />
+              ) : null}
             </View>
+          ) : null}
+
+          <Tappable accessibilityRole="button" accessibilityLabel="Çıkış yap" onPress={() => void signOut()} style={[styles.group, styles.signOut]}>
+            <View style={[styles.linkIcon, styles.signOutIcon]}>
+              <ArrowRightIcon size={20} color={colors.dangerText} />
+            </View>
+            <Text style={styles.signOutText}>Çıkış yap</Text>
+          </Tappable>
+
+          <View style={styles.healthRow}>
+            <View style={[styles.healthDot, health.data === 'healthy' ? styles.dotOk : styles.dotWait]} />
+            <Text testID="api-health" style={styles.health}>
+              {healthText(health.status, health.data)}
+            </Text>
           </View>
         </View>
-
-        <View style={styles.links}>
-          {accountLinks(user).map((link) => (
-            <LinkRow
-              key={link.href}
-              label={link.label}
-              hint={link.hint}
-              icon={link.href === '/tercihler' ? <TruckIcon size={22} color={colors.text} /> : <FileIcon size={22} color={colors.text} />}
-              onPress={() => router.push(link.href)}
-            />
-          ))}
-          {user.role !== 'admin' && ok ? (
-            <LinkRow
-              label="Profilim"
-              hint="Karşı tarafın gördüğü puanların ve yorumların"
-              icon={<UserIcon size={22} color={colors.text} />}
-              onPress={() => router.push({ pathname: '/profil/[id]', params: { id: user.id } })}
-            />
-          ) : null}
-        </View>
-
-        <View style={styles.spacer} />
-        <Text testID="api-health" style={styles.health}>
-          {healthText(health.status, health.data)}
-        </Text>
-        <Tappable accessibilityRole="button" onPress={() => void signOut()} style={styles.signOut}>
-          <Text style={styles.signOutText}>Çıkış yap</Text>
-        </Tappable>
       </ScrollView>
-      <StatusShade />
+      <StatusShade color={colors.ink} />
       <TabBar active="/hesap" />
     </View>
   );
 }
 
-function LinkRow({ label, hint, icon, onPress }: { label: string; hint: string; icon: React.ReactNode; onPress: () => void }) {
+function AccountHero({ user }: { user: UserInfo }) {
+  const insets = useSafeAreaInsets();
+  const stage = stageOf(user);
+  const ok = stage === 'active';
+  const stub = useStubCount(user);
   return (
-    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.linkRow}>
-      <View style={styles.linkIcon}>{icon}</View>
+    <View style={[styles.hero, { paddingTop: insets.top + 20 }]}>
+      <View style={styles.heroTop}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{initials(user.fullName, ROLE_LABELS[user.role])}</Text>
+        </View>
+        <View style={styles.flex}>
+          <Text accessibilityRole="header" style={styles.name} numberOfLines={1}>
+            {user.fullName ?? 'Hesabım'}
+          </Text>
+          <Text style={styles.meta}>
+            {ROLE_LABELS[user.role]} · {formatPhone(user.phone)}
+          </Text>
+        </View>
+      </View>
+      <View style={styles.stateTicket}>
+        <View testID="account-state" style={styles.state}>
+          <View style={[styles.dot, ok ? styles.dotOk : styles.dotWait]} />
+          <View style={styles.flex}>
+            <Text style={styles.stateTitle}>{STAGE_TEXT[stage].title}</Text>
+            <Text style={styles.stateBody}>{ok && user.role === 'shipper' ? 'Belgelerin onaylı, ilan verebilirsin.' : STAGE_TEXT[stage].body}</Text>
+          </View>
+        </View>
+        {stub ? (
+          <View style={styles.stub}>
+            <Text style={styles.stubValue}>{stub.value}</Text>
+            <Text style={styles.stubLabel}>{stub.label}</Text>
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+type Tone = 'yellow' | 'dark' | 'light';
+const ICON_BG: Record<Tone, string> = { yellow: colors.accentSoft, dark: colors.ink, light: colors.background };
+
+function LinkRow({ label, hint, icon, tone, first, onPress }: { label: string; hint: string; icon: React.ReactNode; tone: Tone; first: boolean; onPress: () => void }) {
+  return (
+    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.linkRow, !first && styles.linkDivider]}>
+      <View style={[styles.linkIcon, { backgroundColor: ICON_BG[tone] }]}>{icon}</View>
       <View style={styles.flex}>
         <Text style={styles.linkTitle}>{label}</Text>
         <Text style={styles.linkHint}>{hint}</Text>
@@ -136,45 +186,35 @@ function LinkRow({ label, hint, icon, onPress }: { label: string; hint: string; 
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
-  scroll: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE },
-  flex: { flex: 1, gap: 3 },
-  title: { fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1.4, color: colors.text },
-  card: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: radius.sheet - 4, backgroundColor: colors.surface, ...shadow },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 19, fontWeight: '800', color: colors.accent },
-  name: { fontSize: 19, fontWeight: '800', color: colors.text },
-  meta: { fontSize: 15, color: colors.textMuted },
-  state: { marginTop: 4, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  dotOk: { backgroundColor: colors.success },
+  scroll: { flexGrow: 1, paddingBottom: TAB_BAR_SPACE },
+  flex: { flex: 1, gap: 2 },
+  hero: { paddingHorizontal: 20, paddingBottom: 24, gap: 18, backgroundColor: colors.ink, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 22, fontWeight: '800', color: colors.accentText },
+  name: { fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: -0.6, color: colors.inkText },
+  meta: { fontSize: 14, color: colors.inkMuted },
+  stateTicket: { flexDirection: 'row', borderRadius: radius.xl, overflow: 'hidden' },
+  state: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors.inkRaised },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  dotOk: { backgroundColor: '#5BD08A' },
   dotWait: { backgroundColor: colors.accent },
-  stateText: { fontSize: 14, fontWeight: '700' },
-  stateOk: { color: colors.success },
-  stateWait: { color: colors.link },
-  links: { marginTop: 16, gap: 10 },
-  linkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    minHeight: 68,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: radius.xl + 2,
-    backgroundColor: colors.surface,
-  },
-  linkIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+  stateTitle: { fontSize: 15, fontWeight: '700', color: colors.inkText },
+  stateBody: { fontSize: 13, lineHeight: 18, color: colors.inkMuted },
+  stub: { width: 88, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent, borderLeftWidth: 2, borderStyle: 'dashed', borderLeftColor: colors.ink },
+  stubValue: { fontSize: 22, fontWeight: '800', color: colors.accentText },
+  stubLabel: { fontSize: 12, fontWeight: '700', color: colors.accentText, textAlign: 'center' },
+  body: { paddingHorizontal: 20, paddingTop: 20, gap: 12 },
+  group: { borderRadius: 24, backgroundColor: colors.surface, overflow: 'hidden', ...shadow },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingHorizontal: 16, paddingVertical: 12 },
+  linkDivider: { borderTopWidth: 1, borderTopColor: colors.border },
+  linkIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   linkTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   linkHint: { fontSize: 13, color: colors.textMuted },
-  spacer: { flex: 1, minHeight: 32 },
+  signOut: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingHorizontal: 16 },
+  signOutIcon: { backgroundColor: colors.dangerSoft },
+  signOutText: { fontSize: 17, fontWeight: '700', color: colors.dangerText },
+  healthRow: { marginTop: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  healthDot: { width: 7, height: 7, borderRadius: 4 },
   health: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
-  signOut: {
-    marginTop: 12,
-    height: 54,
-    borderRadius: radius.xl,
-    borderWidth: 1.5,
-    borderColor: colors.inputBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  signOutText: { fontSize: 16, fontWeight: '700', color: colors.text },
 });

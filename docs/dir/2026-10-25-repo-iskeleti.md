@@ -38,4 +38,28 @@ kutusu, saat çarkı, ilan detayı; UC-02 kaydındaki "Revizyon: ilan formu v2" 
 
 **DIR 64/100 (Bant 4).** 0,8 × 4 × 4 × 5 = 64 (13 Aralık 2026, R 3 → 5; önceki: 38, Bant 3; 11 Kasım: 28, Bant 2).
 
-- **İnceleyen:** GitHub'da kayıtlı inceleme yok; iskelet PR açılmadan `main`'e yazıldı.
+- **İnceleyen:** Meryem CAN, 13 Aralık 2026; aşağıdaki inceleme. GitHub'da PR incelemesi yoktu; iskelet PR açılmadan `main`'e yazıldı, inceleme sonradan yapıldı. D, I, R puanları Onur'un.
+
+## İnceleme: Meryem CAN (13 Aralık 2026)
+
+İnceleme iki parçalı ve UC-02, UC-03 incelemeleriyle aynı yöntemle yapıldı. Kaydın kurallarını koddaki karşılıklarıyla
+Claude (Opus 5.5, Claude Code) karşılaştırdı (`main` 4a49683); Meryem akışı yerelde (Mac, Docker Compose + mobilin web
+derlemesi + yönetici paneli, Chrome) kendisi denedi. Deneme verisi yalnızca yerel veritabanındaydı (deneme şoförü
+"Ahmet Deneme", +90 532 *** ** 01).
+
+**Kayıttaki kurallar ve kod (Claude karşılaştırdı):**
+
+| Kural | Sonuç |
+| --- | --- |
+| Clean Architecture katmanları ve mimari testleri | Var (`backend/tests/Nakliye.ArchitectureTests`) |
+| McCabe eşiği 10 | Var (`backend/.editorconfig` CA1502; `mobile` ve `admin` ESLint `complexity: 10`) |
+| GitHub Actions CI ve kalite kapıları | Var (`ci.yml`, `e2e.yml`, `perf.yml`, `security.yml`, `sonar.yml`) |
+| Kayıtta adı geçen commit'ler (`cdf2305`, `268efae`, `123d8df`, `d2e15cb`, `d7c67d1`, `3531a29`) | Geçmişte mevcut |
+
+**Uygulamada deneme (Meryem):**
+
+| Adım | Sonuç |
+| --- | --- |
+| GitHub Actions'ta `main`'in son CI çalışması (4a49683, 13 Aralık 2026) | Backend (.NET 10; mimari testleri bu işte), Mobil (Expo), Yönetici paneli başarılı; SonarCloud da başarılı ✓ |
+
+Kodun ayrıntısını Meryem okumadı; karşılaştırmayı Claude yaptı. Kayıtta değişen yer yok.
