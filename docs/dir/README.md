@@ -48,6 +48,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-11 | Faz 5: McCabe ölçümünün yenilenmesi, test kategorileri, DIR inceleyen alanları | Claude (Anthropic) | Meryem CAN | [2026-12-11-faz5-mccabe-test.md](2026-12-11-faz5-mccabe-test.md) |
 | 2026-12-11 | NuGet güvenlik açığı: Microsoft.Bcl.Cryptography 10.0.16'ya sabitlendi | Claude (Anthropic) | Meryem CAN | [2026-12-11-bcl-cryptography.md](2026-12-11-bcl-cryptography.md) |
 | 2026-12-12 | Web derlemesinde ince ikincil düğmeler (NFR-05, `SecondaryButton`) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-12-web-ince-dugmeler.md](2026-12-12-web-ince-dugmeler.md) |
+| 2026-12-13 | Yeni ilan formunda B3 "koyu bilet" tasarımı: koyu başlık, Güzergah ve Zaman adımları (FR-06, UC-02) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-13-yeni-ilan-koyu-bilet.md](2026-12-13-yeni-ilan-koyu-bilet.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
 
@@ -74,3 +75,4 @@ Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sah
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 7 (güncelleme) | Kod: kayıt, onay, tercihler, ilan ve yük arama (UC-07, 08, 01, 02, 03) ve repo iskeleti. 11 Kasım: 4/3/3 = 28 (Bant 2); I, UC-02 formunun Onur'un denemesinden sonra yeniden yapılmasıyla 4 | 2026-10-25-*, 2026-10-26-*, 2026-10-27-* | 4 | 4 | 3 | 38 | Bant 3 | Onur ŞAHİN (12 Aralık) |
 | 14 | Kod: belge görüntüleme, sekme geçişi, basma efekti ve animasyonlar (9 Aralık) | 2026-12-09-belge-goruntuleme, 2026-12-09-sekme-gecisi, 2026-12-09-basma-efekti | 4 | 4 | 4 | 51 | Bant 3 | Onur ŞAHİN (12 Aralık) |
+| 15 | Tasarım ve kod: Yeni ilan formunda B3 "koyu bilet" (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |
