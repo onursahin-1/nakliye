@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
@@ -36,43 +37,35 @@ export function countdown(request: MyRequest, now: Date): { text: string; share:
   return { text, share: total > 0 ? Math.min(1, left / total) : 0 };
 }
 
+/** Halka pencere açıkken yarım dakikada bir yenilenir. */
+const TICK_MS = 30_000;
+
+function useClock(running: boolean): Date {
+  const [clock, setClock] = useState(() => new Date());
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = setInterval(() => setClock(new Date()), TICK_MS);
+    return () => clearInterval(timer);
+  }, [running]);
+  return clock;
+}
+
 const RING = 76;
 const STROKE = 8;
 const R = (RING - STROKE) / 2;
 const LENGTH = 2 * Math.PI * R;
 
 /** UC-04 adım 2: talep gidince alttan açılan pencere; kalan süre, işveren kabul ederse olacaklar, geri çekme. */
-export function SentSheet({ request, summary, busy, onWithdraw, onMine, onClose, now = new Date() }: Props) {
-  const left = request ? countdown(request, now) : null;
+export function SentSheet({ request, summary, busy, onWithdraw, onMine, onClose, now }: Props) {
   return (
     <Modal visible={request !== null} transparent animationType="slide" onRequestClose={onClose}>
-      {request && left ? (
+      {request ? (
         <View style={styles.backdrop}>
           <Tappable feedback="none" accessibilityLabel="Pencereyi kapat" onPress={onClose} style={styles.flex} />
           <SafeAreaView edges={['bottom']} style={styles.sheet}>
             <View style={styles.handle} />
             <View style={styles.head}>
-              <View style={styles.ring} accessible accessibilityLabel={`Yanıt için ${left.text} saat kaldı`}>
-                <Svg width={RING} height={RING}>
-                  <Circle cx={RING / 2} cy={RING / 2} r={R} stroke={colors.border} strokeWidth={STROKE} fill="none" />
-                  <Circle
-                    cx={RING / 2}
-                    cy={RING / 2}
-                    r={R}
-                    stroke={colors.accent}
-                    strokeWidth={STROKE}
-                    strokeLinecap="round"
-                    fill="none"
-                    strokeDasharray={`${LENGTH} ${LENGTH}`}
-                    strokeDashoffset={LENGTH * (1 - left.share)}
-                    transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
-                  />
-                </Svg>
-                <View style={styles.ringText}>
-                  <Text style={styles.ringTime}>{left.text}</Text>
-                  <Text style={styles.ringUnit}>saat</Text>
-                </View>
-              </View>
+              <Countdown request={request} now={now} />
               <View style={styles.flex}>
                 <Text accessibilityRole="header" style={styles.title}>
                   Talebin iletildi
@@ -87,7 +80,7 @@ export function SentSheet({ request, summary, busy, onWithdraw, onMine, onClose,
               to={summary.to}
               middle={summary.middle}
               line={summary.line}
-              stub={{ kicker: 'TALEP', amount: money(Math.round(request.driverPayout)), sub: 'ilan fiyatı' }}
+              stub={{ kicker: 'TALEP', amount: money(Math.round(request.driverPayout)), sub: 'sana geçecek' }}
             />
             <View style={styles.effects}>
               <Text style={styles.effectsTitle}>İŞVEREN KABUL EDERSE</Text>
@@ -112,6 +105,35 @@ export function SentSheet({ request, summary, busy, onWithdraw, onMine, onClose,
         </View>
       ) : null}
     </Modal>
+  );
+}
+
+/** Kalan süre halkası; yalnızca pencere açıkken çizilir, saati de o sırada işler. */
+function Countdown({ request, now }: { request: MyRequest; now?: Date }) {
+  const clock = useClock(now === undefined);
+  const left = countdown(request, now ?? clock);
+  return (
+    <View style={styles.ring} accessible accessibilityLabel={`Yanıt için ${left.text} saat kaldı`}>
+      <Svg width={RING} height={RING}>
+        <Circle cx={RING / 2} cy={RING / 2} r={R} stroke={colors.border} strokeWidth={STROKE} fill="none" />
+        <Circle
+          cx={RING / 2}
+          cy={RING / 2}
+          r={R}
+          stroke={colors.accent}
+          strokeWidth={STROKE}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={`${LENGTH} ${LENGTH}`}
+          strokeDashoffset={LENGTH * (1 - left.share)}
+          transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+        />
+      </Svg>
+      <View style={styles.ringText}>
+        <Text style={styles.ringTime}>{left.text}</Text>
+        <Text style={styles.ringUnit}>saat</Text>
+      </View>
+    </View>
   );
 }
 

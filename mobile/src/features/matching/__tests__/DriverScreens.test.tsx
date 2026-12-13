@@ -1,8 +1,8 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { directionsUrl } from '@/features/matching/JobDetailScreen';
 import { RequestFooter } from '@/features/matching/RequestFooter';
-import { countdown } from '@/features/matching/SentSheet';
+import { countdown, SentSheet } from '@/features/matching/SentSheet';
 import { plateText } from '@/features/home/AccountScreen';
 import { useAuthStore } from '@/stores/authStore';
 import { mockApi, sampleSession } from '@/test/fetchMock';
@@ -48,6 +48,22 @@ describe('şoför ekranları (B3)', () => {
   it('directions open the stop in maps', () => {
     const job = sampleJob();
     expect(directionsUrl(job.pickup)).toBe(`https://www.google.com/maps/dir/?api=1&destination=${job.pickup.latitude},${job.pickup.longitude}`);
+  });
+
+  it('the countdown keeps running while the sheet is open', async () => {
+    jest.useFakeTimers({ now: new Date('2026-11-10T08:02:00Z') });
+    try {
+      const request = sampleMyRequest({ createdAt: '2026-11-10T08:00:00Z', expiresAt: '2026-11-10T10:00:00Z' });
+      await render(<SentSheet request={request} summary={SUMMARY} busy={false} onWithdraw={jest.fn()} onMine={jest.fn()} onClose={jest.fn()} />);
+      expect(screen.getByText('1:58')).toBeTruthy();
+      expect(screen.getByText('sana geçecek')).toBeTruthy();
+      await act(async () => {
+        jest.advanceTimersByTime(60_000);
+      });
+      expect(screen.getByText('1:57')).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('after sending, the "Talebin iletildi" sheet opens and leads to my requests', async () => {

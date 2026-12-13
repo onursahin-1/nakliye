@@ -101,7 +101,7 @@ describe('UC-04 ekranları', () => {
 
     expect(await screen.findByText('Mehmet Demir')).toBeTruthy();
     expect(screen.getByText('Tenteli dorse · 26 t')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Onayla' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Kabul et' }));
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/approve'))).toBe(false);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Evet, bu şoförle eşleş' }));

@@ -95,7 +95,7 @@ function RequestCard({ request, freight, busy, onConfirm, onReject }: CardProps)
         {pending ? <Text style={styles.muted}>Yanıt için {remainingText(request.expiresAt)}</Text> : null}
         {pending ? (
           <View style={styles.actions}>
-            <Tappable accessibilityRole="button" accessibilityLabel="Onayla" accessibilityState={{ disabled: busy }} disabled={busy} onPress={onConfirm} style={styles.accept}>
+            <Tappable accessibilityRole="button" accessibilityLabel="Kabul et" accessibilityState={{ disabled: busy }} disabled={busy} onPress={onConfirm} style={styles.accept}>
               <Text style={styles.acceptText}>Kabul et</Text>
             </Tappable>
             <Tappable accessibilityRole="button" accessibilityLabel="Reddet" accessibilityState={{ disabled: busy }} disabled={busy} onPress={onReject} style={styles.reject}>
@@ -160,7 +160,7 @@ function AcceptSheet({ request, freight, busy, onApprove, onCancel }: SheetProps
             </View>
             <View style={styles.effects}>
               <Text style={styles.effectsTitle}>KABUL EDİNCE</Text>
-              {['Navlun emanete alınır.', 'İlan diğer şoförlere kapanır.', 'Telefon numaralarınız birbirinize açılır.'].map((text, i) => (
+              {['Navlun emanete alınır.', 'İlan diğer şoförlere kapanır.', 'Telefon numaralarınız birbirinize açılır.', 'Diğer talep sahiplerine ilanın eşleştiği bildirilir.'].map((text, i) => (
                 <View key={text} style={styles.effect}>
                   <View style={styles.effectNumber}>
                     <Text style={styles.effectNumberText}>{i + 1}</Text>

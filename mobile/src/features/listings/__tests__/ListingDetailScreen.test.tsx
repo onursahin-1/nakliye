@@ -63,7 +63,7 @@ describe('İlan detayı (işveren)', () => {
     await open('listing-1', [sampleListing()], [sampleListingRequest()]);
 
     expect(await screen.findByText(/şoför bu yükü istiyor/)).toBeTruthy();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Onayla' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Kabul et' }));
 
     expect(screen.getByText('Mehmet Demir ile anlaşılsın mı?')).toBeTruthy();
     expect(screen.getByText('Navlun emanete alınır.')).toBeTruthy();
