@@ -35,7 +35,7 @@ export function MarketCard({ listing, onPress, highlight = false, now = new Date
       to={{ code: cityCode(listing.delivery.province), place: listing.delivery.district }}
       middle={km(listing.distanceKm)}
       line={`${cargoLabel(listing.cargoType)} · ${String(listing.weightTons).replace('.', ',')} t · ${trailerLabel(listing.requiredTrailer)}`}
-      stub={{ kicker: 'ŞOFÖRE', amount: money(listing.driverPayout), sub: `${money(Math.round(listing.payoutPerKm))}/km` }}>
+      stub={{ kicker: 'ŞOFÖRE', amount: money(Math.round(listing.driverPayout)), sub: `${money(Math.round(listing.payoutPerKm))}/km` }}>
       {!listing.fits ? <Text style={styles.reason}>{unmetText(listing)}</Text> : null}
       <View style={styles.foot}>
         <Text style={styles.footText} numberOfLines={1}>

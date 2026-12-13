@@ -1,16 +1,21 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/Text';
 import { ApiError } from '@/api/client';
+import { cityCode } from '@/features/home/homeModel';
 import { dateTime, km, money, windowText } from '@/features/listings/format';
-import { Card, Divider, FormLayout, Row, RouteTimeline, SectionTitle, TopBar } from '@/features/listings/ListingUi';
+import { Card, Row, RouteTimeline, SectionTitle, WizardLayout } from '@/features/listings/ListingUi';
 import { cargoLabel } from '@/features/listings/listingModel';
 import { ADR, trailerLabel } from '@/features/preferences/texts';
-import { RequestFooter } from '@/features/matching/RequestFooter';
+import { RequestFooter, type ListingSummary } from '@/features/matching/RequestFooter';
 import { ProfileLink } from '@/features/profiles/ProfileLink';
+import { averageText } from '@/features/ratings/ratingModel';
+import { DarkHero, heroText } from '@/ui/DarkHero';
 import { ErrorNote } from '@/ui/components';
-import { colors, radius } from '@/ui/theme';
+import { TicketCard } from '@/ui/TicketCard';
+import { colors, radius, shadow } from '@/ui/theme';
 import { withSuffix } from '@/ui/turkishSuffix';
 
 import type { Coordinates, MarketDetail, MarketListing } from './api';
@@ -20,68 +25,117 @@ import { Tappable } from '@/ui/Tappable';
 
 type Props = { id: string; origin: Coordinates | null };
 
-/** UC-03 adım 6: şoförün gördüğü ilan detayı (tasarım: pano 34); altta UC-04 "İşi al". */
+/** Son 24 saatte yayınlanan ilan başlıkta "YENİ" rozetiyle gösterilir. */
+const NEW_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * UC-03 adım 6: şoförün gördüğü ilan detayı (tasarım: B3 "koyu bilet"). Koyu başlıkta şoföre geçecek tutar, üstüne
+ * binen ilan bileti (koçanda kaç koşulun tuttuğu), uygunluk, yolculuk, işveren ve dönüş yükleri; altta UC-04 "İşi al".
+ */
 export function MarketDetailScreen({ id, origin }: Props) {
   const router = useRouter();
   const detail = useMarketDetail(id, origin);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/pazar'));
-  const fits = detail.data?.listing.fits ?? false;
+  const data = detail.data;
 
-  const footer = detail.data ? <RequestFooter listingId={id} fits={fits} /> : undefined;
+  const footer = data ? <RequestFooter listingId={id} fits={data.listing.fits} payout={data.listing.driverPayout} summary={summaryOf(data.listing)} /> : undefined;
+  const header = <Hero data={data ?? null} onBack={back} />;
 
   return (
-    <FormLayout footer={footer}>
-      <TopBar title="İlan" backLabel="Yük pazarına dön" onBack={back} />
+    <WizardLayout header={header} footer={footer} page={0}>
       {detail.isPending ? <ActivityIndicator style={styles.loading} color={colors.accent} /> : null}
       {detail.error ? (
         <View style={styles.loading}>
           <ErrorNote>{detail.error instanceof ApiError ? detail.error.message : 'İlan yüklenemedi.'}</ErrorNote>
         </View>
       ) : null}
-      {detail.data ? (
+      {data ? (
         <Body
-          data={detail.data}
+          data={data}
           origin={origin}
           onOpen={(listing) =>
             router.push({ pathname: '/pazar/[id]', params: { id: listing.id, originLat: String(origin?.latitude ?? ''), originLng: String(origin?.longitude ?? '') } })
           }
         />
       ) : null}
-    </FormLayout>
+    </WizardLayout>
   );
+}
+
+function summaryOf(listing: MarketListing): ListingSummary {
+  return {
+    from: { code: cityCode(listing.pickup.province), place: listing.pickup.district },
+    to: { code: cityCode(listing.delivery.province), place: listing.delivery.district },
+    middle: km(listing.distanceKm),
+    line: `${cargoLabel(listing.cargoType)} · ${String(listing.weightTons).replace('.', ',')} t · ${trailerLabel(listing.requiredTrailer)}`,
+    note: windowText(listing.pickup.from, listing.pickup.to),
+  };
+}
+
+function Hero({ data, onBack }: { data: MarketDetail | null; onBack: () => void }) {
+  const listing = data?.listing;
+  const [now] = useState(() => Date.now());
+  const fresh = listing ? now - new Date(listing.createdAt).getTime() < NEW_MS : false;
+  const title = listing ? `${listing.pickup.province} → ${listing.delivery.province}` : 'Yük ilanı';
+  return (
+    <DarkHero backLabel="Yük pazarına dön" onBack={onBack} title={title} pill={fresh ? { label: 'YENİ', tone: 'accent' } : null} overlap={!!data}>
+      {data && listing ? (
+        <>
+          <Text style={heroText.label}>Sana geçecek</Text>
+          <Text accessibilityRole="header" style={heroText.amount}>
+            {money(listing.driverPayout)}
+          </Text>
+          <Text style={heroText.line}>
+            Navlun {money(listing.freight)} − platform payı %{Math.round(data.platformFeeRate * 100)} · {money(Math.round(listing.payoutPerKm))} / km
+          </Text>
+        </>
+      ) : null}
+    </DarkHero>
+  );
+}
+
+/** Koçanda kaç uygunluk koşulunun tuttuğu; şoförün aracı ve tercihleri yoksa ilanın yük ağırlığı. */
+function fitStub(data: MarketDetail): { kicker: string; amount: string; sub?: string } {
+  const listing = data.listing;
+  if (!data.driver || data.checks.length === 0) {
+    return { kicker: 'YÜK', amount: `${String(listing.weightTons).replace('.', ',')} t`, sub: listing.palletCount ? `${listing.palletCount} palet` : undefined };
+  }
+  const ok = data.checks.filter((c) => c.ok).length;
+  return { kicker: listing.fits ? 'UYGUN' : 'UYMUYOR', amount: `${ok}/${data.checks.length}`, sub: 'koşul tutuyor' };
 }
 
 function Body({ data, origin, onOpen }: { data: MarketDetail; origin: Coordinates | null; onOpen: (listing: MarketListing) => void }) {
   const listing = data.listing;
+  const summary = summaryOf(listing);
   const near = origin ? `${nearText(listing.distanceToPickupKm).replace('Sana', 'Konumuna')} · ` : '';
   return (
     <View style={styles.body}>
-      <View style={styles.hero}>
-        <Text accessibilityRole="header" style={styles.title}>
-          {listing.pickup.province} → {listing.delivery.province}
-        </Text>
-        <ProfileLink userId={listing.shipperId} name={listing.companyName} style={styles.muted} />
-        <Text style={styles.muted}>Yayınlandı {dateTime(listing.createdAt)}</Text>
+      <View style={styles.ticket}>
+        <TicketCard
+          accessibilityLabel={`${listing.pickup.province} → ${listing.delivery.province}, ${listing.fits ? 'aracına uygun' : 'aracına uymuyor'}`}
+          tone={listing.fits ? 'highlight' : 'plain'}
+          note={summary.note}
+          from={summary.from}
+          to={summary.to}
+          middle={summary.middle}
+          line={summary.line}
+          stub={fitStub(data)}
+        />
       </View>
+      <Text style={styles.published}>Yayınlandı {dateTime(listing.createdAt)}</Text>
 
-      <View style={styles.payout}>
-        <Text style={styles.payoutLabel}>Sana geçecek</Text>
-        <Text style={styles.payoutValue}>{money(listing.driverPayout)}</Text>
-        <Text style={styles.payoutSub}>
-          Navlun {money(listing.freight)} − platform payı %{Math.round(data.platformFeeRate * 100)} · {money(Math.round(listing.payoutPerKm))} / km
-        </Text>
-      </View>
+      <FitCard data={data} />
 
       <Card>
-        <SectionTitle>GÜZERGAH VE ZAMAN</SectionTitle>
+        <SectionTitle>YOLCULUK</SectionTitle>
         <RouteTimeline
           pickup={{
-            title: `${listing.pickup.province} · ${listing.pickup.district}`,
+            title: `Yükleme · ${listing.pickup.province} · ${listing.pickup.district}`,
             address: `Yükleme: ${windowText(listing.pickup.from, listing.pickup.to)}`,
             when: `${near}açık adres eşleşince görünür`,
           }}
           delivery={{
-            title: `${listing.delivery.province} · ${listing.delivery.district}`,
+            title: `Teslim · ${listing.delivery.province} · ${listing.delivery.district}`,
             address: `Teslim: ${windowText(listing.delivery.from, listing.delivery.to)}`,
             when: '',
           }}
@@ -89,22 +143,39 @@ function Body({ data, origin, onOpen }: { data: MarketDetail; origin: Coordinate
         />
       </Card>
 
+      <ShipperCard listing={listing} />
+
       <Card>
         <SectionTitle>YÜK</SectionTitle>
         <CargoRows listing={listing} />
       </Card>
 
-      <FitCard data={data} />
-
-      <Card>
-        <SectionTitle>ÜCRET</SectionTitle>
-        <Row label="Navlun" value={money(listing.freight)} />
-        <Row label={`Platform payı (%${Math.round(data.platformFeeRate * 100)})`} value={`−${money(listing.platformFee)}`} />
-        <Divider />
-        <Row label="Sana geçecek" value={money(listing.driverPayout)} strong tone="success" />
-      </Card>
-
       <ReturnLoads data={data} onOpen={onOpen} />
+    </View>
+  );
+}
+
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toLocaleUpperCase('tr'))
+    .join('');
+}
+
+/** İşveren: ad (profile bağlantı) ve puan; telefon eşleşince açılır (UC-04 adım 6). */
+function ShipperCard({ listing }: { listing: MarketListing }) {
+  return (
+    <View style={styles.party}>
+      <View style={styles.avatar}>
+        <Text style={styles.avatarText}>{initials(listing.companyName)}</Text>
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.kicker}>İŞVEREN</Text>
+        <ProfileLink userId={listing.shipperId} name={listing.companyName} style={styles.partyName} />
+        <Text style={styles.muted}>{averageText(listing.shipperRating, listing.shipperRatingCount)} · telefon eşleşince açılır</Text>
+      </View>
     </View>
   );
 }
@@ -135,12 +206,14 @@ function FitCard({ data }: { data: MarketDetail }) {
   return (
     <Card>
       <SectionTitle>{data.listing.fits ? 'NEDEN SANA UYGUN' : 'ARACINA UYMUYOR'}</SectionTitle>
-      {data.checks.map((check) => (
-        <View key={check.rule} style={styles.fitRow}>
-          <Text style={[styles.fitMark, check.ok ? styles.fitOk : styles.fitBad]}>{check.ok ? '✓' : '!'}</Text>
-          <Text style={[styles.fitText, !check.ok && styles.fitTextBad]}>{fitLine(check, data.listing, driver)}</Text>
-        </View>
-      ))}
+      <View style={styles.chips}>
+        {data.checks.map((check) => (
+          <View key={check.rule} style={[styles.chip, check.ok ? styles.chipOk : styles.chipBad]}>
+            <Text style={[styles.chipMark, check.ok ? styles.okText : styles.badText]}>{check.ok ? '✓' : '!'}</Text>
+            <Text style={[styles.chipText, check.ok ? styles.okText : styles.badText]}>{fitLine(check, data.listing, driver)}</Text>
+          </View>
+        ))}
+      </View>
     </Card>
   );
 }
@@ -149,10 +222,8 @@ function ReturnLoads({ data, onOpen }: { data: MarketDetail; onOpen: (listing: M
   return (
     <View style={styles.returns}>
       <View style={styles.returnsHead}>
-        <Text style={styles.section}>DÖNÜŞ YÜKLERİ</Text>
-        <Text style={styles.muted}>
-          {withSuffix(data.listing.delivery.district, 'dative')} 50 km içinde
-        </Text>
+        <Text style={styles.kicker}>DÖNÜŞ YÜKLERİ</Text>
+        <Text style={styles.muted}>{withSuffix(data.listing.delivery.district, 'dative')} 50 km içinde</Text>
       </View>
       {data.returnLoads.length === 0 ? <Text style={styles.muted}>Teslimden sonraki 3 gün için şimdilik uygun dönüş yükü yok.</Text> : null}
       {data.returnLoads.map((load) => (
@@ -178,24 +249,26 @@ function ReturnLoads({ data, onOpen }: { data: MarketDetail; onOpen: (listing: M
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   loading: { marginTop: 32 },
-  body: { marginTop: 20, gap: 12 },
-  hero: { gap: 4 },
-  title: { fontSize: 28, fontWeight: '700', lineHeight: 32, color: colors.text },
+  body: { gap: 12 },
+  ticket: { marginTop: -100, borderRadius: radius.sheet - 4, ...shadow, shadowOpacity: 0.2 },
+  published: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
   muted: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  payout: { padding: 16, gap: 4, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.successBorder, backgroundColor: colors.successSoft },
-  payoutLabel: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
-  payoutValue: { fontSize: 40, fontWeight: '700', color: colors.success },
-  payoutSub: { fontSize: 14, color: colors.textSecondary },
-  fitRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  fitMark: { width: 22, height: 22, borderRadius: 11, overflow: 'hidden', textAlign: 'center', lineHeight: 22, fontSize: 13, fontWeight: '700' },
-  fitOk: { backgroundColor: colors.successSoft, color: colors.success },
-  fitBad: { backgroundColor: colors.dangerSoft, color: colors.dangerText },
-  fitText: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.text },
-  fitTextBad: { color: colors.dangerText },
-  returns: { marginTop: 10, gap: 8 },
+  kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, color: colors.textMuted },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 7, borderRadius: radius.md },
+  chipOk: { backgroundColor: colors.successSoft },
+  chipBad: { backgroundColor: colors.dangerSoft },
+  chipMark: { fontSize: 13, fontWeight: '800' },
+  chipText: { flexShrink: 1, fontSize: 13, lineHeight: 18, fontWeight: '600' },
+  okText: { color: colors.success },
+  badText: { color: colors.dangerText },
+  party: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.sheet - 4, backgroundColor: colors.surface },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 15, fontWeight: '800', color: colors.accent },
+  partyName: { fontSize: 16, fontWeight: '700', color: colors.link },
+  returns: { marginTop: 4, padding: 16, gap: 8, borderRadius: radius.sheet - 4, backgroundColor: colors.accentSoft },
   returnsHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
-  section: { fontSize: 13, fontWeight: '700', letterSpacing: 0.8, color: colors.textSecondary },
-  returnCard: { padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  returnCard: { padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.lg, backgroundColor: colors.surface },
   returnRoute: { fontSize: 15, fontWeight: '600', color: colors.text },
   returnNet: { fontSize: 16, fontWeight: '700', color: colors.success },
 });

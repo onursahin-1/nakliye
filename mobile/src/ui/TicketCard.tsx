@@ -137,7 +137,7 @@ function TicketStub({ stub, tone }: { stub: Props['stub']; tone: NonNullable<Pro
       <View style={[styles.notch, styles.notchTop]} />
       <View style={[styles.notch, styles.notchBottom]} />
       {stub.kicker ? <Text style={[styles.kicker, on && styles.kickerOn]}>{stub.kicker}</Text> : null}
-      <Text style={styles.amount} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={[styles.amount, stub.amount.length > 8 && styles.amountLong]} numberOfLines={1} adjustsFontSizeToFit>
         {stub.amount}
       </Text>
       {stub.sub ? <Text style={[styles.sub, on && styles.subOn]}>{stub.sub}</Text> : null}
@@ -198,6 +198,8 @@ const styles = StyleSheet.create({
   kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: colors.textMuted },
   kickerOn: { color: colors.accentText },
   amount: { fontSize: 18, fontWeight: '800', letterSpacing: -0.4, color: colors.text },
+  /** Web'de adjustsFontSizeToFit çalışmadığı için uzun tutar baştan küçük yazılır. */
+  amountLong: { fontSize: 15 },
   sub: { fontSize: 12, color: colors.textMuted },
   subOn: { color: colors.accentText },
 });

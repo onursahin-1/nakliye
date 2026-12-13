@@ -78,7 +78,7 @@ test('TC-50: işveren kayıttan puana kadar bir ilanı uygulamadan yönetir', as
 
   // İşveren ilanı açar, talebi onaylar; iş ekranı açılır.
   await page.getByRole('button', { name: 'Bursa → Ankara ilanını aç' }).click();
-  await shown(page.getByRole('button', { name: 'Onayla' })).click();
+  await shown(page.getByRole('button', { name: 'Kabul et', exact: true })).click();
   const approved = page.waitForResponse((r) => r.url().includes('/approve'));
   await page.getByRole('button', { name: 'Evet, bu şoförle eşleş' }).click();
   console.log('onay yanıtı:', (await approved).status());

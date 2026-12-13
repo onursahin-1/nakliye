@@ -146,7 +146,7 @@ describe('UC-10 teklif', () => {
     await renderWithQuery(<ListingRequests listingId="listing-1" status="published" />);
 
     expect(await screen.findByText(/Teklifin gönderildi/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Onayla' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Kabul et' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Uygun şoförleri gör ve teklif gönder' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/ilan/soforler/[id]', params: { id: 'listing-1' } });
   });

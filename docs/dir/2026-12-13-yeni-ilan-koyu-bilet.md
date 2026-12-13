@@ -3,7 +3,7 @@
 - **Tarih:** 12–13 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
 - **Kullanan:** Onur ŞAHİN
-- **Dal:** `mobil/b3-koyu-bilet` (PR #53), `mobil/b3-detay-kabul-hesap` (PR #55)
+- **Dal:** `mobil/b3-koyu-bilet` (PR #53), `mobil/b3-detay-kabul-hesap` (PR #55), `mobil/b3-sofor` (PR #58)
 
 ## Ne için kullanıldı?
 
@@ -29,10 +29,29 @@ PR #53 **Yeni ilan** akışını kapsar. **İlan detayı, talep kabulü ve Hesab
 - Talepler bilet biçimli kartlarda ("Kabul et", "Reddet"). Kabul alttan açılan bir pencerede; üç madde uygulamanın
   önceki onay metniyle aynı (navlun emanete alınır, ilan diğer şoförlere kapanır, telefonlar açılır).
 - Hesabım: koyu başlıkta ad, rol, telefon; hesap durumunun koçanında işverende "N ilan yayında", şoförde "N süren iş".
-- Taslakta olup girmeyenler: talep kartında şoför puanı ve pazarlıklı teklif (API talep listesinde puan göndermiyor);
-  "diğer talep sahibine bildirilir" maddesi (uygulamanın bunu yaptığı doğrulanmadı).
+- Taslakta olup girmeyenler: talep kartında şoför puanı ve pazarlıklı teklif (API talep listesinde puan göndermiyor).
+  "Diğer talep sahiplerine bildirilir" maddesi ilk başta doğrulanmadığı için dışarıda kalmıştı; Ebubekir incelemede
+  `CloseOtherRequestsAsync`'in diğer talepleri reddedip bildirim gönderdiğini gösterdi, madde PR #58'de dördüncü madde
+  olarak eklendi. Aynı incelemedeki not üzerine "Kabul et" düğmesinin ekran okuyucu etiketi de "Onayla"dan "Kabul et"e
+  çevrildi (PR #58).
 - Doğrulama: Jest 367 testin 366'sı geçti (düşen yük pazarı testi ilgisiz, tek başına geçiyor), ESLint temiz; web'de
   test işveren hesabıyla ilan detayı ve Hesabım denendi. Kabul penceresi yerelde gerçek talep olmadığı için testle doğrulandı.
+
+### PR #58: Şoför ekranları
+
+- Onur işveren ekranlarından sonra şoför tarafının da aynı dile geçmesini istedi. YZ yedi taslak çizdi (Ana sayfa,
+  Yük panosu, İlan, Talebin iletildi, Taleplerim, İş, Hesabım); Onur taslağı kabul etti ve koda geçirildi.
+- Taslaktaki seçenekler: "Talebin iletildi" penceresi ve durak başına "Yol tarifi" yapıldı; liste koçanlarında kuruş
+  gösterilmiyor.
+- İlan: koyu başlıkta şoföre geçecek tutar, koçanında kaç koşulun tuttuğu yazan bilet, uygunluk çipleri, işveren kartı,
+  altta tutar + "İşi al". İş: beş adımlı ilerleme, üstüne binen "Sıradaki adım", Ara / Mesaj, "Yol tarifi", emanet
+  koçanı. Taleplerim ve Yük panosu koyu başlık; Hesabım'da plaka levhalı araç kartı.
+- Doğrulama: Jest 371/371, ESLint ve TypeScript temiz; web'de test şoför hesabıyla ana sayfa, iş, Taleplerim, Yük
+  panosu, ilan detayı ve Hesabım denendi. "Talebin iletildi" penceresi yerelde aracına uyan ilan olmadığı için testle
+  doğrulandı.
+- İnceleme üzerine düzeltilenler: "Talebin iletildi" penceresinde tutarın etiketi "ilan fiyatı" yerine "sana geçecek"
+  (gösterilen tutar şoföre geçecek pay); kalan süre halkası pencere açıkken yarım dakikada bir yenileniyor.
+- **İnceleyen:** Meryem CAN, PR #58.
 
 ## Kararlar
 
