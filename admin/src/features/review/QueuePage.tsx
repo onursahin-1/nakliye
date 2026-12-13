@@ -6,6 +6,8 @@ import { hrefFor } from '../../app/router'
 import { useNow } from '../../app/useNow'
 import { maskPhone } from '../../auth/authApi'
 import { ErrorNote } from '../../ui/ErrorNote'
+import { initials } from '../../ui/initials'
+import { PageHero, StatStrip } from '../../ui/PageHero'
 import { CheckIcon, ChevronRightIcon } from '../../ui/icons'
 import { useQueue } from './api'
 import { formatDateTime, formatWait, isLate } from './format'
@@ -19,20 +21,42 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'shipper', label: 'İşveren' },
 ]
 
-/** UC-08 adım 1: onay bekleyen başvurular, en uzun bekleyen en üstte. */
+const TODAY = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'Europe/Istanbul' })
+
+/** UC-08 adım 1: onay bekleyen başvurular, en uzun bekleyen en üstte (tasarım: B3 "koyu bilet"). */
 export function QueuePage() {
   const queue = useQueue()
+  const now = useNow()
   const [filter, setFilter] = useState<Filter>('all')
   const items = queue.data ?? []
   const rows = items.filter((a) => filter === 'all' || a.role === filter)
+  const late = items.filter((a) => isLate(a.submittedAt, now)).length
+  const updates = items.filter((a) => a.kind === 'documentUpdate').length
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Onay bekleyen başvurular</h1>
-          <p className="lead">En eski başvuru en üstte. 24 saati geçenler işaretlenir.</p>
-        </div>
+      <PageHero
+        kicker={TODAY.format(now)}
+        title="Onay bekleyen başvurular"
+        lead="En eski başvuru en üstte. 24 saati geçenler işaretlenir."
+        actions={<RoleFilter items={items} filter={filter} onChange={setFilter} />}
+      >
+        <StatStrip
+          label="Başvuru özeti"
+          stats={[
+            { label: 'Bekleyen', value: items.length, sub: 'en eski en üstte' },
+            { label: '24 saati geçen', value: late, sub: 'öncelikli', highlight: late > 0 },
+            { label: 'Belge güncelleme', value: updates, sub: 'hesabı açık olanlar' },
+          ]}
+        />
+      </PageHero>
+      <QueueBody isPending={queue.isPending} error={queue.error} rows={rows} now={now} />
+    </div>
+  )
+}
+
+function RoleFilter({ items, filter, onChange }: { items: ApplicationSummary[]; filter: Filter; onChange: (f: Filter) => void }) {
+  return (
         <div role="group" aria-label="Rol filtresi" className="chips">
           {FILTERS.map((f) => (
             <button
@@ -40,40 +64,36 @@ export function QueuePage() {
               type="button"
               className="chip"
               aria-pressed={filter === f.id}
-              onClick={() => setFilter(f.id)}
+              onClick={() => onChange(f.id)}
             >
               {f.label} · {f.id === 'all' ? items.length : items.filter((a) => a.role === f.id).length}
             </button>
           ))}
         </div>
-      </div>
-      <QueueBody isPending={queue.isPending} error={queue.error} rows={rows} />
-    </div>
   )
 }
 
-function QueueBody({ isPending, error, rows }: { isPending: boolean; error: Error | null; rows: ApplicationSummary[] }) {
+function QueueBody({ isPending, error, rows, now }: { isPending: boolean; error: Error | null; rows: ApplicationSummary[]; now: number }) {
   if (isPending) return <p className="lead">Başvurular yükleniyor…</p>
   if (error) return <ErrorNote>{error instanceof ApiError ? error.message : 'Başvurular yüklenemedi.'}</ErrorNote>
   if (rows.length === 0) return <EmptyQueue />
-  return <QueueTable rows={rows} />
+  return <QueueTable rows={rows} now={now} />
 }
 
-function QueueTable({ rows }: { rows: ApplicationSummary[] }) {
-  const now = useNow()
+function QueueTable({ rows, now }: { rows: ApplicationSummary[]; now: number }) {
   return (
-    <div className="table-box">
-      <table className="table">
+    <div className="ticket-box">
+      <table className="table ticket-table">
         <thead>
           <tr>
             <th scope="col">Başvuran</th>
             <th scope="col">Rol</th>
             <th scope="col">İncelenecek</th>
             <th scope="col">Gönderildi</th>
-            <th scope="col">Bekleme</th>
             <th scope="col">
               <span className="visually-hidden">İşlem</span>
             </th>
+            <th scope="col">Bekleme</th>
           </tr>
         </thead>
         <tbody>
@@ -88,12 +108,18 @@ function QueueTable({ rows }: { rows: ApplicationSummary[] }) {
 
 function QueueRow({ row, now }: { row: ApplicationSummary; now: number }) {
   const sub = row.role === 'shipper' ? `Yetkili: ${row.fullName ?? '-'} · VKN ${row.taxNumber ?? '-'}` : maskPhone(row.phone)
+  const late = isLate(row.submittedAt, now)
   return (
     <tr>
       <td>
-        <div className="cell-stack">
-          <strong>{applicantName(row)}</strong>
-          <span className="muted">{sub}</span>
+        <div className="person">
+          <span className="avatar" aria-hidden="true">
+            {initials(applicantName(row))}
+          </span>
+          <div className="cell-stack">
+            <strong>{applicantName(row)}</strong>
+            <span className="muted">{sub}</span>
+          </div>
         </div>
       </td>
       <td>
@@ -107,13 +133,14 @@ function QueueRow({ row, now }: { row: ApplicationSummary; now: number }) {
         </div>
       </td>
       <td className="secondary">{formatDateTime(row.submittedAt)}</td>
-      <td>
-        <span className={isLate(row.submittedAt, now) ? 'wait wait-late' : 'wait'}>{formatWait(row.submittedAt, now)}</span>
-      </td>
       <td className="cell-action">
-        <a className="button-secondary" href={hrefFor({ name: 'review', userId: row.userId })}>
+        <a className="button-dark" href={hrefFor({ name: 'review', userId: row.userId })}>
           İncele <ChevronRightIcon size={16} />
         </a>
+      </td>
+      <td className={late ? 'stub stub-yellow' : 'stub'}>
+        <span className="stub-kicker">{late ? 'Gecikti' : 'Bekliyor'}</span>
+        <span className={late ? 'stub-value wait-late' : 'stub-value'}>{formatWait(row.submittedAt, now)}</span>
       </td>
     </tr>
   )

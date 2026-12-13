@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { authApi, maskPhone } from '../auth/authApi'
 import type { Section } from './router'
+import { ApplicationsIcon, ScaleIcon, UsersIcon } from '../ui/icons'
 import { Logo } from '../ui/Logo'
 
 export function Brand() {
@@ -17,33 +18,44 @@ export function Brand() {
 
 type Props = { phone: string; pendingCount: number | null; disputeCount: number | null; section: Section; children: ReactNode }
 
-const navClass = (on: boolean) => (on ? 'nav-item nav-item-active' : 'nav-item')
+type NavItem = { section: Section; href: string; label: string; icon: ReactNode; count: number | null }
 
-/** Oturum açıkken üst çubuk ve içerik. */
+/** Oturum açıkken soldaki koyu kenar çubuğu (bölümler ve bekleyen sayılar, altta yönetici ve çıkış) ve içerik. */
 export function Layout({ phone, pendingCount, disputeCount, section, children }: Props) {
+  const items: NavItem[] = [
+    { section: 'applications', href: '#/', label: 'Başvurular', icon: <ApplicationsIcon size={22} />, count: pendingCount },
+    { section: 'users', href: '#/kullanicilar', label: 'Kullanıcılar', icon: <UsersIcon size={22} />, count: null },
+    { section: 'disputes', href: '#/itirazlar', label: 'İtirazlar', icon: <ScaleIcon size={22} />, count: disputeCount },
+  ]
   return (
     <div className="app">
-      <header className="topbar">
+      <aside className="sidebar">
         <Brand />
         <nav aria-label="Bölümler" className="nav">
-          <a href="#/" className={navClass(section === 'applications')} aria-current={section === 'applications' ? 'page' : undefined}>
-            Başvurular
-            {pendingCount ? <span className="count">{pendingCount}</span> : null}
-          </a>
-          <a href="#/kullanicilar" className={navClass(section === 'users')} aria-current={section === 'users' ? 'page' : undefined}>
-            Kullanıcılar
-          </a>
-          <a href="#/itirazlar" className={navClass(section === 'disputes')} aria-current={section === 'disputes' ? 'page' : undefined}>
-            İtirazlar
-            {disputeCount ? <span className="count">{disputeCount}</span> : null}
-          </a>
+          {items.map((item) => {
+            const on = item.section === section
+            return (
+              <a key={item.section} href={item.href} className={on ? 'nav-item nav-item-active' : 'nav-item'} aria-current={on ? 'page' : undefined}>
+                {item.icon}
+                {item.label}
+                {item.count ? <span className="count">{item.count}</span> : null}
+              </a>
+            )
+          })}
         </nav>
-        <span className="spacer" />
-        <span className="muted">{maskPhone(phone)}</span>
-        <button type="button" className="button-secondary" onClick={() => void authApi.signOut()}>
-          Çıkış
-        </button>
-      </header>
+        <div className="admin-card">
+          <span className="admin-avatar" aria-hidden="true">
+            Y
+          </span>
+          <span className="admin-who">
+            <strong>Yönetici</strong>
+            <span>{maskPhone(phone)}</span>
+          </span>
+          <button type="button" className="admin-signout" onClick={() => void authApi.signOut()}>
+            Çıkış
+          </button>
+        </div>
+      </aside>
       <main className="content">{children}</main>
     </div>
   )

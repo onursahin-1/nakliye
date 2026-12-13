@@ -6,6 +6,8 @@ import { hrefFor } from '../../app/router'
 import { maskPhone, toE164 } from '../../auth/authApi'
 import { ErrorNote } from '../../ui/ErrorNote'
 import { Modal } from '../../ui/Modal'
+import { initials } from '../../ui/initials'
+import { PageHero } from '../../ui/PageHero'
 import { formatDateTime } from '../review/format'
 import { ROLE_LABELS } from '../review/texts'
 import { useAddAdmin, useUsers, type UserFilters } from './api'
@@ -38,16 +40,15 @@ export function UsersPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Kullanıcılar</h1>
-          <p className="lead">Hesabı askıya almak, açmak ya da silmek için kullanıcıyı aç.</p>
-        </div>
-        <button type="button" className="button-primary button-compact" onClick={() => setAdding(true)}>
-          Yönetici ekle
-        </button>
-      </div>
-
+      <PageHero
+        kicker="Hesabı askıya almak, açmak ya da silmek için kullanıcıyı aç."
+        title="Kullanıcılar"
+        actions={
+          <button type="button" className="button-primary button-compact" onClick={() => setAdding(true)}>
+            Yönetici ekle
+          </button>
+        }
+      >
       <div className="toolbar">
         <label className="search">
           <span className="visually-hidden">Ara</span>
@@ -61,6 +62,7 @@ export function UsersPage() {
         <ChipGroup label="Rol" options={ROLES} value={filters.role} onPick={(role) => update({ role })} />
         <ChipGroup label="Durum" options={STATUSES} value={filters.status} onPick={(status) => update({ status })} />
       </div>
+      </PageHero>
 
       <UsersBody state={users} page={filters.page} onPage={(page) => setFilters((current) => ({ ...current, page }))} />
       {adding ? <AddAdminDialog onClose={() => setAdding(false)} /> : null}
@@ -142,9 +144,14 @@ function UserRow({ user }: { user: UserListItem }) {
   return (
     <tr>
       <td>
-        <div className="cell-stack">
-          <strong>{displayName(user)}</strong>
-          <span className="muted">{subtitle(user)}</span>
+        <div className="person">
+          <span className="avatar avatar-light" aria-hidden="true">
+            {initials(displayName(user))}
+          </span>
+          <div className="cell-stack">
+            <strong>{displayName(user)}</strong>
+            <span className="muted">{subtitle(user)}</span>
+          </div>
         </div>
       </td>
       <td>

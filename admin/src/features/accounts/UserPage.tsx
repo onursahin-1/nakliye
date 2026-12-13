@@ -7,11 +7,13 @@ import { formatPhone, maskPhone } from '../../auth/authApi'
 import { ErrorNote } from '../../ui/ErrorNote'
 import { ChevronLeftIcon } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
+import { initials } from '../../ui/initials'
+import { PageHero, StatStrip } from '../../ui/PageHero'
 import { formatDate, formatDateTime } from '../review/format'
 import { DOCUMENT_TITLES, ROLE_LABELS } from '../review/texts'
 import { useAccountActions, useUser } from './api'
 import { RatingsSection } from './RatingsSection'
-import { historyText, STATUS_LABELS, STATUS_TONES, TRAILER_LABELS } from './texts'
+import { historyText, STATUS_LABELS, TRAILER_LABELS } from './texts'
 
 const MIN_REASON = 5
 
@@ -53,13 +55,7 @@ function Account({ detail, isSelf }: { detail: UserDetail; isSelf: boolean }) {
 
   return (
     <div className="page page-wide">
-      <BackLink />
-      <div className="title-row page-title">
-        <h1>{titleOf(detail)}</h1>
-        <span className={`pill pill-${detail.role}`}>{ROLE_LABELS[detail.role]}</span>
-        <span className={`pill pill-${STATUS_TONES[detail.status]}`}>{STATUS_LABELS[detail.status]}</span>
-        {isSelf ? <span className="pill pill-info">Sen</span> : null}
-      </div>
+      <AccountHeader detail={detail} isSelf={isSelf} />
       {detail.status === 'suspended' ? (
         <div className="banner-error banner-stack">
           <strong>Hesap askıda; kullanıcı giriş yapamıyor.</strong>
@@ -83,7 +79,8 @@ function Account({ detail, isSelf }: { detail: UserDetail; isSelf: boolean }) {
           </section>
           {detail.role === 'admin' ? null : <RatingsSection userId={detail.id} />}
         </div>
-        <aside aria-label="Hesap işlemleri" className="decision-column">
+        <aside aria-label="Hesap işlemleri" className="decision-column actions-column">
+          <p className="hero-kicker hero-kicker-accent">HESAP İŞLEMLERİ</p>
           <Actions detail={detail} onSuspend={() => setDialog('suspend')} onDelete={() => setDialog('delete')} />
         </aside>
       </div>
@@ -91,6 +88,32 @@ function Account({ detail, isSelf }: { detail: UserDetail; isSelf: boolean }) {
       {dialog === 'suspend' ? <SuspendDialog detail={detail} onClose={close} /> : null}
       {dialog === 'delete' ? <DeleteDialog detail={detail} onClose={close} /> : null}
     </div>
+  )
+}
+
+function AccountHeader({ detail, isSelf }: { detail: UserDetail; isSelf: boolean }) {
+  const approved = detail.documents.filter((d) => d.status === 'approved').length
+  return (
+    <PageHero
+      back={{ href: hrefFor({ name: 'users' }), label: 'Kullanıcılara dön' }}
+      avatar={initials(titleOf(detail))}
+      title={titleOf(detail)}
+      actions={
+        <>
+          <span className={`pill pill-${detail.role}`}>{ROLE_LABELS[detail.role]}</span>
+          {isSelf ? <span className="pill pill-info">Sen</span> : null}
+        </>
+      }
+    >
+      <StatStrip
+        label="Hesap özeti"
+        stats={[
+          { label: 'Hesap', value: STATUS_LABELS[detail.status], highlight: detail.status === 'suspended' },
+          { label: 'Kayıt', value: formatDate(detail.createdAt.slice(0, 10)) },
+          ...(detail.role === 'admin' ? [] : [{ label: 'Belge', value: `${approved} / ${detail.documents.length}`, sub: 'onaylı' }]),
+        ]}
+      />
+    </PageHero>
   )
 }
 
