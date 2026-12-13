@@ -11,15 +11,17 @@ import { colors } from '@/ui/theme';
 
 import type { District, Province, PublishResult, QuoteView } from './api';
 import { CargoStep } from './CargoStep';
-import { km } from './format';
+import { cityCode } from '@/features/home/homeModel';
+import { km, money } from './format';
 import { FreightStep } from './FreightStep';
-import { FormLayout, listingStyles, StepHeader } from './ListingUi';
+import { listingStyles, StepHeader, StepTitle, WizardLayout, type TicketPreviewData } from './ListingUi';
 import {
   buildInput,
   cargoLabel,
   cargoProblems,
   emptyDraft,
   freightProblems,
+  parseMoney,
   parseNumber,
   placesProblems,
   scheduleProblems,
@@ -106,23 +108,38 @@ function ListingForm({ provinces, findDistrict }: FormProps) {
     </View>
   );
 
+  const header = (
+    <StepHeader
+      step={step}
+      backLabel={step > 0 ? 'Önceki adım' : 'Geri dön'}
+      onBack={() => (step > 0 ? setStep(step - 1) : leave())}
+      ticket={ticketOf(draft, pickup, delivery, quote.data)}
+    />
+  );
+
   return (
-    <FormLayout footer={footer}>
-      <StepHeader
-        step={step}
-        title={STEPS[step].title}
-        subtitle={subtitleFor(step, draft, pickup, delivery, quote.data)}
-        backLabel={step > 0 ? 'Önceki adım' : 'Geri dön'}
-        onBack={() => (step > 0 ? setStep(step - 1) : leave())}
-      />
+    <WizardLayout header={header} footer={footer} page={step}>
+      <StepTitle title={STEPS[step].title} subtitle={subtitleFor(step, draft, pickup, delivery, quote.data)} />
       <StepBody step={step} draft={draft} setDraft={setDraft} setStep={setStep} provinces={provinces} pickup={pickup} delivery={delivery} now={now} quote={quote} />
       {create.error ? (
         <View style={styles.errorBox}>
           <ErrorNote>{create.error instanceof ApiError ? create.error.message : 'İlan yayınlanamadı. Tekrar dene.'}</ErrorNote>
         </View>
       ) : null}
-    </FormLayout>
+    </WizardLayout>
   );
+}
+
+/** Başlıktaki bilet: il kodları, ilçeler, mesafe ve girildiyse navlun. */
+function ticketOf(draft: ListingDraft, pickup: District | null, delivery: District | null, quote: QuoteView | undefined): TicketPreviewData {
+  const end = (d: District | null) => (d ? { code: cityCode(d.provinceName), place: d.name } : null);
+  const freight = parseMoney(draft.freight);
+  return {
+    from: end(pickup),
+    to: end(delivery),
+    middle: quote ? `${quote.distanceMethod === 'road' ? '' : '≈ '}${km(quote.roadKm)}` : undefined,
+    freight: freight && freight > 0 ? money(freight) : undefined,
+  };
 }
 
 function FooterHint({ step, problem, late }: { step: number; problem: string | undefined; late: string | null }) {
@@ -131,13 +148,7 @@ function FooterHint({ step, problem, late }: { step: number; problem: string | u
   return text ? <Text style={listingStyles.hint}>{text}</Text> : null;
 }
 
-function routeText(pickup: District | null, delivery: District | null, quote: QuoteView | undefined): string {
-  const distance = quote ? ` · ≈ ${km(quote.roadKm)}` : '';
-  return `${pickup?.provinceName}, ${pickup?.name} → ${delivery?.provinceName}, ${delivery?.name}${distance}`;
-}
-
 function subtitleFor(step: number, draft: ListingDraft, pickup: District | null, delivery: District | null, quote: QuoteView | undefined): string | undefined {
-  if (step === 1) return routeText(pickup, delivery, quote);
   if (step !== 3) return undefined;
   const cargo = draft.cargo ? cargoLabel(draft.cargo) : '';
   const trailer = draft.trailer ? trailerLabel(draft.trailer).toLocaleLowerCase('tr-TR') : '';
@@ -160,9 +171,10 @@ type BodyProps = {
 /** Seçili adımın içeriği. */
 function StepBody({ step, draft, setDraft, setStep, provinces, pickup, delivery, now, quote }: BodyProps) {
   const updateStop = (key: 'pickup' | 'delivery', update: (stop: StopDraft) => StopDraft) => setDraft((d) => ({ ...d, [key]: update(d[key]) }));
+  const swap = () => setDraft((d) => ({ ...d, pickup: { ...d.pickup, ...placeOf(d.delivery) }, delivery: { ...d.delivery, ...placeOf(d.pickup) } }));
   switch (step) {
     case 0:
-      return <RouteStep draft={draft} provinces={provinces} pickup={pickup} delivery={delivery} quote={quote.data} quoteLoading={quote.isFetching} onChange={updateStop} />;
+      return <RouteStep draft={draft} provinces={provinces} pickup={pickup} delivery={delivery} quote={quote.data} quoteLoading={quote.isFetching} onChange={updateStop} onSwap={swap} />;
     case 1:
       return <ScheduleStep draft={draft} now={now} quote={quote.data} onChange={updateStop} />;
     case 2:
@@ -172,6 +184,11 @@ function StepBody({ step, draft, setDraft, setStep, provinces, pickup, delivery,
     default:
       return <ReviewStep draft={draft} quote={quote.data} pickup={pickup} delivery={delivery} now={now} onEdit={setStep} />;
   }
+}
+
+/** Yer değiştirirken yalnızca yer bilgisi taşınır; günler ve saatler yerinde kalır. */
+function placeOf(stop: StopDraft): Pick<StopDraft, 'provinceCode' | 'districtId' | 'address' | 'pin'> {
+  return { provinceCode: stop.provinceCode, districtId: stop.districtId, address: stop.address, pin: stop.pin };
 }
 
 function problemsFor(step: number, draft: ListingDraft, now: Date, quote: QuoteView | null): string[] {

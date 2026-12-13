@@ -50,6 +50,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-12 | Web derlemesinde ince ikincil düğmeler (NFR-05, `SecondaryButton`) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-12-web-ince-dugmeler.md](2026-12-12-web-ince-dugmeler.md) |
 | 2026-12-12 | İzlenebilirlik kontrolü: FR-06, FR-11, FR-17 eksik eşlemeleri, TC-76 ve TC-77, düzenleme bildirimi testi (öneri DIR 28) | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-12-12-izlenebilirlik-eksik-eslemeler.md](2026-12-12-izlenebilirlik-eksik-eslemeler.md) |
 | 2026-12-13 | UC-03 kaydının use case sahibince incelenmesi: kurallar kodla karşılaştırıldı, akış yerelde denendi | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-10-27-uc03-yuk-arama.md](2026-10-27-uc03-yuk-arama.md) (İnceleme bölümü) |
+| 2026-12-13 | Yeni ilan formunda B3 "koyu bilet" tasarımı: koyu başlık, Güzergah ve Zaman adımları (FR-06, UC-02) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-13-yeni-ilan-koyu-bilet.md](2026-12-13-yeni-ilan-koyu-bilet.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
 
@@ -81,3 +82,4 @@ Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sah
 | 17 | İlanlarım ve TC-50: TC-50 seçicileri (PR #27), İlanlarım bilet kartı (PR #32), iptal ve süresi dolan ilanların sona alınması (PR #34) | 2026-12-07-tc50-yeni-tasarim, 2026-12-08-ilanlarim-bilet-kart, 2026-12-08-ilanlarim-siralama | 4 | 4 | 4 | 51 | Bant 3 | Meryem CAN (12 Aralık) |
 | 18 | SignalR anlık olay kanalı: SignalR (PR #38), DIR inceleyen düzeltmesi (PR #43) | 2026-12-09-signalr-anlik-olaylar | 4 | 4 | 5 | 64 | Bant 4 | Meryem CAN (12 Aralık) |
 | 19 | Faz 5 kalite belgeleri: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45) | 2026-12-11-faz5-mccabe-test | 5 | 4 | 5 | 80 | Bant 4 | Meryem CAN (12 Aralık) |
+| 20 | Tasarım ve kod: Yeni ilan formunda B3 "koyu bilet" (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |
