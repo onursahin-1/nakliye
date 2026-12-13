@@ -16,9 +16,27 @@ export function LoginPage() {
 
   return (
     <div className="login">
-      <header className="topbar">
+      <aside className="login-intro">
         <Brand />
-      </header>
+        <div className="login-intro-text">
+          <p className="hero-kicker hero-kicker-accent">YÖNETİCİ PANELİ</p>
+          <p className="login-slogan">Başvurular, hesaplar ve itirazlar tek yerde.</p>
+          <dl className="stat-strip" aria-label="Giriş bilgisi">
+            <div className="stat">
+              <dt>Giriş</dt>
+              <dd>
+                <span className="stat-value">Tek kullanımlık kod</span>
+              </dd>
+            </div>
+            <div className="stat stat-highlight">
+              <dt>Oturum</dt>
+              <dd>
+                <span className="stat-value">12 saat</span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
       <main className="login-main">
         <div className="login-card">
           {phone ? (

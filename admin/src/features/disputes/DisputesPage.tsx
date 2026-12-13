@@ -3,6 +3,7 @@ import { hrefFor } from '../../app/router'
 import { useNow } from '../../app/useNow'
 import { ErrorNote } from '../../ui/ErrorNote'
 import { CheckIcon, ChevronRightIcon } from '../../ui/icons'
+import { PageHero, StatStrip } from '../../ui/PageHero'
 import { formatDateTime } from '../review/format'
 import { useDisputes, type DisputeQueueItem } from './api'
 import { money, REASON_LABELS, SIDE_LABELS } from './model'
@@ -10,14 +11,24 @@ import { money, REASON_LABELS, SIDE_LABELS } from './model'
 /** UC-14 adım 5: karar bekleyen itirazlar, en eskisi en üstte. */
 export function DisputesPage() {
   const disputes = useDisputes()
+  const items = disputes.data ?? []
+  const ready = items.filter((d) => d.canDecide).length
+  const held = items.reduce((sum, d) => sum + d.freight, 0)
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Karar bekleyen itirazlar</h1>
-          <p className="lead">Ödeme karar verilene kadar emanette. Karşı taraf yanıt verince ya da 48 saat dolunca karar verilebilir.</p>
-        </div>
-      </div>
+      <PageHero
+        title="Karar bekleyen itirazlar"
+        lead="Ödeme karar verilene kadar emanette. Karşı taraf yanıt verince ya da 48 saat dolunca karar verilebilir."
+      >
+        <StatStrip
+          label="İtiraz özeti"
+          stats={[
+            { label: 'Açık', value: items.length, sub: 'en eski en üstte' },
+            { label: 'Karar verilebilir', value: ready, sub: 'yanıt geldi ya da süre doldu', highlight: ready > 0 },
+            { label: 'Emanette', value: money(held), sub: 'navlun toplamı' },
+          ]}
+        />
+      </PageHero>
       <Body isPending={disputes.isPending} error={disputes.error} rows={disputes.data ?? []} />
     </div>
   )
@@ -38,8 +49,8 @@ function Body({ isPending, error, rows }: { isPending: boolean; error: Error | n
     )
   }
   return (
-    <div className="table-box">
-      <table className="table">
+    <div className="ticket-box">
+      <table className="table ticket-table">
         <thead>
           <tr>
             <th scope="col">Güzergah</th>
@@ -50,6 +61,7 @@ function Body({ isPending, error, rows }: { isPending: boolean; error: Error | n
             <th scope="col">
               <span className="visually-hidden">İşlem</span>
             </th>
+            <th scope="col">Emanette</th>
           </tr>
         </thead>
         <tbody>
@@ -69,10 +81,9 @@ function Row({ row }: { row: DisputeQueueItem }) {
     <tr>
       <td>
         <div className="cell-stack">
-          <strong>
+          <strong className="route">
             {row.pickupProvince} → {row.deliveryProvince}
           </strong>
-          <span className="muted">{money(row.freight)} navlun</span>
         </div>
       </td>
       <td>
@@ -94,9 +105,13 @@ function Row({ row }: { row: DisputeQueueItem }) {
         {waiting ? <span className="pill pill-muted">Yanıt bekleniyor · {formatDateTime(row.responseDueAt)}</span> : null}
       </td>
       <td className="cell-action">
-        <a className="button-secondary" href={hrefFor({ name: 'dispute', jobId: row.jobId })}>
+        <a className={row.canDecide ? 'button-dark' : 'button-secondary'} href={hrefFor({ name: 'dispute', jobId: row.jobId })}>
           İncele <ChevronRightIcon size={16} />
         </a>
+      </td>
+      <td className={row.canDecide ? 'stub stub-yellow' : 'stub'}>
+        <span className="stub-kicker">Navlun</span>
+        <span className="stub-value">{money(row.freight)}</span>
       </td>
     </tr>
   )

@@ -7,6 +7,8 @@ import { useNow } from '../../app/useNow'
 import { formatPhone, maskPhone } from '../../auth/authApi'
 import { ErrorNote } from '../../ui/ErrorNote'
 import { ChevronLeftIcon } from '../../ui/icons'
+import { initials } from '../../ui/initials'
+import { PageHero } from '../../ui/PageHero'
 import { useApplication, useDecision, useQueue } from './api'
 import { DecisionCard } from './DecisionCard'
 import { evaluate, expiryOf, isResubmission, pendingDocuments, toRequest, type Decisions, type Outcome } from './decisions'
@@ -61,9 +63,8 @@ function Review({ detail }: { detail: ApplicationDetail }) {
 
   return (
     <div className="page page-wide">
-      <BackLink />
-      {decide.error ? <DecisionError error={decide.error} /> : null}
       <ReviewHeader detail={detail} decidedCount={pending.length - outcome.left} pendingCount={pending.length} now={now} />
+      {decide.error ? <DecisionError error={decide.error} /> : null}
       <div className="review-layout">
         <DocumentViewer documents={detail.documents} selected={selected} onSelect={setSelected} />
         <aside aria-label="Karar" className="decision-column">
@@ -102,29 +103,47 @@ function sentText(detail: ApplicationDetail, now: number): string {
   return ` · ${label} ${formatDateTime(detail.submittedAt)}${wait}`
 }
 
-function ReviewHeader({ detail, decidedCount, pendingCount, now }: { detail: ApplicationDetail; decidedCount: number; pendingCount: number; now: number }) {
-  const sent = sentText(detail, now)
+type HeaderProps = { detail: ApplicationDetail; decidedCount: number; pendingCount: number; now: number }
+
+/** Koyu başlık: başvuranın adı, rolü, iletişim; sağda kaç belgeye karar verildiği ve bekleme süresi bilet koçanında. */
+function ReviewHeader({ detail, decidedCount, pendingCount, now }: HeaderProps) {
+  const name = applicantName({ role: detail.role, fullName: detail.fullName, companyName: detail.company?.name })
   return (
-    <div className="page-head">
-      <div>
-        <div className="title-row">
-          <h1>{applicantName({ role: detail.role, fullName: detail.fullName, companyName: detail.company?.name })}</h1>
+    <PageHero
+      back={{ href: hrefFor({ name: 'queue' }), label: 'Başvurulara dön' }}
+      avatar={initials(name)}
+      title={name}
+      lead={
+        <>
+          {detail.role === 'shipper' && detail.fullName ? `Yetkili: ${detail.fullName} · ` : ''}
+          {formatPhone(detail.phone)}
+          {sentText(detail, now)}
+        </>
+      }
+      actions={
+        <>
           <span className={`pill pill-${detail.role}`}>{ROLE_LABELS[detail.role]}</span>
           {isResubmission(detail) ? <span className="pill pill-info">Yeniden gönderim</span> : null}
           {detail.kind === 'documentUpdate' ? <span className="pill pill-info">Belge güncelleme</span> : null}
-        </div>
-        <p className="lead">
-          {detail.role === 'shipper' && detail.fullName ? `Yetkili: ${detail.fullName} · ` : ''}
-          {formatPhone(detail.phone)}
-          {sent}
-        </p>
-      </div>
-      {detail.underReview ? (
-        <span className="secondary">
-          {decidedCount} / {pendingCount} belge için karar verildi
-        </span>
-      ) : null}
-    </div>
+          {detail.underReview ? (
+            <span className="hero-ticket">
+              <span className="hero-ticket-main">
+                <span className="stub-kicker">Belge</span>
+                <span>
+                  {decidedCount} / {pendingCount} belge için karar verildi
+                </span>
+              </span>
+              {detail.submittedAt ? (
+                <span className="hero-ticket-stub">
+                  <span className="stub-kicker">Bekliyor</span>
+                  <span className="stub-value">{formatWait(detail.submittedAt, now)}</span>
+                </span>
+              ) : null}
+            </span>
+          ) : null}
+        </>
+      }
+    />
   )
 }
 

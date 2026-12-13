@@ -7,6 +7,7 @@ import { formatPhone } from '../../auth/authApi'
 import { ErrorNote } from '../../ui/ErrorNote'
 import { ChevronLeftIcon } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
+import { PageHero, StatStrip } from '../../ui/PageHero'
 import { formatDateTime } from '../review/format'
 import {
   useDispute,
@@ -65,23 +66,37 @@ function BackLink() {
 function Review({ job }: { job: DisputedJob }) {
   const dispute = job.dispute
   return (
-    <div className="page">
-      <BackLink />
-      <h1>
-        {job.pickup.province} → {job.delivery.province}
-      </h1>
-      <p className="lead">
-        Navlun {money(job.freight)} · platform payı {money(job.platformFee)} · şoför payı {money(job.driverPayout)}
-      </p>
-      <div className="stack">
-        {dispute ? <DisputeCard dispute={dispute} /> : null}
-        <div className="row">
-          <PartyCard title="İşveren" party={job.shipper} />
-          <PartyCard title="Şoför" party={job.driver} extra={job.vehicle?.plate ?? null} />
+    <div className="page page-wide">
+      <PageHero
+        back={{ href: hrefFor({ name: 'disputes' }), label: 'İtirazlara dön' }}
+        kicker={dispute ? `İtiraz · ${REASON_LABELS[dispute.reason]}` : 'İş'}
+        title={`${job.pickup.province} → ${job.delivery.province}`}
+        actions={dispute?.responded ? <span className="pill pill-info">Karşı taraf yanıt verdi</span> : null}
+      >
+        <StatStrip
+          label="Ödeme"
+          stats={[
+            { label: 'Navlun', value: money(job.freight), sub: dispute ? 'karar verilene kadar emanette' : null },
+            { label: 'Platform payı', value: money(job.platformFee) },
+            { label: 'Şoför payı', value: money(job.driverPayout), highlight: true },
+          ]}
+        />
+      </PageHero>
+      <div className="review-layout">
+        <div className="viewer-column">
+          {dispute ? <DisputeCard dispute={dispute} /> : null}
+          <div className="party-row">
+            <PartyCard title="İşveren" party={job.shipper} />
+            <PartyCard title="Şoför" party={job.driver} extra={job.vehicle?.plate ?? null} />
+          </div>
+          <History job={job} />
+          <Messages jobId={job.id} />
         </div>
-        <History job={job} />
-        <Messages jobId={job.id} />
-        {dispute ? <DecisionPanel job={job} dispute={dispute} /> : null}
+        {dispute ? (
+          <aside className="decision-column decision-dark">
+            <DecisionPanel job={job} dispute={dispute} />
+          </aside>
+        ) : null}
       </div>
     </div>
   )
@@ -251,9 +266,10 @@ function DecisionFormCard({ job }: { job: DisputedJob }) {
   return (
     <section className="card" aria-label="Karar">
       <h2 className="card-title">Karar</h2>
-      <div role="group" aria-label="Karar seçenekleri" className="segmented">
+      <div role="group" aria-label="Karar seçenekleri" className="options">
         {DECISIONS.map((decision) => (
-          <button key={decision} type="button" aria-pressed={form.decision === decision} onClick={() => setForm({ ...form, decision })}>
+          <button key={decision} type="button" className="option" aria-pressed={form.decision === decision} onClick={() => setForm({ ...form, decision })}>
+            <span className="option-dot" aria-hidden="true" />
             {DECISION_LABELS[decision]}
           </button>
         ))}
@@ -266,11 +282,10 @@ function DecisionFormCard({ job }: { job: DisputedJob }) {
       {split ? <p className="muted">{splitText(split)}</p> : null}
       {error ? <span className="danger-text">{error}</span> : null}
       {decide.isError ? <ErrorNote>{errorText(decide.error, 'Karar kaydedilemedi.')}</ErrorNote> : null}
-      <div className="row-end">
-        <button type="button" className="button-primary" onClick={submit} disabled={decide.isPending}>
-          Kararı uygula
-        </button>
-      </div>
+      <button type="button" className="button-primary" onClick={submit} disabled={decide.isPending}>
+        Kararı uygula
+      </button>
+      <p className="muted small">Onaydan sonra para hareketi geri alınamaz.</p>
       {confirming && split && form.decision ? (
         <ConfirmDialog decision={form.decision} split={split} busy={decide.isPending} onCancel={() => setConfirming(false)} onConfirm={send} />
       ) : null}
