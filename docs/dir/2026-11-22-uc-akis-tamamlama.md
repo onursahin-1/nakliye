@@ -46,3 +46,7 @@ yazılmasını engelleyen bir kısıt yoktu. Aynı anda iki teslim onayı gelirs
 - **ZAP:** Yeni uçlar (`/arrived`, `/delay`) dahil 120/120.
 - **Elle deneme:** Telefonda deneme yapılmadı: [ ]
 - **İnceleyen:** [ ]
+
+## Geriye dönük inceleme (12 Aralık 2026)
+
+Paket 10'un 21–22 Kasım kodu, Onur ŞAHİN tarafından geriye dönük incelendi ([PR #47](https://github.com/onursahin-1/nakliye/pull/47)): H22, H24 ve H25'in testleri düzeltmeyle ve düzeltme kaldırılarak çalıştırıldı (düzeltmeyle geçiyor, düzeltme olmadan kırılıyor); TC-50'nin #21, #22 ve #44 CI koşularında geçtiği kontrol edildi. Bu, paket düzeyinde örneklemeli bir incelemedir; bu kaydın her maddesini tek tek kapsamaz. Paket 10'un R puanı bu incelemeyle 3'ten 4'e çıktı (DIR 38 → 51, Bant 3).

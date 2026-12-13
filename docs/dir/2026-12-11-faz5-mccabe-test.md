@@ -37,3 +37,16 @@ yapıyorsunuz" sorusuna karşılık test raporundaki testler kalite özellikleri
   %91,96/%85,29); #30, #31, #34 ve #35 için İnceleyen satırlarının GitHub onaylarıyla aynı olduğunu doğruladı;
   paket sabitlemesini ve PR'daki CI, ZAP ve TC-50 çalışmalarını kontrol etti. İki düzeltme istedi: CI çalışmasının
   tarihi Türkiye saatiyle 10 Aralık, Playwright sonucu `main`'den değil bir PR çalışmasından. İkisi de düzeltildi.
+
+## DIR puanı (Paket 19)
+
+Bu kayıt, Meryem'in Aralık çalışmalarından **Paket 19 · Faz 5 kalite belgeleri** paketinin parçasıdır: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45).
+Puanlar 12 Aralık 2026'da repodaki kayıtlara göre önerildi ve Meryem CAN tarafından onaylandı.
+
+| Boyut | Puan | Gerekçe |
+| --- | --- | --- |
+| İşi tanımlama (D) | 5/5 | Faz 5 kapsamını ve kabul ölçütlerini Meryem yazdı: McCabe için sınır ve kapsam, testlerin kategorilere ayrılması, her kategoride sayı ve elle testlerde kişi/cihaz sayısı; DIR puanlarını artırma planı ve ekip üyelerine düşen açık işler. |
+| Yönlendirme (I) | 4/5 | Meryem iki düzeltme yaptırdı (21 Kasım ölçümünün Faz 3 dönemi olduğu, SignalR testindeki cihazlar); inceleme sonrası altı değişiklik işlendi. |
+| Kontrol (R) | 5/5 | Onur iki PR'da sayıları CI günlükleriyle tek tek karşılaştırdığını yazdı; bulduğu iki tutarsızlık ve dört öneri birleştirmeden önce düzeltildi. Kaan McCabe ölçümünü 12 Aralık'ta main üzerinde (b37f586) ayrı bir ortamda yeniden çalıştırdı ve aynı sonucu aldı (2.402 fonksiyon, 16.802 NLOC, 10'u aşan yok; PR #44 yorumu). Sayılar iki üye tarafından bağımsız olarak doğrulandı. |
+
+**DIR 80/100 (Bant 4).** 0,8 × 5 × 4 × 5 = 80,0; ders rehberine göre aşağı yuvarlanan skor 80'dir.

@@ -54,7 +54,7 @@ Onur'un elle testinden gelen geri bildirim: form çok uzundu, saat seçimi açı
 - Km başı ücretler örnek değerlerdir; ürün sahibi (Batuhan KÖKSAL) güncel piyasa fiyatlarıyla `appsettings.json` → `Pricing` bölümünü güncellemeli.
 - Onur'un elle testinden sonra form yeniden yaptırıldı (yukarıdaki "Revizyon: ilan formu v2" bölümü): 5 adım, tek arama
   kutusu, kaydırmalı saat çarkı, ilan detayı ve iki hata düzeltmesi.
-- Ebubekir'in incelemesi GitHub'da kayda geçmedi; PR #3 onaysız birleşti (8 Aralık 2026).
+- Ebubekir'in incelemesi 13 Aralık 2026'da eklendi (aşağıda "İnceleyen"); PR #3 onaysız birleşmişti (8 Aralık 2026).
 - Testler: backend 306 (kapsam %89), mobil 171 (kapsam %95,6), yönetici paneli 58.
 
 ## DIR alanları
@@ -62,7 +62,7 @@ Onur'un elle testinden gelen geri bildirim: form çok uzundu, saat seçimi açı
 Bu kayıt, 11 Kasım YZ kullanım beyanındaki **Paket 7**'nin parçasıdır ("Kod: kayıt, onay, tercihler, ilan ve yük
 arama — UC-07, 08, 01, 02, 03"). Paketin altı kaydı (repo iskeleti, UC-07, UC-08, UC-01, UC-02, UC-03) tek puan alır.
 
-**Paket 7 güncellemesi: 28 → 38.** 11 Kasım beyanında D 4 · I 3 · R 3 → DIR 28 (Bant 2) önerilmişti. 12 Aralık 2026'da
+**Paket 7 güncellemesi: 28 → 38 → 64.** 11 Kasım beyanında D 4 · I 3 · R 3 → DIR 28 (Bant 2) önerilmişti. 12 Aralık 2026'da
 Onur'un teyidiyle I 3'ten 4'e çıktı: UC-02 ilan formu, Onur'un elle testinden sonra yeniden yaptırıldı (5 adım, tek arama
 kutusu, saat çarkı, ilan detayı; UC-02 kaydındaki "Revizyon: ilan formu v2" bölümü). D ve R değişmedi.
 
@@ -70,8 +70,8 @@ kutusu, saat çarkı, ilan detayı; UC-02 kaydındaki "Revizyon: ilan formu v2" 
 | --- | --- | --- |
 | İşi tanımlama (D) | 4/5 | Kapsamı ve sırayı ben belirledim; kararları ekiple verdik, Claude seçenekleri ve gerekçelerini sundu. |
 | Yönlendirme (I) | 4/5 | Çok turlu çalıştım; elle denemede çıkan sorunları düzelttirdim, UC-02 formunu kendi denememden sonra yeniden yaptırdım. |
-| Kontrol (R) | 3/5 | Testler yerelde geçti, akışları web'de gerçek API ile denedim; ama PR #1–#4 GitHub'da onaysız birleşti, use case sahiplerinin incelemesi kayda geçmedi. |
+| Kontrol (R) | 5/5 | Testler yerelde geçti, akışları web'de gerçek API ile denedim. 13 Aralık 2026'da use case sahibi Batuhan UC-03'ü inceleyip akışı denedi (PR #50); R, Onur'un kararıyla 3'ten 5'e çıktı. PR #1–#4 onaysız birleşmişti; diğer kayıtların incelemesi GitHub'da yok. |
 
-**DIR 38/100 (Bant 3).** 0,8 × 4 × 4 × 3 = 38,4; ders rehberine göre aşağı yuvarlanan skor 38'dir (önceki: 28, Bant 2).
+**DIR 64/100 (Bant 4).** 0,8 × 4 × 4 × 5 = 64 (13 Aralık 2026, R 3 → 5; önceki: 38, Bant 3; 11 Kasım: 28, Bant 2).
 
-- **İnceleyen:** GitHub'da kayıtlı inceleme yok (use case sahibi Ebubekir ÇAVDAR); PR #3 onaysız birleşti (8 Aralık 2026).
+- **İnceleyen:** Ebubekir ÇAVDAR (use case sahibi), 13 Aralık 2026, Claude yardımıyla. PR #3'teki ilan oluşturma kodunu use case adımlarıyla karşılaştırdım. Yalnızca onaylı işverenin ilan yayınlayabildiğini, mesafe, önerilen fiyat aralığı ve platform payının sunucuda hesaplandığını, saatlerin UTC olarak kaydedildiğini ve ilçe merkezine 40 km'den uzak iğnenin reddedildiğini kontrol ettim; her birinin testi var. Km başı ücretler UC-02'deki örnek değerlerle duruyor, güncellenmesi gerekiyor.

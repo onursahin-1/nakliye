@@ -43,6 +43,8 @@ Mert, sunucu ve mobil testlerinin kendi bilgisayarında geçtiğini beyan etti. 
 
 **İnceleme ve puan durumu.** Mert’in hataları bulup düzeltme istemesi ve kodu yerelde test etmesi C2–C3 için dayanak sağlıyor. GitHub’da bu pakete özel ayrı bir PR incelemesi veya 11 Kasım çalıştırmasına ait CI sonuç bağlantısı bulunamadı. 11 Kasım tarihli *YZ Kullanım Beyanı — Nakliye, Faz 2–3* taslağında **Paket 8** için D 3, I 3, R 3 ve **DIR 21 (Bant 2)** önerilmiş (s. 1 ve 4). Bu paket UC-04 ve UC-05’e ek olarak UC-12’yi kapsıyor. Sorumlu alanında “Ekip yazacak” ifadesi var. Mert’in 7 Aralık beyanı kendi katkısını UC-04 ve UC-05 için açıklıyor. Mert’in yukarıdaki kişisel puan teyidi bu iki senaryo için geçerlidir.
 
+**12 Aralık ek beyanı (Mert, ekip grubunda).** UC-04 ve UC-05'teki olası bütün akışları iOS'ta Expo Go ile elle denediğini, YZ'nin yazdığı kodu doğrudan kabul etmeyip kontrol ettikten ve hata olmadığını onayladıktan sonra kullandığını söyledi. Paket 3 ve 4'te sonradan bir düzeltme yapılmadı. Bu beyan yazanın kendi kontrolünü güçlendiriyor ama bağımsız bir doğrulama değil; R bu nedenle 3'te kalır. Başka bir üye UC-04/UC-05 testlerini (TC-20 – 35) çalıştırıp ya da kodu inceleyip neyi kontrol ettiğini yazarsa R 4 olur (0,8 × 3 × 3 × 4 = 28,8 → 28).
+
 Aynı PDF’de Mert’in adıyla kayıtlı iki ayrı Faz 2 işi bulunuyor. Kalite kapıları ve CI için Paket 3’te D 4, I 3, R 4 ile DIR 38 (Bant 3), test planı için Paket 4’te D 3, I 3, R 3 ile DIR 21 (Bant 2) önerilmiş (s. 3).
 
 ## Depodaki iz

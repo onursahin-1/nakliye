@@ -228,6 +228,24 @@ public sealed class NotificationTests
         Assert.Equal(listing.Id, cancelled.ListingId);
     }
 
+    /// <summary>FR-17: ilan düzenlenince bekleyen talebi olan şoföre "ilan değişti" bildirimi.</summary>
+    [Fact]
+    public async Task RevisedListing_NotifiesRequestingDrivers()
+    {
+        var context = new MatchingTestContext();
+        var listing = context.Publish();
+        await context.RequestAsync(listing);
+        var revision = new ReviseListingInput(
+            listing.PickupFrom, listing.PickupTo, listing.DeliveryFrom, listing.DeliveryTo,
+            ListingTestContext.Input().Cargo, listing.Freight + 1_000m);
+
+        await ListingsOf(context).UpdateAsync(context.Shipper.Id, listing.Id, revision, None);
+
+        var revised = context.Notifications.Items.Last(n => n.UserId == context.Driver.Id);
+        Assert.Equal(NotificationKind.ListingRevised, revised.Kind);
+        Assert.Equal(listing.Id, revised.ListingId);
+    }
+
     /// <summary>UC-08 adım 5: başvuru sonucu başvuru sahibine.</summary>
     [Fact]
     public async Task AdminDecision_NotifiesTheApplicant()
