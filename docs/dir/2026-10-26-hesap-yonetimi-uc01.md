@@ -69,7 +69,7 @@ kutusu, saat çarkı, ilan detayı; UC-02 kaydındaki "Revizyon: ilan formu v2" 
 İnceleme iki parçalı ve UC-02, UC-03 incelemeleriyle aynı yöntemle yapıldı. Kaydın kurallarını koddaki karşılıklarıyla
 Claude (Opus 5.5, Claude Code) karşılaştırdı (`main` 4a49683); Meryem akışı yerelde (Mac, Docker Compose + mobilin web
 derlemesi + yönetici paneli, Chrome) kendisi denedi. Deneme verisi yalnızca yerel veritabanındaydı (deneme şoförü
-"Ahmet Deneme", +90 532 700 00 01).
+"Ahmet Deneme", +90 532 *** ** 01).
 
 **Kayıttaki kurallar ve kod (Claude karşılaştırdı):**
 
@@ -87,11 +87,9 @@ derlemesi + yönetici paneli, Chrome) kendisi denedi. Deneme verisi yalnızca ye
 
 | Adım | Sonuç |
 | --- | --- |
-| Yük tercihleri: plaka 34 ABC 123, tenteli dorse, 24 ton | Soğuk zincir, gabari dışı ve dökme sıvı soluk, seçilemiyor ✓ |
+| Yük tercihleri: plaka 34 ABC 123, tenteli dorse, 24 ton; mesafe sınırsız, bölge Marmara, kaydet | Soğuk zincir, gabari dışı ve dökme sıvı soluk, seçilemiyor; tercihler kaydedildi ✓ |
 | ADR belgesi yokken ADR sınıfı seçme | ADR sınıfları kilitli ✓ |
-| Mesafe sınırsız, bölge Marmara, kaydet | Kaydedildi ✓ |
-| Panelde gerekçeyle askıya alma | Uygulamada oturum kapandı; yeniden girişte "Hesabın askıya alındı: Deneme: belge kontrolü için geçici askı." ✓ |
-| Panelde "Yeniden aç", yeni kodla giriş | Giriş yapıldı, ana sayfa açıldı ✓ |
+| Panelde gerekçeyle askıya alma, sonra "Yeniden aç" ve yeni kodla giriş | Askıda oturum kapandı, yeniden girişte "Hesabın askıya alındı: Deneme: belge kontrolü için geçici askı."; yeniden açınca giriş yapıldı, ana sayfa açıldı ✓ |
 
 Notlar: Kayıttaki `OnboardingService.CanUpload` adı kodda bir yöntem değil, `OnboardingContracts` içindeki `CanUpload`
 alanı; davranış aynı. Yük türü seçiminde bir kez dokunuşun algılanmadığı görüldü; o sırada Chrome'un sayfa çevirisi açıktı,

@@ -62,7 +62,7 @@ kutusu, saat çarkı, ilan detayı; UC-02 kaydındaki "Revizyon: ilan formu v2" 
 İnceleme iki parçalı ve UC-02, UC-03 incelemeleriyle aynı yöntemle yapıldı. Kaydın kurallarını koddaki karşılıklarıyla
 Claude (Opus 5.5, Claude Code) karşılaştırdı (`main` 4a49683); Meryem akışı yerelde (Mac, Docker Compose + mobilin web
 derlemesi + yönetici paneli, Chrome) kendisi denedi. Deneme verisi yalnızca yerel veritabanındaydı (deneme şoförü
-"Ahmet Deneme", +90 532 700 00 01).
+"Ahmet Deneme", +90 532 *** ** 01).
 
 **Kayıttaki kurallar ve kod (Claude karşılaştırdı):**
 
