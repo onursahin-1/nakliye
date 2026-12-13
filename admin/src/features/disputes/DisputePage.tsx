@@ -76,9 +76,9 @@ function Review({ job }: { job: DisputedJob }) {
         <StatStrip
           label="Ödeme"
           stats={[
-            { label: 'Navlun', value: money(job.freight) },
+            { label: 'Navlun', value: money(job.freight), sub: dispute ? 'karar verilene kadar emanette' : null },
             { label: 'Platform payı', value: money(job.platformFee) },
-            { label: 'Şoför payı', value: money(job.driverPayout), sub: 'karar verilene kadar emanette', highlight: true },
+            { label: 'Şoför payı', value: money(job.driverPayout), highlight: true },
           ]}
         />
       </PageHero>

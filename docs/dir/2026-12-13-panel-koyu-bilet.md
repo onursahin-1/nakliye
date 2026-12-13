@@ -4,6 +4,7 @@
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
 - **Kullanan:** Onur ŞAHİN
 - **Dal:** `panel/b3-koyu-bilet`
+- **İnceleyen:** Meryem CAN, PR #60
 
 ## Ne için kullanıldı?
 
@@ -48,5 +49,5 @@ koda geçirildi.
 | Yönlendirme (I) | 4/5 | Taslaklar önce görsel olarak gösterildi; koda Onur'un onayından sonra geçildi. |
 | Kontrol (R) | 4/5 | Testler ve tarayıcıda deneme; PR'da ekip üyesinin incelemesiyle tamamlanır. |
 
-**DIR 51/100 (Bant 3).** 0,8 × 4 × 4 × 4 = 51,2 → 51. README'deki Paket 20 satırı PR #58 birleşince bu kayıtla
-güncellenecek.
+**DIR 51/100 (Bant 3).** 0,8 × 4 × 4 × 4 = 51,2 → 51. README'deki Paket 20 satırına bu kayıt
+eklendi (PR #60).
