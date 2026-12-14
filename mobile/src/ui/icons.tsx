@@ -258,3 +258,124 @@ export function TruckSolidIcon({ size = 24, color }: { size?: number; color: str
     </Svg>
   );
 }
+
+export function MessageIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
+    </Icon>
+  );
+}
+
+export function WalletIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Rect x={3} y={6} width={18} height={12} rx={2} />
+      <Circle cx={12} cy={12} r={2.5} />
+    </Icon>
+  );
+}
+
+export function PinIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" />
+      <Circle cx={12} cy={10} r={2.2} />
+    </Icon>
+  );
+}
+
+export function StarIcon({ filled = false, ...props }: IconProps & { filled?: boolean }) {
+  return (
+    <Svg width={props.size ?? 24} height={props.size ?? 24} viewBox="0 0 24 24" aria-hidden>
+      <Path
+        d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
+        fill={filled ? props.color : 'none'}
+        stroke={props.color}
+        strokeWidth={props.strokeWidth ?? 1.8}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function EyeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <Circle cx={12} cy={12} r={2.8} />
+    </Icon>
+  );
+}
+
+export function SendIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M21 3L10 14" />
+      <Path d="M21 3l-7 18-4-7-7-4z" />
+    </Icon>
+  );
+}
+
+export function BoxIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z" />
+      <Path d="M3.5 7.5L12 12l8.5-4.5M12 12v9" />
+    </Icon>
+  );
+}
+
+export function WheatIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M12 21V9" />
+      <Path d="M12 9c-2.5 0-3.5-2-3.5-4 2 0 3.5 1 3.5 4zM12 9c2.5 0 3.5-2 3.5-4-2 0-3.5 1-3.5 4z" />
+      <Path d="M12 14c-2.5 0-3.5-2-3.5-4 2 0 3.5 1 3.5 4zM12 14c2.5 0 3.5-2 3.5-4-2 0-3.5 1-3.5 4z" />
+    </Icon>
+  );
+}
+
+export function GlassIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M7 3h10l-1 7a4 4 0 0 1-8 0z" />
+      <Path d="M12 14v7M8.5 21h7" />
+    </Icon>
+  );
+}
+
+export function DiamondIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M7 4h10l4 5-9 11L3 9z" />
+      <Path d="M3 9h18" />
+    </Icon>
+  );
+}
+
+export function SnowIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
+    </Icon>
+  );
+}
+
+export function DropIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z" />
+    </Icon>
+  );
+}
+
+export function TrailerIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M5 8h14v7H5zM2 15h20" />
+      <Circle cx={8} cy={18} r={1.6} />
+      <Circle cx={16} cy={18} r={1.6} />
+    </Icon>
+  );
+}

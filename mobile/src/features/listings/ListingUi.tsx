@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
 import { Text } from '@/ui/Text';
 import { BackButton } from '@/ui/components';
@@ -9,6 +8,7 @@ import { ChevronLeftIcon, TruckSolidIcon } from '@/ui/icons';
 import { StatusShade } from '@/ui/StatusShade';
 import { colors, radius } from '@/ui/theme';
 import { Tappable } from '@/ui/Tappable';
+import { Waves } from '@/ui/Waves';
 
 /** İlan formu ve ilan detayının ortak parçaları (tasarım: pano 23–29). */
 
@@ -168,16 +168,6 @@ function TicketCode({ end }: { end: TicketEnd | null }) {
 }
 
 /** Başlıktaki ince eş yükselti çizgileri (ana ekrandaki harita dokusunun koyu hâli). */
-function Waves() {
-  return (
-    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 390 300" preserveAspectRatio="none" aria-hidden>
-      {[60, 130, 200, 270].map((y) => (
-        <Path key={y} d={`M-10 ${y} C 80 ${y - 28}, 160 ${y + 26}, 250 ${y - 6} S 360 ${y - 28}, 400 ${y - 8}`} stroke={colors.accent} strokeOpacity={0.1} strokeWidth={1.5} fill="none" />
-      ))}
-    </Svg>
-  );
-}
-
 export function TopBar({ title, backLabel, onBack, right }: { title: string; backLabel: string; onBack: () => void; right?: string }) {
   return (
     <View style={styles.topBar}>

@@ -55,7 +55,8 @@ describe('FR-16 bildirim kutusu', () => {
 
     expect(await screen.findByLabelText('Okunmamış: Talebin onaylandı')).toBeTruthy();
     expect(screen.getByLabelText('Sana uygun yeni yük: Bursa → Ankara')).toBeTruthy();
-    expect(screen.getByText('21 Kas 14:05')).toBeTruthy();
+    expect(screen.getByText('21 KAS')).toBeTruthy();
+    expect(screen.getByText('14:05')).toBeTruthy();
     expect(screen.getByText('Tümünü okundu yap (1)')).toBeTruthy();
   });
 
@@ -84,6 +85,27 @@ describe('FR-16 bildirim kutusu', () => {
 
     await waitFor(() => expect(posted(fetchMock, '/notifications/read-all')).toBe(true));
     await waitFor(() => expect(screen.queryByText(/Tümünü okundu yap/)).toBeNull());
+  });
+
+  it('puts unread offers and ratings on top as action cards, out of the journey', async () => {
+    mockApi({
+      'GET /notifications': {
+        status: 200,
+        body: inbox([
+          item({ id: 'n-3', kind: 'offerReceived', title: 'Ege Tarım teklif gönderdi', jobId: null }),
+          item({ id: 'n-4', kind: 'ratingDue', title: 'Kaya Lojistik’i puanla', readAt: null }),
+          item({ id: 'n-5', kind: 'ratingDue', title: 'Eski puanlama', readAt: '2026-11-21T12:00:00Z' }),
+        ]),
+      },
+    });
+    await renderWithQuery(<NotificationsScreen />);
+
+    expect(await screen.findByText('2')).toBeTruthy();
+    expect(screen.getByTestId('waiting-n-3')).toBeTruthy();
+    expect(screen.getByTestId('waiting-n-4')).toBeTruthy();
+    expect(screen.queryByTestId('waiting-n-5')).toBeNull();
+    fireEvent.press(screen.getByLabelText('Okunmamış: Ege Tarım teklif gönderdi'));
+    expect(router.push).toHaveBeenCalledWith('/taleplerim');
   });
 
   it('explains an empty inbox', async () => {

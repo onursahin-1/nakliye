@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/ui/Text';
 import { ChevronLeftIcon } from '@/ui/icons';
 import { Tappable } from '@/ui/Tappable';
+import { Waves } from '@/ui/Waves';
 import { colors, radius } from '@/ui/theme';
 
 export type HeroPill = { label: string; tone: 'live' | 'accent' | 'muted' };
@@ -18,22 +19,45 @@ type Props = {
   pill?: HeroPill | null;
   /** Altına bir bilet ya da kart binecekse başlık aşağı doğru uzar. */
   overlap?: boolean;
+  /** Yön 1: başlık geri düğmesinin yanında büyük yazılır, arkada dalga çizgileri çıkar. */
+  large?: boolean;
+  /** Büyük başlığın üstündeki küçük sarı satır ("ORD → ANK · YARIN 08:00"). */
+  kicker?: string;
+  /** Başlık satırının sağı (rozet yerine bir düğme). */
+  right?: ReactNode;
   children?: ReactNode;
 };
 
 /** B3 "koyu bilet" başlığı: geri, küçük başlık, durum rozeti ve altında ekranın büyük satırları. */
-export function DarkHero({ backLabel, onBack, title, pill = null, overlap = false, children }: Props) {
+export function DarkHero({ overlap = false, large = false, children, ...top }: Props) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.hero, { paddingTop: insets.top + 12 }, overlap && styles.overlap]}>
-      <View style={styles.top}>
-        <Tappable accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack} hitSlop={8} style={styles.back}>
-          <ChevronLeftIcon size={22} color={colors.inkText} />
-        </Tappable>
-        <Text style={styles.title}>{title}</Text>
-        {pill ? <Pill pill={pill} /> : null}
-      </View>
+    <View style={[styles.hero, { paddingTop: insets.top + 12 }, overlap && styles.overlap, large && styles.heroLarge]}>
+      {large ? <Waves /> : null}
+      <HeroTop {...top} large={large} />
       {children ? <View style={styles.body}>{children}</View> : null}
+    </View>
+  );
+}
+
+function HeroTop({ backLabel, onBack, title, pill = null, large, kicker, right }: Omit<Props, 'overlap' | 'children'>) {
+  return (
+    <View style={styles.top}>
+      <Tappable accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack} hitSlop={8} style={styles.back}>
+        <ChevronLeftIcon size={22} color={colors.inkText} />
+      </Tappable>
+      <View style={styles.titleBox}>
+        {kicker ? (
+          <Text style={styles.kicker} numberOfLines={1}>
+            {kicker}
+          </Text>
+        ) : null}
+        <Text accessibilityRole={large ? 'header' : undefined} style={large ? styles.titleLarge : styles.title} numberOfLines={large ? 1 : undefined}>
+          {title}
+        </Text>
+      </View>
+      {pill ? <Pill pill={pill} /> : null}
+      {right}
     </View>
   );
 }
@@ -70,7 +94,11 @@ const styles = StyleSheet.create({
   overlap: { paddingBottom: 116 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   back: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.inkRaised, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, fontSize: 17, color: colors.inkMuted },
+  heroLarge: { overflow: 'hidden' },
+  titleBox: { flex: 1 },
+  title: { fontSize: 17, color: colors.inkMuted },
+  titleLarge: { fontSize: 26, lineHeight: 32, fontWeight: '800', letterSpacing: -0.8, color: colors.inkText },
+  kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, color: colors.accent },
   body: { marginTop: 18, gap: 2 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: colors.inkRaised },
   pillAccent: { backgroundColor: colors.accent },
