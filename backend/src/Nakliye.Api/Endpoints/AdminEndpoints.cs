@@ -26,6 +26,9 @@ internal static class AdminEndpoints
 
         var admin = app.MapGroup("/admin").RequireAuthorization(AdminPolicy).WithTags("Yönetici");
 
+        admin.MapGet("/summary", (AdminSummaryService service, CancellationToken ct) => service.TodayAsync(ct))
+            .WithSummary("Panel özeti: bugün (Türkiye saati) verilen başvuru ve itiraz kararları, emanette bekleyen tutar ve iş sayısı.");
+
         admin.MapGet("/applications", (AdminReviewService service, CancellationToken ct) => service.ListPendingAsync(ct))
             .WithSummary("Karar bekleyen başvurular, en uzun bekleyen önce.");
 

@@ -52,6 +52,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-13 | UC-03 kaydının use case sahibince incelenmesi: kurallar kodla karşılaştırıldı, akış yerelde denendi | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-10-27-uc03-yuk-arama.md](2026-10-27-uc03-yuk-arama.md) (İnceleme bölümü) |
 | 2026-12-13 | Yeni ilan formunda B3 "koyu bilet" tasarımı: koyu başlık, Güzergah ve Zaman adımları (FR-06, UC-02) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-13-yeni-ilan-koyu-bilet.md](2026-12-13-yeni-ilan-koyu-bilet.md) |
 | 2026-12-13 | Yönetici paneline B3 "koyu bilet" tasarımı: kenar çubuğu, koyu sayfa başlığı, bilet satırları; başvuru, kullanıcı ve itiraz ekranları (UC-08, UC-14, NFR-05) | Claude (Anthropic), Opus 5.5 | Onur ŞAHİN | [2026-12-13-panel-koyu-bilet.md](2026-12-13-panel-koyu-bilet.md) |
+| 2026-12-14 | Yönetici paneli için sunucu verileri: son giriş, kullanıcı puanı, emanetteki tutar, bugünün kararları (`GET /admin/summary`) (UC-08, UC-14) | Claude (Anthropic), Opus 5.5 | Berat Kaan TUNALI | [2026-12-14-panel-sunucu-verileri.md](2026-12-14-panel-sunucu-verileri.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
 
@@ -85,3 +86,4 @@ Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sah
 | 18 | SignalR anlık olay kanalı: SignalR (PR #38), DIR inceleyen düzeltmesi (PR #43) | 2026-12-09-signalr-anlik-olaylar | 4 | 4 | 5 | 64 | Bant 4 | Meryem CAN (12 Aralık) |
 | 19 | Faz 5 kalite belgeleri: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45) | 2026-12-11-faz5-mccabe-test | 5 | 4 | 5 | 80 | Bant 4 | Meryem CAN (12 Aralık) |
 | 20 | Tasarım ve kod: B3 "koyu bilet" — Yeni ilan (PR #53), İlan detayı, talep kabulü, Hesabım (PR #55), şoför ekranları (PR #58), yönetici paneli (PR #60) (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet, 2026-12-13-panel-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |
+| 21 | Kod: yönetici paneli için sunucu verileri — son giriş, kullanıcı puanı, emanetteki tutar, bugünün kararları (PR #62) | 2026-12-14-panel-sunucu-verileri | 4 | 4 | 4 | 51 | Bant 3 | |

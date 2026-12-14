@@ -125,6 +125,31 @@ public sealed class AdminEndpointsTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(HttpStatusCode.Forbidden, mobile.StatusCode);
     }
 
+    /// <summary>Panel özeti: bugün verilen başvuru kararı sayılır; toplam, iki karar türünün toplamıdır.</summary>
+    [Fact]
+    public async Task Summary_CountsTodaysApplicationDecisions()
+    {
+        using var driver = await SubmittedDriverAsync();
+        var driverId = await UserIdAsync(driver);
+        using var admin = await SignInAdminAsync(factory);
+        var before = await ReadAsync(await admin.GetAsync(Url("/admin/summary")));
+
+        await ReadAsync(await DecideAsync(admin, driverId, ("driverLicense", true, null), ("src", true, null)));
+        var after = await ReadAsync(await admin.GetAsync(Url("/admin/summary")));
+
+        var today = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(3)).DateTime);
+        Assert.Equal(today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), after.GetProperty("day").GetString());
+        // Aynı veritabanını kullanan başka testler de karar verebilir; bu kararın en az bir artış yarattığı denenir.
+        Assert.True(after.GetProperty("applicationDecisions").GetInt32() >= before.GetProperty("applicationDecisions").GetInt32() + 1);
+        Assert.Equal(
+            after.GetProperty("applicationDecisions").GetInt32() + after.GetProperty("disputeDecisions").GetInt32(),
+            after.GetProperty("totalDecisions").GetInt32());
+        Assert.True(after.GetProperty("heldInEscrow").GetDecimal() >= 0m);
+
+        using var stranger = await SignUpAsync(factory, "shipper");
+        Assert.Equal(HttpStatusCode.Forbidden, (await stranger.GetAsync(Url("/admin/summary"))).StatusCode);
+    }
+
     private async Task<HttpClient> SubmittedDriverAsync()
     {
         var client = await SignUpAsync(factory, "driver");

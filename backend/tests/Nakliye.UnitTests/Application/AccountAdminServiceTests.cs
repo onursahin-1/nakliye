@@ -3,6 +3,7 @@ using Nakliye.Application.Accounts;
 using Nakliye.Application.Common;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Freight;
+using Nakliye.Domain.Jobs;
 using Nakliye.Domain.Users;
 
 namespace Nakliye.UnitTests.Application;
@@ -79,6 +80,15 @@ internal sealed class FakeAccountRepository(
 
     public void AddEvent(AccountEvent accountEvent) => Events.Add(accountEvent);
 
+    /// <summary>Son giriş ve emanet tutarı gerçek sorguyla entegrasyon testinde denenir; burada elle verilir.</summary>
+    public Dictionary<Guid, UserActivity> Activity { get; } = [];
+
+    public Task<IReadOnlyDictionary<Guid, UserActivity>> ActivityAsync(IReadOnlyCollection<User> users, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, UserActivity>>(users
+            .Where(u => Activity.ContainsKey(u.Id))
+            .DistinctBy(u => u.Id)
+            .ToDictionary(u => u.Id, u => Activity[u.Id]));
+
     private static bool Matches(UserRow row, string query) =>
         (row.User.FullName?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)
         || (row.CompanyName?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)
@@ -93,8 +103,10 @@ internal sealed class AccountTestContext
         Admin = User.CreateAdmin("+905550000001", TestData.Now);
         Users.Add(Admin);
         Accounts = new FakeAccountRepository(Users, Companies, Documents, Vehicles);
-        Service = new AccountAdminService(Users, Accounts, Companies, Documents, Reviews, Vehicles, Storage, UnitOfWork, Clock);
+        Service = new AccountAdminService(Users, Accounts, Companies, Documents, Reviews, Vehicles, Storage, UnitOfWork, Clock, Ratings);
     }
+
+    public FakeRatingRepository Ratings { get; } = new();
 
     public User Admin { get; }
 
@@ -365,5 +377,54 @@ public sealed class AccountAdminServiceTests
         ctx.Documents.Add(Document.Upload(user, DocumentType.Src, null, [file], TestData.Now));
         user.SubmitForReview(TestData.Now.AddHours(1));
         return user;
+    }
+
+    [Fact]
+    public async Task ListAndDetail_ShowLastLogin_Rating_AndEscrow()
+    {
+        var ctx = new AccountTestContext();
+        var driver = ctx.ActiveDriver();
+        var shipperId = Guid.NewGuid();
+        var lastLogin = TestData.Now.AddHours(-5);
+        ctx.Accounts.Activity[driver.Id] = new UserActivity(lastLogin, 18_500m);
+        ctx.Ratings.Add(RatingFrom(shipperId, driver.Id, 4));
+        ctx.Ratings.Add(RatingFrom(shipperId, driver.Id, 5));
+
+        var item = Assert.Single((await ctx.Service.ListAsync(new UserSearch(UserRole.Driver, null, null, 1, 50), None)).Items);
+        var detail = await ctx.Service.GetAsync(ctx.Admin.Id, driver.Id, None);
+
+        Assert.Equal(lastLogin, item.LastLoginAt);
+        Assert.Equal(4.5, item.RatingAverage);
+        Assert.Equal(2, item.RatingCount);
+        Assert.Equal(lastLogin, detail.LastLoginAt);
+        Assert.Equal(18_500m, detail.HeldInEscrow);
+        Assert.Equal(4.5, detail.RatingAverage);
+        Assert.Equal(2, detail.RatingCount);
+    }
+
+    [Fact]
+    public async Task UserWithoutLoginRatingOrEscrow_ShowsEmptyValues()
+    {
+        var ctx = new AccountTestContext();
+        var driver = ctx.ActiveDriver();
+
+        var item = Assert.Single((await ctx.Service.ListAsync(new UserSearch(UserRole.Driver, null, null, 1, 50), None)).Items);
+        var detail = await ctx.Service.GetAsync(ctx.Admin.Id, driver.Id, None);
+
+        Assert.Null(item.LastLoginAt);
+        Assert.Null(item.RatingAverage);
+        Assert.Equal(0, item.RatingCount);
+        Assert.Null(detail.LastLoginAt);
+        Assert.Equal(0m, detail.HeldInEscrow);
+    }
+
+    private static Rating RatingFrom(Guid shipperId, Guid driverId, int overall)
+    {
+        var job = Job.Match(Guid.NewGuid(), driverId, shipperId, 18_500m, 0.03m, TestData.Now);
+        job.MarkLoaded(TestData.Now);
+        job.StartTransit(TestData.Now);
+        job.MarkDelivered(TestData.Now);
+        job.ConfirmDelivery(TestData.Now);
+        return Rating.Give(job, shipperId, new RatingScores(overall, overall, overall, overall), null, TestData.Now);
     }
 }

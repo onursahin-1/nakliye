@@ -89,6 +89,8 @@ public static class DependencyInjection
         services.AddScoped<IMessageRepository, MessageRepository>();
         services.AddScoped<MessageService>();
         services.AddScoped<AdminReviewService>();
+        services.AddScoped<IAdminSummaryQuery, AdminSummaryQuery>();
+        services.AddScoped<AdminSummaryService>();
         services.AddScoped<AdminProvisioning>();
 
         AddNotifications(services, configuration);

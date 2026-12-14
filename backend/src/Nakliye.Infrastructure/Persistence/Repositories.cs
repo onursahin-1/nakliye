@@ -563,6 +563,38 @@ internal sealed class AccountRepository(AppDbContext db) : IAccountRepository
         return fileKeys;
     }
 
+    public async Task<IReadOnlyDictionary<Guid, UserActivity>> ActivityAsync(IReadOnlyCollection<User> users, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(users);
+        var list = users.DistinctBy(user => user.Id).ToList();
+        if (list.Count == 0)
+        {
+            return new Dictionary<Guid, UserActivity>();
+        }
+
+        var ids = list.Select(user => user.Id).ToList();
+
+        // Girişte açılan oturum: yenilemede (rotasyon) eski token, yenisinin açıldığı anda iptal edilir. Aynı anda iptal
+        // edilmiş bir token'ı olmayan oturum girişle açılmıştır. Reddedilen girişler (askıdaki hesap, yanlış uygulama)
+        // oturum açmadığı için sayılmaz.
+        var logins = await db.RefreshTokens
+            .Where(token => ids.Contains(token.UserId)
+                && !db.RefreshTokens.Any(rotated => rotated.UserId == token.UserId && rotated.RevokedAt == token.CreatedAt))
+            .GroupBy(token => token.UserId)
+            .Select(group => new { UserId = group.Key, Last = group.Max(token => token.CreatedAt) })
+            .ToListAsync(cancellationToken);
+        var held = await Escrow.HeldJobs(db)
+            .Where(job => ids.Contains(job.ShipperId) || ids.Contains(job.DriverId))
+            .ToListAsync(cancellationToken);
+
+        var lastLogin = logins.ToDictionary(row => row.UserId, row => (DateTimeOffset?)row.Last);
+        return list.ToDictionary(
+            user => user.Id,
+            user => new UserActivity(
+                lastLogin.GetValueOrDefault(user.Id),
+                held.Where(job => job.ShipperId == user.Id || job.DriverId == user.Id).Sum(job => job.Amount)));
+    }
+
     public async Task RevokeSessionsAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var active = await db.RefreshTokens

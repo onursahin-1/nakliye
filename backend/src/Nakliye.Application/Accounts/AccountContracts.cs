@@ -12,7 +12,10 @@ public sealed record UserListItem(
     string? CompanyName,
     string? TaxNumber,
     DateTimeOffset CreatedAt,
-    string? Note);
+    string? Note,
+    DateTimeOffset? LastLoginAt,
+    double? RatingAverage,
+    int RatingCount);
 
 public sealed record UserListResult(IReadOnlyList<UserListItem> Items, int Total, int Page, int PageSize);
 
@@ -51,4 +54,8 @@ public sealed record UserDetail(
     IReadOnlyList<AccountHistoryItem> History,
     bool CanSuspend,
     bool CanDelete,
-    string? BlockReason);
+    string? BlockReason,
+    DateTimeOffset? LastLoginAt,
+    decimal HeldInEscrow,
+    double? RatingAverage,
+    int RatingCount);
