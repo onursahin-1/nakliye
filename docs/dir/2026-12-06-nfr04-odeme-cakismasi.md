@@ -46,7 +46,7 @@ isteğin aynı anda gelmesini gerektirdiği için elle denenemez; inceleme kod o
 | 48 saat otomatik onayı aynı yoldan | `DeadlineSweeper`, `JobService.SettleOverdueAsync` | Var |
 | Çakışmada 409 | `UnitOfWork.SaveChangesAsync`: `DbUpdateConcurrencyException` → `Conflict` | Var |
 | Talep listesinde N+1 giderildi | `VehicleRepository.ListForDriversAsync` | Var |
-| Testler | Birim: `ConcurrentChange_OnConfirm_MovesNoMoney`, `ConcurrentChange_OnAutoConfirm_MovesNoMoney_AndReadingDoesNotFail`, `ConcurrentDecision_MovesNoMoney`, `WhenTheDatabaseRefusesASecondMatch_NoMoneyIsHeld`, `Approve_LocksTheDriver_InsideOneTransaction`, `WhenTheHoldCannotBeRecorded_TheHoldIsRefunded`; entegrasyon: `TwoShippers_ApproveTheSameDriverAtTheSameTime_OnlyOneJobIsCreated` | Var, `main` CI'da geçiyor (407 birim, 106 entegrasyon, 4 mimari) |
+| Testler | Birim: `ConcurrentChange_OnConfirm_MovesNoMoney`, `ConcurrentChange_OnAutoConfirm_MovesNoMoney_AndReadingDoesNotFail`, `ConcurrentDecision_MovesNoMoney`, `WhenTheDatabaseRefusesASecondMatch_NoMoneyIsHeld`, `Approve_LocksTheDriver_InsideOneTransaction`, `WhenTheHoldCannotBeRecorded_TheHoldIsRefunded`; entegrasyon: `TwoShippers_ApproveTheSameDriverAtTheSameTime_OnlyOneJobIsCreated`, `TwoConfirmationsAtTheSameTime_ReleaseThePaymentOnce` (TC-67, iki teslim onayı aynı anda) | Var, `main` CI'da geçiyor (407 birim, 106 entegrasyon, 4 mimari) |
 
 "Entegrasyon testleri yerelde çalıştırılmadı" notu artık geçerli değil: entegrasyon testleri 7 Aralık'tan beri her `main`
 çalışmasında CI'da gerçek PostgreSQL ile geçiyor. Önceki TC-03, TC-67 ve TC-74 de geçiyor.
@@ -59,3 +59,6 @@ isteğin aynı anda gelmesini gerektirdiği için elle denenemez; inceleme kod o
    İş satırı ilk kayıtta kilitlendiği için ihtimal çok düşük; ödeme servisi idempotent (H14). Kalıcı risk olarak not edildi.
 
 **Sonuç:** Kayıttaki her değişiklik kodda var, testleri var ve CI'da geçiyor. Kritik hata bulunmadı.
+
+Kodun sahibi Ebubekir ÇAVDAR iki notu kodda kontrol edip katıldı (PR #63 onayı); tablodaki entegrasyon testlerine TC-67
+onun önerisiyle eklendi.
