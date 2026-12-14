@@ -9,9 +9,9 @@ internal sealed class FakeAdminSummaryQuery : IAdminSummaryQuery
 
     public (DateTimeOffset From, DateTimeOffset To)? LastRange { get; private set; }
 
-    public Task<AdminDayCounts> CountAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
+    public Task<AdminDayCounts> CountAsync(DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken)
     {
-        LastRange = (from, to);
+        LastRange = (windowStart, windowEnd);
         return Task.FromResult(Counts);
     }
 }

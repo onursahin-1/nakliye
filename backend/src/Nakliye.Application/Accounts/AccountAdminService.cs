@@ -54,8 +54,7 @@ public sealed class AccountAdminService(
         var vehicle = user.Role == UserRole.Driver ? await vehicles.FindForDriverAsync(user.Id, cancellationToken) : null;
         var docs = await documents.ListForUserAsync(user.Id, cancellationToken);
         var block = await BlockReasonAsync(actorId, user, cancellationToken);
-        var activity = (await accounts.ActivityAsync([user], cancellationToken)).GetValueOrDefault(user.Id);
-        var score = (await RatingsOfAsync([user], cancellationToken)).GetValueOrDefault(user.Id);
+        var insight = await InsightAsync(user, cancellationToken);
 
         return new UserDetail(
             user.Id,
@@ -73,10 +72,10 @@ public sealed class AccountAdminService(
             block.Suspend is null,
             block.Delete is null,
             block.Delete ?? block.Suspend,
-            activity?.LastLoginAt,
-            activity?.HeldInEscrow ?? 0m,
-            score?.Average,
-            score?.Count ?? 0);
+            insight.LastLoginAt,
+            insight.HeldInEscrow,
+            insight.RatingAverage,
+            insight.RatingCount);
     }
 
     /// <summary>Askıya alınan kullanıcı giriş yapamaz; açık oturumları kapatılır.</summary>
@@ -154,8 +153,18 @@ public sealed class AccountAdminService(
         return new UserListItem(admin.Id, admin.Role, admin.Status, admin.Phone, null, null, null, admin.CreatedAt, null, null, null, 0);
     }
 
+    private sealed record Insight(DateTimeOffset? LastLoginAt, decimal HeldInEscrow, double? RatingAverage, int RatingCount);
+
+    /// <summary>Kullanıcı sayfası için son giriş, emanetteki tutar ve puan özeti.</summary>
+    private async Task<Insight> InsightAsync(User user, CancellationToken cancellationToken)
+    {
+        var activity = (await accounts.ActivityAsync([user], cancellationToken)).GetValueOrDefault(user.Id);
+        var score = (await RatingsOfAsync([user], cancellationToken)).GetValueOrDefault(user.Id);
+        return new Insight(activity?.LastLoginAt, activity?.HeldInEscrow ?? 0m, score?.Average, score?.Count ?? 0);
+    }
+
     /// <summary>UC-06 puan özeti (genel puan ortalaması ve sayısı); puanı olmayan kullanıcı sözlükte yer almaz.</summary>
-    private async Task<Dictionary<Guid, RatingSummary>> RatingsOfAsync(IReadOnlyCollection<User> list, CancellationToken cancellationToken)
+    private async Task<Dictionary<Guid, RatingSummary>> RatingsOfAsync(List<User> list, CancellationToken cancellationToken)
     {
         if (list.Count == 0)
         {

@@ -33,15 +33,15 @@ internal static class Escrow
 
 internal sealed class AdminSummaryQuery(AppDbContext db) : IAdminSummaryQuery
 {
-    public async Task<AdminDayCounts> CountAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
+    public async Task<AdminDayCounts> CountAsync(DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken)
     {
         // Bir başvuruya verilen karar, her belge için ayrı kayıt olarak aynı anda yazılır; başvuru başına bir sayılır.
         var applications = await db.DocumentReviews
-            .Where(review => review.ReviewedAt >= from && review.ReviewedAt < to)
+            .Where(review => review.ReviewedAt >= windowStart && review.ReviewedAt < windowEnd)
             .Select(review => new { review.UserId, review.ReviewedAt })
             .Distinct()
             .CountAsync(cancellationToken);
-        var disputes = await db.Disputes.CountAsync(dispute => dispute.DecidedAt >= from && dispute.DecidedAt < to, cancellationToken);
+        var disputes = await db.Disputes.CountAsync(dispute => dispute.DecidedAt >= windowStart && dispute.DecidedAt < windowEnd, cancellationToken);
         var held = Escrow.HeldJobs(db);
         var amount = await held.SumAsync(job => job.Amount, cancellationToken);
         var jobs = await held.CountAsync(cancellationToken);

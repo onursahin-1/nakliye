@@ -294,8 +294,8 @@ public interface IMarketQuery
 /// <summary>Yönetici paneli özeti (kuyruk sayfasındaki "Bugün karar" ve "Emanette").</summary>
 public interface IAdminSummaryQuery
 {
-    /// <summary>[from, to) aralığında verilen kararlar ve şu an emanette bekleyen tutar. Zamanlar UTC olmalı.</summary>
-    Task<AdminDayCounts> CountAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken);
+    /// <summary>[windowStart, windowEnd) aralığında verilen kararlar ve şu an emanette bekleyen tutar. Zamanlar UTC olmalı.</summary>
+    Task<AdminDayCounts> CountAsync(DateTimeOffset windowStart, DateTimeOffset windowEnd, CancellationToken cancellationToken);
 }
 
 /// <param name="ApplicationDecisions">Başvuru kararları (UC-08); bir başvuruya aynı anda verilen belge kararları tek sayılır.</param>
