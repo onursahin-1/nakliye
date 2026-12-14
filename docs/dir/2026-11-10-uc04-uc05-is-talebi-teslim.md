@@ -12,9 +12,9 @@
 | --- | --- | --- |
 | İşi tanımlama (D) | 3/5 | “Kapsamı, sırayı ve bağlamı ben verdim; talep süresi ve sınırı gibi bazı kuralları Claude önerdi.” |
 | Yönlendirme (I) | 3/5 | “Çok turlu çalıştım, kodun mantığını sorguladım, hataları geri bildirip düzelttirdim, ama alternatif çözümleri karşılaştırmadım.” |
-| Kontrol (R) | 3/5 | “Yerelde tüm testler geçti, testler gerçek hataları yakaladı, uygulamayı elle de test ettim, ama kodu satır satır incelemedim.” |
+| Kontrol (R) | 4/5 | “Yerelde tüm testler geçti, testler gerçek hataları yakaladı, uygulamayı elle de test ettim, ama kodu satır satır incelemedim.” 14 Aralık 2026: Ebubekir ÇAVDAR'ın bağımsız incelemesiyle 3'ten 4'e (aşağıda, İnceleme bölümü). |
 
-**DIR 21/100 (Bant 2).** 0,8 × 3 × 3 × 3 = 21,6. Ders rehberine göre aşağı yuvarlanan skor 21’dir. Bu değerlendirme Mert’in UC-04 ve UC-05 çalışmasını kapsar.
+**DIR 28/100 (Bant 2).** 0,8 × 3 × 3 × 4 = 28,8 → 28 (14 Aralık 2026, R 3 → 4; önceki: 0,8 × 3 × 3 × 3 = 21,6 → 21). Bu değerlendirme Mert’in UC-04 ve UC-05 çalışmasını kapsar.
 
 ## İşin kapsamı ve sorumluluk
 
@@ -58,3 +58,22 @@ Aynı PDF’de Mert’in adıyla kayıtlı iki ayrı Faz 2 işi bulunuyor. Kalit
 İlgili çalışma dalları `feature/UC-04-is-talebi` ve `feature/UC-05-teslim-ve-odeme`. Tablonun iki commit sütunu aynı üç çalışmanın iki dal geçmişindeki karşılıklarını gösterir. Ana dal geçmişindeki uygulama commit’i 23 Kasım’da #16 birleştirildiğinde ana dala ulaştı. [PR #16](https://github.com/onursahin-1/nakliye/pull/16) · [Birleştirme kaydı](https://github.com/onursahin-1/nakliye/commit/9a2306fc630aab08a75bb931f3f6045be8c44e11)
 
 **Belgenin hazırlanması.** Mert’in YZ kullanımı yukarıdaki 10–11 Kasım çalışmasına aittir. Bu sürümde Claude’un 7 Aralık’ta hazırladığı metin Codex ile proje kayıtlarına göre düzenlendi. [Aynı dönemin sprint kaydı](../scrum/sprint-gecmisi.md)
+
+## İnceleme: Ebubekir ÇAVDAR (14 Aralık 2026)
+
+- **İnceleyen:** Ebubekir ÇAVDAR (kodu yazmayan ekip üyesi). Not, Mert aracılığıyla 14 Aralık 2026'da iletildi; Ebubekir bu
+  kaydı ekleyen PR'ı onaylarken neyi kontrol ettiğini kendisi teyit eder.
+- **Ortam:** Fiziksel Android cihaz (Samsung Galaxy A35), yerel geliştirme ortamı (Docker Compose sunucusu).
+
+**İnceleme notu (Ebubekir'in beyanı):** UC-04 ve UC-05 kapsamındaki uçtan uca iş akışı; şoförün ilana talep göndermesi,
+işverenin talebi kabul etmesi, yükleme, yolculuk, teslim fotoğrafı yükleme ve teslim onayıyla ödemenin tamamlanması
+adımları üzerinden fiziksel Android cihazda baştan sona denendi. Test raporundaki TC-20 ile TC-35 arasındaki
+senaryolardan geçerli eşleşme oluşturma, aynı ilana mükerrer eşleşmenin engellenmesi, durum geçişlerinin sırasıyla
+doğrulanması ve teslim onayında çift ödemenin önlenmesi test edildi ve tüm senaryoların beklenen şekilde geçtiği görüldü.
+Durum değişikliklerinin ve emanet ödeme kaydının veritabanında tutarlı şekilde güncellendiği, akış boyunca herhangi bir
+kırılma veya yetkisiz durum geçişi yaşanmadığı doğrulandı.
+
+**Puana etkisi:** Kodu yazmayan bir üyenin akışı uçtan uca denemesi ve TC-20 – 35'i kontrol etmesi bağımsız doğrulama
+sayılır; R 3'ten 4'e çıktı (DIR 21 → 28, Bant 2). Aynı anda gelen iki isteğin (mükerrer eşleşme, çift ödeme) elle
+denenmesi zordur; bu iki kuralın ayrıca otomatik testleri vardır (`TwoApprovalsAtTheSameTime_OnlyOneMatchIsCreated`,
+`ConcurrentChange_OnConfirm_MovesNoMoney`) ve CI'da her PR'da çalışır.
