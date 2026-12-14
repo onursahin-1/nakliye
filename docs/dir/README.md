@@ -52,6 +52,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-13 | UC-03 kaydının use case sahibince incelenmesi: kurallar kodla karşılaştırıldı, akış yerelde denendi | Claude (Anthropic), Opus 5.5 | Batuhan KÖKSAL | [2026-10-27-uc03-yuk-arama.md](2026-10-27-uc03-yuk-arama.md) (İnceleme bölümü) |
 | 2026-12-13 | Yeni ilan formunda B3 "koyu bilet" tasarımı: koyu başlık, Güzergah ve Zaman adımları (FR-06, UC-02) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-13-yeni-ilan-koyu-bilet.md](2026-12-13-yeni-ilan-koyu-bilet.md) |
 | 2026-12-13 | Yönetici paneline B3 "koyu bilet" tasarımı: kenar çubuğu, koyu sayfa başlığı, bilet satırları; başvuru, kullanıcı ve itiraz ekranları (UC-08, UC-14, NFR-05) | Claude (Anthropic), Opus 5.5 | Onur ŞAHİN | [2026-12-13-panel-koyu-bilet.md](2026-12-13-panel-koyu-bilet.md) |
+| 2026-12-14 | Yönetici paneli için sunucu verileri: son giriş, kullanıcı puanı, emanetteki tutar, bugünün kararları (`GET /admin/summary`) (UC-08, UC-14) | Claude (Anthropic), Opus 5.5 | Berat Kaan TUNALI | [2026-12-14-panel-sunucu-verileri.md](2026-12-14-panel-sunucu-verileri.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
 

@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Nakliye.Domain.Jobs;
+using Nakliye.Domain.Users;
 using Nakliye.Infrastructure.Persistence;
 using Nakliye.Infrastructure.Storage;
 using static Nakliye.IntegrationTests.TestUsers;
@@ -63,6 +65,53 @@ public sealed class AdminAccountEndpointsTests(ApiFactory factory) : IClassFixtu
 
         var again = await ReadAsync(await VerifyAsync(phone));
         Assert.Equal("registrationRequired", again.GetProperty("outcome").GetString());
+    }
+
+    /// <summary>
+    /// Panel verileri: son giriş (son başarılı kod doğrulaması), aldığı puanın ortalaması ve emanette bekleyen tutar.
+    /// Emanette yalnızca ödemesi ya da iadesi yapılmamış, iptal edilmemiş işlerin navlunu sayılır.
+    /// </summary>
+    [Fact]
+    public async Task UserDetailAndList_ShowLastLogin_Rating_AndEscrow()
+    {
+        using var driver = await SignUpAsync(factory, "driver");
+        var (id, phone) = await WhoAsync(driver);
+        var driverId = Guid.Parse(id);
+        var now = DateTimeOffset.UtcNow;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var shipper = await Seed.UserAsync(db, UserRole.Shipper);
+            var open = Job.Match((await Seed.ListingAsync(db, shipper.Id)).Id, driverId, shipper.Id, 18_500m, 0.03m, now);
+            var done = Job.Match((await Seed.ListingAsync(db, shipper.Id)).Id, driverId, shipper.Id, 12_000m, 0.03m, now);
+            var cancelled = Job.Match((await Seed.ListingAsync(db, shipper.Id)).Id, driverId, shipper.Id, 9_000m, 0.03m, now);
+            done.MarkLoaded(now);
+            done.StartTransit(now);
+            done.MarkDelivered(now);
+            done.ConfirmDelivery(now);
+            cancelled.Cancel(now);
+            db.Jobs.AddRange(open, done, cancelled);
+            db.Payments.AddRange(
+                Payment.Record(open.Id, PaymentType.Hold, open.Freight, "hold-open", now),
+                Payment.Record(done.Id, PaymentType.Hold, done.Freight, "hold-done", now),
+                Payment.Record(done.Id, PaymentType.Release, done.DriverPayout, "hold-done", now),
+                Payment.Record(cancelled.Id, PaymentType.Hold, cancelled.Freight, "hold-cancelled", now));
+            db.Ratings.Add(Rating.Give(done, shipper.Id, new RatingScores(4, 5, 4, 3), null, now));
+            await db.SaveChangesAsync();
+        }
+
+        using var admin = await SignInAdminAsync(factory);
+        var detail = await ReadAsync(await admin.GetAsync(Url($"/admin/users/{id}")));
+        var list = await ReadAsync(await admin.GetAsync(Url($"/admin/users?role=driver&q={Uri.EscapeDataString(phone[3..])}")));
+        var item = Assert.Single(list.GetProperty("items").EnumerateArray());
+
+        Assert.Equal(18_500m, detail.GetProperty("heldInEscrow").GetDecimal());
+        Assert.True(detail.GetProperty("lastLoginAt").GetDateTimeOffset() > now.AddMinutes(-5));
+        Assert.Equal(4.0, detail.GetProperty("ratingAverage").GetDouble());
+        Assert.Equal(1, detail.GetProperty("ratingCount").GetInt32());
+        Assert.Equal(detail.GetProperty("lastLoginAt").GetDateTimeOffset(), item.GetProperty("lastLoginAt").GetDateTimeOffset());
+        Assert.Equal(4.0, item.GetProperty("ratingAverage").GetDouble());
+        Assert.Equal(1, item.GetProperty("ratingCount").GetInt32());
     }
 
     [Fact]

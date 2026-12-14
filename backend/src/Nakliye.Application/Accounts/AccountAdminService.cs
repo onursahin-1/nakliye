@@ -1,5 +1,6 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
+using Nakliye.Application.Ratings;
 using Nakliye.Domain.Users;
 
 namespace Nakliye.Application.Accounts;
@@ -17,7 +18,8 @@ public sealed class AccountAdminService(
     IVehicleRepository vehicles,
     IFileStorage storage,
     IUnitOfWork unitOfWork,
-    IClock clock)
+    IClock clock,
+    IRatingRepository ratings)
 {
     public const int MaxPageSize = 100;
 
@@ -31,10 +33,16 @@ public sealed class AccountAdminService(
             Query = string.IsNullOrWhiteSpace(search.Query) ? null : search.Query.Trim(),
         };
         var page = await accounts.SearchAsync(normalized, cancellationToken);
+        var pageUsers = page.Items.Select(row => row.User).ToList();
+        var activity = await accounts.ActivityAsync(pageUsers, cancellationToken);
+        var scores = await RatingsOfAsync(pageUsers, cancellationToken);
         var items = page.Items
             .Select(row => new UserListItem(
                 row.User.Id, row.User.Role, row.User.Status, row.User.Phone, row.User.FullName,
-                row.CompanyName, row.TaxNumber, row.User.CreatedAt, NoteFor(row.User)))
+                row.CompanyName, row.TaxNumber, row.User.CreatedAt, NoteFor(row.User),
+                activity.GetValueOrDefault(row.User.Id)?.LastLoginAt,
+                scores.GetValueOrDefault(row.User.Id)?.Average,
+                scores.GetValueOrDefault(row.User.Id)?.Count ?? 0))
             .ToList();
         return new UserListResult(items, page.Total, normalized.Page, normalized.PageSize);
     }
@@ -46,6 +54,8 @@ public sealed class AccountAdminService(
         var vehicle = user.Role == UserRole.Driver ? await vehicles.FindForDriverAsync(user.Id, cancellationToken) : null;
         var docs = await documents.ListForUserAsync(user.Id, cancellationToken);
         var block = await BlockReasonAsync(actorId, user, cancellationToken);
+        var activity = (await accounts.ActivityAsync([user], cancellationToken)).GetValueOrDefault(user.Id);
+        var score = (await RatingsOfAsync([user], cancellationToken)).GetValueOrDefault(user.Id);
 
         return new UserDetail(
             user.Id,
@@ -62,7 +72,11 @@ public sealed class AccountAdminService(
             await HistoryAsync(user, cancellationToken),
             block.Suspend is null,
             block.Delete is null,
-            block.Delete ?? block.Suspend);
+            block.Delete ?? block.Suspend,
+            activity?.LastLoginAt,
+            activity?.HeldInEscrow ?? 0m,
+            score?.Average,
+            score?.Count ?? 0);
     }
 
     /// <summary>Askıya alınan kullanıcı giriş yapamaz; açık oturumları kapatılır.</summary>
@@ -137,7 +151,19 @@ public sealed class AccountAdminService(
         users.Add(admin);
         accounts.AddEvent(AccountEvent.Record(admin.Id, AccountEventType.AdminAdded, actorId, now));
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new UserListItem(admin.Id, admin.Role, admin.Status, admin.Phone, null, null, null, admin.CreatedAt, null);
+        return new UserListItem(admin.Id, admin.Role, admin.Status, admin.Phone, null, null, null, admin.CreatedAt, null, null, null, 0);
+    }
+
+    /// <summary>UC-06 puan özeti (genel puan ortalaması ve sayısı); puanı olmayan kullanıcı sözlükte yer almaz.</summary>
+    private async Task<Dictionary<Guid, RatingSummary>> RatingsOfAsync(IReadOnlyCollection<User> list, CancellationToken cancellationToken)
+    {
+        if (list.Count == 0)
+        {
+            return [];
+        }
+
+        var summaries = await ratings.SummarizeAsync(list.Select(u => u.Id).ToList(), cancellationToken);
+        return summaries.ToDictionary(s => s.UserId);
     }
 
     private static string? NoteFor(User user) => user.Status switch

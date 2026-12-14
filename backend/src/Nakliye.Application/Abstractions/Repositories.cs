@@ -118,6 +118,13 @@ public interface IAccountRepository
     /// <summary>Kullanıcının tüm oturumlarını kapatır (askıya almada).</summary>
     Task RevokeSessionsAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Yönetici paneli için kullanıcı başına son giriş ve emanetteki tutar. Son giriş, kullanıcının telefonuna
+    /// gönderilen kodun son başarılı doğrulamasıdır (mobil ya da panel). Emanetteki tutar, kullanıcının işveren
+    /// ya da şoför olduğu, navlunu emanete alınmış, ödemesi ya da iadesi yapılmamış ve iptal edilmemiş işlerin toplamıdır.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, UserActivity>> ActivityAsync(IReadOnlyCollection<User> users, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<AccountEvent>> ListEventsAsync(Guid userId, CancellationToken cancellationToken);
 
     void AddEvent(AccountEvent accountEvent);
@@ -125,6 +132,10 @@ public interface IAccountRepository
 
 /// <param name="Query">Ad, firma unvanı, telefon veya VKN içinde geçen metin.</param>
 public sealed record UserSearch(UserRole? Role, UserStatus? Status, string? Query, int Page, int PageSize);
+
+/// <param name="LastLoginAt">Son başarılı kod doğrulaması; hiç giriş yapmadıysa boş.</param>
+/// <param name="HeldInEscrow">Kullanıcının işlerinde emanette bekleyen navlun toplamı (TL).</param>
+public sealed record UserActivity(DateTimeOffset? LastLoginAt, decimal HeldInEscrow);
 
 /// <summary>Listede bir kullanıcı; işverende firma bilgisiyle.</summary>
 public sealed record UserRow(User User, string? CompanyName, string? TaxNumber);
@@ -279,3 +290,16 @@ public interface IMarketQuery
     /// </summary>
     Task<IReadOnlyList<MarketHit>> SearchAsync(MarketCriteria criteria, CancellationToken cancellationToken);
 }
+
+/// <summary>Yönetici paneli özeti (kuyruk sayfasındaki "Bugün karar" ve "Emanette").</summary>
+public interface IAdminSummaryQuery
+{
+    /// <summary>[from, to) aralığında verilen kararlar ve şu an emanette bekleyen tutar. Zamanlar UTC olmalı.</summary>
+    Task<AdminDayCounts> CountAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken);
+}
+
+/// <param name="ApplicationDecisions">Başvuru kararları (UC-08); bir başvuruya aynı anda verilen belge kararları tek sayılır.</param>
+/// <param name="DisputeDecisions">İtiraz kararları (UC-14).</param>
+/// <param name="HeldInEscrow">Emanette bekleyen navlun toplamı (TL).</param>
+/// <param name="JobsInEscrow">Navlunu emanette bekleyen iş sayısı.</param>
+public sealed record AdminDayCounts(int ApplicationDecisions, int DisputeDecisions, decimal HeldInEscrow, int JobsInEscrow);

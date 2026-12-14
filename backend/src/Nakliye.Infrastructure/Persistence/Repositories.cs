@@ -563,6 +563,34 @@ internal sealed class AccountRepository(AppDbContext db) : IAccountRepository
         return fileKeys;
     }
 
+    public async Task<IReadOnlyDictionary<Guid, UserActivity>> ActivityAsync(IReadOnlyCollection<User> users, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(users);
+        var list = users.DistinctBy(user => user.Id).ToList();
+        if (list.Count == 0)
+        {
+            return new Dictionary<Guid, UserActivity>();
+        }
+
+        var ids = list.Select(user => user.Id).ToList();
+        var phones = list.Select(user => user.Phone).Distinct().ToList();
+        var logins = await db.OtpChallenges
+            .Where(otp => phones.Contains(otp.Phone) && otp.ConsumedAt != null)
+            .GroupBy(otp => otp.Phone)
+            .Select(group => new { Phone = group.Key, Last = group.Max(otp => otp.ConsumedAt) })
+            .ToListAsync(cancellationToken);
+        var held = await Escrow.HeldJobs(db)
+            .Where(job => ids.Contains(job.ShipperId) || ids.Contains(job.DriverId))
+            .ToListAsync(cancellationToken);
+
+        var lastLogin = logins.ToDictionary(row => row.Phone, row => row.Last);
+        return list.ToDictionary(
+            user => user.Id,
+            user => new UserActivity(
+                lastLogin.GetValueOrDefault(user.Phone),
+                held.Where(job => job.ShipperId == user.Id || job.DriverId == user.Id).Sum(job => job.Amount)));
+    }
+
     public async Task RevokeSessionsAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var active = await db.RefreshTokens
