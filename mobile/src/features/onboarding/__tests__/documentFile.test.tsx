@@ -62,7 +62,7 @@ async function open(routes: Parameters<typeof mockApi>[0]) {
   await useAuthStore.getState().setSession(sampleSession());
   const fetchMock = mockApi({ 'GET /me/onboarding': { status: 200, body: activeShipper() }, ...routes });
   await renderWithQuery(<MyDocumentsScreen />);
-  await screen.findByText('Belgelerim');
+  await screen.findByText('Belge cüzdanım');
   return fetchMock;
 }
 

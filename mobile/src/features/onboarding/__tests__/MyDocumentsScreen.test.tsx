@@ -35,12 +35,13 @@ async function open(view: object, routes: Parameters<typeof mockApi>[0] = {}) {
   await useAuthStore.getState().setSession(sampleSession());
   const fetchMock = mockApi({ 'GET /me/onboarding': { status: 200, body: view }, ...routes });
   await renderWithQuery(<MyDocumentsScreen />);
-  await screen.findByText('Belgelerim');
+  await screen.findByText('Belge cüzdanım');
   return fetchMock;
 }
 
 async function prepareAdr() {
   jest.mocked(takePhoto).mockResolvedValue(photo);
+  await fireEvent.press(screen.getByTestId('wallet-adr'));
   await fireEvent.changeText(screen.getByLabelText('ADR belgesi geçerlilik tarihi'), '03022027');
   await fireEvent.press(screen.getByRole('button', { name: 'Fotoğraf çek' }));
   await screen.findByText('Fotoğraf seçildi');
@@ -58,8 +59,18 @@ describe('MyDocumentsScreen (UC-01 4a)', () => {
 
     expect(screen.getByText('Süresi doldu')).toBeTruthy();
     // Süresi dolan onaylı belge yenilenebilir; geçerli onaylı belge değiştirilemez.
+    // Açılışta ilk yenilenebilir belge (süresi dolan ehliyet) öne gelir.
+    expect(screen.getByTestId('wallet-driverLicense')).toBeSelected();
     expect(screen.getAllByRole('button', { name: 'Değiştir' })).toHaveLength(1);
+    expect(screen.getByLabelText('Ehliyet geçerlilik: süresi doldu · 31.01.2026')).toBeTruthy();
+
+    // Geçerli onaylı SRC öne gelince değiştirilemez.
+    await fireEvent.press(screen.getByTestId('wallet-src'));
+    expect(screen.queryByRole('button', { name: 'Değiştir' })).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('wallet-adr'));
     expect(screen.getByLabelText('ADR belgesi geçerlilik tarihi')).toBeTruthy();
+    expect(screen.getByLabelText('ADR belgesi geçerlilik: yok')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Onaya gönder' })).toBeNull();
   });
 
