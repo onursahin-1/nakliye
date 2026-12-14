@@ -114,6 +114,35 @@ public sealed class AdminAccountEndpointsTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(1, item.GetProperty("ratingCount").GetInt32());
     }
 
+    /// <summary>
+    /// "Son giriş" yalnızca açılan oturumu sayar: oturum yenilemesi ve askıdaki hesabın reddedilen girişi son girişi
+    /// değiştirmez (PR #62 incelemesi).
+    /// </summary>
+    [Fact]
+    public async Task LastLogin_IgnoresSessionRefresh_AndRejectedSignIn()
+    {
+        using var driver = await SignUpAsync(factory, "driver");
+        var (id, phone) = await WhoAsync(driver);
+        using var mobile = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await mobile.PostAsJsonAsync(Url("/auth/otp"), new { phone })).StatusCode);
+        var signIn = await ReadAsync(await mobile.PostAsJsonAsync(Url("/auth/otp/verify"), new { phone, code = factory.Sms.LastCodeFor(phone) }));
+        var refreshToken = signIn.GetProperty("session").GetProperty("refreshToken").GetString();
+        using var admin = await SignInAdminAsync(factory);
+        var afterSignIn = await LastLoginAsync(admin, id);
+
+        await Task.Delay(TimeSpan.FromMilliseconds(50));
+        await ReadAsync(await mobile.PostAsJsonAsync(Url("/auth/refresh"), new { refreshToken }));
+        await ReadAsync(await admin.PostAsJsonAsync(Url($"/admin/users/{id}/suspend"), new { reason = "Sahte belge şüphesi." }));
+        Assert.Equal(HttpStatusCode.OK, (await mobile.PostAsJsonAsync(Url("/auth/otp"), new { phone })).StatusCode);
+        var rejected = await mobile.PostAsJsonAsync(Url("/auth/otp/verify"), new { phone, code = factory.Sms.LastCodeFor(phone) });
+
+        Assert.Equal(HttpStatusCode.Forbidden, rejected.StatusCode);
+        Assert.Equal(afterSignIn, await LastLoginAsync(admin, id));
+    }
+
+    private static async Task<DateTimeOffset> LastLoginAsync(HttpClient admin, string id) =>
+        (await ReadAsync(await admin.GetAsync(Url($"/admin/users/{id}")))).GetProperty("lastLoginAt").GetDateTimeOffset();
+
     [Fact]
     public async Task AdminAddedFromPanel_CanSignIn_AndDuplicatesAreRefused()
     {

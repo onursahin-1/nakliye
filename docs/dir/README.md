@@ -86,3 +86,4 @@ Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sah
 | 18 | SignalR anlık olay kanalı: SignalR (PR #38), DIR inceleyen düzeltmesi (PR #43) | 2026-12-09-signalr-anlik-olaylar | 4 | 4 | 5 | 64 | Bant 4 | Meryem CAN (12 Aralık) |
 | 19 | Faz 5 kalite belgeleri: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45) | 2026-12-11-faz5-mccabe-test | 5 | 4 | 5 | 80 | Bant 4 | Meryem CAN (12 Aralık) |
 | 20 | Tasarım ve kod: B3 "koyu bilet" — Yeni ilan (PR #53), İlan detayı, talep kabulü, Hesabım (PR #55), şoför ekranları (PR #58), yönetici paneli (PR #60) (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet, 2026-12-13-panel-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |
+| 21 | Kod: yönetici paneli için sunucu verileri — son giriş, kullanıcı puanı, emanetteki tutar, bugünün kararları (PR #62) | 2026-12-14-panel-sunucu-verileri | 4 | 4 | 4 | 51 | Bant 3 | |

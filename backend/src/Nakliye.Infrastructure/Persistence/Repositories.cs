@@ -573,21 +573,25 @@ internal sealed class AccountRepository(AppDbContext db) : IAccountRepository
         }
 
         var ids = list.Select(user => user.Id).ToList();
-        var phones = list.Select(user => user.Phone).Distinct().ToList();
-        var logins = await db.OtpChallenges
-            .Where(otp => phones.Contains(otp.Phone) && otp.ConsumedAt != null)
-            .GroupBy(otp => otp.Phone)
-            .Select(group => new { Phone = group.Key, Last = group.Max(otp => otp.ConsumedAt) })
+
+        // Girişte açılan oturum: yenilemede (rotasyon) eski token, yenisinin açıldığı anda iptal edilir. Aynı anda iptal
+        // edilmiş bir token'ı olmayan oturum girişle açılmıştır. Reddedilen girişler (askıdaki hesap, yanlış uygulama)
+        // oturum açmadığı için sayılmaz.
+        var logins = await db.RefreshTokens
+            .Where(token => ids.Contains(token.UserId)
+                && !db.RefreshTokens.Any(rotated => rotated.UserId == token.UserId && rotated.RevokedAt == token.CreatedAt))
+            .GroupBy(token => token.UserId)
+            .Select(group => new { UserId = group.Key, Last = group.Max(token => token.CreatedAt) })
             .ToListAsync(cancellationToken);
         var held = await Escrow.HeldJobs(db)
             .Where(job => ids.Contains(job.ShipperId) || ids.Contains(job.DriverId))
             .ToListAsync(cancellationToken);
 
-        var lastLogin = logins.ToDictionary(row => row.Phone, row => row.Last);
+        var lastLogin = logins.ToDictionary(row => row.UserId, row => (DateTimeOffset?)row.Last);
         return list.ToDictionary(
             user => user.Id,
             user => new UserActivity(
-                lastLogin.GetValueOrDefault(user.Phone),
+                lastLogin.GetValueOrDefault(user.Id),
                 held.Where(job => job.ShipperId == user.Id || job.DriverId == user.Id).Sum(job => job.Amount)));
     }
 

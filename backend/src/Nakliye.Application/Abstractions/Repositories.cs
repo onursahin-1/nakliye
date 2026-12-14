@@ -119,8 +119,9 @@ public interface IAccountRepository
     Task RevokeSessionsAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Yönetici paneli için kullanıcı başına son giriş ve emanetteki tutar. Son giriş, kullanıcının telefonuna
-    /// gönderilen kodun son başarılı doğrulamasıdır (mobil ya da panel). Emanetteki tutar, kullanıcının işveren
+    /// Yönetici paneli için kullanıcı başına son giriş ve emanetteki tutar. Son giriş, kod doğrulamasıyla açılan son
+    /// oturumdur (mobil ya da panel); oturum yenilemeleri ve reddedilen girişler (askıdaki hesap, yanlış uygulama)
+    /// sayılmaz. Emanetteki tutar, kullanıcının işveren
     /// ya da şoför olduğu, navlunu emanete alınmış, ödemesi ya da iadesi yapılmamış ve iptal edilmemiş işlerin toplamıdır.
     /// </summary>
     Task<IReadOnlyDictionary<Guid, UserActivity>> ActivityAsync(IReadOnlyCollection<User> users, CancellationToken cancellationToken);
@@ -133,7 +134,7 @@ public interface IAccountRepository
 /// <param name="Query">Ad, firma unvanı, telefon veya VKN içinde geçen metin.</param>
 public sealed record UserSearch(UserRole? Role, UserStatus? Status, string? Query, int Page, int PageSize);
 
-/// <param name="LastLoginAt">Son başarılı kod doğrulaması; hiç giriş yapmadıysa boş.</param>
+/// <param name="LastLoginAt">Girişle açılan son oturum; hiç giriş yapmadıysa boş.</param>
 /// <param name="HeldInEscrow">Kullanıcının işlerinde emanette bekleyen navlun toplamı (TL).</param>
 public sealed record UserActivity(DateTimeOffset? LastLoginAt, decimal HeldInEscrow);
 
