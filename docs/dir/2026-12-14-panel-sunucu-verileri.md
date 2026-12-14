@@ -45,7 +45,10 @@ bulması, sonra yeni tablo ya da migration gerektirmeden eklemesi istendi.
 
 ## Doğrulama
 
-- Bu ortamda .NET SDK kurulamadığı için derleme ve testler CI'da çalıştırıldı: [CI sonucu PR'a eklenecek]
+- Bu ortamda .NET SDK kurulamadığı için derleme ve testler CI'da çalıştırıldı (PR #62). İlk koşuda kod analizi üç kural
+  ihlali buldu: `GetAsync`'in karmaşıklığı 13'e çıkmıştı (McCabe sınırı 10), parametre adı `to` (CA1716) ve parametre
+  tipi (CA1859). Yeni alanlar ayrı bir yardımcı metoda taşındı, adlar düzeltildi. İkinci koşuda backend (birim 407,
+  mimari 4, entegrasyon 105), mobil, panel, SonarCloud, ZAP ve TC-50 geçti.
 - Birim: liste ve ayrıntıda yeni alanlar; giriş, puan ve emanet olmayan kullanıcıda boş değerler; "bugün"ün UTC 22:30'da
   Türkiye'deki ertesi güne geçmesi.
 - Entegrasyon (gerçek PostgreSQL): kayıt olan şoförün son girişi; emanette bekleyen iş sayılıyor, ödemesi yapılan ve
