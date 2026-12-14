@@ -9,14 +9,15 @@ export const TRAILERS: { type: TrailerType; label: string }[] = [
   { type: 'lowbed', label: 'Lowbed' },
 ];
 
-export const CARGO: { type: CargoType; label: string; hint: string }[] = [
-  { type: 'generalPallet', label: 'Paletli genel yük', hint: 'Koli, palet, ambalajlı ürün' },
-  { type: 'dryFood', label: 'Gıda (kuru)', hint: 'Isı kontrolü gerektirmeyen' },
-  { type: 'fragile', label: 'Kırılabilir / hassas', hint: 'Cam, beyaz eşya, elektronik' },
-  { type: 'highValue', label: 'Yüksek değerli', hint: 'Ek sigorta teminatı ister' },
-  { type: 'coldChain', label: 'Soğuk zincir', hint: 'Frigorifik dorse gerekir' },
-  { type: 'oversize', label: 'Gabari dışı', hint: 'Açık kasa veya lowbed gerekir' },
-  { type: 'liquidBulk', label: 'Dökme sıvı', hint: 'Tanker gerekir' },
+/** `short`: kutunun üstündeki kısa ad; ekran okuyucu tam adı okur. */
+export const CARGO: { type: CargoType; label: string; short: string; hint: string }[] = [
+  { type: 'generalPallet', label: 'Paletli genel yük', short: 'Paletli genel', hint: 'Koli, palet, ambalajlı ürün' },
+  { type: 'dryFood', label: 'Gıda (kuru)', short: 'Gıda (kuru)', hint: 'Isı kontrolü gerektirmeyen' },
+  { type: 'fragile', label: 'Kırılabilir / hassas', short: 'Kırılabilir', hint: 'Cam, beyaz eşya, elektronik' },
+  { type: 'highValue', label: 'Yüksek değerli', short: 'Yüksek değerli', hint: 'Ek sigorta teminatı ister' },
+  { type: 'coldChain', label: 'Soğuk zincir', short: 'Soğuk zincir', hint: 'Frigorifik dorse gerekir' },
+  { type: 'oversize', label: 'Gabari dışı', short: 'Gabari dışı', hint: 'Açık kasa veya lowbed gerekir' },
+  { type: 'liquidBulk', label: 'Dökme sıvı', short: 'Dökme sıvı', hint: 'Tanker gerekir' },
 ];
 
 export const ADR: { type: AdrClass; number: number; label: string }[] = [
@@ -31,14 +32,14 @@ export const ADR: { type: AdrClass; number: number; label: string }[] = [
   { type: 'miscellaneous', number: 9, label: 'Diğer' },
 ];
 
-export const REGIONS: { type: Region; label: string }[] = [
+export const REGIONS: { type: Region; label: string; short?: string }[] = [
   { type: 'marmara', label: 'Marmara' },
   { type: 'centralAnatolia', label: 'İç Anadolu' },
   { type: 'aegean', label: 'Ege' },
   { type: 'mediterranean', label: 'Akdeniz' },
   { type: 'blackSea', label: 'Karadeniz' },
   { type: 'easternAnatolia', label: 'Doğu Anadolu' },
-  { type: 'southeasternAnatolia', label: 'Güneydoğu Anadolu' },
+  { type: 'southeasternAnatolia', label: 'Güneydoğu Anadolu', short: 'Güneydoğu' },
 ];
 
 export const MAX_DISTANCE = 3000;

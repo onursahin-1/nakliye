@@ -81,7 +81,8 @@ describe('PreferencesScreen (UC-01)', () => {
   it('locks ADR classes until the ADR document is approved', async () => {
     await open(samplePreferences());
 
-    expect(screen.getByRole('checkbox', { name: 'ADR sınıf 3 Yanıcı sıvı' })).toBeDisabled();
+    expect(screen.queryByRole('checkbox', { name: 'ADR sınıf 3 Yanıcı sıvı' })).toBeNull();
+    expect(screen.getByText('Tehlikeli madde (ADR) kapalı')).toBeTruthy();
     expect(screen.getByText('Tehlikeli madde taşımak için geçerli ADR belgesi gerekir.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'ADR belgesi yükle' }));
     expect(router.push).toHaveBeenCalledWith('/belgelerim');

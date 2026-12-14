@@ -100,3 +100,17 @@ export function evaluateForm(form: PreferencesForm, view: PreferencesView): Form
     },
   };
 }
+
+const sameSet = <T,>(a: T[], b: T[]) => a.length === b.length && a.every((x) => b.includes(x));
+
+/** Kayıtlı tercihlere göre kaç şeyin değiştiği (araç, yük türleri, ADR, bölgeler, mesafe): kaydet koçanında görünür. */
+export function changeCount(form: PreferencesForm, saved: PreferencesForm): number {
+  const vehicleChanged = normalizePlate(form.plate) !== normalizePlate(saved.plate) || form.capacity !== saved.capacity || form.trailer !== saved.trailer;
+  return [
+    vehicleChanged,
+    !sameSet(form.cargo, saved.cargo),
+    !sameSet(form.adr, saved.adr),
+    !sameSet(form.regions, saved.regions),
+    form.maxDistanceKm !== saved.maxDistanceKm,
+  ].filter(Boolean).length;
+}
