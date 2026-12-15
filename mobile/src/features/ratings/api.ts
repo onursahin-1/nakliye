@@ -41,6 +41,8 @@ export type RatingProfile = {
   communication: number | null;
   reliability: number | null;
   comments: { overall: number; comment: string; createdAt: string }[];
+  /** 1–5 yıldız alan puan sayıları (yorumsuzlar dahil). Eski sunucu göndermez. */
+  distribution?: number[];
 };
 
 const id = (value: string) => encodeURIComponent(value);

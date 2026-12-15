@@ -48,7 +48,8 @@ describe('UC-13 mesajlaşma', () => {
 
     expect(await screen.findByText('Rampa 3 boş.')).toBeTruthy();
     expect(screen.getByText('Fotoğrafı gör')).toBeTruthy();
-    expect(screen.getByText('10 Kas 12:00 · Okundu 12:05')).toBeTruthy();
+    expect(screen.getByText('12:00 · Okundu 12:05')).toBeTruthy();
+    expect(screen.getByText('10 KAS')).toBeTruthy();
   });
 
   it('sends a message and warns about payment details (3a)', async () => {

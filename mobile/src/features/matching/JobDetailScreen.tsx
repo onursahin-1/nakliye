@@ -30,7 +30,7 @@ import { useJob } from './useMatching';
  * UC-04 adım 6: eşleşmeden sonra iki tarafın gördüğü iş (tasarım: B3 "koyu bilet"). Koyu başlıkta durum ve beş adımlı
  * ilerleme, üstüne binen "Sıradaki adım" kartı; açık adres, telefonlar ve yol tarifi burada açılır.
  */
-export function JobDetailScreen({ id }: { id: string }) {
+export function JobDetailScreen({ id, initialStars }: { id: string; initialStars?: number }) {
   const router = useRouter();
   const job = useJob(id);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -44,7 +44,7 @@ export function JobDetailScreen({ id }: { id: string }) {
           <ErrorNote>{job.error instanceof ApiError ? job.error.message : 'İş yüklenemedi.'}</ErrorNote>
         </View>
       ) : null}
-      {job.data ? <Body job={job.data} /> : null}
+      {job.data ? <Body job={job.data} initialStars={initialStars} /> : null}
     </WizardLayout>
   );
 }
@@ -107,7 +107,7 @@ function StepItem({ label, state, line, lineDone }: { label: string; state: Step
   );
 }
 
-function Body({ job }: { job: Job }) {
+function Body({ job, initialStars }: { job: Job; initialStars?: number }) {
   const userId = useAuthStore((state) => state.user?.id);
   const role = job.driver.id === userId ? 'driver' : 'shipper';
   const sides = sidesOf(job, role);
@@ -124,6 +124,7 @@ function Body({ job }: { job: Job }) {
 
       <RatingCard
         jobId={job.id}
+        initialStars={initialStars}
         completed={job.status === 'completed'}
         rateeId={role === 'driver' ? job.shipper.id : job.driver.id}
         rateeRole={role === 'driver' ? 'shipper' : 'driver'}

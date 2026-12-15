@@ -41,6 +41,8 @@ async function open(view: object, routes: Parameters<typeof mockApi>[0] = {}) {
 
 async function prepareAdr() {
   jest.mocked(takePhoto).mockResolvedValue(photo);
+  // Öne çıkan belge süresi dolan ehliyet; ADR koçanındaki "Yükle" onu üst alana taşır.
+  await fireEvent.press(screen.getByRole('button', { name: 'ADR belgesi yükle' }));
   await fireEvent.changeText(screen.getByLabelText('ADR belgesi geçerlilik tarihi'), '03022027');
   await fireEvent.press(screen.getByRole('button', { name: 'Fotoğraf çek' }));
   await screen.findByText('Fotoğraf seçildi');
@@ -56,11 +58,13 @@ describe('MyDocumentsScreen (UC-01 4a)', () => {
   it('shows which documents can be uploaded again', async () => {
     await open(activeDriver());
 
-    expect(screen.getByText('Süresi doldu')).toBeTruthy();
-    // Süresi dolan onaylı belge yenilenebilir; geçerli onaylı belge değiştirilemez.
-    expect(screen.getAllByRole('button', { name: 'Değiştir' })).toHaveLength(1);
-    expect(screen.getByLabelText('ADR belgesi geçerlilik tarihi')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Onaya gönder' })).toBeNull();
+    // Süresi dolan onaylı belge üstte yenilenmeye açılır; geçerli onaylı belge değiştirilemez.
+    expect(screen.getByText('Sürücü belgen yenilenmeli')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Fotoğraf çek' })).toBeTruthy();
+    expect(screen.getByText('ONAYLI')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'SRC belgesi yükle' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'ADR belgesi yükle' })).toBeTruthy();
+    expect(screen.queryByLabelText('ADR belgesi geçerlilik tarihi')).toBeNull();
   });
 
   it('sends a single document for review and keeps the account open', async () => {
@@ -81,7 +85,7 @@ describe('MyDocumentsScreen (UC-01 4a)', () => {
 
     expect(await screen.findByTestId('upload-sent')).toBeTruthy();
     expect(screen.getByText('ADR belgesi onaya gönderildi. Sonucu bu ekranda görürsün.')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('İnceleniyor')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('İNCELENİYOR')).toBeTruthy());
     const paths = fetchMock.mock.calls.map(([url, init]) => `${(init as { method?: string })?.method ?? 'GET'} ${new URL(url as string).pathname}`);
     expect(paths).toContain('POST /me/documents/adr');
     expect(paths).not.toContain('POST /me/submit');

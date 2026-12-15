@@ -49,8 +49,13 @@ export type PreferencesInput = {
   maxDistanceKm: number;
 };
 
+/** Kaydetmeden önce bu tercihlere uyan yayındaki ilan sayısı. */
+export type PreferencesPreview = { matchingListings: number };
+
 export const preferencesApi = {
   get: () => withAccessToken((token) => apiRequest<PreferencesView>('/me/preferences', { token })),
   save: (input: PreferencesInput) =>
     withAccessToken((token) => apiRequest<PreferencesView>('/me/preferences', { method: 'PUT', body: input, token })),
+  preview: (input: PreferencesInput) =>
+    withAccessToken((token) => apiRequest<PreferencesPreview>('/me/preferences/preview', { method: 'POST', body: input, token })),
 };

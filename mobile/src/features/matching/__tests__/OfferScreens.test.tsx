@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import type { Candidate } from '@/features/matching/api';
 import { CandidatesScreen } from '@/features/matching/CandidatesScreen';
@@ -118,20 +118,49 @@ describe('UC-10 teklif', () => {
         return { status: 200, body: candidate({ requestId: 'offer-1', requestStatus: 'pending', requestDirection: 'shipperOffer' }) };
       },
       'GET /listings/listing-1/requests': { status: 200, body: [] },
+      'GET /me/listings': { status: 200, body: [] },
     });
     await renderWithQuery(<CandidatesScreen listingId="listing-1" />);
 
-    expect(await screen.findByText('Tenteli dorse · 26 t · ★ 4,8 (12 puan)')).toBeTruthy();
-    expect(screen.getByText('Bu şoför zaten talep gönderdi; ilan detayından onaylayabilirsin.')).toBeTruthy();
+    // Boş ve uygun şoför: puan, kapasite ve dorse; talep gönderen şoför üstte onaylanabilir.
+    expect(await screen.findByText('BOŞ VE UYGUN · 1')).toBeTruthy();
+    expect(screen.getByText('4,8★')).toBeTruthy();
+    expect(screen.getByText('12 puan')).toBeTruthy();
+    expect(screen.getByText('26 t')).toBeTruthy();
+    expect(screen.getByText('Tenteli')).toBeTruthy();
+    expect(screen.getByText('TALEP GÖNDERDİ')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hasan Yıldız talebini onayla' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Teklif gönder' })).toHaveLength(1);
     await fireEvent.press(screen.getByRole('button', { name: 'Teklif gönder' }));
 
     expect(sent).toEqual({ driverId: 'driver-1' });
-    expect(await screen.findByText('Yanıt bekliyor')).toBeTruthy();
+    expect(await screen.findByText('TEKLİFİN GİTTİ')).toBeTruthy();
+  });
+
+  it('shipper approves a driver’s request from the top and the job opens', async () => {
+    const fetchMock = mockApi({
+      'GET /listings/listing-1/candidates': {
+        status: 200,
+        body: [candidate({ driverId: 'driver-2', name: 'Hasan Yıldız', requestId: 'request-2', requestStatus: 'pending', requestDirection: 'driverRequest' })],
+      },
+      'GET /listings/listing-1/requests': { status: 200, body: [] },
+      'GET /me/listings': { status: 200, body: [] },
+      'POST /listings/listing-1/requests/request-2/approve': { status: 200, body: sampleJob({ id: 'job-9' }) },
+    });
+    await renderWithQuery(<CandidatesScreen listingId="listing-1" />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hasan Yıldız talebini onayla' }));
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith({ pathname: '/is/[id]', params: { id: 'job-9' } }));
+    expect(posted(fetchMock, '/listings/listing-1/requests/request-2/approve')).toBeTruthy();
   });
 
   it('suggests raising the freight when no driver fits (2a)', async () => {
-    mockApi({ 'GET /listings/listing-1/candidates': { status: 200, body: [] } });
+    mockApi({
+      'GET /listings/listing-1/candidates': { status: 200, body: [] },
+      'GET /listings/listing-1/requests': { status: 200, body: [] },
+      'GET /me/listings': { status: 200, body: [] },
+    });
     await renderWithQuery(<CandidatesScreen listingId="listing-1" />);
 
     expect(await screen.findByText('Şu an uygun şoför yok')).toBeTruthy();

@@ -1,5 +1,17 @@
 import type { PreferencesView } from '@/features/preferences/api';
-import { evaluateForm, formActions, fromView, normalizePlate } from '@/features/preferences/preferencesModel';
+import {
+  adrSummary,
+  cargoSummary,
+  distanceSummary,
+  evaluateForm,
+  formActions,
+  fromView,
+  normalizePlate,
+  plateText,
+  previewInput,
+  regionSummary,
+  vehicleSummary,
+} from '@/features/preferences/preferencesModel';
 import { samplePreferences } from '@/test/fetchMock';
 
 const view = samplePreferences() as PreferencesView;
@@ -61,5 +73,26 @@ describe('preferencesModel (UC-01)', () => {
 
   it('normalizes plates', () => {
     expect(normalizePlate(' 06 abc 12 ')).toBe('06ABC12');
+  });
+
+  it('sums up each ticket row briefly (design)', () => {
+    const form = fromView(view);
+
+    expect(vehicleSummary(form)).toEqual({ value: '16 MK 482', hint: 'Tenteli dorse · 26 t' });
+    expect(vehicleSummary({ ...form, plate: '' })).toMatchObject({ value: 'Araç eklenmedi', muted: true });
+    expect(cargoSummary(form, view)).toEqual({ value: 'Paletli, gıda, kırılabilir', hint: '3 / 7 tür · 3 tür dorseye uymaz' });
+    expect(adrSummary(form, view)).toMatchObject({ value: 'Kapalı', hint: 'ADR belgesi gerekir' });
+    expect(adrSummary({ ...form, adr: ['flammableLiquids'] }, { ...view, adrDocument: { state: 'valid', validUntil: '2027-02-03' } }).value).toBe('Sınıf 3');
+    expect(distanceSummary({ ...form, maxDistanceKm: 450 }).value).toBe('En fazla 450 km');
+    expect(regionSummary({ ...form, regions: ['marmara', 'blackSea', 'aegean', 'mediterranean'] }).value).toBe('Marmara, Ege +2');
+    expect(plateText('34tst102')).toBe('34 TST 102');
+  });
+
+  it('builds the preview body without a plate but needs trailer, capacity and cargo', () => {
+    const form = fromView(view);
+
+    expect(previewInput({ ...form, plate: '' }, view)?.vehicle).toEqual({ plate: '', trailerType: 'curtainsider', capacityTons: 26 });
+    expect(previewInput({ ...form, cargo: [] }, view)).toBeNull();
+    expect(previewInput({ ...form, adr: ['flammableLiquids'] }, view)?.adrClasses).toEqual([]);
   });
 });

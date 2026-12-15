@@ -13,10 +13,18 @@ import { COMMENT_MAX, type Criterion, type RateeRole, type RatingDraft, criteria
 import { useGiveRating, useJobRating } from './useRatings';
 import { Tappable } from '@/ui/Tappable';
 
-type Props = { jobId: string; completed: boolean; rateeId: string; rateeRole: RateeRole; rateeName: string };
+type Props = {
+  jobId: string;
+  completed: boolean;
+  rateeId: string;
+  rateeRole: RateeRole;
+  rateeName: string;
+  /** Bildirimlerdeki yıldızdan gelindiyse genel puan baştan seçili. */
+  initialStars?: number;
+};
 
 /** UC-06: tamamlanan işte karşı tarafı puanlama kartı. İş tamamlanmadıysa hiç görünmez. */
-export function RatingCard({ jobId, completed, rateeId, rateeRole, rateeName }: Props) {
+export function RatingCard({ jobId, completed, rateeId, rateeRole, rateeName, initialStars }: Props) {
   const rating = useJobRating(jobId, completed);
   if (!completed) return null;
   return (
@@ -24,13 +32,13 @@ export function RatingCard({ jobId, completed, rateeId, rateeRole, rateeName }: 
       <SectionTitle>PUANLAMA</SectionTitle>
       {rating.isPending ? <ActivityIndicator color={colors.accent} /> : null}
       {rating.error ? <ErrorNote>{rating.error instanceof ApiError ? rating.error.message : 'Puanlama yüklenemedi.'}</ErrorNote> : null}
-      {rating.data ? <RatingBody jobId={jobId} rating={rating.data} rateeId={rateeId} rateeRole={rateeRole} rateeName={rateeName} /> : null}
+      {rating.data ? <RatingBody jobId={jobId} rating={rating.data} rateeId={rateeId} rateeRole={rateeRole} rateeName={rateeName} initialStars={initialStars} /> : null}
     </Card>
   );
 }
 
-function RatingBody({ jobId, rating, rateeId, rateeRole, rateeName }: Omit<Props, 'completed'> & { rating: JobRating }) {
-  if (rating.canRate) return <RatingForm jobId={jobId} rateeId={rateeId} rateeRole={rateeRole} rateeName={rateeName} deadline={rating.deadline} />;
+function RatingBody({ jobId, rating, rateeId, rateeRole, rateeName, initialStars }: Omit<Props, 'completed'> & { rating: JobRating }) {
+  if (rating.canRate) return <RatingForm jobId={jobId} rateeId={rateeId} rateeRole={rateeRole} rateeName={rateeName} deadline={rating.deadline} initialStars={initialStars} />;
   const myRole: RateeRole = rateeRole === 'driver' ? 'shipper' : 'driver';
   return (
     <View style={styles.gap}>
@@ -44,9 +52,11 @@ function RatingBody({ jobId, rating, rateeId, rateeRole, rateeName }: Omit<Props
   );
 }
 
-function RatingForm({ jobId, rateeId, rateeRole, rateeName, deadline }: { jobId: string; rateeId: string; rateeRole: RateeRole; rateeName: string; deadline: string | null }) {
+type FormProps = { jobId: string; rateeId: string; rateeRole: RateeRole; rateeName: string; deadline: string | null; initialStars?: number };
+
+function RatingForm({ jobId, rateeId, rateeRole, rateeName, deadline, initialStars }: FormProps) {
   const give = useGiveRating(jobId, rateeId);
-  const [draft, setDraft] = useState<RatingDraft>(emptyDraft);
+  const [draft, setDraft] = useState<RatingDraft>(() => ({ ...emptyDraft(), overall: initialStars ?? 0 }));
   const [shownError, setShownError] = useState<string | null>(null);
   const set = (key: Criterion, value: number) => setDraft((current) => ({ ...current, [key]: value }));
   const submit = () => {

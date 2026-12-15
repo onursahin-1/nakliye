@@ -42,6 +42,8 @@ describe('ApplicationStatusScreen (UC-07 adım 6–7)', () => {
     await open(view({}));
 
     expect(await screen.findByText('Belgelerin inceleniyor')).toBeTruthy();
+    expect(screen.queryByText('İnceleniyor')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /^Belge cüzdanım/ }));
     expect(screen.getAllByText('İnceleniyor')).toHaveLength(2);
     expect(screen.queryByText('ADR belgesi')).toBeNull();
   });

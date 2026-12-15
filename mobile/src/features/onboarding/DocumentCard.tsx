@@ -289,7 +289,7 @@ function footerStatus(slot: DocumentSlot, state: DraftState): string | null {
 }
 
 /** "Dosya seç": iOS'ta fotoğraflar Galeri'de, PDF'ler Dosyalar'da durduğu için kaynak sorulur. */
-function chooseFileSource(onChoose: (source: () => Promise<PickedFile | null>) => void) {
+export function chooseFileSource(onChoose: (source: () => Promise<PickedFile | null>) => void) {
   // Web'de Alert menüsü açılmaz (react-native-web'de Alert.alert boştur); tarayıcının dosya penceresi PDF'yi
   // ve görseli birlikte gösterdiği için doğrudan o açılır (H18).
   if (Platform.OS === 'web') {

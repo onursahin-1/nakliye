@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -40,7 +40,15 @@ export function FormLayout({ children, footer }: LayoutProps) {
  * İlan formunun düzeni: en üstte kenardan kenara koyu başlık, altında kaydırılan adım içeriği,
  * en altta sabit düğme alanı (tasarım: B3 "koyu bilet").
  */
-export function WizardLayout({ header, children, footer, page }: LayoutProps & { header: ReactNode; page: number }) {
+type WizardProps = LayoutProps & {
+  header: ReactNode;
+  page: number;
+  /** Verilirse ekran aşağı çekilerek yenilenir (başvuru durumu). */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+};
+
+export function WizardLayout({ header, children, footer, page, onRefresh, refreshing = false }: WizardProps) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // Adım değişince yeni adım en üstten, bilet görünür hâlde açılır.
   useEffect(() => {
@@ -54,6 +62,7 @@ export function WizardLayout({ header, children, footer, page }: LayoutProps & {
           testID="screen-scroll"
           style={styles.flex}
           contentContainerStyle={styles.wizardContent}
+          refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}>

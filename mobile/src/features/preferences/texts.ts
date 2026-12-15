@@ -9,14 +9,14 @@ export const TRAILERS: { type: TrailerType; label: string }[] = [
   { type: 'lowbed', label: 'Lowbed' },
 ];
 
-export const CARGO: { type: CargoType; label: string; hint: string }[] = [
-  { type: 'generalPallet', label: 'Paletli genel yük', hint: 'Koli, palet, ambalajlı ürün' },
-  { type: 'dryFood', label: 'Gıda (kuru)', hint: 'Isı kontrolü gerektirmeyen' },
-  { type: 'fragile', label: 'Kırılabilir / hassas', hint: 'Cam, beyaz eşya, elektronik' },
-  { type: 'highValue', label: 'Yüksek değerli', hint: 'Ek sigorta teminatı ister' },
-  { type: 'coldChain', label: 'Soğuk zincir', hint: 'Frigorifik dorse gerekir' },
-  { type: 'oversize', label: 'Gabari dışı', hint: 'Açık kasa veya lowbed gerekir' },
-  { type: 'liquidBulk', label: 'Dökme sıvı', hint: 'Tanker gerekir' },
+export const CARGO: { type: CargoType; label: string; hint: string; short: string }[] = [
+  { type: 'generalPallet', label: 'Paletli genel yük', hint: 'Koli, palet, ambalajlı ürün', short: 'paletli' },
+  { type: 'dryFood', label: 'Gıda (kuru)', hint: 'Isı kontrolü gerektirmeyen', short: 'gıda' },
+  { type: 'fragile', label: 'Kırılabilir / hassas', hint: 'Cam, beyaz eşya, elektronik', short: 'kırılabilir' },
+  { type: 'highValue', label: 'Yüksek değerli', hint: 'Ek sigorta teminatı ister', short: 'yüksek değerli' },
+  { type: 'coldChain', label: 'Soğuk zincir', hint: 'Frigorifik dorse gerekir', short: 'soğuk zincir' },
+  { type: 'oversize', label: 'Gabari dışı', hint: 'Açık kasa veya lowbed gerekir', short: 'gabari dışı' },
+  { type: 'liquidBulk', label: 'Dökme sıvı', hint: 'Tanker gerekir', short: 'dökme sıvı' },
 ];
 
 export const ADR: { type: AdrClass; number: number; label: string }[] = [

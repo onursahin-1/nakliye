@@ -30,3 +30,31 @@ export const STAR_FILTERS: { value: StarFilter; label: string }[] = [
 export function filterComments<T extends { overall: number }>(comments: T[], filter: StarFilter): T[] {
   return filter === 'all' ? comments : comments.filter((c) => c.overall === filter);
 }
+
+/**
+ * Yıldız dağılımı [1★, 2★, 3★, 4★, 5★]. Sunucu göndermediyse (eski sürüm) yorumlardan sayılır; o zaman yorumsuz
+ * puanlar eksik kalır.
+ */
+export function distributionOf(ratings: { distribution?: number[]; comments: { overall: number }[] }): number[] {
+  if (ratings.distribution && ratings.distribution.length === 5) return ratings.distribution;
+  return [1, 2, 3, 4, 5].map((stars) => ratings.comments.filter((c) => c.overall === stars).length);
+}
+
+/** Üyelik süresi: "9 ay", "2 yıl", ilk ay "Yeni". */
+export function membershipText(iso: string, now: Date = new Date()): string {
+  const since = new Date(iso);
+  const months = (now.getUTCFullYear() - since.getUTCFullYear()) * 12 + now.getUTCMonth() - since.getUTCMonth() - (now.getUTCDate() < since.getUTCDate() ? 1 : 0);
+  if (months < 1) return 'Yeni';
+  if (months < 12) return `${months} ay`;
+  return `${Math.floor(months / 12)} yıl`;
+}
+
+/** "3 gün önce", "2 hafta önce", "4 ay önce"; bugünse "Bugün". */
+export function agoText(iso: string, now: Date = new Date()): string {
+  const days = Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000);
+  if (days < 1) return 'Bugün';
+  if (days < 7) return `${days} gün önce`;
+  if (days < 30) return `${Math.floor(days / 7)} hafta önce`;
+  if (days < 365) return `${Math.floor(days / 30)} ay önce`;
+  return `${Math.floor(days / 365)} yıl önce`;
+}

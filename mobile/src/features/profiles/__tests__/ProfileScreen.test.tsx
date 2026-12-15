@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react-native';
 
 import type { Profile } from '@/features/profiles/api';
-import { filterComments, memberSinceText } from '@/features/profiles/profileModel';
+import { agoText, distributionOf, filterComments, memberSinceText, membershipText } from '@/features/profiles/profileModel';
 import { ProfileScreen } from '@/features/profiles/ProfileScreen';
 import { useAuthStore } from '@/stores/authStore';
 import { mockApi, sampleSession } from '@/test/fetchMock';
@@ -53,6 +53,22 @@ describe('UC-15 profil modeli', () => {
     expect(filterComments(comments, 2)).toEqual([comments[1]]);
     expect(filterComments(comments, 3)).toEqual([]);
   });
+
+  it('uses the server star distribution and falls back to the comments', () => {
+    expect(distributionOf({ distribution: [0, 1, 0, 2, 4], comments })).toEqual([0, 1, 0, 2, 4]);
+    expect(distributionOf({ comments })).toEqual([0, 1, 0, 0, 1]);
+  });
+
+  it('writes membership length and comment age briefly', () => {
+    const now = new Date('2026-12-15T12:00:00Z');
+    expect(membershipText('2026-12-01T09:00:00Z', now)).toBe('Yeni');
+    expect(membershipText('2026-03-10T09:00:00Z', now)).toBe('9 ay');
+    expect(membershipText('2024-11-10T09:00:00Z', now)).toBe('2 yıl');
+    expect(agoText('2026-12-15T08:00:00Z', now)).toBe('Bugün');
+    expect(agoText('2026-12-12T10:00:00Z', now)).toBe('3 gün önce');
+    expect(agoText('2026-11-30T10:00:00Z', now)).toBe('2 hafta önce');
+    expect(agoText('2026-08-10T10:00:00Z', now)).toBe('4 ay önce');
+  });
 });
 
 describe('UC-15 profil ekranı', () => {
@@ -71,9 +87,11 @@ describe('UC-15 profil ekranı', () => {
     await renderWithQuery(<ProfileScreen id="shipper-1" />);
 
     expect(await screen.findByText('Kuzey Lojistik Ltd. Şti.')).toBeTruthy();
-    expect(screen.getByText('İşveren · Üyelik: Ekim 2026 · 7 tamamlanan iş')).toBeTruthy();
-    expect(screen.getByText('✓ Vergi levhası doğrulandı')).toBeTruthy();
-    expect(screen.getByText('★ 4,3 (7 puan)')).toBeTruthy();
+    expect(screen.getByText('İŞVEREN')).toBeTruthy();
+    expect(screen.getByText('7')).toBeTruthy();
+    expect(screen.getByText('Vergi levhası doğrulandı')).toBeTruthy();
+    expect(screen.getByLabelText('Ortalama 4,3')).toBeTruthy();
+    expect(screen.getByText('7 puan')).toBeTruthy();
     expect(screen.getByText('Ödeme hızı')).toBeTruthy();
     expect(screen.getByText('4,2')).toBeTruthy();
     expect(screen.getByText('Yük tam zamanında hazırdı.')).toBeTruthy();
@@ -84,10 +102,12 @@ describe('UC-15 profil ekranı', () => {
     mockApi({ 'GET /users/shipper-1/profile': { status: 200, body: sampleProfile() } });
     await renderWithQuery(<ProfileScreen id="shipper-1" />);
 
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Yorumlar: 2 ★' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Yorumlar: 2 yıldız, 1 puan' }));
 
     expect(screen.getByText('Ödeme bir gün gecikti.')).toBeTruthy();
     expect(screen.queryByText('Yük tam zamanında hazırdı.')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Süzgeci kaldır' }));
+    expect(screen.getByText('Yük tam zamanında hazırdı.')).toBeTruthy();
   });
 
   it('labels a new member and shows the driver’s vehicle (3a)', async () => {
@@ -110,10 +130,12 @@ describe('UC-15 profil ekranı', () => {
     });
     await renderWithQuery(<ProfileScreen id="driver-1" />);
 
-    expect(await screen.findByText('Yeni üye')).toBeTruthy();
-    expect(screen.getByText('✓ Ehliyet doğrulandı')).toBeTruthy();
-    expect(screen.getByText('Tenteli dorse · 26 t')).toBeTruthy();
-    expect(screen.getByText('Henüz puan yok. Doğrulanmış belgelerine göz atabilirsin.')).toBeTruthy();
+    expect(await screen.findByText('Henüz puan yok · Yeni üye')).toBeTruthy();
+    expect(screen.getByText('Ehliyet doğrulandı')).toBeTruthy();
+    expect(screen.getByText('ARACI')).toBeTruthy();
+    expect(screen.getByText('Tenteli')).toBeTruthy();
+    expect(screen.getByText('26 t')).toBeTruthy();
+    expect(screen.queryByText('ÖLÇÜTLER')).toBeNull();
     expect(screen.queryByText('YORUMLAR')).toBeNull();
   });
 });
