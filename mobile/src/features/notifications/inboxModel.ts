@@ -109,8 +109,9 @@ export type MarketTeaser = { from: string; to: string; price: string | null } | 
  * (sunucu: Notifier.ListingMatch / ReturnLoadMatch). Biçim tutmazsa null: kart başlığı olduğu gibi gösterir.
  */
 export function marketTeaser(item: NotificationItem): MarketTeaser {
-  const route = /:\s*(.+?)\s*→\s*(.+)$/.exec(item.title);
-  if (!route) return null;
-  const price = /navlun\s+([\d.]+(?:,\d+)?)\s*TL/i.exec(item.body);
-  return { from: cityCode(route[1]), to: cityCode(route[2]), price: price ? `₺${price[1]}` : null };
+  const colon = item.title.indexOf(':');
+  const [from, to, ...rest] = item.title.slice(colon + 1).split('→');
+  if (colon < 0 || !from?.trim() || !to?.trim() || rest.length > 0) return null;
+  const price = /navlun ([\d.]{1,12}(?:,\d{1,2})?) TL/i.exec(item.body);
+  return { from: cityCode(from), to: cityCode(to), price: price ? `₺${price[1]}` : null };
 }

@@ -148,7 +148,7 @@ function reviewStep(view: OnboardingView, stage: Stage): Step {
   const reviewed = view.documents
     .map((slot) => slot.current?.reviewedAt)
     .filter((at): at is string => !!at)
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   const when = reviewed.length > 0 ? dateTime(reviewed[reviewed.length - 1]) : null;
   if (stage === 'approved') return { when, title, body: 'Belgelerin onaylandı.', state: 'done' };
   const rejected = view.documents.find((slot) => slot.current?.status === 'rejected');
