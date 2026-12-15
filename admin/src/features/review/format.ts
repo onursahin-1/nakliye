@@ -16,6 +16,15 @@ export function formatDateTime(iso: string): string {
   return DATE_TIME.format(new Date(iso))
 }
 
+const DAY_MONTH = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', timeZone: 'Europe/Istanbul' })
+const CLOCK = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' })
+
+/** Dar alanlar için gün ve saat ayrı: ["25 Eki", "14:32"]. */
+export function splitDateTime(iso: string): [string, string] {
+  const date = new Date(iso)
+  return [DAY_MONTH.format(date), CLOCK.format(date)]
+}
+
 /** "2031-08-12" → "12.08.2031" */
 export function formatDate(isoDate: string): string {
   const [y, m, d] = isoDate.split('-')

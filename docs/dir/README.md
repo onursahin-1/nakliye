@@ -53,6 +53,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-13 | Yeni ilan formunda B3 "koyu bilet" tasarımı: koyu başlık, Güzergah ve Zaman adımları (FR-06, UC-02) | Claude (Anthropic) | Onur ŞAHİN | [2026-12-13-yeni-ilan-koyu-bilet.md](2026-12-13-yeni-ilan-koyu-bilet.md) |
 | 2026-12-13 | Yönetici paneline B3 "koyu bilet" tasarımı: kenar çubuğu, koyu sayfa başlığı, bilet satırları; başvuru, kullanıcı ve itiraz ekranları (UC-08, UC-14, NFR-05) | Claude (Anthropic), Opus 5.5 | Onur ŞAHİN | [2026-12-13-panel-koyu-bilet.md](2026-12-13-panel-koyu-bilet.md) |
 | 2026-12-14 | Yönetici paneli için sunucu verileri: son giriş, kullanıcı puanı, emanetteki tutar, bugünün kararları (`GET /admin/summary`) (UC-08, UC-14) | Claude (Anthropic), Opus 5.5 | Berat Kaan TUNALI | [2026-12-14-panel-sunucu-verileri.md](2026-12-14-panel-sunucu-verileri.md) |
+| 2026-12-15 | Yönetici panelinin yeni sunucu verilerine bağlanması: son giriş, kullanıcı puanı, emanet, bugünün kararları, kısmi ödeme kaydırıcısı (UC-08, UC-14) | Claude (Anthropic), Opus 5.5 | Onur ŞAHİN | [2026-12-15-panel-veri-baglama.md](2026-12-15-panel-veri-baglama.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
 
@@ -87,3 +88,4 @@ Faz 2–3 paketlerinde güncellenen puanlar ve Aralık işleri. Puanı paket sah
 | 19 | Faz 5 kalite belgeleri: McCabe ve test raporu güncellemesi (PR #44), 11 Aralık yük testi sonucu (PR #45) | 2026-12-11-faz5-mccabe-test | 5 | 4 | 5 | 80 | Bant 4 | Meryem CAN (12 Aralık) |
 | 20 | Tasarım ve kod: B3 "koyu bilet" — Yeni ilan (PR #53), İlan detayı, talep kabulü, Hesabım (PR #55), şoför ekranları (PR #58), yönetici paneli (PR #60) (13 Aralık) | 2026-12-13-yeni-ilan-koyu-bilet, 2026-12-13-panel-koyu-bilet | 4 | 4 | 4 | 51 | Bant 3 | |
 | 21 | Kod: yönetici paneli için sunucu verileri — son giriş, kullanıcı puanı, emanetteki tutar, bugünün kararları (PR #62) | 2026-12-14-panel-sunucu-verileri | 4 | 4 | 4 | 51 | Bant 3 | |
+| 22 | Kod: yönetici panelinin yeni sunucu verilerine bağlanması — son giriş, puan, emanet, bugünün kararları, kısmi ödeme kaydırıcısı (PR #__PR__) | 2026-12-15-panel-veri-baglama | 4 | 3 | 3 | 28 | Bant 2 | |

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Dispute } from './api'
-import { canDecide, emptyForm, formError, parseAmount, splitOf } from './model'
+import { canDecide, emptyForm, formError, parseAmount, payoutShare, sliderStep, sliderValue, splitOf } from './model'
 
 const job = { freight: 18_500, driverPayout: 17_945 }
 
@@ -58,5 +58,24 @@ describe('UC-14 karar modeli', () => {
     expect(canDecide(dispute(), due)).toBe(true)
     expect(canDecide(dispute({ responded: true }), due - 60_000)).toBe(true)
     expect(canDecide(dispute({ status: 'resolved', responded: true }), due)).toBe(false)
+  })
+
+  it('keeps the slider between 0 and the driver payout', () => {
+    expect(sliderValue('', 17_945)).toBe(0)
+    expect(sliderValue('abc', 17_945)).toBe(0)
+    expect(sliderValue('10.000,50', 17_945)).toBe(10_000.5)
+    expect(sliderValue('99.999', 17_945)).toBe(17_945)
+  })
+
+  it('moves the slider in whole lira unless the payout is small', () => {
+    expect(sliderStep(17_945)).toBe(1)
+    expect(sliderStep(100)).toBe(1)
+    expect(sliderStep(80)).toBe(0.01)
+  })
+
+  it('shows the share of the driver payout', () => {
+    expect(payoutShare(8_972.5, 17_945)).toBe('%50')
+    expect(payoutShare(0, 17_945)).toBe('%0')
+    expect(payoutShare(0, 0)).toBe('%0')
   })
 })

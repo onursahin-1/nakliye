@@ -70,6 +70,23 @@ export function formError(form: DecisionForm, driverPayout: number): string | nu
   return null
 }
 
+/** Kaydırıcının değeri: yazılan tutar 0 ile şoför payı arasına sıkıştırılır; boş ya da geçersizse 0. */
+export function sliderValue(text: string, driverPayout: number): number {
+  const amount = parseAmount(text) ?? 0
+  return Math.min(Math.max(amount, 0), driverPayout)
+}
+
+/** Tam lira adım; şoför payı 100 TL'nin altındaysa kuruş. */
+export function sliderStep(driverPayout: number): number {
+  return driverPayout >= 100 ? 1 : 0.01
+}
+
+/** Şoför payının yüzde kaçı şoföre geçiyor: "%50". */
+export function payoutShare(amount: number, driverPayout: number): string {
+  if (driverPayout <= 0) return '%0'
+  return `%${Math.round((amount / driverPayout) * 100)}`
+}
+
 /** UC-14 4a: karşı taraf yanıt verdiyse ya da süresi dolduysa karar verilebilir. */
 export function canDecide(dispute: Dispute, now: number): boolean {
   return dispute.status === 'open' && (dispute.responded || now >= new Date(dispute.responseDueAt).getTime())

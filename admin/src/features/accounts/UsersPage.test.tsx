@@ -17,6 +17,9 @@ const driver: UserListItem = {
   taxNumber: null,
   createdAt: '2026-10-25T11:00:00Z',
   note: 'Sahte belge şüphesi.',
+  lastLoginAt: '2026-12-14T06:05:00Z',
+  ratingAverage: 4.6,
+  ratingCount: 12,
 }
 
 const shipper: UserListItem = {
@@ -28,6 +31,9 @@ const shipper: UserListItem = {
   companyName: 'Kuzey Lojistik Ltd. Şti.',
   taxNumber: '1234567890',
   note: null,
+  lastLoginAt: null,
+  ratingAverage: null,
+  ratingCount: 0,
 }
 
 const list = (items: UserListItem[], total = items.length) => ({ body: { items, total, page: 1, pageSize: 50 } })
@@ -49,6 +55,29 @@ describe('UsersPage', () => {
     expect(first.getByText('Sahte belge şüphesi.')).toBeInTheDocument()
     expect(first.getByRole('link', { name: 'Aç' })).toHaveAttribute('href', `#/kullanici/${DRIVER_ID}`)
     expect(within(rows[2]).getByText('Yetkili: Elif Arslan · VKN 1234567890')).toBeInTheDocument()
+  })
+
+  it('shows rating and last sign-in from the server, with plain words when there is none', async () => {
+    setSession(sampleSession())
+    const admin: UserListItem = { ...shipper, id: 'a0000000-0000-0000-0000-000000000009', role: 'admin', companyName: null, lastLoginAt: '2026-12-13T21:30:00Z' }
+    mockApi({ 'GET /admin/users': list([driver, shipper, admin]) })
+    renderWithQuery(<UsersPage />)
+
+    const rows = await screen.findAllByRole('row')
+    expect(within(rows[0]).getByRole('columnheader', { name: 'Puan' })).toBeInTheDocument()
+    expect(within(rows[0]).getByRole('columnheader', { name: 'Son giriş' })).toBeInTheDocument()
+    const first = within(rows[1])
+    expect(first.getByText('4,6')).toBeInTheDocument()
+    expect(first.getByText('12 puan')).toBeInTheDocument()
+    // 06:05 UTC = 09:05 Türkiye saati
+    expect(first.getByText('14 Ara 09:05')).toBeInTheDocument()
+    const second = within(rows[2])
+    expect(second.getByText('Puan yok')).toBeInTheDocument()
+    expect(second.getByText('Hiç giriş yapmadı')).toBeInTheDocument()
+    // Yönetici puanlanmaz; 21:30 UTC Türkiye'de ertesi gün 00:30
+    const third = within(rows[3])
+    expect(third.queryByText('Puan yok')).not.toBeInTheDocument()
+    expect(third.getByText('14 Ara 00:30')).toBeInTheDocument()
   })
 
   it('sends search text and filters to the server', async () => {

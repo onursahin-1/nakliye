@@ -11,7 +11,7 @@ import { PageHero } from '../../ui/PageHero'
 import { formatDateTime } from '../review/format'
 import { ROLE_LABELS } from '../review/texts'
 import { useAddAdmin, useUsers, type UserFilters } from './api'
-import { STATUS_LABELS, STATUS_TONES } from './texts'
+import { lastLoginText, ratingText, STATUS_LABELS, STATUS_TONES } from './texts'
 
 const ROLES: [UserRole | null, string][] = [
   [null, 'Tüm roller'],
@@ -101,6 +101,8 @@ function UsersBody({ state, page, onPage }: BodyProps) {
               <th scope="col">Kullanıcı</th>
               <th scope="col">Rol</th>
               <th scope="col">Durum</th>
+              <th scope="col">Puan</th>
+              <th scope="col">Son giriş</th>
               <th scope="col">Kayıt</th>
               <th scope="col">
                 <span className="visually-hidden">İşlem</span>
@@ -163,6 +165,10 @@ function UserRow({ user }: { user: UserListItem }) {
           {user.note ? <span className="muted small">{user.note}</span> : null}
         </div>
       </td>
+      <td>
+        <RatingCell user={user} />
+      </td>
+      <td className={user.lastLoginAt ? 'secondary' : 'muted'}>{lastLoginText(user.lastLoginAt)}</td>
       <td className="secondary">{formatDateTime(user.createdAt)}</td>
       <td className="cell-action">
         <a className="button-secondary" href={hrefFor({ name: 'user', userId: user.id })}>
@@ -170,6 +176,22 @@ function UserRow({ user }: { user: UserListItem }) {
         </a>
       </td>
     </tr>
+  )
+}
+
+/** UC-06 genel puan ortalaması; yöneticiler puanlanmaz. */
+function RatingCell({ user }: { user: UserListItem }) {
+  if (user.role === 'admin') return <span className="muted">–</span>
+  const rating = ratingText(user.ratingAverage, user.ratingCount)
+  if (!rating) return <span className="muted">Puan yok</span>
+  return (
+    <div className="cell-stack">
+      <strong>
+        <span aria-hidden="true">★ </span>
+        {rating.value}
+      </strong>
+      <span className="muted small">{rating.count}</span>
+    </div>
   )
 }
 

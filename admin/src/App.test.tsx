@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import App from './App'
 import { setSession } from './auth/session'
-import { mockApi, renderWithQuery, sampleSession, sampleSummary } from './test/helpers'
+import { mockApi, renderWithQuery, sampleAdminSummary, sampleSession, sampleSummary } from './test/helpers'
 
 describe('App', () => {
   it('asks for sign-in when there is no session', () => {
@@ -14,7 +14,7 @@ describe('App', () => {
 
   it('shows the queue with the pending count after sign-in', async () => {
     setSession(sampleSession())
-    mockApi({ 'GET /admin/applications': { body: [sampleSummary()] } })
+    mockApi({ 'GET /admin/summary': { body: sampleAdminSummary() }, 'GET /admin/applications': { body: [sampleSummary()] } })
 
     renderWithQuery(<App />)
 
@@ -25,7 +25,7 @@ describe('App', () => {
 
   it('returns to sign-in when signing out', async () => {
     setSession(sampleSession())
-    mockApi({ 'GET /admin/applications': { body: [] }, 'POST /auth/logout': { status: 204 } })
+    mockApi({ 'GET /admin/summary': { body: sampleAdminSummary() }, 'GET /admin/applications': { body: [] }, 'POST /auth/logout': { status: 204 } })
     renderWithQuery(<App />)
 
     screen.getByRole('button', { name: 'Çıkış' }).click()

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
 import { apiBlob, apiRequest } from '../../api/client'
+import { SUMMARY_KEY } from '../../api/summary'
 
 /** Backend sözleşmesi (UC-14). */
 export type DisputeReason = 'missingOrDamaged' | 'delay' | 'paymentDisagreement' | 'other'
@@ -86,9 +87,13 @@ export function useDisputeDecision(jobId: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (body: DecisionBody) => apiRequest<DisputedJob>(`/admin/disputes/${jobId}/decision`, { method: 'POST', body }),
-    // Sunucunun döndürdüğü sonuç ekrana yazılır; kuyruk yeniden okunur.
+    // Sunucunun döndürdüğü sonuç ekrana yazılır; kuyruk ve panel özeti (bugünün kararları, emanet) yeniden okunur.
     onSuccess: (job) => client.setQueryData([...DISPUTES_KEY, jobId], job),
-    onSettled: () => client.invalidateQueries({ queryKey: DISPUTES_KEY, exact: true }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: DISPUTES_KEY, exact: true }),
+        client.invalidateQueries({ queryKey: SUMMARY_KEY }),
+      ]),
   })
 }
 
