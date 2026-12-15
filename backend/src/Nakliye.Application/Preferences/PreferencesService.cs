@@ -18,8 +18,8 @@ public sealed class PreferencesService(
     IUnitOfWork unitOfWork,
     IClock clock)
 {
-    /// <summary>Önizlemede en fazla bu kadar açık ilana bakılır; sayı bunu aşamaz.</summary>
-    public const int PreviewLimit = 1000;
+    /// <summary>Önizlemede açık ilanlar bu büyüklükte sayfalarla okunur; hepsi taranır, sayı bir sınırla kesilmez.</summary>
+    public const int PreviewPageSize = 500;
 
     public async Task<PreferencesView> GetAsync(Guid driverId, CancellationToken cancellationToken)
     {
@@ -68,8 +68,17 @@ public sealed class PreferencesService(
             adrValid,
             input.Regions,
             input.MaxDistanceKm);
-        var open = await market.ListOpenAsync(clock.UtcNow, PreviewLimit, cancellationToken);
-        return new PreferencesPreview(open.Count(listing => ListingFit.Unmet(listing, fit).Count == 0));
+        var now = clock.UtcNow;
+        var matching = 0;
+        for (var skip = 0; ; skip += PreviewPageSize)
+        {
+            var page = await market.ListOpenAsync(now, skip, PreviewPageSize, cancellationToken);
+            matching += page.Count(listing => ListingFit.Unmet(listing, fit).Count == 0);
+            if (page.Count < PreviewPageSize)
+            {
+                return new PreferencesPreview(matching);
+            }
+        }
     }
 
     private async Task SaveVehicleAsync(Guid driverId, VehicleInput input, CancellationToken cancellationToken)

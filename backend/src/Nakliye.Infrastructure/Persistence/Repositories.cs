@@ -459,14 +459,17 @@ internal sealed class MarketQuery(AppDbContext db) : IMarketQuery
         return rows.Select(row => new MarketHit(row.Listing, row.Meters / 1000)).ToList();
     }
 
-    public async Task<IReadOnlyList<Listing>> ListOpenAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<Listing>> ListOpenAsync(DateTimeOffset now, int skip, int take, CancellationToken cancellationToken) =>
         await db.Listings
+            .AsNoTracking()
             .Where(listing =>
                 listing.Status == ListingStatus.Published &&
                 db.Users.Any(shipper => shipper.Id == listing.ShipperId && shipper.Status == UserStatus.Active) &&
                 listing.PickupTo > now)
             .OrderBy(listing => listing.PickupFrom)
-            .Take(limit)
+            .ThenBy(listing => listing.Id)
+            .Skip(skip)
+            .Take(take)
             .ToListAsync(cancellationToken);
 }
 

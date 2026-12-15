@@ -27,7 +27,7 @@ geçirildi.
 Sunucu ekleri (Onur'un seçimi):
 
 - `GET /users/{id}/profile` cevabındaki puanlara `distribution` (1–5 yıldız sayıları, yorumsuz puanlar dahil).
-- `POST /me/preferences/preview`: kaydetmeden, verilen tercihlere uyan açık ilan sayısı (en çok 1000 ilan taranır).
+- `POST /me/preferences/preview`: kaydetmeden, verilen tercihlere uyan açık ilan sayısı (açık ilanların hepsi 500'lük sayfalarla taranır; ilk sürümdeki 1.000 ilan sınırı Meryem CAN'ın incelemesi üzerine kaldırıldı, PR #71).
 
 ## Kararlar
 

@@ -198,6 +198,26 @@ public sealed class PreferencesServiceTests
         Assert.Null(await ctx.Vehicles.FindForDriverAsync(ctx.User.Id, None));
     }
 
+    /// <summary>İnceleme (PR #71): sayı ilk sayfada kesilmez; uyan ilanlar 1.000'den sonra gelse de sayılır.</summary>
+    [Fact]
+    public async Task Preview_CountsFittingListingsBeyondTheFirstThousand()
+    {
+        var ctx = new PreferencesTestContext();
+        for (var i = 0; i < 1200; i++)
+        {
+            ctx.Listings.Add(Listing.Publish(Guid.NewGuid(), TestData.Draft() with { RequiredTrailer = TrailerType.Reefer }, TestData.Now));
+        }
+
+        ctx.Listings.Add(Listing.Publish(Guid.NewGuid(), TestData.Draft(), TestData.Now));
+        ctx.Listings.Add(Listing.Publish(Guid.NewGuid(), TestData.Draft(), TestData.Now));
+        var input = PreferencesTestContext.Input() with { Regions = [Region.Marmara, Region.CentralAnatolia] };
+
+        var preview = await ctx.Service.PreviewAsync(ctx.User.Id, input, None);
+
+        Assert.Equal(2, preview.MatchingListings);
+        Assert.Equal(3, ctx.Market.OpenPagesRead);
+    }
+
     [Fact]
     public async Task Preview_IgnoresAdrClassesWithoutValidDocument()
     {
