@@ -3,7 +3,7 @@
 - **Tarih:** 15 Aralık 2026
 - **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
 - **Kullanan:** Onur ŞAHİN
-- **Dal:** `claude/project-thread-0oba6g` (PR #64)
+- **Dal:** `claude/project-thread-0oba6g` (PR #65)
 - **Paket:** 22 (README, Faz 5 tablosu)
 
 ## Ne için kullanıldı?
@@ -55,7 +55,7 @@ tarafını değiştirmesi istendi; sunucuya dokunulmadı.
   `payoutShare` birim testleri.
 - Tarayıcıda (1440×900, sahte API yanıtlarıyla) dört ekranın görüntüsü alındı: kuyruk şeridi, kullanıcı listesi,
   kullanıcı sayfası ve koyu karar kartındaki kaydırıcı. Gerçek API ile uçtan uca denenmedi.
-- **İnceleyen:** _(Meryem CAN, PR #64 incelemesinden sonra doldurulacak)_
+- **İnceleyen:** _(Meryem CAN, PR #65 incelemesinden sonra doldurulacak)_
 
 ## Puan (öneri, paket sahibi onaylar)
 
