@@ -1,7 +1,7 @@
 # DIR kaydı: Tasarım PDF'indeki yedi mobil ekran ve iki küçük sunucu eki
 
 - **Tarih:** 15 Aralık 2026
-- **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda
+- **YZ aracı:** Claude (Anthropic), model Claude Opus 5.5, ajan modunda. PR #71'deki önizleme hatasının yeniden üretilmesi ve entegrasyon testi için ayrıca OpenAI Codex kullanıldı.
 - **Kullanan:** Onur ŞAHİN
 - **Dal:** `claude/project-thread-fhi67s`
 
@@ -45,10 +45,12 @@ Sunucu ekleri (Onur'un seçimi):
 
 - Mobil: Jest 396/396 (63 dosya; yeni model testleri: bildirim kutusu, belgelerim, mesajlaşma, uygun şoförler,
   tercih özetleri, profil), ESLint ve TypeScript temiz.
-- Sunucu: birim testleri 409/409, mimari testleri 4/4; derleme uyarısız. Entegrasyon testleri Docker gerektirdiği için
-  bu oturumda çalıştırılmadı; önizleme ucu için entegrasyon testi eklenmedi.
+- PR #71 incelemesinden sonra sunucuda 410 birim testi, 4 mimari test ve yük tercihleriyle ilgili 6 entegrasyon testi geçti.
+- PostgreSQL üzerinde ilk 1.000 ilan 27 ton, yüklemesi daha geç olan son ilan 18 ton olacak şekilde denendi.
+  26 ton kapasiteli araç için eski sürüm 0, düzeltilmiş sürüm 1 döndürdü. Kapasite 27 tona çıkınca 1.001 ilan sayıldı.
+  Bölge seçilmediğinde sonuç 0 oldu. Önizleme araç kaydını değiştirmedi.
 - Web derlemesinde örnek veriyle yedi ekranın ekran görüntüsü alındı ve PDF'le karşılaştırıldı.
-- **İnceleyen:** —
+- **İnceleyen:** Meryem CAN ([PR #71](https://github.com/onursahin-1/nakliye/pull/71), değişiklik talebi).
 
 ## DIR alanları (Paket 23, öneri)
 
@@ -56,6 +58,6 @@ Sunucu ekleri (Onur'un seçimi):
 | --- | --- | --- |
 | İşi tanımlama (D) | 4/5 | Ekranları Onur kendisi tasarladı (PDF); kapsamı ve sunucu eklerini o seçti. |
 | Yönlendirme (I) | 4/5 | Kodlamadan önce karşılaştırma istedi ve onayladı; iki sunucu eki için karar verdi. |
-| Kontrol (R) | 3/5 | Testler ve ekran görüntüleri var; PR incelemesi henüz yapılmadı. İnceleme PR'da kayda geçince 4 olur (51). |
+| Kontrol (R) | 3/5 | İlk değerlendirme testlere ve ekran görüntülerine dayanıyordu. PR #71 incelemesinden sonra önizleme düzeltildi ve test edildi. Puanın yeniden değerlendirilmesi paket sahibine bırakıldı. |
 
 **DIR 38/100 (Bant 3).** 0,8 × 4 × 4 × 3 = 38,4 → 38. Puanı paket sahibi Onur onaylar.

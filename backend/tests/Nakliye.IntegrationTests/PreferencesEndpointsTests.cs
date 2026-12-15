@@ -1,5 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Nakliye.Domain.Common;
+using Nakliye.Domain.Freight;
+using Nakliye.Domain.Listings;
+using Nakliye.Domain.Users;
+using Nakliye.Infrastructure.Persistence;
 using static Nakliye.IntegrationTests.TestUsers;
 
 namespace Nakliye.IntegrationTests;
@@ -11,9 +17,9 @@ public sealed class PreferencesEndpointsTests(ApiFactory factory) : IClassFixtur
     private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, .. "belge"u8.ToArray()];
     private static readonly string NextYear = DateTime.UtcNow.AddYears(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
-    private static object Body(string plate, string trailer, string[] cargo, string[]? adr = null) => new
+    private static object Body(string plate, string trailer, string[] cargo, string[]? adr = null, int capacityTons = 26) => new
     {
-        vehicle = new { plate, trailerType = trailer, capacityTons = 26 },
+        vehicle = new { plate, trailerType = trailer, capacityTons },
         adrClasses = adr ?? [],
         cargoTypes = cargo,
         regions = new[] { "marmara", "aegean" },
@@ -99,14 +105,27 @@ public sealed class PreferencesEndpointsTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(["flammableLiquids"], saved.GetProperty("adrClasses").EnumerateArray().Select(e => e.GetString()));
     }
 
-    /// <summary>Tercih penceresindeki "Uygula · N ilan": kaydetmeden sayar, bölge seçilmezse hiçbir ilan uymaz.</summary>
+    /// <summary>İlk 1000 ilan kapasiteyi aşar. Yalnızca yüklemesi daha geç olan son ilan uygundur.</summary>
     [Fact]
-    public async Task Preview_CountsMatchingListings_WithoutSaving()
+    public async Task Preview_CountsMatchAfterFirstThousand_WithoutSaving()
     {
         using var driver = await SignUpAsync(factory, "driver");
         var plate = Seed.UniquePlate("34 PV");
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var shipper = await Seed.UserAsync(db, UserRole.Shipper);
+        var now = DateTimeOffset.UtcNow;
+        var draft = new ListingDraft(
+            new ListingStop("Bursa", "Nilüfer", Region.Marmara, "Nilüfer OSB, Bursa", Geo.At(40.21, 28.94), now.AddHours(2), now.AddHours(6)),
+            new ListingStop("İzmir", "Bornova", Region.Aegean, "Işıkkent, İzmir", Geo.At(38.46, 27.22), now.AddDays(1), now.AddDays(2)),
+            CargoType.DryFood, 27m, 33, TrailerType.Curtainsider, null, 18_500m, 345m);
+        db.Listings.AddRange(Enumerable.Range(0, 1000).Select(_ => Listing.Publish(shipper.Id, draft, now)));
+        var later = draft with { Pickup = draft.Pickup with { From = now.AddHours(4) }, WeightTons = 18m };
+        db.Listings.Add(Listing.Publish(shipper.Id, later, now));
+        await db.SaveChangesAsync();
 
         var preview = await ReadAsync(await driver.PostAsJsonAsync(Url("/me/preferences/preview"), Body(plate, "curtainsider", ["dryFood", "generalPallet"])));
+        var all = await ReadAsync(await driver.PostAsJsonAsync(Url("/me/preferences/preview"), Body(plate, "curtainsider", DryFood, capacityTons: 27)));
         var noRegion = await ReadAsync(await driver.PostAsJsonAsync(Url("/me/preferences/preview"), new
         {
             vehicle = new { plate, trailerType = "curtainsider", capacityTons = 26 },
@@ -116,7 +135,8 @@ public sealed class PreferencesEndpointsTests(ApiFactory factory) : IClassFixtur
             maxDistanceKm = 1200,
         }));
 
-        Assert.True(preview.GetProperty("matchingListings").GetInt32() >= 0);
+        Assert.Equal(1, preview.GetProperty("matchingListings").GetInt32());
+        Assert.Equal(1001, all.GetProperty("matchingListings").GetInt32());
         Assert.Equal(0, noRegion.GetProperty("matchingListings").GetInt32());
         var saved = await ReadAsync(await driver.GetAsync(Url("/me/preferences")));
         Assert.Equal(System.Text.Json.JsonValueKind.Null, saved.GetProperty("vehicle").ValueKind);
