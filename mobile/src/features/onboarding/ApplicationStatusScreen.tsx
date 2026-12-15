@@ -86,9 +86,9 @@ function StatusView({ view, stage, refreshing, onRefresh }: StatusProps) {
       footer={
         stage === 'rejected' ? (
           <PrimaryButton label="Belgeleri düzelt" onPress={() => router.replace('/belgeler')} />
-        ) : stage === 'approved' ? (
+        ) : (
           <PrimaryButton label="Ana sayfaya dön" onPress={back} />
-        ) : undefined
+        )
       }>
       <Text style={styles.section}>YOLCULUĞUN</Text>
       <Timeline view={view} stage={stage} />
