@@ -7,6 +7,7 @@ namespace Nakliye.IntegrationTests;
 /// <summary>UC-01 yük tercihleri gerçek veritabanıyla (dizi kolonları, tekil plaka).</summary>
 public sealed class PreferencesEndpointsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
+    private static readonly string[] DryFood = ["dryFood"];
     private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, .. "belge"u8.ToArray()];
     private static readonly string NextYear = DateTime.UtcNow.AddYears(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
@@ -98,11 +99,35 @@ public sealed class PreferencesEndpointsTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(["flammableLiquids"], saved.GetProperty("adrClasses").EnumerateArray().Select(e => e.GetString()));
     }
 
+    /// <summary>Tercih penceresindeki "Uygula · N ilan": kaydetmeden sayar, bölge seçilmezse hiçbir ilan uymaz.</summary>
+    [Fact]
+    public async Task Preview_CountsMatchingListings_WithoutSaving()
+    {
+        using var driver = await SignUpAsync(factory, "driver");
+        var plate = Seed.UniquePlate("34 PV");
+
+        var preview = await ReadAsync(await driver.PostAsJsonAsync(Url("/me/preferences/preview"), Body(plate, "curtainsider", ["dryFood", "generalPallet"])));
+        var noRegion = await ReadAsync(await driver.PostAsJsonAsync(Url("/me/preferences/preview"), new
+        {
+            vehicle = new { plate, trailerType = "curtainsider", capacityTons = 26 },
+            adrClasses = Array.Empty<string>(),
+            cargoTypes = DryFood,
+            regions = Array.Empty<string>(),
+            maxDistanceKm = 1200,
+        }));
+
+        Assert.True(preview.GetProperty("matchingListings").GetInt32() >= 0);
+        Assert.Equal(0, noRegion.GetProperty("matchingListings").GetInt32());
+        var saved = await ReadAsync(await driver.GetAsync(Url("/me/preferences")));
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, saved.GetProperty("vehicle").ValueKind);
+    }
+
     [Fact]
     public async Task Shipper_IsForbidden()
     {
         using var shipper = await SignUpAsync(factory, "shipper");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await shipper.GetAsync(Url("/me/preferences"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await shipper.PostAsJsonAsync(Url("/me/preferences/preview"), Body("34 AB 123", "curtainsider", ["dryFood"]))).StatusCode);
     }
 }
