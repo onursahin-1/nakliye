@@ -62,6 +62,8 @@ services:
       # FR-06: "Osrm" ile karayolu mesafesi (OSRM'e ulaşılamazsa kuş uçuşu × 1,25); "StraightLine" yalnızca tahmin.
       Routing__Provider: ${ROUTING_PROVIDER:-Osrm}
       Notifications__Push__ExpoAccessToken: ${EXPO_ACCESS_TOKEN:-}
+      # Elle test için örnek veri (docs/ornek-veri.md): "true" ise açılışta bir kez yüklenir; yalnızca Development'ta çalışır.
+      DemoData__Enabled: ${SEED_DEMO_DATA:-false}
     ports:
       - "8080:8080"
     depends_on:
