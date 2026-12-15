@@ -22,4 +22,6 @@
 - Mobil Jest: 59 dosya, 374 testin hepsi geçti (önceki 372 + 2); TypeScript ve ESLint temiz.
 - İşveren testi, `InboxFrame` sekme çubuğunu hiç göstermeyecek şekilde geçici olarak bozulunca düştü; yani test
   düzeltmeyi gerçekten koruyor.
-- **İnceleyen:** _(PR onayından sonra doldurulacak)_
+- **İnceleyen:** Ebubekir ÇAVDAR (PR #67, 15 Aralık 2026): testleri inceledi; şoför testinde aranan "Ana sayfa" ve
+  "Hesabım" onaylı şoförün sekmelerinde de olduğu için sekme çubuğu şoförde yanlışlıkla görünürse testin düşeceğini, işveren
+  testinde "Bildirimler"in seçili olmasının da kontrol edildiğini yazdı.
