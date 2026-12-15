@@ -12,6 +12,7 @@ using Nakliye.Api.Security;
 using Nakliye.Application.Abstractions;
 using Nakliye.Infrastructure;
 using Nakliye.Infrastructure.Auth;
+using Nakliye.Infrastructure.DemoData;
 using Nakliye.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
@@ -91,6 +92,9 @@ if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
 
 // Ayardaki numaraları yönetici hesabı olarak oluşturur (UC-08).
 await AdminSeeding.RunAsync(app.Services, app.Configuration, CancellationToken.None);
+
+// Elle test için örnek veri: yalnızca Development'ta ve "DemoData:Enabled" açıkken, bir kez (docs/ornek-veri.md).
+await DemoDataSeeding.RunAsync(app.Services, app.Configuration, app.Environment, CancellationToken.None);
 
 app.UseTransportSecurity(transport);
 app.UseExceptionHandler();
