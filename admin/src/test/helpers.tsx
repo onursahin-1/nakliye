@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { vi } from 'vitest'
 
-import type { ApplicationDetail, ApplicationSummary, ReviewDocument, Session } from '../api/types'
+import type { AdminSummary, ApplicationDetail, ApplicationSummary, ReviewDocument, Session } from '../api/types'
 
 /** file: ikili yanıt (belge dosyası) için içerik türü. */
 export type MockResponse = { status?: number; body?: unknown; file?: string }
@@ -125,4 +125,9 @@ export function fileRoutes(detail: ApplicationDetail): Record<string, MockRespon
     }
   }
   return routes
+}
+
+/** GET /admin/summary yanıtı (PR #62'deki örnek). */
+export function sampleAdminSummary(overrides: Partial<AdminSummary> = {}): AdminSummary {
+  return { day: '2026-12-14', applicationDecisions: 3, disputeDecisions: 1, totalDecisions: 4, heldInEscrow: 37_000, jobsInEscrow: 2, ...overrides }
 }

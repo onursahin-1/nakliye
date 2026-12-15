@@ -8,12 +8,13 @@ import { ErrorNote } from '../../ui/ErrorNote'
 import { ChevronLeftIcon } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
 import { initials } from '../../ui/initials'
-import { PageHero, StatStrip } from '../../ui/PageHero'
-import { formatDate, formatDateTime } from '../review/format'
+import { PageHero, StatStrip, type Stat } from '../../ui/PageHero'
+import { money } from '../disputes/model'
+import { formatDate, formatDateTime, splitDateTime } from '../review/format'
 import { DOCUMENT_TITLES, ROLE_LABELS } from '../review/texts'
 import { useAccountActions, useUser } from './api'
 import { RatingsSection } from './RatingsSection'
-import { historyText, STATUS_LABELS, TRAILER_LABELS } from './texts'
+import { historyText, lastLoginText, ratingText, STATUS_LABELS, TRAILER_LABELS } from './texts'
 
 const MIN_REASON = 5
 
@@ -109,12 +110,24 @@ function AccountHeader({ detail, isSelf }: { detail: UserDetail; isSelf: boolean
         label="Hesap özeti"
         stats={[
           { label: 'Hesap', value: STATUS_LABELS[detail.status], highlight: detail.status === 'suspended' },
-          { label: 'Kayıt', value: formatDate(detail.createdAt.slice(0, 10)) },
-          ...(detail.role === 'admin' ? [] : [{ label: 'Belge', value: `${approved} / ${detail.documents.length}`, sub: 'onaylı' }]),
+          lastLoginStat(detail.lastLoginAt),
+          ...(detail.role === 'admin'
+            ? [{ label: 'Kayıt', value: formatDate(detail.createdAt.slice(0, 10)) }]
+            : [
+                { label: 'Emanette', value: money(detail.heldInEscrow), sub: 'ödemesi bekleyen işler' },
+                { label: 'Belge', value: `${approved} / ${detail.documents.length}`, sub: 'onaylı' },
+              ]),
         ]}
       />
     </PageHero>
   )
+}
+
+/** Şeritte tarih ile saat ayrı satırda; hiç giriş yoksa "Yok". */
+function lastLoginStat(lastLoginAt: string | null): Stat {
+  if (!lastLoginAt) return { label: 'Son giriş', value: 'Yok', sub: 'hiç giriş yapmadı' }
+  const [day, time] = splitDateTime(lastLoginAt)
+  return { label: 'Son giriş', value: day, sub: time }
 }
 
 function Facts({ detail }: { detail: UserDetail }) {
@@ -135,8 +148,12 @@ function Facts({ detail }: { detail: UserDetail }) {
         ) : null}
         <dt>Kayıt</dt>
         <dd>{formatDateTime(detail.createdAt)}</dd>
+        <dt>Son giriş</dt>
+        <dd>{lastLoginText(detail.lastLoginAt)}</dd>
         {detail.role !== 'admin' ? (
           <>
+            <dt>Puan</dt>
+            <dd>{ratingLine(detail)}</dd>
             <dt>Belgeler</dt>
             <dd>{documentsText(detail)}</dd>
           </>
@@ -152,6 +169,11 @@ function Facts({ detail }: { detail: UserDetail }) {
       </dl>
     </section>
   )
+}
+
+function ratingLine(detail: UserDetail): string {
+  const rating = ratingText(detail.ratingAverage, detail.ratingCount)
+  return rating ? `${rating.value} / 5 · ${rating.count}` : 'Henüz puan almadı'
 }
 
 const DOC_STATUS = { pending: 'inceleniyor', approved: 'onaylı', rejected: 'reddedildi' } as const

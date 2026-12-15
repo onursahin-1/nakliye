@@ -30,6 +30,9 @@ import {
   MAX_REASON,
   money,
   parseAmount,
+  payoutShare,
+  sliderStep,
+  sliderValue,
   REASON_LABELS,
   EVENT_LABELS,
   photoButtonLabel,
@@ -297,12 +300,36 @@ type Split = { driver: number; shipper: number }
 
 const splitText = (split: Split) => `Şoföre ${money(split.driver)} · işverene iade ${money(split.shipper)}`
 
+/**
+ * Kısmi ödeme: kaydırıcı ve tutar alanı aynı değeri gösterir. Üst sınır itiraz ayrıntısındaki şoför payı (`driverPayout`);
+ * sunucu 0 < tutar < şoför payı ister, uçlara çekilen kaydırıcıda formError aynı uyarıyı verir. Kuruş gerekiyorsa
+ * tutar alanına yazılır; kaydırıcı tam liraya yuvarlar.
+ */
 function AmountField({ value, max, onChange }: { value: string; max: number; onChange: (value: string) => void }) {
+  const amount = sliderValue(value, max)
   return (
-    <label className="field">
-      <span className="label">Şoföre geçecek tutar (en fazla {money(max)})</span>
-      <input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} />
-    </label>
+    <div className="amount-field">
+      <label className="field">
+        <span className="label">Şoföre geçecek tutar (en fazla {money(max)})</span>
+        <input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} />
+      </label>
+      <input
+        type="range"
+        className="amount-slider"
+        aria-label="Kısmi ödeme kaydırıcısı"
+        aria-valuetext={money(amount)}
+        min={0}
+        max={max}
+        step={sliderStep(max)}
+        value={amount}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <div className="amount-scale muted small" aria-hidden="true">
+        <span>₺0</span>
+        <span>{payoutShare(amount, max)}</span>
+        <span>{money(max)}</span>
+      </div>
+    </div>
   )
 }
 

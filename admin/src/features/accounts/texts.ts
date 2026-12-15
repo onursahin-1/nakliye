@@ -1,4 +1,5 @@
 import type { AccountHistoryItem, TrailerType, UserStatus } from '../../api/types'
+import { formatDateTime } from '../review/format'
 import { DOCUMENT_TITLES } from '../review/texts'
 
 export const STATUS_LABELS: Record<UserStatus, string> = {
@@ -46,4 +47,15 @@ export function historyText(item: AccountHistoryItem): string {
     default:
       return 'Askıdan çıkarıldı'
   }
+}
+
+/** Puan özeti: "4,6" ve "12 puan"; hiç puanı olmayan kullanıcıda null (arayüz "Puan yok" yazar). */
+export function ratingText(average: number | null, count: number): { value: string; count: string } | null {
+  if (average === null || count === 0) return null
+  return { value: average.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), count: `${count} puan` }
+}
+
+/** Son giriş: kod doğrulamasıyla açılan son oturum (PR #62); hiç girmediyse null gelir. */
+export function lastLoginText(lastLoginAt: string | null): string {
+  return lastLoginAt ? formatDateTime(lastLoginAt) : 'Hiç giriş yapmadı'
 }

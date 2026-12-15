@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { setSession } from '../../auth/session'
-import { mockApi, renderWithQuery, sampleSession, sampleSummary, SHIPPER_ID } from '../../test/helpers'
+import { mockApi, problem, renderWithQuery, sampleAdminSummary, sampleSession, sampleSummary, SHIPPER_ID } from '../../test/helpers'
 import { QueuePage } from './QueuePage'
 
 const late = sampleSummary({ submittedAt: new Date(Date.now() - 27 * 3_600_000).toISOString() })
@@ -19,7 +19,7 @@ const shipper = sampleSummary({
 describe('QueuePage', () => {
   it('lists applications with documents, wait time and a link to review', async () => {
     setSession(sampleSession())
-    mockApi({ 'GET /admin/applications': { body: [late, shipper] } })
+    mockApi({ 'GET /admin/summary': { body: sampleAdminSummary() }, 'GET /admin/applications': { body: [late, shipper] } })
     renderWithQuery(<QueuePage />)
 
     const rows = await screen.findAllByRole('row')
@@ -39,7 +39,7 @@ describe('QueuePage', () => {
 
   it('filters by role', async () => {
     setSession(sampleSession())
-    mockApi({ 'GET /admin/applications': { body: [late, shipper] } })
+    mockApi({ 'GET /admin/summary': { body: sampleAdminSummary() }, 'GET /admin/applications': { body: [late, shipper] } })
     renderWithQuery(<QueuePage />)
     await screen.findByText('Mehmet Demir')
 
@@ -52,7 +52,7 @@ describe('QueuePage', () => {
 
   it('shows an empty state when nothing waits', async () => {
     setSession(sampleSession())
-    mockApi({ 'GET /admin/applications': { body: [] } })
+    mockApi({ 'GET /admin/summary': { body: sampleAdminSummary() }, 'GET /admin/applications': { body: [] } })
     renderWithQuery(<QueuePage />)
 
     expect(await screen.findByText('Bekleyen başvuru yok')).toBeInTheDocument()
@@ -60,9 +60,32 @@ describe('QueuePage', () => {
 
   it('shows the server error', async () => {
     setSession(sampleSession())
-    mockApi({ 'GET /admin/applications': { status: 500, body: { detail: 'Sunucu hatası.' } } })
+    mockApi({ 'GET /admin/summary': { body: sampleAdminSummary() }, 'GET /admin/applications': { status: 500, body: { detail: 'Sunucu hatası.' } } })
     renderWithQuery(<QueuePage />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Sunucu hatası.')
+  })
+
+  it('shows today\'s decisions and money in escrow from the summary', async () => {
+    setSession(sampleSession())
+    mockApi({ 'GET /admin/summary': { body: sampleAdminSummary() }, 'GET /admin/applications': { body: [late] } })
+    renderWithQuery(<QueuePage />)
+
+    const strip = within(await screen.findByLabelText('Başvuru özeti'))
+    expect(await strip.findByText('4')).toBeInTheDocument()
+    expect(strip.getByText('3 başvuru · 1 itiraz')).toBeInTheDocument()
+    expect(strip.getByText('₺37.000')).toBeInTheDocument()
+    expect(strip.getByText('2 işte')).toBeInTheDocument()
+  })
+
+  it('keeps the queue working when the summary cannot be read', async () => {
+    setSession(sampleSession())
+    mockApi({ 'GET /admin/summary': problem(500, 'Sunucu hatası.'), 'GET /admin/applications': { body: [late] } })
+    renderWithQuery(<QueuePage />)
+
+    expect(await screen.findByText('Mehmet Demir')).toBeInTheDocument()
+    const strip = within(screen.getByLabelText('Başvuru özeti'))
+    expect(strip.getAllByText('–')).toHaveLength(2)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

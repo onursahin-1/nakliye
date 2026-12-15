@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { hrefFor, parseRoute, sectionOf } from '../../app/router'
 import { DRIVER_ID, sampleDetail, sampleDocument } from '../../test/helpers'
 import { decisionActions, emptyDecision, evaluate, expiryOf, isResubmission, toRequest } from './decisions'
-import { daysUntil, formatDate, formatSize, formatWait, isLate } from './format'
+import { daysUntil, formatDate, formatSize, formatWait, isLate, splitDateTime } from './format'
 import { applicantName, pageLabel } from './texts'
 
 const NOW = new Date('2026-10-26T09:00:00Z').getTime()
@@ -83,5 +83,12 @@ describe('texts and routes', () => {
     expect(hrefFor({ name: 'users' })).toBe('#/kullanicilar')
     expect(sectionOf({ name: 'user', userId: DRIVER_ID })).toBe('users')
     expect(sectionOf({ name: 'review', userId: DRIVER_ID })).toBe('applications')
+  })
+})
+
+describe('splitDateTime', () => {
+  it('splits day and clock in Turkey time', () => {
+    expect(splitDateTime('2026-12-14T06:05:00Z')).toEqual(['14 Ara', '09:05'])
+    expect(splitDateTime('2026-12-13T21:30:00Z')).toEqual(['14 Ara', '00:30'])
   })
 })

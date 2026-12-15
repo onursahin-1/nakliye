@@ -1866,3 +1866,23 @@ textarea {
   font-size: 1.125rem;
   white-space: normal;
 }
+
+/* Kısmi ödeme kaydırıcısı (itiraz kararı, koyu panel) */
+.amount-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.amount-slider {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.amount-scale {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}

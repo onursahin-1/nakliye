@@ -1,14 +1,16 @@
 import { useState } from 'react'
 
 import { ApiError } from '../../api/client'
-import type { ApplicationSummary } from '../../api/types'
+import { useAdminSummary } from '../../api/summary'
+import type { AdminSummary, ApplicationSummary } from '../../api/types'
 import { hrefFor } from '../../app/router'
 import { useNow } from '../../app/useNow'
 import { maskPhone } from '../../auth/authApi'
 import { ErrorNote } from '../../ui/ErrorNote'
 import { initials } from '../../ui/initials'
-import { PageHero, StatStrip } from '../../ui/PageHero'
+import { PageHero, StatStrip, type Stat } from '../../ui/PageHero'
 import { CheckIcon, ChevronRightIcon } from '../../ui/icons'
+import { money } from '../disputes/model'
 import { useQueue } from './api'
 import { formatDateTime, formatWait, isLate } from './format'
 import { applicantName, DOCUMENT_TITLES, ROLE_LABELS } from './texts'
@@ -26,12 +28,12 @@ const TODAY = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', 
 /** UC-08 adım 1: onay bekleyen başvurular, en uzun bekleyen en üstte (tasarım: B3 "koyu bilet"). */
 export function QueuePage() {
   const queue = useQueue()
+  const summary = useAdminSummary()
   const now = useNow()
   const [filter, setFilter] = useState<Filter>('all')
   const items = queue.data ?? []
   const rows = items.filter((a) => filter === 'all' || a.role === filter)
   const late = items.filter((a) => isLate(a.submittedAt, now)).length
-  const updates = items.filter((a) => a.kind === 'documentUpdate').length
 
   return (
     <div className="page">
@@ -46,13 +48,34 @@ export function QueuePage() {
           stats={[
             { label: 'Bekleyen', value: items.length, sub: 'en eski en üstte' },
             { label: '24 saati geçen', value: late, sub: 'öncelikli', highlight: late > 0 },
-            { label: 'Belge güncelleme', value: updates, sub: 'hesabı açık olanlar' },
+            ...summaryStats(summary.data),
           ]}
         />
       </PageHero>
       <QueueBody isPending={queue.isPending} error={queue.error} rows={rows} now={now} />
     </div>
   )
+}
+
+/**
+ * Taslaktaki "Bugün karar" ve "Emanette" (GET /admin/summary). Özet gelmediyse ya da okunamadıysa çizgi gösterilir;
+ * kuyruk özetten bağımsız çalışmaya devam eder.
+ */
+function summaryStats(summary: AdminSummary | undefined): Stat[] {
+  if (!summary) {
+    return [
+      { label: 'Bugün karar', value: '–' },
+      { label: 'Emanette', value: '–' },
+    ]
+  }
+  return [
+    {
+      label: 'Bugün karar',
+      value: summary.totalDecisions,
+      sub: `${summary.applicationDecisions} başvuru · ${summary.disputeDecisions} itiraz`,
+    },
+    { label: 'Emanette', value: money(summary.heldInEscrow), sub: `${summary.jobsInEscrow} işte` },
+  ]
 }
 
 function RoleFilter({ items, filter, onChange }: { items: ApplicationSummary[]; filter: Filter; onChange: (f: Filter) => void }) {
