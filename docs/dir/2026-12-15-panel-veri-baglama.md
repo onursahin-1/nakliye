@@ -54,17 +54,21 @@ tarafını değiştirmesi istendi; sunucuya dokunulmadı.
   payının tamamının gönderilmemesi; `ratingText`, `lastLoginText`, `splitDateTime`, `sliderValue`, `sliderStep`,
   `payoutShare` birim testleri.
 - Tarayıcıda (1440×900, sahte API yanıtlarıyla) dört ekranın görüntüsü alındı: kuyruk şeridi, kullanıcı listesi,
-  kullanıcı sayfası ve koyu karar kartındaki kaydırıcı. Gerçek API ile uçtan uca denenmedi.
-- **İnceleyen:** _(Meryem CAN, PR #65 incelemesinden sonra doldurulacak)_
+  kullanıcı sayfası ve koyu karar kartındaki kaydırıcı.
+- Gerçek sunucuyla (15 Aralık, Onur ŞAHİN, yerel `docker compose`): dört ekranın hepsi denendi. Kaydırıcıyla bir
+  itiraza kısmi ödeme kararı gönderildi; karar kaydedildi ve başvurular şeridindeki "Bugün karar" sayısı arttı. Sorun
+  çıkmadı. Bu deneme Meryem'in incelemesindeki "ekranlar yalnızca sahte API yanıtlarıyla denenmiş" notu üzerine yapıldı.
+- **İnceleyen:** Meryem CAN (PR #65): kodu inceledi; ekranların gerçek sunucuyla denenmesini istedi.
 
 ## Puan (öneri, paket sahibi onaylar)
 
 | D | I | R | Skor | Bant |
 | --- | --- | --- | --- | --- |
-| 4 | 3 | 3 | 28 | Bant 2 |
+| 4 | 3 | 4 | 38 | Bant 3 |
 
 - **D 4:** Meryem'in dört maddelik listesi, #62'nin sözleşmesi ve "sunucuya dokunma" kısıtı bağlam olarak verildi.
 - **I 3:** Tek turda yapıldı; kararlar (kuyruk şeridi, kaydırıcının uçları) YZ'nin önerisi, henüz bir insan tarafından
   değiştirilmedi.
-- **R 3:** Otomatik testler ve ekran görüntüleriyle doğrulandı; bağımsız inceleme bekliyor. Meryem'in incelemesi PR'a
-  yazılınca R 4'e (Skor 38, Bant 3) çıkabilir.
+- **R 4:** Otomatik testler, ekran görüntüleri ve gerçek sunucuyla (yerel `docker compose`) dört ekranın denenmesi;
+  kısmi ödeme kararı uçtan uca gönderildi. Meryem CAN'ın bağımsız incelemesi (PR #65) bu denemeyi istedi. 5 değil:
+  deneme kayda bağlı bir test senaryosu (TC) olarak yazılmadı.
