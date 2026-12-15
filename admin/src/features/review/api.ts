@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
 import { apiBlob, apiRequest } from '../../api/client'
+import { SUMMARY_KEY } from '../../api/summary'
 import type { ApplicationDetail, ApplicationSummary, DecisionItem, DecisionResult } from '../../api/types'
 
 export const QUEUE_KEY = ['admin', 'applications'] as const
@@ -32,8 +33,8 @@ export function useDecision(userId: string) {
   return useMutation({
     mutationFn: (decisions: DecisionItem[]) =>
       apiRequest<DecisionResult>(`/admin/applications/${userId}/decision`, { method: 'POST', body: { decisions } }),
-    // Başarıda da çakışmada da kuyruk ve başvuru güncel hâliyle yeniden okunur.
-    onSettled: () => client.invalidateQueries({ queryKey: QUEUE_KEY }),
+    // Başarıda da çakışmada da kuyruk, başvuru ve "Bugün karar" güncel hâliyle yeniden okunur.
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: QUEUE_KEY }), client.invalidateQueries({ queryKey: SUMMARY_KEY })]),
   })
 }
 

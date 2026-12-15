@@ -31,6 +31,10 @@ function detail(overrides: Partial<UserDetail> = {}): UserDetail {
     canSuspend: true,
     canDelete: true,
     blockReason: null,
+    lastLoginAt: '2026-12-14T06:05:00Z',
+    heldInEscrow: 17_945,
+    ratingAverage: 4.6,
+    ratingCount: 12,
     ...overrides,
   }
 }
@@ -58,6 +62,39 @@ describe('UserPage', () => {
     expect(screen.getByText('34ABC1234 · Tenteli dorse · 26 t')).toBeInTheDocument()
     expect(screen.getByText(/Sürücü belgesi \(onaylı, 12\.08\.2031'e kadar\)/)).toBeInTheDocument()
     expect(screen.getByText(/SRC belgesi onaylandı \(\+90 555 \*\*\* \*\* 00\)/)).toBeInTheDocument()
+  })
+
+  it('shows last sign-in, money in escrow and rating from the server', async () => {
+    open(detail())
+
+    const strip = within(await screen.findByLabelText('Hesap özeti'))
+    expect(strip.getByText('Son giriş')).toBeInTheDocument()
+    expect(strip.getByText('14 Ara')).toBeInTheDocument()
+    expect(strip.getByText('09:05')).toBeInTheDocument()
+    expect(strip.getByText('₺17.945')).toBeInTheDocument()
+    expect(strip.getByText('2 / 2')).toBeInTheDocument()
+    expect(screen.getByText('14 Ara 09:05')).toBeInTheDocument()
+    expect(screen.getByText('4,6 / 5 · 12 puan')).toBeInTheDocument()
+  })
+
+  it('says so when the user never signed in, has no rating and nothing in escrow', async () => {
+    open(detail({ lastLoginAt: null, heldInEscrow: 0, ratingAverage: null, ratingCount: 0 }))
+
+    const strip = within(await screen.findByLabelText('Hesap özeti'))
+    expect(strip.getByText('Yok')).toBeInTheDocument()
+    expect(strip.getByText('hiç giriş yapmadı')).toBeInTheDocument()
+    expect(strip.getByText('₺0')).toBeInTheDocument()
+    expect(screen.getByText('Hiç giriş yapmadı')).toBeInTheDocument()
+    expect(screen.getByText('Henüz puan almadı')).toBeInTheDocument()
+  })
+
+  it('shows registration instead of escrow and rating for an admin', async () => {
+    open(detail({ id: ADMIN_ID, role: 'admin', vehicles: [], documents: [], heldInEscrow: 0, ratingAverage: null, ratingCount: 0 }))
+
+    const strip = within(await screen.findByLabelText('Hesap özeti'))
+    expect(strip.getByText('Kayıt')).toBeInTheDocument()
+    expect(strip.queryByText('Emanette')).not.toBeInTheDocument()
+    expect(screen.queryByText('Puan')).not.toBeInTheDocument()
   })
 
   it('suspends with a required reason', async () => {

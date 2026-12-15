@@ -95,6 +95,16 @@ export type UserListItem = {
   createdAt: string
   /** Durumu açıklayan kısa not (ör. askıya alma gerekçesi). */
   note: string | null
+} & UserActivityFields
+
+/**
+ * PR #62: liste ve ayrıntıda gelen etkinlik alanları. lastLoginAt, kod doğrulamasıyla açılan son oturum (yenilemeler
+ * sayılmaz; hiç giriş yoksa null). ratingAverage UC-06 genel puan ortalaması (1 ondalık; puanı yoksa null).
+ */
+type UserActivityFields = {
+  lastLoginAt: string | null
+  ratingAverage: number | null
+  ratingCount: number
 }
 
 export type UserListResult = { items: UserListItem[]; total: number; page: number; pageSize: number }
@@ -132,4 +142,17 @@ export type UserDetail = {
   canSuspend: boolean
   canDelete: boolean
   blockReason: string | null
+  /** Kullanıcının işveren ya da şoför olduğu, navlunu emanette bekleyen işlerin toplamı (TL). */
+  heldInEscrow: number
+} & UserActivityFields
+
+/** GET /admin/summary: "bugün" Türkiye saatiyle; emanet şu anki durum. */
+export type AdminSummary = {
+  /** "2026-12-14" */
+  day: string
+  applicationDecisions: number
+  disputeDecisions: number
+  totalDecisions: number
+  heldInEscrow: number
+  jobsInEscrow: number
 }

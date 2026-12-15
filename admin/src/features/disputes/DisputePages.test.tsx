@@ -120,6 +120,59 @@ describe('UC-14 itiraz kararı', () => {
     })
   })
 
+  it('partial payment slider is capped by the driver payout and fills the amount', async () => {
+    setSession(sampleSession())
+    const fetchMock = mockApi({
+      [`GET /admin/disputes/${JOB_ID}`]: { body: job() },
+      [`POST /admin/disputes/${JOB_ID}/decision`]: {
+        body: job({ status: 'completed', dispute: dispute({ status: 'resolved', decision: 'partialPayment', driverAmount: 8_972, shipperRefund: 8_973 }) }),
+      },
+      'GET /admin/disputes': { body: [] },
+    })
+    renderWithQuery(<DisputePage jobId={JOB_ID} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Kısmi ödeme' }))
+    const slider = screen.getByRole('slider', { name: 'Kısmi ödeme kaydırıcısı' })
+    expect(slider).toHaveAttribute('min', '0')
+    expect(slider).toHaveAttribute('max', '17945')
+    expect(slider).toHaveValue('0')
+
+    fireEvent.change(slider, { target: { value: '8972' } })
+    expect(screen.getByLabelText(/Şoföre geçecek tutar/)).toHaveValue('8972')
+    expect(slider).toHaveAttribute('aria-valuetext', '₺8.972')
+    expect(screen.getByText('%50')).toBeInTheDocument()
+    expect(screen.getByText(/Şoföre ₺8\.972 · işverene iade ₺8\.973/)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText(/Gerekçe/), { target: { value: 'Hasar yarı yarıya paylaştırıldı.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Kararı uygula' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Evet, uygula' }))
+
+    await screen.findByText(/Kısmi ödeme · şoföre ₺8\.972/)
+    expect(bodyOf(fetchMock, `POST /admin/disputes/${JOB_ID}/decision`)).toEqual({
+      decision: 'partialPayment',
+      driverAmount: 8_972,
+      reason: 'Hasar yarı yarıya paylaştırıldı.',
+    })
+  })
+
+  it('typed amount moves the slider; the whole payout is refused like on the server', async () => {
+    setSession(sampleSession())
+    const fetchMock = mockApi({ [`GET /admin/disputes/${JOB_ID}`]: { body: job() } })
+    renderWithQuery(<DisputePage jobId={JOB_ID} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Kısmi ödeme' }))
+    fireEvent.change(screen.getByLabelText(/Şoföre geçecek tutar/), { target: { value: '99.999' } })
+    expect(screen.getByRole('slider', { name: 'Kısmi ödeme kaydırıcısı' })).toHaveValue('17945')
+
+    fireEvent.change(screen.getByRole('slider', { name: 'Kısmi ödeme kaydırıcısı' }), { target: { value: '17945' } })
+    fireEvent.change(screen.getByLabelText(/Gerekçe/), { target: { value: 'Şoför payının tamamı kısmi olamaz.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Kararı uygula' }))
+
+    expect(screen.getByText('Şoföre geçecek tutar 0 ile şoför payı arasında olmalı.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(bodyOf(fetchMock, `POST /admin/disputes/${JOB_ID}/decision`)).toBeUndefined()
+  })
+
   it('does not send without a reason', async () => {
     setSession(sampleSession())
     const fetchMock = mockApi({ [`GET /admin/disputes/${JOB_ID}`]: { body: job() } })
