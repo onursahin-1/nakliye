@@ -28,6 +28,20 @@ internal sealed class FakeMarketQuery(FakeListingRepository listings) : IMarketQ
             .ToList();
         return Task.FromResult<IReadOnlyList<MarketHit>>(hits);
     }
+
+    /// <summary>Okunan sayfa sayısı (önizlemenin bütün ilanları sayfa sayfa taradığını doğrulamak için).</summary>
+    public int OpenPagesRead { get; private set; }
+
+    public Task<IReadOnlyList<Listing>> ListOpenAsync(DateTimeOffset now, int skip, int take, CancellationToken cancellationToken)
+    {
+        OpenPagesRead++;
+        return Task.FromResult<IReadOnlyList<Listing>>(listings.Items
+            .Where(l => l.Status == ListingStatus.Published && l.PickupTo > now)
+            .OrderBy(l => l.PickupFrom)
+            .Skip(skip)
+            .Take(take)
+            .ToList());
+    }
 }
 
 internal sealed class MarketTestContext

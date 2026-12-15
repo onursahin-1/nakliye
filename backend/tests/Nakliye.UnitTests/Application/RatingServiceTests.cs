@@ -106,6 +106,8 @@ public sealed class RatingServiceTests
         Assert.Equal(2, shipperProfile.Count);
         Assert.Equal(4.0, shipperProfile.Timeliness);
         Assert.Equal("Ödeme aynı gün geldi.", Assert.Single(shipperProfile.Comments).Comment);
+        // Yorumsuz 4 yıldız da dağılımda sayılır.
+        Assert.Equal([0, 0, 0, 1, 1], shipperProfile.Distribution);
         Assert.Equal("Mehmet Demir", driverProfile.DisplayName);
         Assert.Equal(3.0, driverProfile.Average);
         Assert.Equal(UserRole.Driver, driverProfile.Role);
@@ -256,6 +258,7 @@ public sealed class RatingServiceTests
         var missing = await Assert.ThrowsAsync<AppException>(() => context.Service.HideCommentAsync(Guid.NewGuid(), CancellationToken.None));
 
         Assert.Empty(profile.Comments);
+        Assert.Equal([1, 0, 0, 0, 0], profile.Distribution);
         Assert.Equal(1.0, profile.Average);
         Assert.Equal(1, profile.Count);
         Assert.Equal(AppErrorCode.NotFound, missing.Code);

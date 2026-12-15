@@ -73,13 +73,13 @@ describe('Belge dosyasını görüntüleme', () => {
     mockWritten.length = 0;
   });
 
-  it('shows the approval with its dates and opens the approved document', async () => {
+  it('shows the approval and opens the approved document', async () => {
     const fetchMock = await open({
       'GET /me/documents/doc-taxCertificate/files/0': { status: 200, body: '%PDF-1.7', headers: { 'content-type': 'application/pdf' } },
     });
 
-    expect(screen.getByText('Onaylandı')).toBeTruthy();
-    expect(screen.getByText('Yüklendi 25.10.2026 · Onaylandı 27.10.2026')).toBeTruthy();
+    expect(screen.getByText('ONAYLI')).toBeTruthy();
+    expect(screen.getByText('Süresiz · onaylı')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Vergi levhası: belgeyi aç' }));
 

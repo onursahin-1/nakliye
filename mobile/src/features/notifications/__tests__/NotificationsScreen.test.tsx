@@ -5,6 +5,7 @@ import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { NotificationsScreen } from '@/features/notifications/NotificationsScreen';
 import { useAuthStore } from '@/stores/authStore';
 import { mockApi, sampleSession, sampleUser } from '@/test/fetchMock';
+import { sampleJob } from '@/test/matchingSamples';
 import { renderWithQuery } from '@/test/render';
 import { router } from '@/test/routerMock';
 
@@ -71,6 +72,31 @@ describe('FR-16 bildirim kutusu', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/is/[id]', params: { id: 'job-1' } });
     await waitFor(() => expect(posted(fetchMock, '/notifications/n-1/read')).toBe(true));
     expect(await screen.findByLabelText('Talebin onaylandı')).toBeTruthy();
+  });
+
+  it('groups a job’s news under its ticket and turns stars into a rating (design)', async () => {
+    const fetchMock = mockApi({
+      'GET /notifications': {
+        status: 200,
+        body: inbox([
+          item({ id: 'n-3', kind: 'paymentReleased', title: 'Ödeme hesabına geçti', body: 'Bursa → Ankara işinin ödemesi yapıldı.' }),
+          item({ id: 'n-4', kind: 'jobProgress', title: 'İş tamamlandı', readAt: '2026-11-21T10:00:00Z' }),
+        ]),
+      },
+      'GET /me/jobs': { status: 200, body: [sampleJob({ status: 'completed' })] },
+      'POST /notifications/n-3/read': { status: 204 },
+    });
+    await renderWithQuery(<NotificationsScreen />);
+
+    expect(await screen.findByText('ÖDENDİ')).toBeTruthy();
+    expect(screen.getByText('18 t · Kuzey Lojistik Ltd. Şti.')).toBeTruthy();
+    expect(screen.getByText('İşvereni puanla')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Yanıtla' })).toBeNull();
+
+    fireEvent.press(screen.getByRole('button', { name: '4 yıldız ver' }));
+
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/is/[id]', params: { id: 'job-1', puan: '4' } });
+    await waitFor(() => expect(posted(fetchMock, '/notifications/n-3/read')).toBe(true));
   });
 
   it('marks everything read at once', async () => {

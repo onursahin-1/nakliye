@@ -26,9 +26,11 @@ type Props = {
   line?: string;
   /** Sağdaki koçan: küçük başlık, tutar, alt satır. */
   stub: { kicker?: string; amount: string; sub?: string };
-  /** Sarı koçan (öne çıkan ilan) ya da koyu bilet (aktif iş). */
-  tone?: 'plain' | 'highlight' | 'dark';
+  /** Sarı koçan (öne çıkan ilan), koyu bilet (aktif iş) ya da yeşil koçan (ödendi). */
+  tone?: 'plain' | 'highlight' | 'dark' | 'success';
   dimmed?: boolean;
+  /** Bilet bir kartın üst parçasıysa köşeler kartınkine bırakılır. */
+  square?: boolean;
   children?: ReactNode;
 };
 
@@ -52,7 +54,7 @@ export function TicketCard(props: Props) {
   );
   if (!props.onPress) {
     return (
-      <View testID={props.testID} accessible accessibilityLabel={props.accessibilityLabel} style={[styles.ticket, props.dimmed && styles.dimmed]}>
+      <View testID={props.testID} accessible accessibilityLabel={props.accessibilityLabel} style={[styles.ticket, props.square && styles.square, props.dimmed && styles.dimmed]}>
         {content}
       </View>
     );
@@ -63,7 +65,7 @@ export function TicketCard(props: Props) {
       accessibilityRole="button"
       accessibilityLabel={props.accessibilityLabel}
       onPress={props.onPress}
-      style={[styles.ticket, props.dimmed && styles.dimmed]}>
+      style={[styles.ticket, props.square && styles.square, props.dimmed && styles.dimmed]}>
       {content}
     </Tappable>
   );
@@ -130,17 +132,24 @@ function TicketLine({ line, dark }: { line?: string; dark: boolean }) {
   );
 }
 
+/** Koçan yazılarının rengi tona göre: düz, vurgulu (sarı), başarılı (yeşil). */
+function stubStyles(tone: NonNullable<Props['tone']>) {
+  if (tone === 'success') return { box: [styles.stubOn, styles.stubSuccess], kicker: styles.onSuccess, amount: styles.onSuccess, sub: styles.onSuccess };
+  if (tone === 'plain') return { box: [], kicker: null, amount: null, sub: null };
+  return { box: [styles.stubOn], kicker: styles.kickerOn, amount: null, sub: styles.subOn };
+}
+
 function TicketStub({ stub, tone }: { stub: Props['stub']; tone: NonNullable<Props['tone']> }) {
-  const on = tone !== 'plain';
+  const look = stubStyles(tone);
   return (
-    <View style={[styles.stub, on && styles.stubOn]}>
+    <View style={[styles.stub, ...look.box]}>
       <View style={[styles.notch, styles.notchTop]} />
       <View style={[styles.notch, styles.notchBottom]} />
-      {stub.kicker ? <Text style={[styles.kicker, on && styles.kickerOn]}>{stub.kicker}</Text> : null}
-      <Text style={[styles.amount, stub.amount.length > 8 && styles.amountLong]} numberOfLines={1} adjustsFontSizeToFit>
+      {stub.kicker ? <Text style={[styles.kicker, look.kicker]}>{stub.kicker}</Text> : null}
+      <Text style={[styles.amount, stub.amount.length > 8 && styles.amountLong, look.amount]} numberOfLines={1} adjustsFontSizeToFit>
         {stub.amount}
       </Text>
-      {stub.sub ? <Text style={[styles.sub, on && styles.subOn]}>{stub.sub}</Text> : null}
+      {stub.sub ? <Text style={[styles.sub, look.sub]}>{stub.sub}</Text> : null}
     </View>
   );
 }
@@ -150,6 +159,7 @@ const NOTCH = 18;
 const styles = StyleSheet.create({
   ticket: { minHeight: 96, flexDirection: 'row', borderRadius: radius.sheet - 4, overflow: 'hidden' },
   dimmed: { opacity: 0.78 },
+  square: { borderRadius: 0 },
   flex: { flex: 1 },
   main: { flex: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 6, backgroundColor: colors.surface },
   mainDark: { backgroundColor: colors.ink },
@@ -192,6 +202,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#F7F7F4',
   },
   stubOn: { backgroundColor: colors.accent, borderLeftColor: 'rgba(36,39,44,0.25)' },
+  stubSuccess: { backgroundColor: colors.success, borderLeftColor: 'rgba(255,255,255,0.35)' },
+  onSuccess: { color: colors.surface },
   notch: { position: 'absolute', left: -NOTCH / 2 - 1, width: NOTCH, height: NOTCH, borderRadius: NOTCH / 2, backgroundColor: colors.background },
   notchTop: { top: -NOTCH / 2 },
   notchBottom: { bottom: -NOTCH / 2 },

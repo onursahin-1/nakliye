@@ -20,6 +20,10 @@ internal static class PreferencesEndpoints
                 service.SaveAsync(UserId(principal), body, ct))
             .WithSummary("Aracı ve tercihleri kaydeder. Uyumsuz yük türü veya onaysız ADR sınıfı reddedilir.");
 
+        me.MapPost("/preview", (PreferencesInput body, ClaimsPrincipal principal, PreferencesService service, CancellationToken ct) =>
+                service.PreviewAsync(UserId(principal), body, ct))
+            .WithSummary("Kaydetmeden, verilen araç ve tercihlerle yayındaki kaç ilanın uyduğunu sayar.");
+
         return app;
     }
 
