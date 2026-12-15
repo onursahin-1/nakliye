@@ -4,7 +4,7 @@ import type { Inbox, NotificationItem } from '@/features/notifications/api';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { NotificationsScreen } from '@/features/notifications/NotificationsScreen';
 import { useAuthStore } from '@/stores/authStore';
-import { mockApi, sampleSession } from '@/test/fetchMock';
+import { mockApi, sampleSession, sampleUser } from '@/test/fetchMock';
 import { renderWithQuery } from '@/test/render';
 import { router } from '@/test/routerMock';
 
@@ -92,6 +92,29 @@ describe('FR-16 bildirim kutusu', () => {
     await renderWithQuery(<NotificationsScreen />);
 
     expect(await screen.findByText(/Henüz bildirimin yok/)).toBeTruthy();
+  });
+
+  it('shows the tab bar for a shipper, where the inbox is a tab', async () => {
+    await useAuthStore.getState().setSession({ ...sampleSession(), user: { ...sampleUser, role: 'shipper', status: 'active' } });
+    mockApi({ 'GET /notifications': { status: 200, body: inbox([]) } });
+
+    await renderWithQuery(<NotificationsScreen />);
+
+    expect(await screen.findByText(/Henüz bildirimin yok/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ana sayfa' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Bildirimler', selected: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hesabım' })).toBeTruthy();
+  });
+
+  it('hides the tab bar for an approved driver, whose tabs have no inbox', async () => {
+    await useAuthStore.getState().setSession({ ...sampleSession(), user: { ...sampleUser, status: 'active' } });
+    mockApi({ 'GET /notifications': { status: 200, body: inbox([]) } });
+
+    await renderWithQuery(<NotificationsScreen />);
+
+    expect(await screen.findByText(/Henüz bildirimin yok/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ana sayfa' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hesabım' })).toBeNull();
   });
 
   it('shows the unread count on the bell, capped at 99+', async () => {

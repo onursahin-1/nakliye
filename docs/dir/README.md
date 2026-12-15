@@ -54,6 +54,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-13 | Yönetici paneline B3 "koyu bilet" tasarımı: kenar çubuğu, koyu sayfa başlığı, bilet satırları; başvuru, kullanıcı ve itiraz ekranları (UC-08, UC-14, NFR-05) | Claude (Anthropic), Opus 5.5 | Onur ŞAHİN | [2026-12-13-panel-koyu-bilet.md](2026-12-13-panel-koyu-bilet.md) |
 | 2026-12-14 | Yönetici paneli için sunucu verileri: son giriş, kullanıcı puanı, emanetteki tutar, bugünün kararları (`GET /admin/summary`) (UC-08, UC-14) | Claude (Anthropic), Opus 5.5 | Berat Kaan TUNALI | [2026-12-14-panel-sunucu-verileri.md](2026-12-14-panel-sunucu-verileri.md) |
 | 2026-12-15 | Yönetici panelinin yeni sunucu verilerine bağlanması: son giriş, kullanıcı puanı, emanet, bugünün kararları, kısmi ödeme kaydırıcısı (UC-08, UC-14) | Claude (Anthropic), Opus 5.5 | Onur ŞAHİN | [2026-12-15-panel-veri-baglama.md](2026-12-15-panel-veri-baglama.md) |
+| 2026-12-15 | Bildirimler ekranında sekme çubuğu testi: işverende görünür, onaylı şoförde görünmez (FR-16) | Claude (Anthropic), Opus 5.5 | Meryem CAN | [2026-12-15-bildirimler-sekme-testi.md](2026-12-15-bildirimler-sekme-testi.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
 
