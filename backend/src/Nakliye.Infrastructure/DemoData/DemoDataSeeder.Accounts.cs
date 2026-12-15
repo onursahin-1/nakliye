@@ -41,7 +41,7 @@ public sealed partial class DemoDataSeeder
     private async Task SeedAccountsAsync(CancellationToken cancellationToken)
     {
         _admin = await EnsureAdminAsync(cancellationToken);
-        SeedSecondAdmin();
+        await SeedSecondAdminAsync(cancellationToken);
         await SeedShippersAsync(cancellationToken);
         await SeedDriversAsync(cancellationToken);
         await SeedApplicantsAsync(cancellationToken);
@@ -72,8 +72,16 @@ public sealed partial class DemoDataSeeder
         return admin;
     }
 
-    private void SeedSecondAdmin()
+    /// <summary>Ayardaki yönetici numarası ikinci demo yöneticisiyle aynıysa ya da hesap zaten varsa yeniden açılmaz.</summary>
+    private async Task SeedSecondAdminAsync(CancellationToken cancellationToken)
     {
+        var exists = _admin.Phone == DemoPhones.SecondAdmin
+            || await _db.Users.AnyAsync(user => user.Phone == DemoPhones.SecondAdmin, cancellationToken);
+        if (exists)
+        {
+            return;
+        }
+
         var admin = User.CreateAdmin(DemoPhones.SecondAdmin, D(-60));
         admin.SetFullName("Zeynep Yılmaz");
         _db.Users.Add(admin);

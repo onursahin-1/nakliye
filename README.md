@@ -124,7 +124,9 @@ Aktif bir hesabın sonradan yüklediği belge (ör. yeni ADR belgesi) kuyruğa *
 
 ### Örnek veri (elle test)
 
-Bütün ekranları dolu görmek için `.env` → `SEED_DEMO_DATA=true` yapıp `docker compose down -v && docker compose up -d --build`
+Bütün ekranları dolu görmek için `.env` → `SEED_DEMO_DATA=true` yapın. **Dikkat:** aşağıdaki `docker compose down -v`
+mevcut veritabanını ve dosya deposunu (yüklenen belgeler, fotoğraflar) **tamamen siler**; elinizdeki test verisini
+kaybetmek istemiyorsanız çalıştırmayın. Ardından `docker compose down -v && docker compose up -d --build`
 çalıştırın. Her durumdan hesap (onaylı, onay bekleyen, reddedilen, askıdaki şoför ve işverenler, iki yönetici), ilan, talep,
 teklif, iş, emanet ödemesi, itiraz, puan, mesaj ve bildirim yüklenir. Yalnızca Development ortamında ve bir kez çalışır.
 Giriş numaraları ve hangi hesapta neyin denenebileceği: [docs/ornek-veri.md](docs/ornek-veri.md).

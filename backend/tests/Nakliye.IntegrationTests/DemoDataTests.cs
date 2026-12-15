@@ -27,6 +27,10 @@ public sealed class DemoDataTests(ApiFactory factory) : IClassFixture<ApiFactory
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             Assert.False(await db.Users.AnyAsync(user => user.Phone == DemoPhones.Marker));
+
+            // ADMIN_PHONE ikinci demo yöneticisinin numarasıyla aynıysa hesap açılışta zaten oluşmuştur; seed onu yeniden açmamalı.
+            db.Users.Add(User.CreateAdmin(DemoPhones.SecondAdmin, DateTimeOffset.UtcNow));
+            await db.SaveChangesAsync();
         }
 
         using (var scope = factory.Services.CreateScope())
@@ -39,6 +43,7 @@ public sealed class DemoDataTests(ApiFactory factory) : IClassFixture<ApiFactory
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             await AssertCoversEveryStateAsync(db);
+            Assert.Equal(1, await db.Users.CountAsync(user => user.Phone == DemoPhones.SecondAdmin));
             await AssertFilesAreStoredAsync(db, scope.ServiceProvider.GetRequiredService<IFileStorage>());
         }
 

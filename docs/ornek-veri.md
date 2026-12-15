@@ -13,7 +13,11 @@ Test: `backend/tests/Nakliye.IntegrationTests/DemoDataTests.cs`
 Yalnızca **Development** ortamında ve bayrak açıkken çalışır; başka ortamda bayrak açık olsa da hiçbir şey yazmaz
 (API log'una uyarı düşer). Bir kez yüklenir: `+905551000001` numaralı hesap varsa atlanır.
 
-**Docker ile:** `.env` dosyasına `SEED_DEMO_DATA=true` yazıp
+**Docker ile:** `.env` dosyasına `SEED_DEMO_DATA=true` yazıp aşağıdakileri çalıştırın.
+
+> **Dikkat:** `docker compose down -v` mevcut veritabanını ve dosya deposunu (yüklenen belgeler, fotoğraflar)
+> **tamamen siler**. Elinizdeki test verisini kaybetmek istemiyorsanız çalıştırmayın.
+
 
 ```bash
 docker compose down -v          # veritabanını ve dosya deposunu sıfırlar (örnek veri boş veritabanına yüklenmeli)
@@ -25,12 +29,13 @@ docker compose logs api | grep "Örnek veri"
 **`dotnet run` ile:** `DemoData__Enabled=true dotnet run --project backend/src/Nakliye.Api`
 (PowerShell: `$env:DemoData__Enabled="true"; dotnet run --project backend/src/Nakliye.Api`).
 
-Örnek veriyi tazelemek için yine `docker compose down -v` ve `up`. Bütün tarihler **yükleme anına göredir**:
+Örnek veriyi tazelemek için yine `docker compose down -v` (yukarıdaki uyarıya bakın; bütün veri silinir) ve `up`. Bütün tarihler **yükleme anına göredir**:
 
 - Bekleyen talepler ve teklifler gerçek kuraldaki gibi **2 saat içinde** düşer (Hasan'ın teklifi, Ayşe'nin ilanına
   gelen talepler, Ali'nin talebi). Talep/teklif onaylama denenecekse yükledikten sonra 1–2 saat içinde deneyin ya da
   veriyi tazeleyin.
-- Teslim edilen işin 48 saatlik onay süresi ve açık itirazın 48 saatlik yanıt süresi de yükleme anından sayılır.
+- Teslim edilen iş yüklemeden 5 saat önce, açık itiraz 30 saat önce oluşturulur. 48 saatlik sürelerden yükleme anında
+  teslim onayı için yaklaşık **43 saat**, itiraz yanıtı için yaklaşık **18 saat** kalır.
 - Mesafeler OSRM'siz, kuş uçuşu × 1,25 ile hesaplanmıştır.
 
 ## Giriş
@@ -52,7 +57,7 @@ Panelde görülecekler:
 - **Kullanıcılar:** her durum var: aktif, onay bekliyor (gönderilmiş ve gönderilmemiş), reddedildi, askıda (gerekçeli).
   Puan ortalamaları, son giriş, emanetteki tutar dolu. Kapatılmış hesap (Murat Bulut) listede görünmez; işi Mehmet'in geçmişinde kalır.
 - **İtirazlar (2 açık):** Adana → İstanbul (şoför fotoğrafla yanıt verdi, **karar verilebilir**), Bursa → Ankara (şoförün
-  yanıtı bekleniyor, 48 saat dolmadı). Bugün verilmiş 1 itiraz kararı ve 1 başvuru kararı özet kutusunda.
+  yanıtı bekleniyor, yükleme anında yaklaşık 18 saat kaldı). Bugün verilmiş 1 itiraz kararı ve 1 başvuru kararı özet kutusunda.
 - **Puanlar:** Emre Polat'ın Ayşe Demir'e yazdığı uygunsuz yorum gizlenmiş (yeniden yayınlanabilir).
 
 ### İşverenler
