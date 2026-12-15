@@ -2,6 +2,7 @@ using Nakliye.Application.Common;
 using Nakliye.Application.Preferences;
 using Nakliye.Domain.Common;
 using Nakliye.Domain.Freight;
+using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
 
 namespace Nakliye.UnitTests.Application;
@@ -17,7 +18,8 @@ internal sealed class PreferencesTestContext
             Users.AddDriverProfile(DriverProfile.CreateFor(User.Id));
         }
 
-        Service = new PreferencesService(Users, Vehicles, Documents, UnitOfWork, Clock);
+        Market = new FakeMarketQuery(Listings);
+        Service = new PreferencesService(Users, Vehicles, Documents, Market, UnitOfWork, Clock);
     }
 
     public User User { get; }
@@ -31,6 +33,10 @@ internal sealed class PreferencesTestContext
     public FakeDocumentRepository Documents { get; } = new();
 
     public CountingUnitOfWork UnitOfWork { get; } = new();
+
+    public FakeListingRepository Listings { get; } = new();
+
+    public FakeMarketQuery Market { get; }
 
     public PreferencesService Service { get; }
 
@@ -171,5 +177,37 @@ public sealed class PreferencesServiceTests
         await ctx.Service.SaveAsync(ctx.User.Id, PreferencesTestContext.Input(), None);
 
         Assert.Single(ctx.Users.Profiles);
+    }
+
+    [Fact]
+    public async Task Preview_CountsOpenListingsThatFitTheUnsavedInput()
+    {
+        var ctx = new PreferencesTestContext();
+        // Kuru gıda, Marmara → İç Anadolu, 385 km, tenteli (TestData.Draft).
+        ctx.Listings.Add(Listing.Publish(Guid.NewGuid(), TestData.Draft(), TestData.Now));
+        ctx.Listings.Add(Listing.Publish(Guid.NewGuid(), TestData.Draft() with { CargoType = CargoType.Fragile }, TestData.Now));
+        ctx.Listings.Add(Listing.Publish(Guid.NewGuid(), TestData.Draft() with { RequiredTrailer = TrailerType.Reefer }, TestData.Now));
+        var input = PreferencesTestContext.Input() with { Regions = [Region.Marmara, Region.CentralAnatolia] };
+
+        var preview = await ctx.Service.PreviewAsync(ctx.User.Id, input, None);
+
+        Assert.Equal(1, preview.MatchingListings);
+        var wider = await ctx.Service.PreviewAsync(ctx.User.Id, input with { CargoTypes = [CargoType.DryFood, CargoType.Fragile] }, None);
+        Assert.Equal(2, wider.MatchingListings);
+        Assert.Equal(0, ctx.UnitOfWork.SaveCount);
+        Assert.Null(await ctx.Vehicles.FindForDriverAsync(ctx.User.Id, None));
+    }
+
+    [Fact]
+    public async Task Preview_IgnoresAdrClassesWithoutValidDocument()
+    {
+        var ctx = new PreferencesTestContext();
+        ctx.Listings.Add(Listing.Publish(Guid.NewGuid(), TestData.Draft() with { AdrClass = AdrClass.FlammableLiquids }, TestData.Now));
+        var input = PreferencesTestContext.Input(adr: [AdrClass.FlammableLiquids]) with { Regions = [Region.Marmara, Region.CentralAnatolia] };
+
+        Assert.Equal(0, (await ctx.Service.PreviewAsync(ctx.User.Id, input, None)).MatchingListings);
+
+        ctx.AddAdr(NextYear, approve: true);
+        Assert.Equal(1, (await ctx.Service.PreviewAsync(ctx.User.Id, input, None)).MatchingListings);
     }
 }

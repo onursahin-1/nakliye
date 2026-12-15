@@ -28,6 +28,13 @@ internal sealed class FakeMarketQuery(FakeListingRepository listings) : IMarketQ
             .ToList();
         return Task.FromResult<IReadOnlyList<MarketHit>>(hits);
     }
+
+    public Task<IReadOnlyList<Listing>> ListOpenAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Listing>>(listings.Items
+            .Where(l => l.Status == ListingStatus.Published && l.PickupTo > now)
+            .OrderBy(l => l.PickupFrom)
+            .Take(limit)
+            .ToList());
 }
 
 internal sealed class MarketTestContext

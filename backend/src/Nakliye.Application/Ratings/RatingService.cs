@@ -67,7 +67,8 @@ public sealed class RatingService(
             AverageOf(received, rating => rating.Timeliness),
             AverageOf(received, rating => rating.Communication),
             AverageOf(received, rating => rating.Reliability),
-            CommentsOf(received));
+            CommentsOf(received),
+            Enumerable.Range(1, 5).Select(stars => received.Count(rating => rating.Overall == stars)).ToList());
     }
 
     /// <summary>UC-06 5a: yönetici uygunsuz yorumu gizler; puan geçerli kalır.</summary>

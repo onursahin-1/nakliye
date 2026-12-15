@@ -290,6 +290,12 @@ public interface IMarketQuery
     /// Yayındaki, yükleme aralığı kriterle kesişen ve henüz geçmemiş ilanlar; yükleme yeri başlangıca yakın olan önce.
     /// </summary>
     Task<IReadOnlyList<MarketHit>> SearchAsync(MarketCriteria criteria, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Yükleme süresi geçmemiş, işvereni aktif, yayındaki ilanlar (konumdan bağımsız); en yakın yükleme önce, en fazla
+    /// <paramref name="limit"/> tane. UC-01: tercih önizlemesindeki "kaç ilan uyuyor" sayısı.
+    /// </summary>
+    Task<IReadOnlyList<Listing>> ListOpenAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken);
 }
 
 /// <summary>Yönetici paneli özeti (kuyruk sayfasındaki "Bugün karar" ve "Emanette").</summary>

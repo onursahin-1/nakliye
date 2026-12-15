@@ -49,6 +49,7 @@ public sealed record AdminRatingView(
     DateTimeOffset CreatedAt);
 
 /// <summary>UC-06 adım 5 ve UC-15: profilde görünen puan özeti ve yorumlar.</summary>
+/// <param name="Distribution">Genel puanı 1, 2, 3, 4 ve 5 yıldız olan puan sayıları (sırasıyla; yorumsuzlar dahil).</param>
 public sealed record RatingProfileView(
     Guid UserId,
     string DisplayName,
@@ -58,4 +59,5 @@ public sealed record RatingProfileView(
     double? Timeliness,
     double? Communication,
     double? Reliability,
-    IReadOnlyList<RatingCommentView> Comments);
+    IReadOnlyList<RatingCommentView> Comments,
+    IReadOnlyList<int> Distribution);

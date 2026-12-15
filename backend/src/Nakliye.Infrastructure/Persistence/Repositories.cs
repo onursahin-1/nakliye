@@ -458,6 +458,16 @@ internal sealed class MarketQuery(AppDbContext db) : IMarketQuery
             .ToListAsync(cancellationToken);
         return rows.Select(row => new MarketHit(row.Listing, row.Meters / 1000)).ToList();
     }
+
+    public async Task<IReadOnlyList<Listing>> ListOpenAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken) =>
+        await db.Listings
+            .Where(listing =>
+                listing.Status == ListingStatus.Published &&
+                db.Users.Any(shipper => shipper.Id == listing.ShipperId && shipper.Status == UserStatus.Active) &&
+                listing.PickupTo > now)
+            .OrderBy(listing => listing.PickupFrom)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
 }
 
 internal sealed class AccountRepository(AppDbContext db) : IAccountRepository

@@ -1,6 +1,7 @@
 using Nakliye.Application.Abstractions;
 using Nakliye.Application.Common;
 using Nakliye.Domain.Freight;
+using Nakliye.Domain.Listings;
 using Nakliye.Domain.Users;
 
 namespace Nakliye.Application.Preferences;
@@ -13,9 +14,13 @@ public sealed class PreferencesService(
     IUserRepository users,
     IVehicleRepository vehicles,
     IDocumentRepository documents,
+    IMarketQuery market,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
+    /// <summary>Önizlemede en fazla bu kadar açık ilana bakılır; sayı bunu aşamaz.</summary>
+    public const int PreviewLimit = 1000;
+
     public async Task<PreferencesView> GetAsync(Guid driverId, CancellationToken cancellationToken)
     {
         var (_, profile) = await LoadDriverAsync(driverId, cancellationToken);
@@ -43,6 +48,28 @@ public sealed class PreferencesService(
         profile.UpdatePreferences(input.Vehicle.TrailerType, input.AdrClasses, input.CargoTypes, input.Regions, input.MaxDistanceKm);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return await BuildViewAsync(driverId, profile, cancellationToken);
+    }
+
+    /// <summary>
+    /// Tercihleri kaydetmeden, bu araç ve tercihlerle yayındaki kaç ilanın uyduğunu sayar ("Uygula · 27 ilan").
+    /// Konum ve tarih süzgeci yoktur; ADR sınıfları yalnızca geçerli ADR belgesiyle sayılır. Plaka denetlenmez.
+    /// </summary>
+    public async Task<PreferencesPreview> PreviewAsync(Guid driverId, PreferencesInput input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(input.Vehicle);
+        await LoadDriverAsync(driverId, cancellationToken);
+        var adrValid = (await AdrStateAsync(driverId, cancellationToken)).State == AdrDocumentState.Valid;
+        var fit = new DriverFit(
+            input.Vehicle.TrailerType,
+            input.Vehicle.CapacityTons,
+            input.CargoTypes,
+            adrValid ? input.AdrClasses : [],
+            adrValid,
+            input.Regions,
+            input.MaxDistanceKm);
+        var open = await market.ListOpenAsync(clock.UtcNow, PreviewLimit, cancellationToken);
+        return new PreferencesPreview(open.Count(listing => ListingFit.Unmet(listing, fit).Count == 0));
     }
 
     private async Task SaveVehicleAsync(Guid driverId, VehicleInput input, CancellationToken cancellationToken)

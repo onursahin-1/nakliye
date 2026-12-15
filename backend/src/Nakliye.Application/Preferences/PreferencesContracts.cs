@@ -45,3 +45,6 @@ public sealed record PreferencesView(
     int MaxDistanceKm,
     AdrDocumentInfo AdrDocument,
     IReadOnlyList<TrailerCargo> Compatibility);
+
+/// <summary>UC-01: kaydetmeden önce bu tercihlere uyan, yayındaki ilan sayısı.</summary>
+public sealed record PreferencesPreview(int MatchingListings);
