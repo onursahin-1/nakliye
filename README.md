@@ -122,6 +122,13 @@ Yönetici numarası mobil uygulamaya giremez; şoför veya işveren olarak kayı
 
 Aktif bir hesabın sonradan yüklediği belge (ör. yeni ADR belgesi) kuyruğa **"Belge güncelleme"** olarak düşer; karar hesabın durumunu değiştirmez.
 
+### Örnek veri (elle test)
+
+Bütün ekranları dolu görmek için `.env` → `SEED_DEMO_DATA=true` yapıp `docker compose down -v && docker compose up -d --build`
+çalıştırın. Her durumdan hesap (onaylı, onay bekleyen, reddedilen, askıdaki şoför ve işverenler, iki yönetici), ilan, talep,
+teklif, iş, emanet ödemesi, itiraz, puan, mesaj ve bildirim yüklenir. Yalnızca Development ortamında ve bir kez çalışır.
+Giriş numaraları ve hangi hesapta neyin denenebileceği: [docs/ornek-veri.md](docs/ornek-veri.md).
+
 ### API'yi Docker yerine Visual Studio / `dotnet run` ile çalıştırmak
 
 Hata ayıklarken API'yi doğrudan çalıştırmak daha rahattır. Veritabanı yine Docker'da kalır:
