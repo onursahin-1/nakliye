@@ -57,6 +57,7 @@ Her kullanım için bu klasöre bir dosya ekleyin: `YYYY-AA-GG-kisa-konu.md` (ö
 | 2026-12-15 | Bildirimler ekranında sekme çubuğu testi: işverende görünür, onaylı şoförde görünmez (FR-16) | Claude (Anthropic), Opus 5.5 | Meryem CAN | [2026-12-15-bildirimler-sekme-testi.md](2026-12-15-bildirimler-sekme-testi.md) |
 | 2026-12-15 | Tasarım PDF'indeki yedi mobil ekran (Bildirimler, Yük tercihlerim, Belgelerim, Profil, Mesajlar, Uygun şoförler, Başvuru); puan dağılımı ve tercih önizleme sayısı (UC-01, UC-07, UC-10, UC-13, UC-15, FR-16) | Claude (Anthropic), Opus 5.5 | Onur ŞAHİN | [2026-12-15-pdf-tasarim-ekranlari.md](2026-12-15-pdf-tasarim-ekranlari.md) |
 | 2026-12-15 | Elle test için örnek veri: her durumdan hesap, ilan, talep, iş, itiraz, puan, mesaj ve bildirim (yalnızca Development) | Claude (Anthropic), Opus 5.5 | Meryem CAN | [2026-12-15-ornek-veri.md](2026-12-15-ornek-veri.md) |
+| 2026-12-16 | Telefonda uçtan uca test (TC-50 elle) sonuçlarının protokole ve test raporuna işlenmesi: iki iPhone, simülatör ön oturumu | Claude (Anthropic), Opus 5.5; OpenAI Codex (simülatör oturumu) | Meryem CAN | [2026-12-16-telefon-uctan-uca-sonuclari.md](2026-12-16-telefon-uctan-uca-sonuclari.md) |
 
 ## DIR skorları: Faz 3 iş paketleri (öneri, ekip onayı bekliyor)
 
