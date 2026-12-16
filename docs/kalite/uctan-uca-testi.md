@@ -82,6 +82,12 @@ C ve D'yi yeni bir ilanla tekrarlayın; E1'de **Sorun var, itiraz et** → neden
 
 | Tarih | Yürüten | Telefonlar (model, Android/iOS sürümü) | Geçen adımlar | Kalan / hatalı adımlar | Not |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+| 16 Aralık 2026, 17.00 | Meryem CAN (okulda; sunucu ve panel kendi MacBook Pro'sunda, Docker, Chrome) | iPhone 13, iOS 27.2.1, Expo Go; işveren ve şoför rolleri sırayla | A–E: 21/21 · itiraz ve panel: 5/5 | 0 hatalı, 0 denenmedi | D5: uçak modu kapatılınca "Yola çıktım" işveren ekranına 1–2 sn'de, elle yenilemeden düştü; uçak modundaki işlem saati korundu (hedef ≤ 30 sn) |
+| 16 Aralık 2026, 17.05 | Onur ŞAHİN (okulda; sunucu ve panel kendi Windows 11 bilgisayarında, Docker, Chrome) | iPhone 17 Pro, iOS 27.3, Expo Go; işveren ve şoför rolleri sırayla | A–E: 21/21 · itiraz ve panel: 5/5 | 0 hatalı, 0 denenmedi | D5 yaklaşık 1 sn; bağlantı sonrası mesajlar yaklaşık 1 sn'de geldi. C1/E1: 35.890 TL navlunda %3 platform payı 1.076,70 TL, şoföre 34.813,30 TL |
+| 16 Aralık 2026, 16.30–16.59 (ön oturum) | Simülatör oturumu, OpenAI Codex ile yürütüldü | iPhone 18 Pro simülatörü (iOS 27.2) ve iPhone 17 simülatörü (iOS 26.5), Expo Go; panel Chrome | A–E: 6/21 arayüzden · itiraz ve panel: 2/5 | 0 hatalı; 15 + 3 adım yalnızca API üzerinden kontrol edildi | Gerçek kamera ve uçak modu simülatörde denenemedi. Onaydan sonra işveren ekranındaki başvuru durumu uygulama yeniden yüklenene kadar eski kaldı |
+
+Telefon sonuçları, iki denemeyi yapan Meryem CAN ve Onur ŞAHİN'in ekip kaydına göre yazıldı (16 Aralık 2026; adım
+adım notlar Meryem CAN'da). Android'de bu protokolle kayıtlı bir deneme yapılmadı; UC-04/UC-05 akışı 14 Aralık'ta
+Samsung Galaxy A35'te ayrıca denendi ([DIR](../dir/2026-11-10-uc04-uc05-is-talebi-teslim.md)).
 
 Hatalı adımlar test raporundaki "Bulunan hatalar" tablosuna yeni H numarasıyla eklenir.

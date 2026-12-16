@@ -28,7 +28,7 @@
 | Yük testi (TC-11) | k6 | 5.827 istek | 6.664 istek (11 Aralık, `main`) | Geçti (p95: 21 Kasım 781 ms · 25 Kasım 1,24 sn · 11 Aralık 836 ms) |
 | Kullanılabilirlik (NFR-05) | Gözlem + SUS | — | — | Yapılmadı (protokol hazır) |
 | Uçtan uca (TC-50) | Playwright · mobilin ve yönetici panelinin web derlemesi + Docker Compose ile gerçek sunucu | 7 senaryo | 7 senaryo, 6 dosya (11 Aralık, PR #44, 5,9 dk) | Geçti |
-| Telefonda uçtan uca | Elle protokol | — | SignalR için 4 adım, 2 kişi, 4 cihaz (9 Aralık) | Kısmen ([Bölüm 1.1](#11-test-kategorileri-faz-5)) |
+| Telefonda uçtan uca | Elle protokol | — | SignalR için 4 adım, 2 kişi, 4 cihaz (9 Aralık); tam protokol 21 + 5 adım, 2 iPhone (16 Aralık) | Geçti, iOS ([Bölüm 1.1](#11-test-kategorileri-faz-5)) |
 
 Birim kapsamı 10 Aralık'ta satır %91,96, dal %85,29 (21 Kasım: %91,8 ve %85,3).
 
@@ -62,20 +62,20 @@ gruplandı. Sayılar 10 Aralık `main` CI çalışmasından (Playwright: 11 Aral
 | Güvenilirlik (NFR-04) | TC-03, TC-67, TC-74 | Aynı anda iki onay/eşleşme → tek iş, tek ödeme; bağlantı kopunca tekrar deneme para hareket ettirmez | Geçti |
 | Bakım yapılabilirlik (NFR-06) | CA1502 + ESLint `complexity`, K7 kapsam, mimari testleri | McCabe ≤ 10, kapsam ≥ %70, katman kuralları | 0 aşım ([McCabe](mccabe-raporu.md)); kapsam %91,96 |
 | Etkileşim yeteneği (NFR-05) | TC-59 (otomatik), TC-49 (elle) | 44 px dokunma hedefi; 3 dakikada iş bulma | TC-59 geçti; TC-49 yapılmadı |
-| Taşınabilirlik (NFR-07) | Elle keşif testi (C bölümü) | Android 10+ ve iOS 16+ | Ekip üyelerinin telefonlarında (5 iPhone, iOS 18 ve 27 dahil; 1 Android, Samsung Galaxy A35) elle denendi; sürüm matrisiyle yapılandırılmış bir test ve kayıt yok |
+| Taşınabilirlik (NFR-07) | Elle keşif testi (C bölümü) | Android 10+ ve iOS 16+ | Ekip üyelerinin telefonlarında (5 iPhone, iOS 18 ve 27 dahil; 1 Android, Samsung Galaxy A35) elle denendi; 16 Aralık'ta tam uçtan uca protokol iOS 27.2.1 ve 27.3'te kayıtlı olarak geçti; Android'de kayıtlı protokol denemesi yok |
 
 **C. Elle testler**
 
 | Test | Kim | Cihaz | Sonuç |
 | --- | --- | --- | --- |
 | SignalR gerçek cihaz testi (9 Aralık, TC-75 kapsamı) | 2 kişi, birbirinden bağımsız (Meryem CAN; yaklaşık 1 saat sonra Onur ŞAHİN) | 4: iPhone 13 + MacBook Pro M4 Pro (Meryem); iPhone 17 Pro + Monster dizüstü bilgisayar (Onur). Telefonda Expo Go'da işveren, bilgisayarda web derlemesinde şoför | İki testte de 4/4 adım geçti ([DIR](../dir/2026-12-09-signalr-anlik-olaylar.md)); Onur'un sonucu Meryem'in beyanıyla (12 Aralık) |
-| Telefonda uçtan uca protokol ([uctan-uca-testi.md](uctan-uca-testi.md)) | — | — | Uygulanmadı; sonuç tablosu boş |
+| Telefonda uçtan uca protokol ([uctan-uca-testi.md](uctan-uca-testi.md)), 16 Aralık | 2 kişi, birbirinden bağımsız (Meryem CAN, Onur ŞAHİN); ön oturum iki iOS simülatöründe | iPhone 13, iOS 27.2.1 (Meryem); iPhone 17 Pro, iOS 27.3 (Onur); sunucu ve panel her birinin kendi bilgisayarında | İki denemede de 21/21 ana adım ve 5/5 itiraz ve panel adımı geçti; uçak modundan sonra bekleyen adım 1–2 sn'de karşı tarafa düştü. Simülatör ön oturumunda 6/21 adım arayüzden doğrulandı, 0 hata |
 | TC-49 kullanılabilirlik ([kullanilabilirlik-testi.md](kullanilabilirlik-testi.md)) | 5 katılımcı planlı | Telefonda Expo Go | Uygulanmadı |
 | Ekip içi elle keşif testi (exploratory) | Ekip üyeleri | 6 telefon, 5 iPhone ve 1 Android: iPhone 13 (Meryem CAN), iPhone 17 Pro (Onur ŞAHİN), iPhone 11, iOS 27 (Batuhan KÖKSAL), iPhone 11 (Berat Kaan TUNALI), iPhone XR, iOS 18 (Kazım Mert GÜVENDİK; Expo Go), Samsung Galaxy A35 (Ebubekir ÇAVDAR). Web derlemesi üyelerin kendi bilgisayarlarında: MacBook Pro M4 Pro (macOS), Monster dizüstü, Windows 10 Pro, Windows 10 ve Windows 11 bilgisayarlar | Mobil ve web ekranları çalışmaya başladığından beri her yeni ya da değişen özellikte ve hata aramak için tekrarlandı: mesajlaşma, düğmeler, ilan yükleme, belge yükleme, onay akışları. Bulunan sorunlar ve kullanılabilirlik gözlemleri arayüz değişikliklerine yol açtı. Adım, tarih ve sonuç kaydı tutulmadı (Meryem CAN'ın beyanı, 12 Aralık 2026) |
 
 Ekip içi keşif testleri cihaz çeşitliliği sağladı ama adım ve sonuç kaydı tutulmadığı için tekrarlanabilir bir test
 sayılmaz; yapılandırılmış telefon testi için [uctan-uca-testi.md](uctan-uca-testi.md) protokolü uygulanmalı ve sonuç
-tablosuna cihaz modeli ve işletim sistemi sürümüyle yazılmalı.
+tablosuna cihaz modeli ve işletim sistemi sürümüyle yazılmalı. Bu protokol 16 Aralık'ta iki iPhone'da uygulandı (yukarıda).
 
 ## 2. İzlenebilirlik matrisi
 
