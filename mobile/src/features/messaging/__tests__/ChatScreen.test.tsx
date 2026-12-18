@@ -48,7 +48,8 @@ describe('UC-13 mesajlaşma', () => {
 
     expect(await screen.findByText('Rampa 3 boş.')).toBeTruthy();
     expect(screen.getByText('Fotoğrafı gör')).toBeTruthy();
-    expect(screen.getByText('10 Kas 12:00 · Okundu 12:05')).toBeTruthy();
+    expect(screen.getByText('10 KAS')).toBeTruthy();
+    expect(screen.getByText('12:00 · Okundu 12:05')).toBeTruthy();
   });
 
   it('sends a message and warns about payment details (3a)', async () => {
@@ -65,11 +66,39 @@ describe('UC-13 mesajlaşma', () => {
     expect(await screen.findByText(/Henüz mesaj yok/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Gönder' })).toBeDisabled();
     await fireEvent.changeText(screen.getByLabelText('Mesajın'), '  IBAN TR33 0006 1005 1978 6457 8413 26 ');
-    await fireEvent.press(screen.getByRole('button', { name: 'Gönder' }));
 
-    expect(await screen.findByText(PAYMENT_WARNING)).toBeTruthy();
+    // Emanet şeridi hep görünür; ödeme bilgisi yazılınca uyarıya döner.
+    expect(screen.getByText(PAYMENT_WARNING)).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Gönder' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
     expect((sent as unknown as FormData).get('text')).toBe('IBAN TR33 0006 1005 1978 6457 8413 26');
     expect(screen.getByLabelText('Mesajın').props.value).toBe('');
+  });
+
+  it('fills the text box from a quick reply without sending', async () => {
+    const fetchMock = mockApi({ 'GET /jobs/job-1/messages': { status: 200, body: { jobId: 'job-1', readOnly: false, messages: [] } } });
+    await renderWithQuery(<ChatScreen jobId="job-1" />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hazır yanıt: Rampadayım' }));
+
+    expect(screen.getByLabelText('Mesajın').props.value).toBe('Rampadayım');
+    expect(fetchMock.mock.calls.some(([, init]) => (init as { method?: string } | undefined)?.method === 'POST')).toBe(false);
+  });
+
+  it('shows the other party and the job ticket in the header', async () => {
+    mockApi({
+      'GET /jobs/job-1/messages': { status: 200, body: { jobId: 'job-1', readOnly: false, messages: [] } },
+      'GET /jobs/job-1': { status: 200, body: sampleJob() },
+    });
+    await renderWithQuery(<ChatScreen jobId="job-1" />);
+
+    // Oturumdaki kullanıcı işin şoförü değil: karşı taraf şoför.
+    expect(await screen.findByText('Mehmet Demir')).toBeTruthy();
+    expect(screen.getByText('BUR')).toBeTruthy();
+    expect(screen.getByText('ANK')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'İşi aç: Bursa → Ankara' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/is/[id]', params: { id: 'job-1' } });
   });
 
   it('opens read-only when the conversation is closed (1a)', async () => {
