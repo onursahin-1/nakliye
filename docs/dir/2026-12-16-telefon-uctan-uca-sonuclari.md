@@ -25,4 +25,9 @@ Uygulama kodu değişmedi.
 - Telefon sonuçları testi yapan iki kişinin kaydıdır. Claude cihazlarda test yapmadı. Sonuçları forma göre aktardı ve
   hesapları kontrol etti: 35.890 TL × %3 = 1.076,70 TL; 35.890 − 1.076,70 = 34.813,30 TL.
 - Simülatör satırında yalnızca arayüzden doğrulanan adımlar "geçti" sayıldı.
-- **İnceleyen:**
+- **İnceleyen:** Onur ŞAHİN (PR #72 onayı, 16 Aralık; inceleme notu 18 Aralık). Notu: "`docs/kalite/uctan-uca-testi.md`
+  Sonuç tablosundaki kendi satırımı kendi denememle karşılaştırdım. iPhone 17 Pro (iOS 27.3), A–E 21/21, itiraz ve panel
+  5/5, 0 hatalı; D5'in yaklaşık 1 sn sürmesi ve C1/E1'deki 35.890 TL navlun, 1.076,70 TL platform payı, 34.813,30 TL
+  şoför payı benim sonuçlarımla aynı. Simülatör ön oturumu satırına da baktım: telefon sonuçlarından ayrı tutulmuş,
+  yalnızca arayüzden geçen 6/21 ve 2/5 adımı sayıyor, API ile kontrol edilen adımlar ve simülatörde denenemeyenler
+  notta açıkça yazıyor."
