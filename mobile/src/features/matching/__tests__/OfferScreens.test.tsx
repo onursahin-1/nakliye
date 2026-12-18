@@ -121,13 +121,18 @@ describe('UC-10 teklif', () => {
     });
     await renderWithQuery(<CandidatesScreen listingId="listing-1" />);
 
-    expect(await screen.findByText('Tenteli dorse · 26 t · ★ 4,8 (12 puan)')).toBeTruthy();
+    expect(await screen.findByLabelText('Tenteli dorse · 26 t · 4,8 puan, 12 değerlendirme')).toBeTruthy();
+    // Talep gönderen şoför üstte eylem kartı olarak çıkar; onayı ilan detayında.
+    expect(screen.getByTestId('moving-driver-2')).toBeTruthy();
     expect(screen.getByText('Bu şoför zaten talep gönderdi; ilan detayından onaylayabilirsin.')).toBeTruthy();
+    expect(screen.getByText('BOŞ VE UYGUN · 1')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Teklif gönder' })).toHaveLength(1);
     await fireEvent.press(screen.getByRole('button', { name: 'Teklif gönder' }));
 
     expect(sent).toEqual({ driverId: 'driver-1' });
-    expect(await screen.findByText('Yanıt bekliyor')).toBeTruthy();
+    // Onay animasyonu bitince kart üstteki şeride geçer.
+    expect(await screen.findByText(/Yanıt bekliyor/, {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.getByText('TEKLİF GÖNDERDİN')).toBeTruthy();
   });
 
   it('suggests raising the freight when no driver fits (2a)', async () => {
