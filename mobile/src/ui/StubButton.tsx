@@ -97,6 +97,7 @@ const styles = StyleSheet.create({
   labelOff: { color: colors.disabled },
   stub: {
     minWidth: 112,
+    minHeight: HEIGHT,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
