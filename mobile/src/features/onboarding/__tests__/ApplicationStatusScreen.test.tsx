@@ -44,6 +44,14 @@ describe('ApplicationStatusScreen (UC-07 adım 6–7)', () => {
     expect(await screen.findByText('Belgelerin inceleniyor')).toBeTruthy();
     expect(screen.getAllByText('İnceleniyor')).toHaveLength(2);
     expect(screen.queryByText('ADR belgesi')).toBeNull();
+    // Adım halkası, yolculuk şeridi ve "bu sırada" kutuları.
+    expect(screen.getByLabelText('Adım 2 / 3')).toBeTruthy();
+    expect(screen.getByText('Yönetici incelemesi')).toBeTruthy();
+    expect(screen.getByText('Ehliyet, SRC belgesi gönderildi.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Belge cüzdanım: 2 belge inceleniyor · ADR belgesi isteğe bağlı' }));
+    expect(router.push).toHaveBeenCalledWith('/belgelerim');
+    await fireEvent.press(screen.getByRole('button', { name: 'Yük tercihlerin: Onay gelince hazır olsun' }));
+    expect(router.push).toHaveBeenCalledWith('/tercihler');
   });
 
   it('shows the rejection reason and leads back to the documents (7a)', async () => {
@@ -70,13 +78,13 @@ describe('ApplicationStatusScreen (UC-07 adım 6–7)', () => {
       screen.getByTestId('screen-scroll').props.refreshControl.props.onRefresh();
     });
 
-    expect(await screen.findByText('Hesabın aktif')).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Hesabın aktif' })).toBeTruthy();
   });
 
   it('shows an approved account', async () => {
     await open(view({ status: 'active' }, { status: 'approved' }));
 
-    expect(await screen.findByText('Hesabın aktif')).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Hesabın aktif' })).toBeTruthy();
   });
 
   it('sends an unsubmitted application back to the documents', async () => {
