@@ -71,13 +71,30 @@ describe('UC-15 profil ekranı', () => {
     await renderWithQuery(<ProfileScreen id="shipper-1" />);
 
     expect(await screen.findByText('Kuzey Lojistik Ltd. Şti.')).toBeTruthy();
-    expect(screen.getByText('İşveren · Üyelik: Ekim 2026 · 7 tamamlanan iş')).toBeTruthy();
-    expect(screen.getByText('✓ Vergi levhası doğrulandı')).toBeTruthy();
-    expect(screen.getByText('★ 4,3 (7 puan)')).toBeTruthy();
+    expect(screen.getByText("İşveren · Ekim 2026'dan beri üye")).toBeTruthy();
+    expect(screen.getByText('7')).toBeTruthy();
+    expect(screen.getByText('tamamlanan iş')).toBeTruthy();
+    expect(screen.getByLabelText('Vergi levhası doğrulandı')).toBeTruthy();
+    expect(screen.getByText('4,3★')).toBeTruthy();
+    expect(screen.getByText('7 puan')).toBeTruthy();
+    expect(screen.getByText('ŞOFÖRLER NE DEDİ')).toBeTruthy();
+    // Başkasının profilinde "İşveren gözüyle" rozeti yok.
+    expect(screen.queryByText(/gözüyle/)).toBeNull();
     expect(screen.getByText('Ödeme hızı')).toBeTruthy();
     expect(screen.getByText('4,2')).toBeTruthy();
     expect(screen.getByText('Yük tam zamanında hazırdı.')).toBeTruthy();
     expect(screen.queryByText(/\+90/)).toBeNull();
+  });
+
+  it('shows the "as employers see it" badge only on your own profile', async () => {
+    const me = sampleSession().user.id;
+    mockApi({ [`GET /users/${me}/profile`]: { status: 200, body: sampleProfile({ userId: me, role: 'driver', displayName: 'Test Şoför' }) } });
+    await renderWithQuery(<ProfileScreen id={me} />);
+
+    expect(await screen.findByText('TŞ')).toBeTruthy();
+    expect(screen.getByText('Profilim')).toBeTruthy();
+    expect(screen.getByLabelText('İşveren gözüyle görüyorsun')).toBeTruthy();
+    expect(screen.getByText('Telefon numaran ve plakan profilinde gösterilmez.')).toBeTruthy();
   });
 
   it('filters the comments by stars (step 5)', async () => {
@@ -111,9 +128,9 @@ describe('UC-15 profil ekranı', () => {
     await renderWithQuery(<ProfileScreen id="driver-1" />);
 
     expect(await screen.findByText('Yeni üye')).toBeTruthy();
-    expect(screen.getByText('✓ Ehliyet doğrulandı')).toBeTruthy();
-    expect(screen.getByText('Tenteli dorse · 26 t')).toBeTruthy();
+    expect(screen.getByLabelText('Ehliyet doğrulandı')).toBeTruthy();
+    expect(screen.getByLabelText('Araç: Tenteli dorse · 26 t')).toBeTruthy();
     expect(screen.getByText('Henüz puan yok. Doğrulanmış belgelerine göz atabilirsin.')).toBeTruthy();
-    expect(screen.queryByText('YORUMLAR')).toBeNull();
+    expect(screen.queryByText('İŞVERENLER NE DEDİ')).toBeNull();
   });
 });
